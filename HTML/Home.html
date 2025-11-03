@@ -1793,6 +1793,50 @@
             z-index: 9999;
         }
 
+        /* AI Chat Button - Link to AI_Chat.html */
+        .ai-chat-btn {
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            transition: all 0.3s ease;
+            z-index: 9998;
+            text-decoration: none;
+        }
+
+        .ai-chat-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 50px rgba(16, 185, 129, 0.7);
+        }
+
+        .ai-chat-icon {
+            font-size: 2rem;
+        }
+
+        .ai-chat-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            border: 2px solid white;
+            animation: pulse 2s infinite;
+        }
+
         .chat-toggle {
             width: 65px;
             height: 65px;
@@ -2179,6 +2223,17 @@
             .chat-widget {
                 bottom: 20px;
                 right: 20px;
+            }
+
+            .ai-chat-btn {
+                bottom: 95px;
+                right: 20px;
+                width: 60px;
+                height: 60px;
+            }
+
+            .ai-chat-icon {
+                font-size: 1.8rem;
             }
 
             .chat-toggle {
@@ -2613,6 +2668,12 @@
             </div>
         </div>
     </section>
+    <!-- AI Chat Button - Link to AI_Chat.html -->
+    <a href="AI_Chat.html" class="ai-chat-btn" title="Chat với AI Assistant">
+        <span class="ai-chat-icon">🤖</span>
+        <span class="ai-chat-badge">AI</span>
+    </a>
+
     <!-- Chat Button & Box -->
     <div class="chat-widget">
         <button class="chat-toggle" id="chatToggle" onclick="toggleChat()">
@@ -2671,6 +2732,7 @@
             </div>
         </div>
     </div>
+
     <!-- Footer -->
     <footer>
         <div class="footer-content">

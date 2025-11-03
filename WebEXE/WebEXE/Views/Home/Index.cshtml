@@ -1,8 +1,406 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+	ViewData["Title"] = "Trang Chủ";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@section Styles {
+	<link rel="stylesheet" href="~/css/home.css" asp-append-version="true">
+}
+
+@section Header {
+	@await Html.PartialAsync("_Header")
+}
+<!-- Hero Section -->
+<section class="hero" id="home">
+	<div class="particles" id="particles"></div>
+	<div class="hero-content">
+		<span class="hero-badge">🚀 Công nghệ sinh trắc học hiện đại nhất</span>
+		<h1>Khám Phá Tiềm Năng<br>Vượt Trội Của Bạn</h1>
+		<p>
+			Phân tích sinh trắc học vân tay khoa học - Định hướng nghề nghiệp chính xác - Phát triển tài năng bẩm
+			sinh
+		</p>
+		<div class="hero-buttons">
+			<button class="cta-button" onclick="alert('Liên hệ: 0123-456-789\nEmail: contact@sinhtracvantay.com')">
+				Đăng Ký Tư Vấn
+				Ngay
+			</button>
+			<button class="cta-button cta-secondary" onclick="alert('Tìm hiểu thêm về dịch vụ của chúng tôi!')">
+				Tìm
+				Hiểu Thêm
+			</button>
+		</div>
+	</div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats">
+	<div class="stats-grid">
+		<div class="stat-card">
+			<div class="stat-number" data-target="10000">0</div>
+			<div class="stat-label">Khách hàng tin tưởng</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-number" data-target="98">0</div>
+			<div class="stat-label">Độ chính xác (%)</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-number" data-target="15">0</div>
+			<div class="stat-label">Năm kinh nghiệm</div>
+		</div>
+		<div class="stat-card">
+			<div class="stat-number" data-target="50">0</div>
+			<div class="stat-label">Chuyên gia hàng đầu</div>
+		</div>
+	</div>
+</section>
+
+
+<!-- Features Section -->
+<section class="features" id="features">
+	<div class="section-header">
+		<span class="section-badge">💎 Dịch vụ của chúng tôi</span>
+		<h2 class="section-title">Giải Pháp Toàn Diện</h2>
+		<p class="section-subtitle">
+			Chúng tôi cung cấp các dịch vụ chuyên sâu giúp bạn hiểu rõ bản thân và phát
+			triển tiềm năng
+		</p>
+	</div>
+	<div class="feature-grid">
+		<div class="feature-card">
+			<div class="feature-icon">🧬</div>
+			<h3>Phân Tích Vân Tay</h3>
+			<p>
+				Sử dụng công nghệ sinh trắc học tiên tiến nhất để phân tích cấu trúc vân tay, từ đó xác định đặc điểm
+				não bộ và tính cách bẩm sinh với độ chính xác cao.
+			</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon">🎯</div>
+			<h3>Định Hướng Nghề Nghiệp</h3>
+			<p>
+				Tư vấn con đường sự nghiệp phù hợp dựa trên năng lực bẩm sinh, giúp bạn đưa ra quyết định đúng đắn và
+				tiết kiệm thời gian cho tương lai.
+			</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon">💡</div>
+			<h3>Phát Triển Tài Năng</h3>
+			<p>
+				Xây dựng lộ trình phát triển cá nhân chi tiết, khai phá tiềm năng ẩn giấu và tối ưu hóa điểm mạnh của
+				bản thân một cách khoa học.
+			</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon">👨‍👩‍👧‍👦</div>
+			<h3>Tư Vấn Gia Đình</h3>
+			<p>
+				Hiểu rõ đặc điểm tính cách và khả năng của con cái, xây dựng phương pháp giáo dục phù hợp với từng cá
+				nhân để phát triển tối ưu.
+			</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon">📊</div>
+			<h3>Báo Cáo Chi Tiết</h3>
+			<p>
+				Nhận báo cáo phân tích toàn diện về trí thông minh đa dạng, tính cách, năng lực tiềm ẩn và khuynh
+				hướng nghề nghiệp phù hợp.
+			</p>
+		</div>
+		<div class="feature-card">
+			<div class="feature-icon">🤝</div>
+			<h3>Tư Vấn Chuyên Sâu</h3>
+			<p>
+				Gặp gỡ trực tiếp với đội ngũ chuyên gia giàu kinh nghiệm để giải đáp mọi thắc mắc và nhận lời khuyên
+				cụ thể cho từng trường hợp.
+			</p>
+		</div>
+	</div>
+</section>
+<!-- Why Choose Us Section -->
+<section class="why-choose-us" id="why-choose-us">
+	<div class="why-container">
+		<div class="section-header">
+			<span class="section-badge">⭐ Ưu Điểm Nổi Bật</span>
+			<h2 class="section-title">Tại Sao Chọn Chúng Tôi?</h2>
+			<p class="section-subtitle">Những lý do khiến hàng ngàn khách hàng tin tưởng Hi!Five</p>
+		</div>
+
+		<div class="why-grid">
+			<div class="why-card">
+				<div class="why-icon">🔬</div>
+				<h3>Công Nghệ Tiên Tiến</h3>
+				<p>
+					Sử dụng thiết bị quét vân tay và phần mềm phân tích hiện đại nhất thế giới, đảm bảo độ chính xác
+					lên đến 99.9%
+				</p>
+			</div>
+
+			<div class="why-card">
+				<div class="why-icon">👨‍🎓</div>
+				<h3>Đội Ngũ Chuyên Gia</h3>
+				<p>
+					Hơn 50 chuyên gia tâm lý, khoa học não bộ và phát triển nhân lực với 15+ năm kinh nghiệm quốc tế
+				</p>
+			</div>
+
+			<div class="why-card">
+				<div class="why-icon">📜</div>
+				<h3>Báo Cáo Chi Tiết</h3>
+				<p>
+					Nhận báo cáo 50+ trang phân tích toàn diện về tính cách, năng lực, IQ và khuynh hướng nghề nghiệp
+				</p>
+			</div>
+
+			<div class="why-card">
+				<div class="why-icon">🎯</div>
+				<h3>Lộ Trình Cụ Thể</h3>
+				<p>
+					Xây dựng kế hoạch phát triển cá nhân chi tiết, từ ngắn hạn đến dài hạn phù hợp với năng lực của
+					bạn
+				</p>
+			</div>
+
+			<div class="why-card">
+				<div class="why-icon">💰</div>
+				<h3>Giá Cả Cạnh Tranh</h3>
+				<p>Giải pháp chất lượng cao với mức giá hợp lý, không phí ẩn, minh bạch 100%</p>
+			</div>
+
+			<div class="why-card">
+				<div class="why-icon">🤝</div>
+				<h3>Hỗ Trợ Lâu Dài</h3>
+				<p>Tư vấn sau phân tích, hỗ trợ thực hiện lộ trình và theo dõi tiến độ phát triển của bạn</p>
+			</div>
+		</div>
+
+		<div class="why-benefits">
+			<div class="benefits-left">
+				<h3>Các Lợi Ích Mà Bạn Sẽ Nhận Được</h3>
+				<ul class="benefits-list">
+					<li>✓ Hiểu rõ bản thân và điểm mạnh của mình</li>
+					<li>✓ Chọn đúng con đường sự nghiệp phù hợp</li>
+					<li>✓ Phát triển tài năng bẩm sinh một cách hiệu quả</li>
+					<li>✓ Tự tin hơn trong quyết định cuộc sống</li>
+					<li>✓ Tìm được việc làm ưng ý nhanh hơn</li>
+					<li>✓ Cải thiện quan hệ gia đình và công việc</li>
+					<li>✓ Đạt được thành công và hạnh phúc lâu dài</li>
+				</ul>
+			</div>
+
+			<div class="benefits-right">
+				<div class="benefit-stat">
+					<div class="stat-value">10,000+</div>
+					<div class="stat-desc">Khách hàng hài lòng</div>
+				</div>
+				<div class="benefit-stat">
+					<div class="stat-value">98%</div>
+					<div class="stat-desc">Độ chính xác phân tích</div>
+				</div>
+				<div class="benefit-stat">
+					<div class="stat-value">15+</div>
+					<div class="stat-desc">Năm kinh nghiệm</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+<!-- Process Timeline -->
+<section class="process" id="process">
+	<div class="process-container">
+		<div class="section-header">
+			<span class="section-badge">⚡ Quy trình làm việc</span>
+			<h2 class="section-title">Hành Trình Khám Phá</h2>
+			<p class="section-subtitle">Quy trình tư vấn chuyên nghiệp, khoa học và hiệu quả</p>
+		</div>
+
+		<!-- Image Slider -->
+		<div class="slider-container">
+			<div class="slider-wrapper">
+				<div class="slide active">
+					<div class="slide-image"
+						 style="background: linear-gradient(135deg, rgba(167, 139, 250, 0.9), rgba(236, 72, 153, 0.9)), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 400%22><rect fill=%22%23667eea%22 width=%22800%22 height=%22400%22/><text x=%2250%25%22 y=%2250%25%22 font-size=%2260%22 fill=%22white%22 text-anchor=%22middle%22 dy=%22.3em%22>🔬 Công Nghệ Hiện Đại</text></svg>'); background-size: cover; background-position: center;">
+					</div>
+					<div class="slide-content">
+						<h3>Thiết Bị Quét Vân Tay Công Nghệ Cao</h3>
+						<p>
+							Sử dụng máy quét vân tay hiện đại nhất với độ phân giải siêu cao, đảm bảo thu thập dữ
+							liệu chính xác 99.9%
+						</p>
+					</div>
+				</div>
+				<div class="slide">
+					<div class="slide-image"
+						 style="background: linear-gradient(135deg, rgba(236, 72, 153, 0.9), rgba(249, 168, 212, 0.9)), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 400%22><rect fill=%22%23ec4899%22 width=%22800%22 height=%22400%22/><text x=%2250%25%22 y=%2250%25%22 font-size=%2260%22 fill=%22white%22 text-anchor=%22middle%22 dy=%22.3em%22>👨‍⚕️ Chuyên Gia</text></svg>'); background-size: cover; background-position: center;">
+					</div>
+					<div class="slide-content">
+						<h3>Đội Ngũ Chuyên Gia Hàng Đầu</h3>
+						<p>
+							Hơn 50 chuyên gia tâm lý học, khoa học não bộ và phát triển nguồn nhân lực với 15+ năm
+							kinh nghiệm
+						</p>
+					</div>
+				</div>
+				<div class="slide">
+					<div class="slide-image"
+						 style="background: linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(147, 197, 253, 0.9)), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 400%22><rect fill=%22%233b82f6%22 width=%22800%22 height=%22400%22/><text x=%2250%25%22 y=%2250%25%22 font-size=%2260%22 fill=%22white%22 text-anchor=%22middle%22 dy=%22.3em%22>📊 Phân Tích Chi Tiết</text></svg>'); background-size: cover; background-position: center;">
+					</div>
+					<div class="slide-content">
+						<h3>Báo Cáo Toàn Diện & Chính Xác</h3>
+						<p>
+							Nhận báo cáo 50+ trang phân tích chi tiết về tính cách, năng lực, khuynh hướng nghề
+							nghiệp và lộ trình phát triển
+						</p>
+					</div>
+				</div>
+				<div class="slide">
+					<div class="slide-image"
+						 style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(110, 231, 183, 0.9)), url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 400%22><rect fill=%22%2310b981%22 width=%22800%22 height=%22400%22/><text x=%2250%25%22 y=%2250%25%22 font-size=%2260%22 fill=%22white%22 text-anchor=%22middle%22 dy=%22.3em%22>🎯 Thành Công</text></svg>'); background-size: cover; background-position: center;">
+					</div>
+					<div class="slide-content">
+						<h3>Định Hướng Rõ Ràng & Hiệu Quả</h3>
+						<p>
+							10,000+ khách hàng đã tìm được con đường phù hợp và đạt được thành công trong sự nghiệp
+							và cuộc sống
+						</p>
+					</div>
+				</div>
+			</div>
+			<button class="slider-btn prev-btn" onclick="changeSlide(-1)">❮</button>
+			<button class="slider-btn next-btn" onclick="changeSlide(1)">❯</button>
+			<div class="slider-dots">
+				<span class="dot active" onclick="goToSlide(0)"></span>
+				<span class="dot" onclick="goToSlide(1)"></span>
+				<span class="dot" onclick="goToSlide(2)"></span>
+				<span class="dot" onclick="goToSlide(3)"></span>
+			</div>
+		</div>
+		<div class="timeline">
+			<div class="timeline-item">
+				<div class="timeline-content">
+					<h3>Đăng Ký & Tư Vấn Sơ Bộ</h3>
+					<p>
+						Liên hệ với chúng tôi qua hotline hoặc website. Đội ngũ tư vấn sẽ giải đáp các thắc mắc ban
+						đầu và hướng dẫn bạn về dịch vụ phù hợp nhất.
+					</p>
+				</div>
+				<div class="timeline-number">1</div>
+				<div class="timeline-content" style="opacity: 0;"></div>
+			</div>
+			<div class="timeline-item">
+				<div class="timeline-content" style="opacity: 0;"></div>
+				<div class="timeline-number">2</div>
+				<div class="timeline-content">
+					<h3>Quét Vân Tay Công Nghệ Cao</h3>
+					<p>
+						Sử dụng thiết bị quét vân tay hiện đại nhất để thu thập dữ liệu chính xác. Quá trình nhanh
+						chóng, an toàn và không xâm lấn.
+					</p>
+				</div>
+			</div>
+			<div class="timeline-item">
+				<div class="timeline-content">
+					<h3>Phân Tích Chuyên Sâu</h3>
+					<p>
+						Đội ngũ chuyên gia phân tích dữ liệu vân tay bằng phần mềm chuyên dụng, kết hợp với kiến thức
+						tâm lý học và khoa học thần kinh.
+					</p>
+				</div>
+				<div class="timeline-number">3</div>
+				<div class="timeline-content" style="opacity: 0;"></div>
+			</div>
+			<div class="timeline-item">
+				<div class="timeline-content" style="opacity: 0;"></div>
+				<div class="timeline-number">4</div>
+				<div class="timeline-content">
+					<h3>Tư Vấn & Lộ Trình</h3>
+					<p>
+						Nhận báo cáo chi tiết và buổi tư vấn trực tiếp với chuyên gia. Xây dựng lộ trình phát triển
+						cá nhân và định hướng nghề nghiệp cụ thể.
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials" id="testimonials">
+	<div class="section-header">
+		<span class="section-badge">💬 Phản hồi khách hàng</span>
+		<h2 class="section-title">Câu Chuyện Thành Công</h2>
+		<p class="section-subtitle">Hàng ngàn khách hàng đã tin tưởng và thành công cùng chúng tôi</p>
+	</div>
+	<div class="testimonial-grid">
+		<div class="testimonial-card">
+			<p class="testimonial-text">
+				Sau khi phân tích vân tay, tôi đã hiểu rõ được điểm mạnh của bản thân và tự
+				tin chuyển hướng sang ngành Marketing. Giờ đây tôi đang làm việc tại một công ty lớn và rất hạnh
+				phúc với quyết định của mình!
+			</p>
+			<div class="testimonial-author">
+				<div class="author-avatar">NT</div>
+				<div class="author-info">
+					<h4>Nguyễn Thảo</h4>
+					<p>Marketing Manager • 28 tuổi</p>
+				</div>
+			</div>
+		</div>
+		<div class="testimonial-card">
+			<p class="testimonial-text">
+				Con trai tôi luôn học không tập trung và kém môn toán. Sau khi phân tích vân
+				tay, tôi mới hiểu con có năng khiếu nghệ thuật. Giờ con học vẽ và rất xuất sắc. Cảm ơn đội ngũ tư
+				vấn đã giúp tôi hiểu con hơn!
+			</p>
+			<div class="testimonial-author">
+				<div class="author-avatar">ML</div>
+				<div class="author-info">
+					<h4>Mai Linh</h4>
+					<p>Phụ huynh • Hà Nội</p>
+				</div>
+			</div>
+		</div>
+		<div class="testimonial-card">
+			<p class="testimonial-text">
+				Trước khi tốt nghiệp đại học, tôi rất bối rối về con đường sự nghiệp. Nhờ
+				phân tích sinh trắc vân tay, tôi đã chọn ngành IT phù hợp với năng lực của mình. 2 năm sau, tôi đã
+				trở thành Senior Developer!
+			</p>
+			<div class="testimonial-author">
+				<div class="author-avatar">HT</div>
+				<div class="author-info">
+					<h4>Hoàng Tuấn</h4>
+					<p>Senior Developer • 26 tuổi</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section" id="contact">
+	<div class="cta-box">
+		<h2>Sẵn Sàng Khám Phá Tiềm Năng?</h2>
+		<p>Đừng để tài năng của bạn bị bỏ phí. Hãy bắt đầu hành trình tự khám phá ngay hôm nay!</p>
+		<div class="hero-buttons">
+			<button class="cta-button"
+					onclick="alert('📞 Hotline: 0123-456-789\n📧 Email: contact@sinhtracvantay.com\n📍 Địa chỉ: Hà Nội, Việt Nam\n\nChúng tôi sẽ liên hệ lại với bạn trong vòng 24h!')">
+				Đặt
+				Lịch Tư Vấn Miễn Phí
+			</button>
+			<button class="cta-button cta-secondary" onclick="alert('Tải về brochure và bảng giá chi tiết!')">
+				Tải
+				Tài Liệu
+			</button>
+		</div>
+	</div>
+</section>
+@section Footer {
+	@await Html.PartialAsync("_Footer")
+}
+
+@section ChatWidget {
+	@await Html.PartialAsync("_ChatWidget")
+}
+@section Scripts {
+	<script src="~/js/home.js" asp-append-version="true"></script>
+}
