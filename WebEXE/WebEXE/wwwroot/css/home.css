@@ -2252,7 +2252,10 @@ body:not(.light-theme) .chat-input {
     }
 
 
-header {
+
+
+
+/*header {
     padding: 0.8rem 0;
 }
 
@@ -2306,3 +2309,4 @@ nav {
 .user-role {
     font-size: 0.8rem;
 }
+*/
