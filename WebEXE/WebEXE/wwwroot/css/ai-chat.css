@@ -1212,18 +1212,28 @@ body.light-theme .sidebar-content::-webkit-scrollbar-track {
 /* File Upload Preview */
 .file-preview {
     display: none;
-    background: rgba(167, 139, 250, 0.1);
-    border: 1px solid rgba(167, 139, 250, 0.3);
-    border-radius: 15px;
-    padding: 1rem;
-    margin-bottom: 1rem;
-    align-items: center;
-    gap: 1rem;
+    padding: 6px 12px;
 }
 
     .file-preview.active {
         display: flex;
     }
+
+.preview-thumb {
+    max-width: 80px; /* chỉnh ảnh to nhỏ trước khi upload */
+    max-height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #ddd;
+}
+
+.chat-image img {
+    max-width: 220px; /* chỉnh ảnh to nhỏ sau khi upload */
+    max-height: 220px;
+    border-radius: 10px;
+    object-fit: contain;
+    cursor: pointer;
+}
 
 .file-icon {
     font-size: 2rem;

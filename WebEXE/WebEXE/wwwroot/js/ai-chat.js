@@ -1,4 +1,5 @@
 ﻿let selectedFile = null;
+let selectedImageBase64 = null;
 
 function goBack() {
     window.history.back();
@@ -26,26 +27,39 @@ function sendQuickMessage(message) {
     sendMessage();
 }
 
-function addMessage(text, isUser = false) {
+function addMessage({ text = '', imageBase64 = null }, isUser = false) {
     const messagesContainer = document.getElementById('chatMessages');
-    const welcomeMsg = messagesContainer.querySelector('.welcome-message');
-    if (welcomeMsg) {
-        welcomeMsg.remove();
-    }
 
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${isUser ? 'user' : 'ai'}`;
 
+    let imageHtml = '';
+    if (imageBase64) {
+        imageHtml = `
+            <div class="chat-image">
+                <img src="data:image/png;base64,${imageBase64}" 
+                     onclick="openImage(this.src)" />
+            </div>
+        `;
+    }
+
     messageDiv.innerHTML = `
-                <div class="message-avatar">${isUser ? '👤' : '🤖'}</div>
-                <div class="message-content">
-                    <div class="message-text">${text}</div>
-                    <div class="message-time">${getCurrentTime()}</div>
-                </div>
-            `;
+        <div class="message-avatar">${isUser ? '👤' : '🤖'}</div>
+        <div class="message-content">
+            ${imageHtml}
+            ${text ? `<div class="message-text">${escapeHtml(text).replace(/\n/g, '<br>')}</div>` : ''}
+            <div class="message-time">${getCurrentTime()}</div>
+        </div>
+    `;
 
     messagesContainer.appendChild(messageDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
 }
 
 function showTypingIndicator() {
@@ -55,13 +69,15 @@ function showTypingIndicator() {
     typingDiv.id = 'typingIndicator';
 
     typingDiv.innerHTML = `
-                <div class="message-avatar">🤖</div>
-                <div class="typing-indicator active">
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
-                    <div class="typing-dot"></div>
-                </div>
-            `;
+        <div class="message-avatar">🤖</div>
+        <div class="message-content">
+            <div class="typing-indicator active">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+    `;
 
     messagesContainer.appendChild(typingDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
@@ -80,7 +96,7 @@ function getAIResponse(userMessage) {
     const responses = {
         'sinh trắc': 'Sinh trắc học vân tay là phương pháp khoa học phân tích các đặc điểm sinh học của con người thông qua hình dạng, đường vân và cấu trúc vân tay. Dựa trên nghiên cứu của khoa học não bộ, mỗi loại vân tay phản ánh một số đặc điểm tính cách, năng lực và khuynh hướng nghề nghiệp nhất định.\n\n🔬 Sinh trắc học vân tay có độ chính xác cao vì vân tay được hình thành từ khi thai nhi 13-19 tuần và không thay đổi suốt đời.',
 
-        'loại vân': 'Có 3 loại vân tay chính:\n\n🌀 **Vân xoáy (Whorl)**: Người có tư duy sáng tạo, độc lập, thích khám phá. Phù hợp với nghề nghiệp sáng tạo như thiết kế, nghệ thuật, nghiên cứu.\n\n➰ **Vân tròn (Loop)**: Người linh hoạt, giao tiếp tốt, thích hợp tác. Phù hợp với nghề kinh doanh, quản lý, quan hệ công chúng.\n\n🎯 **Vân cung (Arch)**: Người thực tế, có trách nhiệm, làm việc có hệ thống. Phù hợp với kỹ thuật, kế toán, quản lý dự án.',
+        'loại vân': 'Có 3 loại vân tay chính:\n\n🌀 **Vân xoáy (Whorl)**: Người có tư duy sáng tạo, độc lập, thích khám phá. Phù hợp với nghề nghiệp sáng tạo như thiết kế, nghệ thuật, nghiên cứu.\n\n➰ **Vân tròn (Loop)**: Người linh hoạt, giao tiếp tốt, thích hợp hợp tác. Phù hợp với nghề kinh doanh, quản lý, quan hệ công chúng.\n\n🎯 **Vân cung (Arch)**: Người thực tế, có trách nhiệm, làm việc có hệ thống. Phù hợp với kỹ thuật, kế toán, quản lý dự án.',
 
         'phân tích': 'Quy trình phân tích vân tay chuyên nghiệp gồm:\n\n1️⃣ **Thu thập dữ liệu**: Quét 10 ngón tay bằng thiết bị chuyên dụng\n2️⃣ **Phân loại vân tay**: Xác định loại vân trên mỗi ngón\n3️⃣ **Phân tích chỉ số**: Tính toán các chỉ số trí thông minh đa dạng\n4️⃣ **Đánh giá tổng hợp**: Kết hợp với thông tin cá nhân\n5️⃣ **Tư vấn chuyên sâu**: Chuyên gia giải thích và tư vấn trực tiếp\n\n📊 Báo cáo chi tiết 50+ trang bao gồm tính cách, năng lực, định hướng nghề nghiệp.',
 
@@ -122,61 +138,45 @@ async function sendMessage() {
     const input = document.getElementById('chatInput');
     const message = input.value.trim();
 
-    if (!message && !selectedFile) return;
+    if (!message && !selectedImageBase64) return;
 
-    let fullMessage = message;
-    if (selectedFile) {
-        fullMessage += ` [Đã gửi file: ${selectedFile.name}]`;
-    }
-
-    addMessage(fullMessage, true);
+    addMessage({
+        text: message,
+        imageBase64: selectedImageBase64
+    }, true);
     input.value = '';
     input.style.height = 'auto';
-
-    if (selectedFile) {
-        removeFile();
-    }
 
     document.getElementById('sendBtn').disabled = true;
     showTypingIndicator();
 
     try {
-        // Gọi API Controller
         const response = await fetch('/AIChat/SendMessage', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ message: message })
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                message: message,
+                imageBase64: selectedImageBase64
+            })
         });
 
         const data = await response.json();
-
         removeTypingIndicator();
 
         if (data.success) {
-            addMessage(data.message, false);
-
-            // Kiểm tra nếu có từ khóa đặt lịch
-            if (message.toLowerCase().includes('đặt lịch') ||
-                message.toLowerCase().includes('booking') ||
-                message.toLowerCase().includes('hẹn')) {
-                setTimeout(() => {
-                    addQuickActions();
-                }, 500);
-            }
+            addMessage({ text: data.message }, false);
         } else {
-            addMessage('⚠️ ' + (data.error || 'Đã xảy ra lỗi. Vui lòng thử lại.'), false);
+            addMessage({ text: '⚠️ ' + data.error }, false);
         }
-    } catch (error) {
+    } catch (err) {
         removeTypingIndicator();
-        addMessage('❌ Không thể kết nối đến server. Vui lòng kiểm tra kết nối mạng.', false);
-        console.error('Error:', error);
+        addMessage({ text: '❌ Không thể kết nối server' }, false);
     } finally {
+        selectedImageBase64 = null;
+        removeFile();
         document.getElementById('sendBtn').disabled = false;
     }
 }
-
 function addQuickActions() {
     const messagesContainer = document.getElementById('chatMessages');
     const actionsDiv = document.createElement('div');
@@ -197,21 +197,42 @@ function handleFileSelect(event) {
     const file = event.target.files[0];
     if (!file) return;
 
+    if (!file.type.startsWith('image/')) {
+        alert('Chỉ hỗ trợ ảnh');
+        return;
+    }
+
+    if (file.size > 4 * 1024 * 1024) {
+        alert('Ảnh tối đa 4MB');
+        return;
+    }
+
     selectedFile = file;
 
-    const preview = document.getElementById('filePreview');
-    const fileName = document.getElementById('fileName');
-    const fileSize = document.getElementById('fileSize');
+    const reader = new FileReader();
+    reader.onload = e => {
+        selectedImageBase64 = e.target.result.split(',')[1];
 
-    fileName.textContent = file.name;
-    fileSize.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+        const preview = document.getElementById('filePreview');
+        preview.innerHTML = '';
+        preview.classList.add('active');
 
-    preview.classList.add('active');
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.className = 'preview-thumb';
+
+        preview.appendChild(img);
+    };
+
+    reader.readAsDataURL(file);
 }
 
 function removeFile() {
     selectedFile = null;
-    document.getElementById('filePreview').classList.remove('active');
+    const preview = document.getElementById('filePreview');
+    preview.classList.remove('active');
+    const thumb = preview.querySelector('.preview-thumb');
+    if (thumb) thumb.remove();
     document.getElementById('fileInput').value = '';
 }
 

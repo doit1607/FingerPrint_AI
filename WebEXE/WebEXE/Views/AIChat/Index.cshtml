@@ -223,16 +223,28 @@
 			<button class="remove-file" onclick="removeFile()">✕</button>
 		</div>
 
+		<div id="filePreview" class="file-preview"></div>
+
 		<div class="input-wrapper">
-			<textarea class="chat-input" id="chatInput" placeholder="Nhập câu hỏi của bạn..." rows="1"
-					  onkeypress="handleKeyPress(event)" oninput="autoResize(this)"></textarea>
-			<input type="file" id="fileInput" accept="image/*,.pdf" style="display: none;"
+			<textarea class="chat-input" id="chatInput"
+					  placeholder="Nhập câu hỏi của bạn..."
+					  rows="1"
+					  onkeypress="handleKeyPress(event)"
+					  oninput="autoResize(this)"></textarea>
+
+			<input type="file"
+				   id="fileInput"
+				   accept="image/*"
+				   style="display: none;"
 				   onchange="handleFileSelect(event)">
-			<button class="attach-btn" onclick="document.getElementById('fileInput').click()">📎</button>
+
+			<button class="attach-btn"
+					onclick="document.getElementById('fileInput').click()">
+				📎
+			</button>
 		</div>
-		<button class="send-btn" id="sendBtn" onclick="sendMessage()">
-			➤
-		</button>
+
+		<button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
 	</div>
 </div>
 @section Scripts {
