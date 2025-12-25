@@ -1,0 +1,74 @@
+﻿@{
+	ViewData["Title"] = "Blog";
+}
+
+@section Styles {
+	<link rel="stylesheet" href="~/css/blog.css" asp-append-version="true">
+	<link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
+
+}
+
+@section Header {
+	@await Html.PartialAsync("_Header")
+}
+
+<!-- Hero Section -->
+<section class="hero">
+	<div class="hero-content">
+		<h1>Tin Tức & Blog</h1>
+		<p>
+			Khám phá những kiến thức và xu hướng mới nhất về sinh trắc học vân tay, phát triển bản thân và định hướng
+			nghề nghiệp
+		</p>
+	</div>
+</section>
+
+<!-- Filter Section -->
+<section class="filter-section">
+	<div class="filter-tabs">
+		<button class="filter-tab active" data-category="all">Tất cả</button>
+		<button class="filter-tab" data-category="sinh-trac">Sinh Trắc Học</button>
+		<button class="filter-tab" data-category="nghe-nghiep">Định Hướng Nghề Nghiệp</button>
+		<button class="filter-tab" data-category="giao-duc">Giáo Dục Con Cái</button>
+		<button class="filter-tab" data-category="phat-trien">Phát Triển Bản Thân</button>
+		<button class="filter-tab" data-category="kien-thuc">Kiến Thức Khoa Học</button>
+	</div>
+</section>
+
+<!-- Featured Post -->
+<section class="featured-post" id="featured">
+	<div class="featured-card">
+		<img src="https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=800&h=600&fit=crop" alt="Featured"
+			 class="featured-image">
+		<div class="featured-content">
+			<span class="featured-badge">🔥 BÀI VIẾT NỔI BẬT</span>
+			<h2 class="featured-title">Khám Phá Bí Mật Của Vân Tay: Cửa Sổ Vào Thế Giới Não Bộ</h2>
+			<p class="featured-excerpt">
+				Vân tay không chỉ là dấu vết sinh học độc nhất, mà còn mang trong mình những
+				thông tin quý giá về cấu trúc não bộ và tính cách bẩm sinh của mỗi người. Cùng tìm hiểu những bí mật
+				khoa học đằng sau...
+			</p>
+			<button class="read-more-btn" onclick="alert('Đọc bài viết đầy đủ')">Đọc Tiếp →</button>
+		</div>
+	</div>
+</section>
+
+<!-- Blog Grid -->
+<section class="blog-container" id="blog">
+	<div class="blog-grid" id="blogGrid"></div>
+</section>
+
+<!-- Footer -->
+@section Footer {
+	@await Html.PartialAsync("_Footer")
+}
+
+@section ChatWidget {
+	@await Html.PartialAsync("_ChatWidget")
+}
+
+@section Scripts {
+	<script src="~/js/blog.js" asp-append-version="true"></script>
+	<script src="~/js/chat-widget.js" asp-append-version="true"></script>
+
+}

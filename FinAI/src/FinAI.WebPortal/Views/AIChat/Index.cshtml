@@ -1,0 +1,240 @@
+﻿@section Styles {
+	<link rel="stylesheet" href="~/css/ai-chat.css" asp-append-version="true">
+}
+
+@section Header {
+	@await Html.PartialAsync("_Header")
+}
+<!-- Sidebar Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<!-- Sidebar Toggle Button -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+	☰
+</button>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+	<!-- Sidebar Header -->
+	<div class="sidebar-header">
+		<h3 class="sidebar-title">🤖 AI Chat</h3>
+		<p class="sidebar-subtitle">Lịch sử & Cài đặt</p>
+	</div>
+
+	<!-- Sidebar Content -->
+	<div class="sidebar-content">
+		<!-- New Chat Button -->
+		<button class="new-chat-btn" onclick="startNewChat()">
+			<span>➕</span>
+			<span>Cuộc trò chuyện mới</span>
+		</button>
+
+		<!-- Conversation History -->
+		<div class="sidebar-section">
+			<div class="section-label">
+				💬 Lịch sử trò chuyện
+			</div>
+			<div class="conversation-list">
+				<div class="conversation-item active">
+					<div class="conversation-title">Sinh trắc học vân tay là gì?</div>
+					<div class="conversation-preview">Tôi muốn tìm hiểu về phương pháp phân tích vân tay...</div>
+					<div class="conversation-time">Hôm nay, 14:30</div>
+				</div>
+				<div class="conversation-item">
+					<div class="conversation-title">Định hướng nghề nghiệp</div>
+					<div class="conversation-preview">Làm sao để biết nghề nghiệp phù hợp với bản thân?</div>
+					<div class="conversation-time">Hôm qua, 10:15</div>
+				</div>
+				<div class="conversation-item">
+					<div class="conversation-title">Phân tích cho trẻ em</div>
+					<div class="conversation-preview">Con tôi 8 tuổi, có nên phân tích vân tay không?</div>
+					<div class="conversation-time">2 ngày trước</div>
+				</div>
+				<div class="conversation-item">
+					<div class="conversation-title">Bảng giá dịch vụ</div>
+					<div class="conversation-preview">Chi phí phân tích vân tay bao nhiêu?</div>
+					<div class="conversation-time">3 ngày trước</div>
+				</div>
+				<div class="conversation-item">
+					<div class="conversation-title">Độ chính xác</div>
+					<div class="conversation-preview">Phân tích vân tay có chính xác không?</div>
+					<div class="conversation-time">1 tuần trước</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Quick Topics -->
+		<div class="sidebar-section">
+			<div class="section-label">
+				⚡ Chủ đề nổi bật
+			</div>
+			<div class="topic-list">
+				<div class="topic-item" onclick="sendQuickMessage('Sinh trắc học vân tay là gì?')">
+					<span class="topic-icon">🔬</span>
+					<span>Sinh trắc học cơ bản</span>
+				</div>
+				<div class="topic-item" onclick="sendQuickMessage('Các loại vân tay có ý nghĩa gì?')">
+					<span class="topic-icon">🌀</span>
+					<span>Loại vân tay</span>
+				</div>
+				<div class="topic-item" onclick="sendQuickMessage('Định hướng nghề nghiệp qua vân tay')">
+					<span class="topic-icon">🎯</span>
+					<span>Định hướng nghề nghiệp</span>
+				</div>
+				<div class="topic-item" onclick="sendQuickMessage('Phân tích cho trẻ em')">
+					<span class="topic-icon">👶</span>
+					<span>Phân tích trẻ em</span>
+				</div>
+				<div class="topic-item" onclick="sendQuickMessage('Bảng giá dịch vụ')">
+					<span class="topic-icon">💰</span>
+					<span>Giá dịch vụ</span>
+					<span class="badge">Hot</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Settings -->
+		<div class="sidebar-section">
+			<div class="section-label">
+				⚙️ Cài đặt
+			</div>
+			<div class="settings-list">
+				<div class="setting-item">
+					<div class="setting-label">
+						<span class="setting-icon">🔔</span>
+						<span>Thông báo</span>
+					</div>
+					<div class="toggle-switch active" onclick="toggleSetting(this)">
+						<div class="toggle-slider"></div>
+					</div>
+				</div>
+				<div class="setting-item">
+					<div class="setting-label">
+						<span class="setting-icon">🔊</span>
+						<span>Âm thanh</span>
+					</div>
+					<div class="toggle-switch active" onclick="toggleSetting(this)">
+						<div class="toggle-slider"></div>
+					</div>
+				</div>
+				<div class="setting-item">
+					<div class="setting-label">
+						<span class="setting-icon">🌙</span>
+						<span>Chế độ tối</span>
+					</div>
+					<div class="toggle-switch active" onclick="toggleSetting(this)">
+						<div class="toggle-slider"></div>
+					</div>
+				</div>
+				<div class="setting-item">
+					<div class="setting-label">
+						<span class="setting-icon">💾</span>
+						<span>Tự động lưu</span>
+					</div>
+					<div class="toggle-switch active" onclick="toggleSetting(this)">
+						<div class="toggle-slider"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Sidebar Footer -->
+	<div class="sidebar-footer">
+		<div class="user-info-sidebar" onclick="goToProfile()">
+			<div class="user-avatar-sidebar">👤</div>
+			<div class="user-details">
+				<div class="user-name-sidebar">Nguyễn Văn A</div>
+				<div class="user-status">Khách hàng VIP</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Chat Container -->
+<div class="chat-container">
+	<!-- Chat Header -->
+	<div class="chat-header">
+		<div class="ai-avatar">🧠</div>
+		<div class="ai-info">
+			<h2>AI Assistant - Hi!Five</h2>
+			<div class="ai-status">
+				<span class="status-dot"></span>
+				Sẵn sàng hỗ trợ bạn
+			</div>
+		</div>
+	</div>
+
+	<!-- Chat Messages -->
+	<div class="chat-messages" id="chatMessages">
+		<div class="welcome-message">
+			<h3>👋 Xin chào! Tôi là AI Assistant</h3>
+			<p>
+				Tôi có thể giúp bạn tìm hiểu về sinh trắc học vân tay, phân tích tính cách và định hướng nghề nghiệp
+			</p>
+
+			<div class="feature-list">
+				<div class="feature-item">
+					<div class="feature-icon">🔍</div>
+					<h4>Phân Tích Vân Tay</h4>
+					<p>Giải thích ý nghĩa các loại vân tay và đặc điểm</p>
+				</div>
+				<div class="feature-item">
+					<div class="feature-icon">🎯</div>
+					<h4>Định Hướng Nghề Nghiệp</h4>
+					<p>Tư vấn nghề nghiệp phù hợp với năng lực</p>
+				</div>
+				<div class="feature-item">
+					<div class="feature-icon">💡</div>
+					<h4>Tư Vấn Tâm Lý</h4>
+					<p>Phân tích tính cách và điểm mạnh</p>
+				</div>
+				<div class="feature-item">
+					<div class="feature-icon">📊</div>
+					<h4>Báo Cáo Chi Tiết</h4>
+					<p>Giải thích các chỉ số trong báo cáo</p>
+				</div>
+			</div>
+
+			<div class="suggestions">
+				<div class="suggestion-chip" onclick="sendQuickMessage('Sinh trắc học vân tay là gì?')">
+					Sinh trắc học vân tay là gì?
+				</div>
+				<div class="suggestion-chip" onclick="sendQuickMessage('Các loại vân tay có ý nghĩa gì?')">
+					Các loại vân tay có ý nghĩa gì?
+				</div>
+				<div class="suggestion-chip" onclick="sendQuickMessage('Làm sao để phân tích vân tay?')">
+					Làm sao để phân tích vân tay?
+				</div>
+				<div class="suggestion-chip" onclick="sendQuickMessage('Định hướng nghề nghiệp qua vân tay')">
+					Định hướng nghề nghiệp qua vân tay
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- Chat Input -->
+	<div class="chat-input-container">
+		<div class="file-preview" id="filePreview">
+			<div class="file-icon">📎</div>
+			<div class="file-info">
+				<div class="file-name" id="fileName">filename.jpg</div>
+				<div class="file-size" id="fileSize">2.5 MB</div>
+			</div>
+			<button class="remove-file" onclick="removeFile()">✕</button>
+		</div>
+
+		<div class="input-wrapper">
+			<textarea class="chat-input" id="chatInput" placeholder="Nhập câu hỏi của bạn..." rows="1"
+					  onkeypress="handleKeyPress(event)" oninput="autoResize(this)"></textarea>
+			<input type="file" id="fileInput" accept="image/*,.pdf" style="display: none;"
+				   onchange="handleFileSelect(event)">
+			<button class="attach-btn" onclick="document.getElementById('fileInput').click()">📎</button>
+		</div>
+		<button class="send-btn" id="sendBtn" onclick="sendMessage()">
+			➤
+		</button>
+	</div>
+</div>
+@section Scripts {
+	<script src="~/js/ai-chat.js" asp-append-version="true"></script>
+}
