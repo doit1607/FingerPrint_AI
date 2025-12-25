@@ -1,0 +1,108 @@
+<div class="modal" id="blogPostModal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2 id="modalTitle">Create New Blog Post</h2>
+            <button class="modal-close" id="closeModal">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form id="blogPostForm">
+            <input type="hidden" id="postId">
+            
+            <div class="form-group">
+                <label for="postTitle">
+                    <i class="bi bi-text-left"></i>
+                    Post Title
+                </label>
+                <input type="text" id="postTitle" class="form-control" placeholder="Enter an engaging title..." required>
+            </div>
+
+            <div class="form-group">
+                <label for="postExcerpt">
+                    <i class="bi bi-text-paragraph"></i>
+                    Excerpt / Summary
+                </label>
+                <textarea id="postExcerpt" class="form-control" rows="2" placeholder="Brief summary of the post..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="postContent">
+                    <i class="bi bi-file-text"></i>
+                    Content
+                </label>
+                <textarea id="postContent" class="form-control tinymce-editor"></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="postCategory">
+                        <i class="bi bi-folder"></i>
+                        Category
+                    </label>
+                    <select id="postCategory" class="form-control" required>
+                        <option value="AI & Technology">AI & Technology</option>
+                        <option value="Investment">Investment</option>
+                        <option value="Cryptocurrency">Cryptocurrency</option>
+                        <option value="Tax & Legal">Tax & Legal</option>
+                        <option value="Personal Finance">Personal Finance</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="postStatus">
+                        <i class="bi bi-toggle-on"></i>
+                        Status
+                    </label>
+                    <select id="postStatus" class="form-control" required>
+                        <option value="Draft">Draft</option>
+                        <option value="Published">Published</option>
+                        <option value="Scheduled">Scheduled</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="postFeaturedImage">
+                    <i class="bi bi-image"></i>
+                    Featured Image URL
+                </label>
+                <input type="url" id="postFeaturedImage" class="form-control" placeholder="https://example.com/image.jpg">
+                <small class="form-text">Recommended size: 1200x630px</small>
+            </div>
+
+            <div class="form-group">
+                <label for="postTags">
+                    <i class="bi bi-tags"></i>
+                    Tags (comma separated)
+                </label>
+                <input type="text" id="postTags" class="form-control" placeholder="AI, Finance, Investment, etc.">
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="postIsFeatured">
+                    <span>Mark as Featured Post</span>
+                </label>
+            </div>
+
+            <div class="form-group schedule-group" id="scheduleGroup" style="display: none;">
+                <label for="scheduleDate">
+                    <i class="bi bi-calendar"></i>
+                    Schedule Publish Date
+                </label>
+                <input type="datetime-local" id="scheduleDate" class="form-control">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="cancelBtn">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </button>
+                <button type="submit" class="btn-save" id="saveBtn">
+                    <i class="bi bi-check-circle"></i>
+                    Save Post
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

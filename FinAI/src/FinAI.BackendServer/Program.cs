@@ -1,3 +1,4 @@
+﻿using FinAI.BackendServer.Services;
 
 namespace FinAI.BackendServer
 {
@@ -7,16 +8,40 @@ namespace FinAI.BackendServer
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-
+            // Add services to the container
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+            
+            // Configure CORS để WebPortal có thể gọi API
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowWebPortal", policy =>
+                {
+                    policy.WithOrigins("https://localhost:7001", "http://localhost:5001") // WebPortal URLs
+                          .AllowAnyHeader()
+                          .AllowAnyMethod()
+                          .AllowCredentials();
+                });
+            });
+
+            // Register GeminiService
+            builder.Services.AddHttpClient<GeminiService>();
+            builder.Services.AddScoped<GeminiService>();
+
+            // Swagger/OpenAPI
             builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new() 
+                { 
+                    Title = "FinAI Backend API", 
+                    Version = "v1",
+                    Description = "API for Hi!Five Fingerprint Analysis System"
+                });
+            });
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // Configure the HTTP request pipeline
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -24,9 +49,11 @@ namespace FinAI.BackendServer
             }
 
             app.UseHttpsRedirection();
+            
+            // Enable CORS
+            app.UseCors("AllowWebPortal");
 
             app.UseAuthorization();
-
 
             app.MapControllers();
 
