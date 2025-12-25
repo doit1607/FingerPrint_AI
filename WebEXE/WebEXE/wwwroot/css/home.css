@@ -130,6 +130,61 @@ nav {
     gap: 0.5rem;
 }
 
+.nav-item {
+    position: relative;
+}
+
+.dropdown-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.arrow {
+    font-size: 12px;
+    transition: transform 0.3s ease;
+}
+
+/* menu con */
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: rgba(15, 15, 35, 0.98);
+    backdrop-filter: blur(15px);
+    list-style: none;
+    padding: 10px 0;
+    min-width: 200px;
+    border-radius: 10px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: 0.3s ease;
+    z-index: 999;
+}
+
+    .dropdown-menu li a {
+        display: block;
+        padding: 10px 20px;
+        color: #fff;
+        text-decoration: none;
+    }
+
+        .dropdown-menu li a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+/* hover desktop */
+.nav-item:hover .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.nav-item:hover .arrow {
+    transform: rotate(180deg);
+}
+
 .nav-links {
     display: flex;
     gap: 3rem;
@@ -736,6 +791,7 @@ body.light-theme .dot {
     font-size: 0.9rem;
     font-weight: 600;
     margin-bottom: 1rem;
+    scroll-behavior: smooth;
 }
 
 .section-title {
@@ -1324,6 +1380,10 @@ footer {
         font-size: 1.3rem;
     }
 
+    html {
+        scroll-behavior: smooth;
+    }
+
     .nav-links {
         position: fixed;
         top: 70px;
@@ -1338,6 +1398,10 @@ footer {
         gap: 2rem;
         transition: left 0.4s ease;
         z-index: 999;
+    }
+
+    #features {
+        scroll-margin-top: 90px;
     }
 
         .nav-links.active {

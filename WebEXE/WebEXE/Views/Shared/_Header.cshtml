@@ -11,8 +11,17 @@
         </div>
         <ul class="nav-links" id="navLinks">
             <li><a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">Trang chủ</a></li>
-            <li><a href="Service.html" onclick="closeMobileMenu()">Dịch vụ</a></li>
-            <li><a href="Blog.html" onclick="closeMobileMenu()">Tin tức</a></li>
+            <li class="nav-item dropdown">
+                <a href="#features" class="dropdown-toggle" onclick="closeMobileMenu()">
+                    Dịch vụ
+                    <span class="arrow">▾</span>
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a href="#why-choose-us" onclick="closeMobileMenu()">Ưu điểm nổi bật</a></li>
+                    <li><a href="#process" onclick="closeMobileMenu()">Quy trình làm việc</a></li>
+                </ul>
+            </li>
+            <li><a href="#testimonials" onclick="closeMobileMenu()">Trải nghiệm</a></li>
 
             <!-- <li><a href="#process" onclick="closeMobileMenu()">Quy trình</a></li> -->
             <!-- <li><a href="#testimonials" onclick="closeMobileMenu()">Đánh giá</a></li> -->
