@@ -1,0 +1,473 @@
+﻿@model FinAI.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Ký - Sinh Trắc Học Vân Tay</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/register.css" asp-append-version="true" />
+    <style>
+        /* Toast Notification Styles */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            min-width: 300px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .toast.success {
+            border-left-color: #28a745;
+        }
+
+        .toast.error {
+            border-left-color: #dc3545;
+        }
+
+        .toast.info {
+            border-left-color: #17a2b8;
+        }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #333;
+        }
+
+        .toast-message {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .toast-close:hover {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        @@keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .toast.hiding {
+            animation: slideOutRight 0.3s ease;
+        }
+
+        /* Dark Theme Support for Toast */
+        body.light-theme .toast {
+            background: white;
+        }
+
+        body.light-theme .toast-title {
+            color: #333;
+        }
+
+        body.light-theme .toast-message {
+            color: #666;
+        }
+
+        body:not(.light-theme) .toast {
+            background: #2c2c2c;
+        }
+
+        body:not(.light-theme) .toast-title {
+            color: #e0e0e0;
+        }
+
+        body:not(.light-theme) .toast-message {
+            color: #b0b0b0;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    <!-- Back to Home Button -->
+    <a href="/" class="back-home">← Về Trang Chủ</a>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+        <span class="theme-icon">🌙</span>
+    </button>
+
+    <!-- Register Container -->
+    <div class="register-container">
+        <div class="register-card">
+            <div class="register-logo">
+                <img id="logoImg" class="logo-icon" src="/assets/img/logo_chutrang.png" alt="">
+                <h1 class="logo-text">Đăng Ký</h1>
+                <p class="logo-subtitle">Tạo tài khoản mới của bạn</p>
+            </div>
+
+            <form class="register-form" id="registerForm" asp-controller="Authentication" asp-action="Register" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" asp-for="FirstName"></label>
+                        <input type="text" class="form-input" asp-for="FirstName" placeholder="Nguyễn Văn" required>
+                        <span asp-validation-for="FirstName" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" asp-for="LastName"></label>
+                        <input type="text" class="form-input" asp-for="LastName" placeholder="An" required>
+                        <span asp-validation-for="LastName" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="Email"></label>
+                    <input type="email" class="form-input" asp-for="Email" placeholder="example@email.com" required>
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" asp-for="PhoneNumber"></label>
+                        <input type="tel" class="form-input" asp-for="PhoneNumber" placeholder="0912345678" required>
+                        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" asp-for="Gender"></label>
+                        <select class="form-select" asp-for="Gender" required>
+                            <option value="">Chọn giới tính</option>
+                            <option value="Nam">Nam</option>
+                            <option value="Nữ">Nữ</option>
+                            <option value="Khác">Khác</option>
+                        </select>
+                        <span asp-validation-for="Gender" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="DateOfBirth"></label>
+                    <input type="date" class="form-input" asp-for="DateOfBirth" required>
+                    <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="Password"></label>
+                    <div class="password-wrapper">
+                        <input type="password" class="form-input" asp-for="Password" placeholder="••••••••" id="password" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('password', 'toggleIcon1')" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye" id="toggleIcon1"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" asp-for="ConfirmPassword"></label>
+                    <div class="password-wrapper">
+                        <input type="password" class="form-input" asp-for="ConfirmPassword" placeholder="••••••••" id="confirmPassword" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword', 'toggleIcon2')" aria-label="Toggle password visibility">
+                            <i class="bi bi-eye" id="toggleIcon2"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+
+                <div class="terms-group">
+                    <input type="checkbox" asp-for="AcceptTerms" id="terms" required>
+                    <label asp-for="AcceptTerms">
+                        Tôi đồng ý với <a href="#" onclick="showTerms(event)">Điều khoản dịch vụ</a> và <a href="#" onclick="showPrivacy(event)">Chính sách bảo mật</a>
+                    </label>
+                    <span asp-validation-for="AcceptTerms" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="register-btn" id="registerBtn">
+                    <span class="btn-text">Đăng Ký</span>
+                </button>
+            </form>
+
+            <div class="divider">
+                <div class="divider-line"></div>
+                <span class="divider-text">Hoặc đăng ký với</span>
+                <div class="divider-line"></div>
+            </div>
+
+            <div class="social-login">
+                <button class="social-btn" onclick="registerWithGoogle()">
+                    <i class="bi bi-google" style="color: #db4437; font-size: 1.8rem;"></i>
+                </button>
+                <button class="social-btn" onclick="registerWithFacebook()">
+                    <i class="bi bi-facebook" style="color: #4267B2; font-size: 1.8rem;"></i>
+                </button>
+            </div>
+
+            <div class="login-link">
+                Đã có tài khoản? <a href="/Authentication/Login">Đăng nhập ngay</a>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    }
+
+    <script>
+        // Toast Notification Function
+        function showToast(type, title, message, duration = 3000) {
+            const toastContainer = document.getElementById('toastContainer');
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            let icon = '✅';
+            if (type === 'error') icon = '❌';
+            else if (type === 'info') icon = 'ℹ️';
+            else if (type === 'warning') icon = '⚠️';
+            
+            toast.innerHTML = `
+                <div class="toast-icon">${icon}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button class="toast-close" onclick="closeToast(this)">×</button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                closeToast(toast.querySelector('.toast-close'));
+            }, duration);
+        }
+
+        function closeToast(button) {
+            const toast = button.closest('.toast');
+            if (toast) {
+                toast.classList.add('hiding');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = themeToggle.querySelector('.theme-icon');
+            const shapes = document.querySelectorAll('.shape');
+            const logoImg = document.getElementById('logoImg');
+
+            body.classList.toggle('light-theme');
+
+            if (body.classList.contains('light-theme')) {
+                themeIcon.textContent = '☀️';
+                logoImg.src = '/assets/img/logo_chuden.png';
+                localStorage.setItem('theme', 'light');
+                shapes.forEach((shape) => {
+                    shape.style.filter = 'brightness(1.3)';
+                });
+            } else {
+                themeIcon.textContent = '🌙';
+                logoImg.src = '/assets/img/logo_chutrang.png';
+                localStorage.setItem('theme', 'dark');
+                shapes.forEach((shape) => {
+                    shape.style.filter = 'brightness(1)';
+                });
+            }
+        }
+
+        // Load saved theme
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const themeToggle = document.getElementById('themeToggle');
+            const themeIcon = themeToggle.querySelector('.theme-icon');
+            const shapes = document.querySelectorAll('.shape');
+            const logoImg = document.getElementById('logoImg');
+
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-theme');
+                themeIcon.textContent = '☀️';
+                logoImg.src = '/assets/img/logo_chuden.png';
+                shapes.forEach((shape) => {
+                    shape.style.filter = 'brightness(1.3)';
+                });
+            } else {
+                logoImg.src = '/assets/img/logo_chutrang.png';
+            }
+        });
+
+        // Toggle Password Visibility
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('bi-eye');
+                toggleIcon.classList.add('bi-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('bi-eye-slash');
+                toggleIcon.classList.add('bi-eye');
+            }
+        }
+
+        // Handle Register with AJAX
+        document.getElementById('registerForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const registerBtn = document.getElementById('registerBtn');
+            const btnText = registerBtn.querySelector('.btn-text');
+            const formData = new FormData(this);
+            
+            // Client-side validation
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const terms = document.getElementById('terms').checked;
+
+            if (password !== confirmPassword) {
+                showToast('error', 'Lỗi xác thực', 'Mật khẩu xác nhận không khớp!', 4000);
+                return;
+            }
+
+            if (!terms) {
+                showToast('error', 'Lỗi xác thực', 'Vui lòng đồng ý với điều khoản dịch vụ!', 4000);
+                return;
+            }
+
+            // Add loading state
+            registerBtn.classList.add('loading');
+            registerBtn.disabled = true;
+            btnText.textContent = 'Đang đăng ký...';
+
+            // Show loading toast
+            showToast('info', 'Đang xử lý', 'Vui lòng đợi...', 2000);
+
+            try {
+                const response = await fetch('/Authentication/Register', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                // Simulate 2 second delay
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                if (result.success) {
+                    // Show success toast
+                    showToast('success', 'Đăng ký thành công!', 'Đang chuyển hướng...', 1500);
+                    
+                    // Wait a bit then redirect
+                    setTimeout(() => {
+                        window.location.href = result.redirectUrl || '/';
+                    }, 1500);
+                } else {
+                    // Show error toast
+                    showToast('error', 'Đăng ký thất bại', result.message, 4000);
+                    
+                    // Reset button
+                    registerBtn.classList.remove('loading');
+                    registerBtn.disabled = false;
+                    btnText.textContent = 'Đăng Ký';
+                }
+            } catch (error) {
+                console.error('Register error:', error);
+                showToast('error', 'Lỗi hệ thống', 'Đã xảy ra lỗi. Vui lòng thử lại!', 4000);
+                
+                // Reset button
+                registerBtn.classList.remove('loading');
+                registerBtn.disabled = false;
+                btnText.textContent = 'Đăng Ký';
+            }
+        });
+
+        // Social Register Functions
+        function registerWithGoogle() {
+            showToast('info', 'Tính năng đang phát triển', 'Tích hợp với Google OAuth đang được hoàn thiện', 3000);
+        }
+
+        function registerWithFacebook() {
+            showToast('info', 'Tính năng đang phát triển', 'Tích hợp với Facebook Login đang được hoàn thiện', 3000);
+        }
+
+        // Show Terms
+        function showTerms(event) {
+            event.preventDefault();
+            showToast('info', 'Điều khoản dịch vụ', 'Nội dung điều khoản dịch vụ sẽ được hiển thị ở đây...', 5000);
+        }
+
+        function showPrivacy(event) {
+            event.preventDefault();
+            showToast('info', 'Chính sách bảo mật', 'Nội dung chính sách bảo mật sẽ được hiển thị ở đây...', 5000);
+        }
+    </script>
+
+</body>
+
+</html>

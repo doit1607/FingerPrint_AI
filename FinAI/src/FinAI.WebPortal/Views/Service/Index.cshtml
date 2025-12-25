@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Service";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/service.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
+
+}
+
+@section Header {
+    @await Html.PartialAsync("_Header")
+}
+
+    <!-- Hero Section -->
+    <section class="hero reveal-scale">
+        <div class="hero-content">
+            <h1>Dịch Vụ Của Chúng Tôi</h1>
+            <p>
+                Khám phá các gói dịch vụ phân tích sinh trắc học vân tay chuyên nghiệp, được thiết kế để đáp ứng mọi nhu
+                cầu của bạn
+            </p>
+        </div>
+    </section>
+
+    <!-- Services Grid -->
+    <section class="services-container reveal" id="services">
+        <div class="services-grid" id="servicesGrid"></div>
+    </section>
+
+<!-- Footer -->
+@section Footer {
+    @await Html.PartialAsync("_Footer")
+}
+
+@section ChatWidget {
+    @await Html.PartialAsync("_ChatWidget")
+}
+
+@section Scripts {
+    <script src="~/js/service.js" asp-append-version="true"></script>
+    <script src="~/js/chat-widget.js" asp-append-version="true"></script>
+
+}

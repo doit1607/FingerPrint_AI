@@ -1,0 +1,120 @@
+﻿using FinAI.Infrastructure.Data;
+using FinAI.Infrastructure.Models;
+using FinAI.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Services
+{
+    public class AuthenticationService : IAuthenticationService
+    {
+        private readonly FinAIDbContext _context;
+        private readonly ILogger<AuthenticationService> _logger;
+
+        public AuthenticationService(FinAIDbContext context, ILogger<AuthenticationService> logger)
+        {
+            _context = context;
+            _logger = logger;
+        }
+
+        public async Task<(bool Success, string Message, User? User)> LoginAsync(LoginViewModel model)
+        {
+            try
+            {
+                var user = await _context.Users
+                    .Include(u => u.Role)
+                    .FirstOrDefaultAsync(u => 
+                        u.Email == model.Username || 
+                        u.PhoneNumber == model.Username);
+
+                if (user == null)
+                {
+                    return (false, "Email hoặc số điện thoại không tồn tại", null);
+                }
+
+                if (!VerifyPassword(model.Password, user.PasswordHash ?? ""))
+                {
+                    return (false, "Mật khẩu không chính xác", null);
+                }
+
+                return (true, "Đăng nhập thành công", user);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during login");
+                return (false, "Đã xảy ra lỗi khi đăng nhập", null);
+            }
+        }
+
+        public async Task<(bool Success, string Message, User? User)> RegisterAsync(RegisterViewModel model)
+        {
+            try
+            {
+                if (await _context.Users.AnyAsync(u => u.Email == model.Email))
+                {
+                    return (false, "Email đã được sử dụng", null);
+                }
+
+                if (await _context.Users.AnyAsync(u => u.PhoneNumber == model.PhoneNumber))
+                {
+                    return (false, "Số điện thoại đã được sử dụng", null);
+                }
+
+                var newUser = new User
+                {
+                    FirstName = model.FirstName,
+                    LastName = model.LastName,
+                    Email = model.Email,
+                    PhoneNumber = model.PhoneNumber,
+                    Gender = model.Gender,
+                    DateOfBirth = model.DateOfBirth,
+                    PasswordHash = HashPassword(model.Password),
+                    RoleId = 2,
+                    CreatedAt = DateTime.Now
+                };
+
+                _context.Users.Add(newUser);
+                await _context.SaveChangesAsync();
+                await _context.Entry(newUser).Reference(u => u.Role).LoadAsync();
+
+                return (true, "Đăng ký thành công", newUser);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during registration");
+                return (false, "Đã xảy ra lỗi khi đăng ký", null);
+            }
+        }
+
+        public Task LogoutAsync() => Task.CompletedTask;
+
+        public async Task<User?> GetUserByEmailAsync(string email)
+        {
+            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == email);
+        }
+
+        public async Task<User?> GetUserByPhoneAsync(string phone)
+        {
+            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.PhoneNumber == phone);
+        }
+
+        public async Task<User?> GetUserByIdAsync(int userId)
+        {
+            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.UserId == userId);
+        }
+
+        public bool VerifyPassword(string password, string passwordHash)
+        {
+            return HashPassword(password) == passwordHash;
+        }
+
+        public string HashPassword(string password)
+        {
+            using var sha256 = SHA256.Create();
+            var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
+            return Convert.ToBase64String(hashedBytes);
+        }
+    }
+}
