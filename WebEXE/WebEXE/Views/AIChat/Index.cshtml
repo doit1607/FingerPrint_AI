@@ -215,15 +215,13 @@
 	<!-- Chat Input -->
 	<div class="chat-input-container">
 		<div class="file-preview" id="filePreview">
-			<div class="file-icon">📎</div>
+			<img id="previewImage" class="preview-thumb" />
 			<div class="file-info">
-				<div class="file-name" id="fileName">filename.jpg</div>
-				<div class="file-size" id="fileSize">2.5 MB</div>
+				<div class="file-name" id="fileName"></div>
+				<div class="file-size" id="fileSize"></div>
+				<button class="remove-file" onclick="removeFile()">✕</button>
 			</div>
-			<button class="remove-file" onclick="removeFile()">✕</button>
 		</div>
-
-		<div id="filePreview" class="file-preview"></div>
 
 		<div class="input-wrapper">
 			<textarea class="chat-input" id="chatInput"

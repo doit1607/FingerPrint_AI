@@ -209,19 +209,16 @@ function handleFileSelect(event) {
 
     selectedFile = file;
 
+    document.getElementById('fileName').textContent = file.name;
+    document.getElementById('fileSize').textContent =
+        (file.size / 1024 / 1024).toFixed(2) + ' MB';
+
     const reader = new FileReader();
     reader.onload = e => {
         selectedImageBase64 = e.target.result.split(',')[1];
 
-        const preview = document.getElementById('filePreview');
-        preview.innerHTML = '';
-        preview.classList.add('active');
-
-        const img = document.createElement('img');
-        img.src = e.target.result;
-        img.className = 'preview-thumb';
-
-        preview.appendChild(img);
+        document.getElementById('previewImage').src = e.target.result;
+        document.getElementById('filePreview').classList.add('active');
     };
 
     reader.readAsDataURL(file);
@@ -229,10 +226,13 @@ function handleFileSelect(event) {
 
 function removeFile() {
     selectedFile = null;
-    const preview = document.getElementById('filePreview');
-    preview.classList.remove('active');
-    const thumb = preview.querySelector('.preview-thumb');
-    if (thumb) thumb.remove();
+    selectedImageBase64 = null;
+
+    document.getElementById('previewImage').src = '';
+    document.getElementById('fileName').textContent = '';
+    document.getElementById('fileSize').textContent = '';
+    document.getElementById('filePreview').classList.remove('active');
+
     document.getElementById('fileInput').value = '';
 }
 

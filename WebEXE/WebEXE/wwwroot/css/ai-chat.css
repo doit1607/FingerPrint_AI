@@ -1212,7 +1212,8 @@ body.light-theme .sidebar-content::-webkit-scrollbar-track {
 /* File Upload Preview */
 .file-preview {
     display: none;
-    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
 }
 
     .file-preview.active {
@@ -1220,11 +1221,21 @@ body.light-theme .sidebar-content::-webkit-scrollbar-track {
     }
 
 .preview-thumb {
-    max-width: 80px; /* chỉnh ảnh to nhỏ trước khi upload */
+    max-width: 80px;
     max-height: 80px;
     border-radius: 8px;
     object-fit: cover;
     border: 1px solid #ddd;
+}
+
+.remove-file {
+    background: red;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
 }
 
 .chat-image img {
