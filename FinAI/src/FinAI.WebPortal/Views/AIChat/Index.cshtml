@@ -1,5 +1,6 @@
 ﻿@section Styles {
 	<link rel="stylesheet" href="~/css/ai-chat.css" asp-append-version="true">
+	<link rel="stylesheet" href="~/css/ai-response.css" asp-append-version="true">
 }
 
 @section Header {
@@ -142,10 +143,19 @@
 	<!-- Sidebar Footer -->
 	<div class="sidebar-footer">
 		<div class="user-info-sidebar" onclick="goToProfile()">
-			<div class="user-avatar-sidebar">👤</div>
+			<div class="user-avatar-sidebar">
+				@if (!string.IsNullOrEmpty(ViewBag.UserAvatar))
+				{
+					<img src="@ViewBag.UserAvatar" alt="Avatar" />
+				}
+				else
+				{
+					<span>@(ViewBag.UserName?.Substring(0, 1) ?? "U")</span>
+				}
+			</div>
 			<div class="user-details">
-				<div class="user-name-sidebar">Nguyễn Văn A</div>
-				<div class="user-status">Khách hàng VIP</div>
+				<div class="user-name-sidebar">@(ViewBag.UserName ?? "Guest")</div>
+				<div class="user-status">@(ViewBag.UserRole ?? "Khách")</div>
 			</div>
 		</div>
 	</div>
