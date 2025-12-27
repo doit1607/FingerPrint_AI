@@ -117,18 +117,20 @@ function getAIResponse(userMessage) {
         'mặc định': 'Tôi là AI Assistant của Hi!Five, chuyên tư vấn về sinh trắc học vân tay. Tôi có thể giúp bạn:\n\n🔍 Giải thích về sinh trắc học và vân tay\n🎯 Tư vấn định hướng nghề nghiệp\n👶 Tư vấn giáo dục con cái\n💡 Phân tích tính cách và năng lực\n📊 Giải đáp về báo cáo phân tích\n💰 Thông tin về dịch vụ và giá cả\n📅 Hướng dẫn đặt lịch tư vấn\n\nBạn muốn tìm hiểu về vấn đề gì? Hãy đặt câu hỏi cụ thể để tôi có thể hỗ trợ tốt nhất! 😊'
     };
 
-    for (let key in responses) {
-        if (lowerMessage.includes(key)) {
-            return responses[key];
-        }
-    }
-
-    if (lowerMessage.includes('xin chào') || lowerMessage.includes('hello') || lowerMessage.includes('hi')) {
+    if (lowerMessage === 'hi' ||
+        lowerMessage === 'hello' ||
+        lowerMessage.includes('xin chào')) {
         return '👋 Xin chào! Tôi là AI Assistant của Hi!Five. Rất vui được hỗ trợ bạn tìm hiểu về sinh trắc học vân tay. Bạn có câu hỏi gì muốn hỏi tôi không?';
     }
 
     if (lowerMessage.includes('cảm ơn') || lowerMessage.includes('thanks')) {
         return '🙏 Rất vui được giúp đỡ bạn! Nếu bạn còn thắc mắc gì khác về sinh trắc học vân tay, đừng ngại hỏi nhé. Chúc bạn một ngày tốt lành! ✨';
+    }
+
+    for (let key in responses) {
+        if (key !== 'mặc định' && lowerMessage.includes(key)) {
+            return responses[key];
+        }
     }
 
     return responses['mặc định'];
@@ -140,17 +142,31 @@ async function sendMessage() {
 
     if (!message && !selectedImageBase64) return;
 
+    // Hiển thị tin nhắn user
     addMessage({
         text: message,
         imageBase64: selectedImageBase64
     }, true);
+
     input.value = '';
     input.style.height = 'auto';
-
     document.getElementById('sendBtn').disabled = true;
+
     showTypingIndicator();
 
     try {
+        // ✅ TRƯỜNG HỢP 1: KHÔNG CÓ ẢNH → dùng AI JS local
+        if (!selectedImageBase64) {
+            await new Promise(r => setTimeout(r, 600)); // giả lập typing
+
+            const aiText = getAIResponse(message);
+            removeTypingIndicator();
+
+            addMessage({ text: aiText }, false);
+            return;
+        }
+
+        // ✅ TRƯỜNG HỢP 2: CÓ ẢNH → gọi backend
         const response = await fetch('/AIChat/SendMessage', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
