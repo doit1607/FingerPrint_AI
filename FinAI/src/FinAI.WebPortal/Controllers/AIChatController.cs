@@ -58,11 +58,58 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, error = "Có lỗi xảy ra" });
             }
         }
+
+        // POST: AIChat/SendMessageWithImage
+        [HttpPost]
+        public async Task<IActionResult> SendMessageWithImage([FromBody] ChatMessageWithImageRequest request)
+        {
+            try
+            {
+                // ✅ FIXED: Cho phép gửi chỉ ảnh mà không cần text
+                if (string.IsNullOrWhiteSpace(request.ImageBase64))
+                {
+                    return Json(new { success = false, error = "Vui lòng chọn ảnh để gửi" });
+                }
+
+                // ✅ Nếu không có message, dùng prompt mặc định
+                var messageText = string.IsNullOrWhiteSpace(request.Message) 
+                    ? "Hãy phân tích hình ảnh này và cho tôi biết bạn nhìn thấy gì?"
+                    : request.Message;
+
+                // Call Backend API with image
+                var apiUrl = $"{_backendApiUrl}/api/aichat/send-with-image";
+                var response = await _httpClient.PostAsJsonAsync(apiUrl, new 
+                { 
+                    message = messageText,
+                    imageBase64 = request.ImageBase64 
+                });
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<ApiResponse>();
+                    return Json(result);
+                }
+
+                _logger.LogError("Backend API error: {StatusCode}", response.StatusCode);
+                return Json(new { success = false, error = "Lỗi kết nối đến server" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error calling backend API with image");
+                return Json(new { success = false, error = "Có lỗi xảy ra khi gửi ảnh" });
+            }
+        }
     }
 
     public class ChatMessageRequest
     {
         public string Message { get; set; } = string.Empty;
+    }
+
+    public class ChatMessageWithImageRequest
+    {
+        public string Message { get; set; } = string.Empty;
+        public string? ImageBase64 { get; set; }
     }
 
     public class ApiResponse
