@@ -9,52 +9,56 @@
         <form id="userForm">
             <input type="hidden" id="userId">
             
-            <div class="form-group">
-                <label for="fullName">
-                    <i class="bi bi-person"></i>
-                    Full Name
-                </label>
-                <input type="text" id="fullName" class="form-control" placeholder="Enter full name" required>
-            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="userName">
+                        <i class="bi bi-person"></i>
+                        Full Name
+                    </label>
+                    <input type="text" id="userName" class="form-control" placeholder="Enter full name" required>
+                </div>
 
-            <div class="form-group">
-                <label for="email">
-                    <i class="bi bi-envelope"></i>
-                    Email Address
-                </label>
-                <input type="email" id="email" class="form-control" placeholder="Enter email address" required>
-            </div>
-
-            <div class="form-group" id="passwordGroup">
-                <label for="password">
-                    <i class="bi bi-lock"></i>
-                    Password
-                </label>
-                <input type="password" id="password" class="form-control" placeholder="Enter password" required>
+                <div class="form-group">
+                    <label for="userEmail">
+                        <i class="bi bi-envelope"></i>
+                        Email
+                    </label>
+                    <input type="email" id="userEmail" class="form-control" placeholder="Enter email" required>
+                </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label for="role">
+                    <label for="userPhone">
+                        <i class="bi bi-telephone"></i>
+                        Phone Number
+                    </label>
+                    <input type="text" id="userPhone" class="form-control" placeholder="Enter phone number">
+                </div>
+
+                <div class="form-group">
+                    <label for="userRole">
                         <i class="bi bi-shield"></i>
                         Role
                     </label>
-                    <select id="role" class="form-control" required>
+                    <select id="userRole" class="form-control" required>
                         <option value="User">User</option>
-                        <option value="Manager">Manager</option>
                         <option value="Admin">Admin</option>
+                        <option value="Manager">Manager</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label for="status">
-                        <i class="bi bi-toggle-on"></i>
-                        Status
-                    </label>
-                    <select id="status" class="form-control" required>
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
-                    </select>
-                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="userStatus">
+                    <i class="bi bi-toggle-on"></i>
+                    Status
+                </label>
+                <select id="userStatus" class="form-control" required>
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                    <option value="Suspended">Suspended</option>
+                </select>
             </div>
 
             <div class="modal-actions">

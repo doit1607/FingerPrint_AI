@@ -18,6 +18,11 @@ namespace FinAI.WebPortal.Controllers
             return View();
         }
 
+        public IActionResult MBTITest()
+        {
+            return View("MBTITest");
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

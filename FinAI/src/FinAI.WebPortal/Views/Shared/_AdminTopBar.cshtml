@@ -1,4 +1,4 @@
-@{
+﻿@{
     var pageTitle = ViewData["PageTitle"]?.ToString() ?? ViewData["Title"]?.ToString() ?? "Admin";
 }
 
@@ -7,41 +7,11 @@
         <h2 class="page-title">@pageTitle</h2>
     </div>
     <div class="top-bar-actions">
-        <!-- Theme Switcher Button -->
-        <div class="theme-switcher">
-            <button class="icon-btn" id="themeToggle" title="Change Theme">
-                <i class="bi bi-palette-fill"></i>
-            </button>
-            <div class="theme-menu" id="themeMenu">
-                <h4>Choose Theme</h4>
-                <div class="theme-options">
-                    <button class="theme-option" data-theme="purple" title="Purple Theme">
-                        <span class="theme-color" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"></span>
-                        <span class="theme-name">Purple</span>
-                    </button>
-                    <button class="theme-option" data-theme="blue" title="Blue Theme">
-                        <span class="theme-color" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);"></span>
-                        <span class="theme-name">Blue</span>
-                    </button>
-                    <button class="theme-option" data-theme="green" title="Green Theme">
-                        <span class="theme-color" style="background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);"></span>
-                        <span class="theme-name">Green</span>
-                    </button>
-                    <button class="theme-option" data-theme="orange" title="Orange Theme">
-                        <span class="theme-color" style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);"></span>
-                        <span class="theme-name">Orange</span>
-                    </button>
-                    <button class="theme-option" data-theme="red" title="Red Theme">
-                        <span class="theme-color" style="background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%);"></span>
-                        <span class="theme-name">Red</span>
-                    </button>
-                    <button class="theme-option" data-theme="dark" title="Dark Theme">
-                        <span class="theme-color" style="background: linear-gradient(135deg, #424242 0%, #212121 100%);"></span>
-                        <span class="theme-name">Dark</span>
-                    </button>
-                </div>
-            </div>
-        </div>
+        <!-- ✅ SIMPLE THEME TOGGLE - CHỈ Light/Dark -->
+        <button class="icon-btn" id="themeToggle" title="Toggle Dark Mode">
+            <i class="bi bi-moon-fill" id="themeIcon"></i>
+        </button>
+        
         <button class="icon-btn" title="Notifications">
             <i class="bi bi-bell"></i>
             <span class="badge">5</span>
