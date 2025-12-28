@@ -101,9 +101,9 @@ function bookService(serviceName) {
 // ===== HEADER SCROLL EFFECT =====
 window.addEventListener('scroll', () => {
     const header = document.getElementById('header');
-    if (window.scrollY > 50) {
+    if (header && window.scrollY > 50) {
         header.classList.add('scrolled');
-    } else {
+    } else if (header) {
         header.classList.remove('scrolled');
     }
 });
@@ -134,7 +134,7 @@ setTimeout(() => {
 function toggleTheme() {
     const body = document.body;
     const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = themeToggle.querySelector('.theme-icon');
+    const themeIcon = themeToggle?.querySelector('.theme-icon');
     const shapes = document.querySelectorAll('.shape');
     const logoImg = document.getElementById('logoImg');
     const footerLogoImg = document.getElementById('footerLogoImg');
@@ -142,17 +142,17 @@ function toggleTheme() {
     body.classList.toggle('light-theme');
 
     if (body.classList.contains('light-theme')) {
-        themeIcon.textContent = '☀️';
-        logoImg.src = '/assets/img/logo_chuden.png';
-        footerLogoImg.src = '/assets/img/logo_chuden.png';
+        if (themeIcon) themeIcon.textContent = '☀️';
+        if (logoImg) logoImg.src = '/assets/img/logo_chuden.png';
+        if (footerLogoImg) footerLogoImg.src = '/assets/img/logo_chuden.png';
         localStorage.setItem('theme', 'light');
         shapes.forEach((shape) => {
             shape.style.filter = 'brightness(1.3)';
         });
     } else {
-        themeIcon.textContent = '🌙';
-        logoImg.src = '/assets/img/logo_chutrang.png';
-        footerLogoImg.src = '/assets/img/logo_chutrang.png';
+        if (themeIcon) themeIcon.textContent = '🌙';
+        if (logoImg) logoImg.src = '/assets/img/logo_chutrang.png';
+        if (footerLogoImg) footerLogoImg.src = '/assets/img/logo_chutrang.png';
         localStorage.setItem('theme', 'dark');
         shapes.forEach((shape) => {
             shape.style.filter = 'brightness(1)';
@@ -164,29 +164,22 @@ function toggleTheme() {
 window.addEventListener('DOMContentLoaded', () => {
     const savedTheme = localStorage.getItem('theme');
     const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = themeToggle.querySelector('.theme-icon');
+    const themeIcon = themeToggle?.querySelector('.theme-icon');
     const shapes = document.querySelectorAll('.shape');
     const logoImg = document.getElementById('logoImg');
     const footerLogoImg = document.getElementById('footerLogoImg');
 
     if (savedTheme === 'light') {
         document.body.classList.add('light-theme');
-        themeIcon.textContent = '☀️';
-        logoImg.src = '/assets/img/logo_chuden.png';
-        footerLogoImg.src = '/assets/img/logo_chuden.png';
+        if (themeIcon) themeIcon.textContent = '☀️';
+        if (logoImg) logoImg.src = '/assets/img/logo_chuden.png';
+        if (footerLogoImg) footerLogoImg.src = '/assets/img/logo_chuden.png';
         shapes.forEach((shape) => {
             shape.style.filter = 'brightness(1.3)';
         });
     } else {
-        logoImg.src = '/assets/img/logo_chutrang.png';
-        footerLogoImg.src = '/assets/img/logo_chutrang.png';
-    }
-
-    // Check if user is logged in
-    const userData = localStorage.getItem('userData');
-    if (userData) {
-        const user = JSON.parse(userData);
-        simulateLogin(user.name, user.role, user.avatarUrl);
+        if (logoImg) logoImg.src = '/assets/img/logo_chutrang.png';
+        if (footerLogoImg) footerLogoImg.src = '/assets/img/logo_chutrang.png';
     }
 });
 
@@ -194,15 +187,15 @@ window.addEventListener('DOMContentLoaded', () => {
 function toggleMobileMenu() {
     const navLinks = document.getElementById('navLinks');
     const menuToggle = document.getElementById('mobileMenuToggle');
-    navLinks.classList.toggle('active');
-    menuToggle.classList.toggle('active');
+    if (navLinks) navLinks.classList.toggle('active');
+    if (menuToggle) menuToggle.classList.toggle('active');
 }
 
 function closeMobileMenu() {
     const navLinks = document.getElementById('navLinks');
     const menuToggle = document.getElementById('mobileMenuToggle');
-    navLinks.classList.remove('active');
-    menuToggle.classList.remove('active');
+    if (navLinks) navLinks.classList.remove('active');
+    if (menuToggle) menuToggle.classList.remove('active');
 }
 
 document.addEventListener('click', function (event) {
@@ -210,54 +203,10 @@ document.addEventListener('click', function (event) {
     const menuToggle = document.getElementById('mobileMenuToggle');
     const nav = document.querySelector('nav');
 
-    if (!nav.contains(event.target) && navLinks.classList.contains('active')) {
+    if (nav && !nav.contains(event.target) && navLinks?.classList.contains('active')) {
         closeMobileMenu();
     }
 });
-
-// ===== LOGIN/LOGOUT =====
-function handleLogin() {
-    window.location.href = '/login.html';
-}
-
-function handleLogout() {
-    if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
-        document.getElementById('loginBtn').style.display = 'block';
-        document.getElementById('userProfile').style.display = 'none';
-        localStorage.removeItem('userData');
-        alert('Đã đăng xuất thành công!');
-    }
-}
-
-function simulateLogin(name, role, avatarUrl = '') {
-    document.getElementById('loginBtn').style.display = 'none';
-    document.getElementById('userProfile').style.display = 'flex';
-    document.getElementById('userName').textContent = name;
-    document.getElementById('userRole').textContent = role;
-
-    if (avatarUrl) {
-        document.getElementById('avatarImg').src = avatarUrl;
-        document.getElementById('avatarImg').style.display = 'block';
-        document.getElementById('avatarPlaceholder').style.display = 'none';
-    } else {
-        document.getElementById('avatarPlaceholder').textContent = name.charAt(0).toUpperCase();
-    }
-
-    localStorage.setItem('userData', JSON.stringify({ name, role, avatarUrl }));
-}
-
-// ===== NAVIGATION =====
-function goToSettings() {
-    alert('Chuyển đến cài đặt');
-}
-
-function goToHistory() {
-    alert('Chuyển đến lịch sử tư vấn');
-}
-
-function goToAppointments() {
-    alert('Chuyển đến lịch hẹn');
-}
 
 // ===== SMOOTH SCROLL =====
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {

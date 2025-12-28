@@ -12,7 +12,10 @@
     <link rel="stylesheet" href="~/css/service-management.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/blog-management.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/mbti-questions-management.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/user-management.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/user-management.css" asp-append-version="true" />    
+    <!-- ✅ THÊM DÒNG NÀY (CKEditor 5) -->
+    <script src="https://cdn.ckeditor.com/ckeditor5/40.2.0/classic/ckeditor.js"></script>
+
     @RenderSection("Styles", required: false)
 </head>
 <body>
@@ -30,7 +33,9 @@
         </div>
     </div>
 
+    <!-- ✅ RENDER SCRIPTS TRƯỚC admin-dashboard.js -->
     @RenderSection("Scripts", required: false)
+
     <script src="~/js/admin-dashboard.js"></script>
 </body>
 </html>

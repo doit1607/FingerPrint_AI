@@ -1,76 +1,258 @@
-// Blog Management JavaScript
+﻿// =====================================================
+// BLOG MANAGEMENT JAVASCRIPT
+// Quản lý blog posts với CKEditor
+// =====================================================
 
-// Modal functionality
+// Modal elements
 const modal = document.getElementById('blogPostModal');
 const addPostBtn = document.getElementById('addPostBtn');
-const closeModal = document.getElementById('closeModal');
+const closeModalBtn = document.getElementById('closeModal');
 const cancelBtn = document.getElementById('cancelBtn');
 const blogPostForm = document.getElementById('blogPostForm');
 const modalTitle = document.getElementById('modalTitle');
 const postStatus = document.getElementById('postStatus');
 const scheduleGroup = document.getElementById('scheduleGroup');
 
-// TinyMCE initialization
+// CKEditor instance
 let editorInstance = null;
+let currentEditingPostId = null;
 
-function initTinyMCE() {
-    if (typeof tinymce !== 'undefined') {
-        tinymce.init({
-            selector: '.tinymce-editor',
-            height: 400,
-            menubar: false,
-            plugins: [
-                'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
-                'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
-                'insertdatetime', 'media', 'table', 'code', 'help', 'wordcount'
-            ],
-            toolbar: 'undo redo | blocks | bold italic forecolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | help',
-            content_style: 'body { font-family:Helvetica,Arial,sans-serif; font-size:14px }',
-            setup: function(editor) {
-                editorInstance = editor;
+// =====================================================
+// CKEDITOR INITIALIZATION
+// =====================================================
+
+/**
+ * Kiểm tra CKEditor đã được load chưa
+ */
+function isCKEditorLoaded() {
+    return typeof ClassicEditor !== 'undefined';
+}
+
+/**
+ * Chờ CKEditor được load (với timeout)
+ */
+function waitForCKEditor(timeout = 5000) {
+    return new Promise((resolve, reject) => {
+        if (isCKEditorLoaded()) {
+            resolve();
+            return;
+        }
+
+        const startTime = Date.now();
+        const interval = setInterval(() => {
+            if (isCKEditorLoaded()) {
+                clearInterval(interval);
+                resolve();
+            } else if (Date.now() - startTime > timeout) {
+                clearInterval(interval);
+                reject(new Error('CKEditor loading timeout'));
             }
-        });
+        }, 100);
+    });
+}
+
+/**
+ * Khởi tạo CKEditor với fallback
+ */
+async function initCKEditor() {
+    if (editorInstance) {
+        return Promise.resolve(editorInstance);
+    }
+
+    // ✅ Kiểm tra CKEditor có sẵn không
+    if (typeof ClassicEditor === 'undefined') {
+        console.warn('⚠️ CKEditor not available, using plain textarea');
+        showNotification('Editor nâng cao không khả dụng. Đang dùng textarea thông thường.', 'warning');
+        return Promise.resolve(null);
+    }
+
+    try {
+        const editor = await ClassicEditor.create(
+            document.querySelector('#postContent'), 
+            {
+                toolbar: {
+                    items: [
+                        'heading',
+                        '|',
+                        'bold',
+                        'italic',
+                        'underline',
+                        'strikethrough',
+                        '|',
+                        'fontSize',
+                        'fontFamily',
+                        'fontColor',
+                        'fontBackgroundColor',
+                        '|',
+                        'alignment',
+                        '|',
+                        'numberedList',
+                        'bulletedList',
+                        '|',
+                        'outdent',
+                        'indent',
+                        '|',
+                        'link',
+                        'imageUpload',
+                        'blockQuote',
+                        'insertTable',
+                        'mediaEmbed',
+                        '|',
+                        'code',
+                        'codeBlock',
+                        'horizontalLine',
+                        '|',
+                        'undo',
+                        'redo'
+                    ]
+                },
+                language: 'vi',
+                image: {
+                    toolbar: [
+                        'imageTextAlternative',
+                        'imageStyle:inline',
+                        'imageStyle:block',
+                        'imageStyle:side',
+                        'linkImage'
+                    ]
+                },
+                table: {
+                    contentToolbar: [
+                        'tableColumn',
+                        'tableRow',
+                        'mergeTableCells',
+                        'tableCellProperties',
+                        'tableProperties'
+                    ]
+                },
+                heading: {
+                    options: [
+                        { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+                        { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+                        { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+                        { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' }
+                    ]
+                },
+                placeholder: 'Nhập nội dung bài viết ở đây...',
+                link: {
+                    decorators: {
+                        openInNewTab: {
+                            mode: 'manual',
+                            label: 'Mở trong tab mới',
+                            attributes: {
+                                target: '_blank',
+                                rel: 'noopener noreferrer'
+                            }
+                        }
+                    }
+                }
+            },
+            ( error ) => {
+                console.error( error );
+            }
+        );
+        
+        editorInstance = editor;
+        console.log('✅ CKEditor initialized successfully');
+        return editor;
+        
+    } catch (error) {
+        console.error('❌ Error initializing CKEditor:', error);
+        showNotification(
+            'Không thể khởi tạo editor nâng cao. Đang dùng textarea thông thường.', 
+            'warning'
+        );
+        return null;
     }
 }
 
+/**
+ * Hủy CKEditor instance
+ */
+function destroyCKEditor() {
+    if (editorInstance) {
+        editorInstance.destroy()
+            .then(() => {
+                editorInstance = null;
+                console.log('✅ CKEditor destroyed');
+            })
+            .catch(error => {
+                console.error('❌ Error destroying CKEditor:', error);
+            });
+    }
+}
+
+/**
+ * Lấy nội dung (có fallback)
+ */
+function getEditorContent() {
+    if (editorInstance) {
+        return editorInstance.getData();
+    }
+    // ✅ Fallback to textarea
+    return document.getElementById('postContent').value || '';
+}
+
+/**
+ * Set nội dung (có fallback)
+ */
+function setEditorContent(content) {
+    if (editorInstance) {
+        editorInstance.setData(content || '');
+    } else {
+        // ✅ Fallback to textarea
+        document.getElementById('postContent').value = content || '';
+    }
+}
+
+/**
+ * Reset CKEditor
+ */
+function resetEditor() {
+    if (editorInstance) {
+        editorInstance.setData('');
+    } else {
+        document.getElementById('postContent').value = '';
+    }
+}
+
+// =====================================================
+// MODAL MANAGEMENT
+// =====================================================
+
 // Open modal for adding post
 addPostBtn.addEventListener('click', () => {
+    currentEditingPostId = null;
     modalTitle.textContent = 'Create New Blog Post';
     blogPostForm.reset();
     document.getElementById('postId').value = '';
     scheduleGroup.style.display = 'none';
     modal.classList.add('active');
     
-    // Initialize TinyMCE if not already done
+    // Initialize CKEditor if not already done
     if (!editorInstance) {
-        initTinyMCE();
+        initCKEditor();
     } else {
-        editorInstance.setContent('');
+        resetEditor();
     }
 });
 
 // Close modal
-closeModal.addEventListener('click', () => {
+closeModalBtn.addEventListener('click', () => {
     modal.classList.remove('active');
-    if (editorInstance) {
-        editorInstance.setContent('');
-    }
+    resetEditor();
 });
 
 cancelBtn.addEventListener('click', () => {
     modal.classList.remove('active');
-    if (editorInstance) {
-        editorInstance.setContent('');
-    }
+    resetEditor();
 });
 
 // Close modal on outside click
 modal.addEventListener('click', (e) => {
     if (e.target === modal) {
         modal.classList.remove('active');
-        if (editorInstance) {
-            editorInstance.setContent('');
-        }
+        resetEditor();
     }
 });
 
@@ -83,47 +265,86 @@ postStatus.addEventListener('change', function() {
     }
 });
 
+// =====================================================
+// CRUD OPERATIONS
+// =====================================================
+
 // Edit blog post
 document.querySelectorAll('.btn-edit').forEach(btn => {
     btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const postId = btn.dataset.id;
+        currentEditingPostId = postId;
         
         try {
-            const response = await fetch(`/Admin/GetBlogPost?id=${postId}`);
-            const result = await response.json();
+            console.log('🔍 Fetching blog post ID:', postId);
             
-            if (result.success) {
+            // ✅ SỬA URL TỪ /Blog/GetBlogPost → /Admin/GetBlogPost
+            const response = await fetch(`/Admin/GetBlogPost?id=${postId}`);
+            
+            console.log('📡 Response status:', response.status);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const result = await response.json();
+            console.log('✅ Result:', result);
+            
+            if (result.success && result.data) {
                 const post = result.data;
-                modalTitle.textContent = 'Edit Blog Post';
-                document.getElementById('postId').value = post.id;
-                document.getElementById('postTitle').value = post.title;
-                document.getElementById('postExcerpt').value = post.excerpt;
-                document.getElementById('postCategory').value = post.category;
-                document.getElementById('postStatus').value = post.status;
-                document.getElementById('postFeaturedImage').value = post.featuredImage;
-                document.getElementById('postTags').value = post.tags.join(', ');
-                document.getElementById('postIsFeatured').checked = post.isFeatured;
                 
+                // Fill form fields
+                modalTitle.textContent = 'Chỉnh Sửa Blog Post';
+                document.getElementById('postId').value = post.id;
+                document.getElementById('postTitle').value = post.title || '';
+                document.getElementById('postExcerpt').value = post.excerpt || '';
+                document.getElementById('postCategory').value = post.category || '';
+                document.getElementById('postStatus').value = post.status || 'Draft';
+                document.getElementById('postFeaturedImage').value = post.featuredImage || '';
+                
+                // Handle tags - check if it's array or string
+                const tagsValue = Array.isArray(post.tags) 
+                    ? post.tags.join(', ') 
+                    : (post.tags || '');
+                document.getElementById('postTags').value = tagsValue;
+                
+                document.getElementById('postIsFeatured').checked = post.isFeatured || false;
+                
+                // Handle schedule date
                 if (post.status === 'Scheduled' && post.publishedAt) {
                     scheduleGroup.style.display = 'block';
-                    const date = new Date(post.publishedAt);
-                    document.getElementById('scheduleDate').value = date.toISOString().slice(0, 16);
-                }
-                
-                if (editorInstance) {
-                    editorInstance.setContent(post.content);
+                    document.getElementById('scheduleDate').value = post.publishedAt;
                 } else {
-                    document.getElementById('postContent').value = post.content;
+                    scheduleGroup.style.display = 'none';
                 }
                 
+                // Show modal
                 modal.classList.add('active');
+                
+                // Initialize CKEditor and set content
+                if (!editorInstance) {
+                    initCKEditor().then(() => {
+                        setEditorContent(post.content || '');
+                    }).catch(err => {
+                        console.error('❌ CKEditor init error:', err);
+                        // Fallback to textarea if CKEditor fails
+                        document.getElementById('postContent').value = post.content || '';
+                    });
+                } else {
+                    setEditorContent(post.content || '');
+                }
             } else {
-                showNotification('Error loading post data', 'error');
+                const errorMessage = result.message || 'Không thể tải dữ liệu bài viết';
+                console.error('❌ API Error:', errorMessage);
+                showNotification(errorMessage, 'error');
             }
         } catch (error) {
-            console.error('Error:', error);
-            showNotification('Failed to load post data', 'error');
+            console.error('❌ Fetch Error:', error);
+            showNotification(
+                `Lỗi khi tải dữ liệu: ${error.message}\n\nKiểm tra Console (F12) để xem chi tiết.`, 
+                'error'
+            );
         }
     });
 });
@@ -138,7 +359,12 @@ blogPostForm.addEventListener('submit', async (e) => {
     const tagsText = document.getElementById('postTags').value;
     const tags = tagsText.split(',').map(tag => tag.trim()).filter(tag => tag !== '');
     
-    const content = editorInstance ? editorInstance.getContent() : document.getElementById('postContent').value;
+    const content = getEditorContent();
+    
+    // Validation
+    if (!validateForm(content)) {
+        return;
+    }
     
     const data = {
         title: document.getElementById('postTitle').value,
@@ -163,9 +389,12 @@ blogPostForm.addEventListener('submit', async (e) => {
         data.id = parseInt(postId);
     }
     
+    // ✅ SỬA URL
     const url = isEdit ? '/Admin/UpdateBlogPost' : '/Admin/CreateBlogPost';
     
     try {
+        showLoading();
+        
         const response = await fetch(url, {
             method: 'POST',
             headers: {
@@ -185,6 +414,8 @@ blogPostForm.addEventListener('submit', async (e) => {
     } catch (error) {
         console.error('Error:', error);
         showNotification('Failed to save blog post', 'error');
+    } finally {
+        hideLoading();
     }
 });
 
@@ -192,10 +423,11 @@ blogPostForm.addEventListener('submit', async (e) => {
 document.querySelectorAll('.btn-delete').forEach(btn => {
     btn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (confirm('Are you sure you want to delete this blog post? This action cannot be undone.')) {
+        if (confirm('⚠️ Bạn có chắc chắn muốn xóa blog post này?\n\nHành động này không thể hoàn tác!')) {
             const postId = btn.dataset.id;
             
             try {
+                // ✅ SỬA URL
                 const response = await fetch(`/Admin/DeleteBlogPost?id=${postId}`, {
                     method: 'POST'
                 });
@@ -223,6 +455,7 @@ document.querySelectorAll('.btn-feature').forEach(btn => {
         const postId = btn.dataset.id;
         
         try {
+            // ✅ SỬA URL
             const response = await fetch(`/Admin/ToggleFeatured?id=${postId}`, {
                 method: 'POST'
             });
@@ -246,10 +479,11 @@ document.querySelectorAll('.btn-feature').forEach(btn => {
 document.querySelectorAll('.btn-publish').forEach(btn => {
     btn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        if (confirm('Publish this blog post now?')) {
+        if (confirm('📢 Publish this blog post now?')) {
             const postId = btn.dataset.id;
             
             try {
+                // ✅ SỬA URL
                 const response = await fetch(`/Admin/PublishBlogPost?id=${postId}`, {
                     method: 'POST'
                 });
@@ -270,31 +504,37 @@ document.querySelectorAll('.btn-publish').forEach(btn => {
     });
 });
 
+// =====================================================
+// FILTER & SEARCH
+// =====================================================
+
 // Search functionality
 const searchInput = document.getElementById('searchInput');
 let searchTimeout;
 
-searchInput.addEventListener('input', () => {
-    clearTimeout(searchTimeout);
-    searchTimeout = setTimeout(() => {
-        applyFilters();
-    }, 500);
-});
+if (searchInput) {
+    searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            applyFilters();
+        }, 500);
+    });
+}
 
 // Filter functionality
 const categoryFilter = document.getElementById('categoryFilter');
 const statusFilter = document.getElementById('statusFilter');
 const sortBy = document.getElementById('sortBy');
 
-categoryFilter.addEventListener('change', applyFilters);
-statusFilter.addEventListener('change', applyFilters);
-sortBy.addEventListener('change', applyFilters);
+if (categoryFilter) categoryFilter.addEventListener('change', applyFilters);
+if (statusFilter) statusFilter.addEventListener('change', applyFilters);
+if (sortBy) sortBy.addEventListener('change', applyFilters);
 
 function applyFilters() {
-    const searchTerm = searchInput.value;
-    const category = categoryFilter.value;
-    const status = statusFilter.value;
-    const sort = sortBy.value;
+    const searchTerm = searchInput?.value || '';
+    const category = categoryFilter?.value || '';
+    const status = statusFilter?.value || '';
+    const sort = sortBy?.value || '';
     
     const url = new URL(window.location.href);
     url.searchParams.set('searchTerm', searchTerm);
@@ -306,12 +546,95 @@ function applyFilters() {
     window.location.href = url.toString();
 }
 
-// Notification helper
-function showNotification(message, type = 'info') {
-    alert(message); // Simple alert for now - can be replaced with toast library
+// =====================================================
+// VALIDATION & HELPERS
+// =====================================================
+
+/**
+ * Validate form
+ */
+function validateForm(content) {
+    const title = document.getElementById('postTitle').value.trim();
+    const excerpt = document.getElementById('postExcerpt').value.trim();
+    
+    if (!title || title.length < 10) {
+        showNotification('⚠️ Tiêu đề phải có ít nhất 10 ký tự', 'error');
+        document.getElementById('postTitle').focus();
+        return false;
+    }
+    
+    if (!excerpt || excerpt.length < 20) {
+        showNotification('⚠️ Mô tả ngắn phải có ít nhất 20 ký tự', 'error');
+        document.getElementById('postExcerpt').focus();
+        return false;
+    }
+    
+    if (!content || content.trim().length < 100) {
+        showNotification('⚠️ Nội dung bài viết phải có ít nhất 100 ký tự', 'error');
+        return false;
+    }
+    
+    return true;
 }
+
+/**
+ * Show loading state
+ */
+function showLoading() {
+    const saveBtn = document.getElementById('saveBtn');
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Đang xử lý...';
+    }
+}
+
+/**
+ * Hide loading state
+ */
+function hideLoading() {
+    const saveBtn = document.getElementById('saveBtn');
+    if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="bi bi-check-circle"></i> Lưu bài viết';
+    }
+}
+
+/**
+ * Show notification (improved version)
+ */
+function showNotification(message, type = 'info') {
+    // Simple alert for now - can be replaced with toast library
+    const icon = {
+        'success': '✅',
+        'error': '❌',
+        'warning': '⚠️',
+        'info': 'ℹ️'
+    }[type] || 'ℹ️';
+    
+    alert(`${icon} ${message}`);
+}
+
+// =====================================================
+// INITIALIZATION
+// =====================================================
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('Blog management page loaded');
+    console.log('✅ Blog management page loaded');
+    
+    // Pre-initialize CKEditor if modal is open
+    if (modal && modal.classList.contains('active')) {
+        initCKEditor();
+    }
 });
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', function() {
+    destroyCKEditor();
+});
+
+// =====================================================
+// GLOBAL FUNCTIONS
+// =====================================================
+
+window.showNotification = showNotification;
