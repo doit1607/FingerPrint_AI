@@ -9,15 +9,18 @@ namespace FinAI.WebPortal.Controllers
         private readonly IUserManagementService _userManagementService;
         private readonly IServiceManagementService _serviceManagementService;
         private readonly IBlogManagementService _blogManagementService;
+        private readonly IMBTIQuestionService _mbtiQuestionService;
 
         public AdminController(
             IUserManagementService userManagementService,
             IServiceManagementService serviceManagementService,
-            IBlogManagementService blogManagementService)
+            IBlogManagementService blogManagementService,
+            IMBTIQuestionService mbtiQuestionService)
         {
             _userManagementService = userManagementService;
             _serviceManagementService = serviceManagementService;
             _blogManagementService = blogManagementService;
+            _mbtiQuestionService = mbtiQuestionService;
         }
 
         public IActionResult Dashboard()
@@ -231,6 +234,65 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = "Blog post not found" });
 
             return Json(new { success = true, data = post });
+        }
+
+        // MBTI Question Management Methods
+        [HttpGet]
+        public async Task<IActionResult> MBTIQuestions(int page = 1, string searchTerm = "", string dimensionFilter = "All")
+        {
+            var model = await _mbtiQuestionService.GetQuestionsAsync(page, 20, searchTerm, dimensionFilter);
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateMBTIQuestion([FromBody] CreateMBTIQuestionViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return Json(new { success = false, message = "Invalid data" });
+
+            var result = await _mbtiQuestionService.CreateQuestionAsync(model);
+            return Json(new { success = result, message = result ? "Question created successfully" : "Failed to create question" });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateMBTIQuestion([FromBody] EditMBTIQuestionViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return Json(new { success = false, message = "Invalid data" });
+
+            var result = await _mbtiQuestionService.UpdateQuestionAsync(model);
+            return Json(new { success = result, message = result ? "Question updated successfully" : "Failed to update question" });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteMBTIQuestion(int id)
+        {
+            var result = await _mbtiQuestionService.DeleteQuestionAsync(id);
+            return Json(new { success = result, message = result ? "Question deleted successfully" : "Failed to delete question" });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ToggleMBTIQuestionStatus(int id)
+        {
+            var result = await _mbtiQuestionService.ToggleQuestionStatusAsync(id);
+            return Json(new { success = result, message = result ? "Status updated successfully" : "Failed to update status" });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetMBTIQuestion(int id)
+        {
+            var question = await _mbtiQuestionService.GetQuestionByIdAsync(id);
+            if (question == null)
+                return Json(new { success = false, message = "Question not found" });
+
+            return Json(new { success = true, data = question });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ReorderMBTIQuestions([FromBody] List<int> questionIds)
+        {
+            var result = await _mbtiQuestionService.ReorderQuestionsAsync(questionIds);
+            return Json(new { success = result, message = result ? "Questions reordered successfully" : "Failed to reorder questions" });
         }
 
         [HttpGet]

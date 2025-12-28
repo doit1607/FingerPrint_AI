@@ -31,6 +31,9 @@ namespace FinAI.WebPortal
             builder.Services.AddScoped<IServiceManagementService, ServiceManagementService>();
             builder.Services.AddScoped<IBlogManagementService, BlogManagementService>();
             
+            // Add MBTI Question Service
+            builder.Services.AddScoped<IMBTIQuestionService, MBTIQuestionService>();
+
             // Add HttpClient for calling Backend API
             builder.Services.AddHttpClient();
 
@@ -44,6 +47,17 @@ namespace FinAI.WebPortal
             {
                 app.UseExceptionHandler("/Home/Error");
                 app.UseHsts();
+            }
+            else
+            {
+                // Add no-cache headers for development
+                app.Use(async (context, next) =>
+                {
+                    context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
+                    context.Response.Headers["Pragma"] = "no-cache";
+                    context.Response.Headers["Expires"] = "0";
+                    await next();
+                });
             }
 
             app.UseHttpsRedirection();

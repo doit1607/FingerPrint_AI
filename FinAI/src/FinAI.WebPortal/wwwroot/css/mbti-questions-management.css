@@ -1,0 +1,773 @@
+﻿/* ========================================
+   MBTI QUESTIONS MANAGEMENT STYLES
+   ======================================== */
+
+/* Page Header */
+
+/* Thêm vào tất cả file: user-management.css, mbti-questions-management.css, service-management.css, blog-management.css */
+
+.modal-header h2 {
+    color: var(--text-primary) !important;
+}
+
+.modal-content {
+    background: var(--card-bg) !important; /* ✅ Use variable */
+}
+
+/* Dark theme specific */
+body[data-theme="dark"] .modal-content {
+    background: #1e1e1e !important;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+    .page-header h1 {
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        color: var(--text-secondary);
+        margin-bottom: 0;
+    }
+
+.btn-add-question {
+    background: var(--gradient-primary);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+    .btn-add-question:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+/* Stats Grid - Support 5 cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.3s ease;
+    border: 2px solid var(--border-color);
+}
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        border-color: var(--primary-color);
+    }
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+/* Gradient backgrounds for each stat type */
+.stat-primary .stat-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.stat-success .stat-icon {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+}
+
+.stat-warning .stat-icon {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+}
+
+.stat-danger .stat-icon {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+.stat-info .stat-icon {
+    background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+}
+
+.stat-content {
+    flex: 1;
+}
+
+    .stat-content h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+        color: var(--text-primary);
+    }
+
+    .stat-content p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+/* Dimension Info Cards */
+.dimension-info {
+    margin-bottom: 2rem;
+}
+
+.info-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 12px; /* ✅ ĐÃ CÓ BO GÓC */
+    padding: 1.5rem; /* ✅ TĂNG PADDING TỪ 0.5rem LÊN 1.5rem */
+}
+
+    .info-card h4 {
+        font-size: 1.3rem;
+        margin-bottom: 1.5rem;
+        color: var(--primary-color);
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+
+    /* ✅ LAYOUT 2 CỘT */
+    .info-card ul {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .info-card li {
+        padding: 1rem;
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        background: rgba(102, 126, 234, 0.03);
+        border-radius: 8px; /* ✅ BO GÓC CHO MỖI ITEM */
+        border-left: 4px solid var(--primary-color);
+        transition: all 0.3s ease;
+    }
+
+        /* ✅ HOVER EFFECT */
+        .info-card li:hover {
+            background: rgba(102, 126, 234, 0.08);
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+    .info-card strong {
+        color: var(--primary-color);
+        font-weight: 700;
+    }
+
+/* Filter Section */
+.filter-section {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.search-box {
+    flex: 1;
+    min-width: 250px;
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+    .search-box i {
+        position: absolute;
+        left: 1rem;
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 3rem;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: var(--card-bg);
+        color: var(--text-primary);
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+.filter-group {
+    display: flex;
+    gap: 1rem;
+}
+
+.filter-select {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 200px;
+}
+
+    .filter-select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+/* Question Count Badge */
+.question-count {
+    background: var(--gradient-primary);
+    color: white;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Questions Table */
+.questions-table {
+    width: 100%;
+}
+
+    .questions-table thead th:nth-child(4) {
+        min-width: 110px; /* ✅ Ensure enough space for status badge */
+    }
+
+.question-order {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: var(--gradient-primary);
+    color: white;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.question-text-cell {
+    line-height: 1.6;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+/* Dimension Badges */
+.dimension-badge {
+    padding: 0.4rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.dimension-ei {
+    background: rgba(59, 130, 246, 0.2);
+    color: #3b82f6;
+}
+
+.dimension-sn {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+}
+
+.dimension-tf {
+    background: rgba(249, 115, 22, 0.2);
+    color: #f97316;
+}
+
+.dimension-jp {
+    background: rgba(168, 85, 247, 0.2);
+    color: #a855f7;
+}
+
+.dimension-default {
+    background: rgba(107, 114, 128, 0.2);
+    color: #6b7280;
+}
+
+/* Status Badges - Prevent wrapping */
+.status-badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap; /* ✅ No wrapping */
+    min-width: fit-content;
+}
+
+.status-active {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+}
+
+.status-inactive {
+    background: rgba(156, 163, 175, 0.2);
+    color: #9ca3af;
+}
+
+/* Date Text */
+.date-text {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-action {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.btn-edit {
+    background: rgba(33, 150, 243, 0.1);
+    color: #2196F3;
+}
+
+    .btn-edit:hover {
+        background: rgba(33, 150, 243, 0.2);
+        transform: scale(1.1);
+    }
+
+.btn-toggle {
+    background: rgba(255, 152, 0, 0.1);
+    color: #FF9800;
+}
+
+    .btn-toggle:hover {
+        background: rgba(255, 152, 0, 0.2);
+        transform: scale(1.1);
+    }
+
+.btn-delete {
+    background: rgba(244, 67, 54, 0.1);
+    color: #F44336;
+}
+
+    .btn-delete:hover {
+        background: rgba(244, 67, 54, 0.2);
+        transform: scale(1.1);
+    }
+
+/* Pagination */
+.pagination-wrapper {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+}
+
+.pagination {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.page-btn {
+    min-width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+    .page-btn:hover {
+        background: var(--gradient-primary);
+        color: white;
+        border-color: transparent;
+        transform: translateY(-2px);
+    }
+
+    .page-btn.active {
+        background: var(--gradient-primary);
+        color: white;
+        border-color: transparent;
+    }
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: none; /* ✅ Không blur */
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+}
+
+    .modal.active {
+        display: flex;
+    }
+
+.modal-content {
+    background: #ffffff; /* ✅ Nền trắng */
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease;
+    margin: 2rem auto;
+    border: 1px solid #e0e0e0;
+}
+
+.modal-large {
+    max-width: 900px;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px) scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+    .modal-header h2 {
+        font-size: 1.5rem;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+.modal-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(244, 67, 54, 0.1);
+    color: #F44336;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    font-size: 1.2rem;
+}
+
+    .modal-close:hover {
+        background: rgba(244, 67, 54, 0.2);
+        transform: scale(1.1);
+    }
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+    .form-group label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+        .form-group label i {
+            color: var(--primary-color);
+        }
+
+/* Form Controls - BORDER ĐEN */
+.form-control {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid #333333; /* ✅ Border đen rõ ràng */
+    border-radius: 8px;
+    background: #ffffff;
+    color: #333333;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-control::placeholder {
+        color: #999999;
+    }
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.form-text {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.25rem;
+    display: block;
+}
+
+/* Answers List */
+.answers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.answer-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.answer-number {
+    width: 32px;
+    height: 32px;
+    background: var(--gradient-primary);
+    color: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.answer-input {
+    flex: 1;
+}
+
+/* Checkbox Group */
+.checkbox-group {
+    display: flex;
+    align-items: center;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+    .checkbox-label input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: var(--primary-color);
+    }
+
+/* Dimension Info Box */
+.dimension-info-box {
+    background: rgba(102, 126, 234, 0.05);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+    .dimension-info-box h4 {
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        font-size: 1rem;
+    }
+
+    .dimension-info-box ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .dimension-info-box li {
+        padding: 0.5rem 0;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+
+    .dimension-info-box strong {
+        color: var(--primary-color);
+        font-weight: 700;
+    }
+
+/* Modal Actions - FIX NÚT SAVE */
+.modal-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid #e0e0e0;
+}
+
+.btn-cancel,
+.btn-save {
+    flex: 1;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid transparent; /* ✅ Thêm border mặc định */
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+}
+
+.btn-cancel {
+    background: #f0f0f0; /* ✅ Nền xám rõ ràng */
+    color: #333333;
+    border-color: #333333; /* ✅ Border đen */
+}
+
+    .btn-cancel:hover {
+        background: #e0e0e0;
+        transform: translateY(-2px);
+    }
+
+.btn-save {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); /* ✅ Gradient cụ thể */
+    color: #ffffff; /* ✅ Chữ trắng */
+    border-color: transparent;
+}
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        background: linear-gradient(135deg, #5568d3 0%, #653a8b 100%); /* ✅ Gradient đậm hơn khi hover */
+    }
+
+    .btn-save:active {
+        transform: translateY(0);
+    }
+
+/* ✅ SPACING GIỮA FILTER VÀ QUESTIONS TABLE */
+.dashboard-card + .dashboard-card {
+    margin-top: 2rem; /* ✅ Tạo khoảng cách giữa Filter và Danh Sách Câu Hỏi */
+}
+
+/* Dashboard Card spacing */
+.dashboard-card {
+    margin-bottom: 1.5rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .filter-section {
+        flex-direction: column;
+    }
+
+    .search-box,
+    .filter-group {
+        width: 100%;
+    }
+
+    .filter-group {
+        flex-direction: column;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-actions {
+        flex-direction: column;
+    }
+
+    .modal-content {
+        padding: 1.5rem;
+        margin: 1rem;
+    }
+
+    .info-card ul {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+}
