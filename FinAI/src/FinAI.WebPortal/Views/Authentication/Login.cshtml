@@ -1,6 +1,7 @@
 ﻿@model FinAI.ViewModels.LoginViewModel
 @{
 	ViewData["Title"] = "Login";
+	Layout = null;
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -98,12 +99,8 @@
 		</div>
 	</div>
 
-	@section Scripts {
-		@{
-			await Html.RenderPartialAsync("_ValidationScriptsPartial");
-		}
-		<script src="~/js/login.js" asp-append-version="true"></script>
-	}
+	<script src="~/js/login.js" asp-append-version="true"></script>
+
 
 </body>
 

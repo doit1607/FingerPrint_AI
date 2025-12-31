@@ -11,7 +11,7 @@ const services = [
             'Tư vấn trực tiếp 1 giờ',
             'Hỗ trợ sau phân tích 1 tháng'
         ],
-        price: '2.500.000',
+        price: '199.000',
         unit: 'VNĐ',
         popular: false
     },
@@ -26,7 +26,7 @@ const services = [
             'Tư vấn lộ trình phát triển sự nghiệp',
             'Hỗ trợ sau phân tích 3 tháng'
         ],
-        price: '4.200.000',
+        price: '299.000',
         unit: 'VNĐ',
         popular: true
     },
@@ -41,7 +41,7 @@ const services = [
             'Phân tích tương thích trong gia đình',
             'Hỗ trợ sau phân tích 6 tháng'
         ],
-        price: '7.500.000',
+        price: '399.000',
         unit: 'VNĐ',
         popular: false
     }
