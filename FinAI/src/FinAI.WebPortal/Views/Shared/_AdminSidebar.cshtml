@@ -27,10 +27,14 @@
 			<i class="bi bi-speedometer2"></i>
 			<span>Dashboard</span>
 		</a>
-		<a href="@Url.Action("Analytics", "Admin")" class="nav-item @(IsActive("Admin", "Analytics") ? "active" : "")">
+		<a href="@Url.Action("Messages", "Admin")" class="nav-item @(IsActive("Admin", "Messages") ? "active" : "")">
+			<i class="bi bi-chat-dots"></i>
+			<span>Messages</span>
+		</a>
+		@* <a href="@Url.Action("Analytics", "Admin")" class="nav-item @(IsActive("Admin", "Analytics") ? "active" : "")">
 			<i class="bi bi-bar-chart-line"></i>
 			<span>Analytics</span>
-		</a>
+		</a> *@
 		<a href="@Url.Action("Users", "Admin")" class="nav-item @(IsActive("Admin", "UserManagement") ? "active" : "")">
 			<i class="bi bi-people"></i>
 			<span>Users</span>
@@ -39,34 +43,30 @@
 			<i class="bi bi-gear"></i>
 			<span>Services</span>
 		</a>
-		<a href="@Url.Action("Subscriptions", "Admin")" class="nav-item @(IsActive("Admin", "Subscriptions") ? "active" : "")">
+		@* <a href="@Url.Action("Subscriptions", "Admin")" class="nav-item @(IsActive("Admin", "Subscriptions") ? "active" : "")">
 			<i class="bi bi-credit-card"></i>
 			<span>Subscriptions</span>
-		</a>
-		<a href="@Url.Action("Transactions", "Admin")" class="nav-item @(IsActive("Admin", "Transactions") ? "active" : "")">
+		</a> *@
+		@* <a href="@Url.Action("Transactions", "Admin")" class="nav-item @(IsActive("Admin", "Transactions") ? "active" : "")">
 			<i class="bi bi-currency-dollar"></i>
 			<span>Transactions</span>
-		</a>
+		</a> *@
 		<a href="@Url.Action("Blogs", "Admin")" class="nav-item @(IsActive("Admin", "Blog") ? "active" : "")">
 			<i class="bi bi-journal-text"></i>
 			<span>Blog Posts</span>
 		</a>
-		<a href="@Url.Action("AIChat", "Admin")" class="nav-item @(IsActive("Admin", "AIChat") ? "active" : "")">
+		@* <a href="@Url.Action("AIChat", "Admin")" class="nav-item @(IsActive("Admin", "AIChat") ? "active" : "")">
 			<i class="bi bi-robot"></i>
 			<span>AI Chat</span>
-		</a>
-		<a href="@Url.Action("Reports", "Admin")" class="nav-item @(IsActive("Admin", "Reports") ? "active" : "")">
+		</a> *@
+		@* <a href="@Url.Action("Reports", "Admin")" class="nav-item @(IsActive("Admin", "Reports") ? "active" : "")">
 			<i class="bi bi-file-earmark-text"></i>
 			<span>Reports</span>
-		</a>
-		<a href="@Url.Action("Settings", "Admin")" class="nav-item @(IsActive("Admin", "Settings") ? "active" : "")">
+		</a> *@
+		@* <a href="@Url.Action("Settings", "Admin")" class="nav-item @(IsActive("Admin", "Settings") ? "active" : "")">
 			<i class="bi bi-sliders"></i>
 			<span>Settings</span>
-		</a>
-		<a href="@Url.Action("Messages", "Admin")" class="nav-item @(IsActive("Admin", "Messages") ? "active" : "")">
-			<i class="bi bi-chat-dots"></i>
-			<span>Messages</span>
-		</a>
+		</a> *@
 		<!-- Thêm menu item cho MBTI Questions -->
 		<a href="@Url.Action("MBTIQuestions", "Admin")" class="nav-item @(IsActive("Admin", "MBTIQuestions") ? "active" : "")">
 			<i class="bi bi-question-circle"></i>

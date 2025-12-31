@@ -1,4 +1,5 @@
-﻿@{
+﻿@model FinAI.ViewModels.MBTITestViewModel
+@{
     ViewData["Title"] = "MBTI Test";
 }
 
@@ -6,16 +7,12 @@
     <link rel="stylesheet" href="~/css/mbti-test.css" asp-append-version="true">
     <link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
 }
-@* 
-@section Header {
-    @await Html.PartialAsync("_Header")
-} *@
 
 <!-- Test Section -->
 <section class="test-section" id="test">
     <div class="section-header">
         <span class="section-badge">📝 Bắt đầu làm bài test</span>
-        <h2 class="section-title">Trả Lời 60 Câu Hỏi</h2>
+        <h2 class="section-title">Trả Lời @Model.TotalQuestions Câu Hỏi</h2>
         <p class="section-subtitle">
             Hãy chọn câu trả lời phù hợp nhất với bạn. Không có câu trả lời đúng hay sai!
         </p>
@@ -29,7 +26,7 @@
                 <div class="progress-bar" id="progressBar">
                     <div class="progress-fill" id="progressFill"></div>
                 </div>
-                <div class="progress-text" id="progressText">Câu 1 / 60</div>
+                <div class="progress-text" id="progressText">Câu 1 / @Model.TotalQuestions</div>
             </div>
 
             <!-- Question Card -->
@@ -42,7 +39,7 @@
                 </div>
             </div>
 
-            <!-- Navigation Buttons - CHỈ CÒN 2 NÚT -->
+            <!-- Navigation Buttons -->
             <div class="test-navigation">
                 <button class="btn-nav btn-prev" id="btnPrev" onclick="previousQuestion()" disabled>
                     <i class="bi bi-arrow-left"></i> Câu trước
@@ -62,7 +59,7 @@
                     <div class="stat-label">Đã trả lời</div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-value" id="remainingCount">60</div>
+                    <div class="stat-value" id="remainingCount">@Model.TotalQuestions</div>
                     <div class="stat-label">Còn lại</div>
                 </div>
             </div>
@@ -73,7 +70,7 @@
                 <div class="timer-value" id="timerValue">00:00</div>
             </div>
 
-            <!-- ✅ NÚT XEM KẾT QUẢ - THÊM VÀO SIDEBAR -->
+            <!-- Submit Button -->
             <button class="btn-submit-sidebar" id="btnSubmit" onclick="submitTest()">
                 <i class="bi bi-check-circle"></i> Xem kết quả
             </button>
@@ -172,15 +169,22 @@
     </div>
 </section>
 
-@* @section Footer {
-    @await Html.PartialAsync("_Footer")
-}
-
-@section ChatWidget {
-    @await Html.PartialAsync("_ChatWidget")
-} *@
-
 @section Scripts {
+    <script>
+        // ✅ Load questions from server - ĐÚNG CÁCH
+        const mbtiQuestionsFromDb = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Questions, new System.Text.Json.JsonSerializerOptions 
+        {
+            PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
+            WriteIndented = false
+        }));
+        
+        // ✅ Debug: Kiểm tra dữ liệu đã load
+        console.log('🔍 Checking MBTI Questions from Database:');
+        console.log('Total questions from Model:', @Model.TotalQuestions);
+        console.log('Questions array:', mbtiQuestionsFromDb);
+        console.log('Is array?', Array.isArray(mbtiQuestionsFromDb));
+        console.log('Length:', mbtiQuestionsFromDb ? mbtiQuestionsFromDb.length : 0);
+    </script>
     <script src="~/js/mbti-test.js" asp-append-version="true"></script>
     <script src="~/js/chat-widget.js" asp-append-version="true"></script>
 }

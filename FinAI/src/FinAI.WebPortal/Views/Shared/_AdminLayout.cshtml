@@ -1,7 +1,6 @@
 ﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
-    <!-- ✅ LOAD THEME SCRIPT TRƯỚC KHI LOAD CSS -->
     <script src="~/js/theme-loader.js"></script>
     
     <meta charset="UTF-8">
@@ -12,30 +11,27 @@
     <link rel="stylesheet" href="~/css/service-management.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/blog-management.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/mbti-questions-management.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/user-management.css" asp-append-version="true" />    
-    <!-- ✅ THÊM DÒNG NÀY (CKEditor 5) -->
-    <script src="https://cdn.ckeditor.com/ckeditor5/40.2.0/classic/ckeditor.js"></script>
-
+    <link rel="stylesheet" href="~/css/user-management.css" asp-append-version="true" />
+    
     @RenderSection("Styles", required: false)
 </head>
 <body>
-    <!-- Sidebar -->
     @await Html.PartialAsync("_AdminSidebar")
 
-    <!-- Main Content -->
     <div class="main-content" id="mainContent">
-        <!-- Top Bar -->
         @await Html.PartialAsync("_AdminTopBar")
 
-        <!-- Dashboard Content -->
         <div class="dashboard-container">
             @RenderBody()
         </div>
     </div>
 
-    <!-- ✅ RENDER SCRIPTS TRƯỚC admin-dashboard.js -->
+    <!-- ✅ LOAD CKEDITOR 5 TRƯỚC -->
+    <script src="https://cdn.ckeditor.com/ckeditor5/40.2.0/classic/ckeditor.js"></script>
+    
+    <!-- ✅ SAU ĐÓ MỚI LOAD SCRIPTS -->
     @RenderSection("Scripts", required: false)
-
+    
     <script src="~/js/admin-dashboard.js"></script>
 </body>
 </html>

@@ -52,13 +52,17 @@ namespace Services
         {
             try
             {
+                _logger.LogInformation("Starting registration for email: {Email}", model.Email);
+
                 if (await _context.Users.AnyAsync(u => u.Email == model.Email))
                 {
+                    _logger.LogWarning("Email already exists: {Email}", model.Email);
                     return (false, "Email đã được sử dụng", null);
                 }
 
                 if (await _context.Users.AnyAsync(u => u.PhoneNumber == model.PhoneNumber))
                 {
+                    _logger.LogWarning("Phone number already exists: {Phone}", model.PhoneNumber);
                     return (false, "Số điện thoại đã được sử dụng", null);
                 }
 
@@ -72,19 +76,33 @@ namespace Services
                     DateOfBirth = model.DateOfBirth,
                     PasswordHash = HashPassword(model.Password),
                     RoleId = 2,
-                    CreatedAt = DateTime.Now
+                    CreatedAt = DateTime.Now,
+                    UpdatedAt = DateTime.Now, // ✅ Thêm này
+                    IsActive = true,          // ✅ Thêm này
+                    EmailConfirmed = false    // ✅ Thêm này
                 };
 
+                _logger.LogInformation("Adding new user to context");
                 _context.Users.Add(newUser);
+                
+                _logger.LogInformation("Saving changes to database");
                 await _context.SaveChangesAsync();
+                
+                _logger.LogInformation("Loading role for user");
                 await _context.Entry(newUser).Reference(u => u.Role).LoadAsync();
 
+                _logger.LogInformation("Registration successful for email: {Email}", model.Email);
                 return (true, "Đăng ký thành công", newUser);
+            }
+            catch (DbUpdateException dbEx)
+            {
+                _logger.LogError(dbEx, "Database error during registration. Inner exception: {InnerException}", dbEx.InnerException?.Message);
+                return (false, $"Lỗi database: {dbEx.InnerException?.Message ?? dbEx.Message}", null);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error during registration");
-                return (false, "Đã xảy ra lỗi khi đăng ký", null);
+                _logger.LogError(ex, "Unexpected error during registration");
+                return (false, $"Đã xảy ra lỗi: {ex.Message}", null);
             }
         }
 

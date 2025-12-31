@@ -1,4 +1,4 @@
-/* ========================================
+﻿/* ========================================
    MESSENGER-STYLE MESSAGES PAGE
    ======================================== */
 
@@ -13,10 +13,13 @@
     box-shadow: none;
 }
 
+.dashboard-container {
+    padding: 0px;
+}
+
 /* ========================================
    CONVERSATIONS SIDEBAR (Left Panel)
    ======================================== */
-
 .conversations-sidebar {
     background: var(--card-bg);
     border-right: 1px solid var(--border-color);
@@ -38,6 +41,7 @@
         font-weight: 800;
         color: var(--text-primary);
         letter-spacing: -0.5px;
+        display: none; /* Ẩn hoàn toàn tiêu đề Messages */
     }
 
 .unread-badge {
@@ -49,6 +53,7 @@
     font-weight: 700;
     min-width: 24px;
     text-align: center;
+    display: none;
 }
 
 .conversations-search {
@@ -59,10 +64,10 @@
     .conversations-search i {
         position: absolute;
         left: 2rem;
-        top: 50%;
-        transform: translateY(-50%);
+        top: 0.5rem; /* Điều chỉnh lại vị trí cố định */
         color: #65676b;
         font-size: 0.95rem;
+        pointer-events: none;
     }
 
     .conversations-search input {
@@ -130,47 +135,32 @@ body[data-theme="dark"] .conversations-list::-webkit-scrollbar-thumb {
     transition: all 0.15s ease;
     border-radius: 10px;
     margin-bottom: 0.25rem;
-    border: none;
+    border: 1px solid var(--border-color); /* ✅ Thêm border */
 }
 
     .conversation-item:hover {
         background: #f2f3f5;
+        border-color: #d1d5db; /* ✅ Border khi hover */
     }
 
 body[data-theme="dark"] .conversation-item:hover {
     background: #3a3b3c;
+    border-color: #4b5563; /* ✅ Border dark theme */
 }
 
 .conversation-item.active {
     background: #e7f3ff;
-    border: none;
+    border: 1px solid #0084ff; /* ✅ Border khi active */
 }
 
 body[data-theme="dark"] .conversation-item.active {
     background: rgba(0, 132, 255, 0.15);
+    border-color: #0084ff; /* ✅ Border dark theme active */
 }
 
+/* ✅ Ẩn avatar trong conversation item */
 .conversation-avatar {
-    position: relative;
-    flex-shrink: 0;
-}
-
-    .conversation-avatar img {
-        width: 56px;
-        height: 56px;
-        border-radius: 50%;
-        object-fit: cover;
-    }
-
-.online-indicator {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 14px;
-    height: 14px;
-    background: #31a24c;
-    border: 3px solid var(--card-bg);
-    border-radius: 50%;
+    display: none;
 }
 
 .conversation-details {
@@ -296,8 +286,7 @@ body[data-theme="dark"] .conversation-item.active {
 }
 
 .chat-actions {
-    display: flex;
-    gap: 0.25rem;
+    display: none; /* Ẩn tất cả action buttons */
 }
 
 .icon-btn {
@@ -857,9 +846,52 @@ body[data-theme="dark"] .sent .message-bubble {
 }
 
 body[data-theme="dark"] .empty-chat h3 {
-    color: #e4e6eb;
+    color: #e6e6eb;
 }
 
 body[data-theme="dark"] .empty-chat p {
     color: #b0b3b8;
 }
+
+/* ✅ ẨN CHỮ "MESSAGES" */
+/* .conversations-header h3 {
+    display: none; // Ẩn hoàn toàn tiêu đề Messages 
+}*/
+
+/* ✅ ẨN 3 ICON ĐIỆN THOẠI VÀ DẤU 3 CHẤM */
+/*.chat-actions {
+    display: none; // Ẩn tất cả action buttons 
+}*/
+
+/* HOẶC nếu chỉ muốn ẩn từng icon riêng lẻ: */
+/*
+.chat-actions .icon-btn {
+    display: none;
+}
+*/
+
+/* ✅ LÀM TRÒN ẢNH TRONG TIN NHẮN */
+/*.message-bubble img {
+    border-radius: 50%; // Làm tròn hoàn toàn 
+    object-fit: cover;
+    width: 80px;  // Điều chỉnh kích thước theo ý muốn 
+    height: 80px;
+}
+
+/* Nếu ảnh nằm trong .message-avatar */
+/*.message-avatar img {
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Nếu ảnh nằm trong .chat-avatar */
+/*.chat-avatar img {
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Đảm bảo ảnh trong conversation item cũng tròn */
+/*.conversation-avatar img {
+    border-radius: 50%;
+    object-fit: cover;
+*/
