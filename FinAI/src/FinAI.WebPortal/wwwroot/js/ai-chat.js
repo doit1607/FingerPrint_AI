@@ -31,7 +31,7 @@ function sendQuickMessage(message) {
 // ✅ CONSOLIDATED: Chỉ giữ 1 hàm addMessage
 function addMessage({ text = '', imageBase64 = null }, isUser = false) {
     const messagesContainer = document.getElementById('chatMessages');
-    
+
     // Remove welcome message khi có tin nhắn đầu tiên
     const welcomeMsg = messagesContainer.querySelector('.welcome-message');
     if (welcomeMsg && (isUser || messagesContainer.querySelectorAll('.message').length === 0)) {
@@ -53,7 +53,7 @@ function addMessage({ text = '', imageBase64 = null }, isUser = false) {
     }
 
     // User: escape HTML, AI: giữ nguyên HTML
-    const contentHtml = isUser 
+    const contentHtml = isUser
         ? escapeHtml(text).replace(/\n/g, '<br>')
         : text;
 
@@ -132,9 +132,9 @@ async function sendMessage() {
     const displayMessage = message || ''; // Không cần text khi có ảnh
 
     // Hiển thị tin nhắn của user
-    addMessage({ 
-        text: displayMessage, 
-        imageBase64: selectedImage 
+    addMessage({
+        text: displayMessage,
+        imageBase64: selectedImage
     }, true);
 
     // Clear input
@@ -148,22 +148,22 @@ async function sendMessage() {
     showTypingIndicator();
 
     try {
-        const url = selectedImage 
-            ? '/AIChat/SendMessageWithImage' 
+        const url = selectedImage
+            ? '/AIChat/SendMessageWithImage'
             : '/AIChat/SendMessage';
-        
+
         // ✅ FIXED: Gửi message rỗng nếu chỉ có ảnh
-        const payload = selectedImage 
-            ? { 
+        const payload = selectedImage
+            ? {
                 message: message || '', // Cho phép rỗng
-                imageBase64: selectedImage 
-              }
+                imageBase64: selectedImage
+            }
             : { message: message };
 
         console.log('Sending to:', url);
-        console.log('Payload:', { 
-            message: payload.message, 
-            hasImage: !!payload.imageBase64 
+        console.log('Payload:', {
+            message: payload.message,
+            hasImage: !!payload.imageBase64
         });
 
         const response = await fetch(url, {
@@ -178,7 +178,7 @@ async function sendMessage() {
 
         const data = await response.json();
         console.log('Response data:', data);
-        
+
         removeTypingIndicator();
 
         if (data.success) {
@@ -227,12 +227,12 @@ function handleFileSelect(event) {
 
     // Chuyển đổi ảnh sang base64
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = function (e) {
         selectedImage = e.target.result.split(',')[1]; // Lấy phần base64
         selectedImageBase64 = selectedImage; // Sync
-        
+
         console.log('Image loaded, size:', selectedImage.length, 'bytes (base64)');
-        
+
         showFilePreview(e.target.result, file);
     };
     reader.readAsDataURL(file);
@@ -249,7 +249,7 @@ function showFilePreview(imageUrl, file) {
         previewImage.src = imageUrl;
         if (fileName) fileName.textContent = file.name;
         if (fileSize) fileSize.textContent = formatFileSize(file.size);
-        
+
         previewContainer.style.display = 'flex';
     }
 }
@@ -266,17 +266,17 @@ function removeFile() {
     selectedImage = null;
     selectedImageBase64 = null;
     selectedFile = null;
-    
+
     const previewContainer = document.getElementById('filePreview');
     if (previewContainer) {
         previewContainer.style.display = 'none';
     }
-    
+
     const previewImage = document.getElementById('previewImage');
     if (previewImage) {
         previewImage.src = '';
     }
-    
+
     const fileInput = document.getElementById('fileInput');
     if (fileInput) {
         fileInput.value = '';
@@ -504,7 +504,7 @@ function handleLogout() {
     if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
         const loginBtn = document.getElementById('loginBtn');
         const userProfile = document.getElementById('userProfile');
-        
+
         if (loginBtn) loginBtn.style.display = 'block';
         if (userProfile) userProfile.style.display = 'none';
         localStorage.removeItem('userData');
