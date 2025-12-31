@@ -12,8 +12,8 @@
 		</div>
 		<ul class="nav-links" id="navLinks">
 			<li><a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">Trang chủ</a></li>
-			<li><a asp-controller="Service" onclick="closeMobileMenu()">Dịch vụ</a></li>
-			<li><a asp-controller="Blog" onclick="closeMobileMenu()">Tin tức</a></li>
+			<li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li>
+			<li><a asp-controller="Blog" asp-action="Index" onclick="closeMobileMenu()">Tin tức</a></li>
 		</ul>
 
 		@{
@@ -23,9 +23,9 @@
 			var isAuthenticated = !string.IsNullOrEmpty(userId);
 		}
 
-		@if (isAuthenticated)
-		{
-			<div class="nav-links">
+		<div class="header-actions">
+			@if (isAuthenticated)
+			{
 				<div class="user-profile" id="userProfile">
 					<div class="user-avatar" id="userAvatar">
 						<img src="" alt="Avatar" id="avatarImg" style="display: none;">
@@ -44,27 +44,23 @@
 						<a href="#" onclick="handleLogout()" class="logout-link">🚪 Đăng xuất</a>
 					</div>
 				</div>
-				<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
-					<span class="theme-icon">🌙</span>
-				</button>
-			</div>
-			
-			<!-- Hidden form for logout -->
-			<form id="logoutForm" asp-controller="Authentication" asp-action="Logout" method="post" style="display: none;">
-				@Html.AntiForgeryToken()
-			</form>
-		}
-		else
-		{
-			<div class="nav-links">
+				
+				<!-- Hidden form for logout -->
+				<form id="logoutForm" asp-controller="Authentication" asp-action="Logout" method="post" style="display: none;">
+					@Html.AntiForgeryToken()
+				</form>
+			}
+			else
+			{
 				<button class="login-btn" id="loginBtn" onclick="handleLogin()">
 					Đăng Nhập
 				</button>
-				<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
-					<span class="theme-icon">🌙</span>
-				</button>
-			</div>
-		}
+			}
+			
+			<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+				<span class="theme-icon">🌙</span>
+			</button>
+		</div>
 	</nav>
 </header>
 
@@ -75,7 +71,6 @@
 
 	function handleLogout() {
 		if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
-			// Submit form thay vì fetch
 			document.getElementById('logoutForm').submit();
 		}
 	}
@@ -96,30 +91,24 @@
 		alert('Chức năng Lịch hẹn đang được phát triển');
 	}
 
-	// Toggle user dropdown
 	@if (isAuthenticated)
 	{
 		<text>
-		const userAvatar = document.getElementById('userAvatar');
-		const userInfo = document.querySelector('.user-info');
-		const userDropdown = document.getElementById('userDropdown');
+		document.addEventListener('DOMContentLoaded', () => {
+			const userProfile = document.querySelector('.user-profile');
+			const userDropdown = document.getElementById('userDropdown');
 
-		if (userAvatar && userInfo && userDropdown) {
-			userAvatar.addEventListener('click', () => {
-				userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
-			});
+			if (userProfile && userDropdown) {
+				userProfile.addEventListener('click', (e) => {
+					e.stopPropagation();
+					userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
+				});
 
-			userInfo.addEventListener('click', () => {
-				userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
-			});
-
-			// Close dropdown when clicking outside
-			document.addEventListener('click', (e) => {
-				if (!e.target.closest('.user-profile')) {
+				document.addEventListener('click', () => {
 					userDropdown.style.display = 'none';
-				}
-			});
-		}
+				});
+			}
+		});
 		</text>
 	}
 </script>
