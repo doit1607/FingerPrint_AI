@@ -31,8 +31,9 @@ namespace FinAI.WebPortal
             builder.Services.AddScoped<IServiceManagementService, ServiceManagementService>();
             builder.Services.AddScoped<IBlogManagementService, BlogManagementService>();
             
-            // Add MBTI Question Service
+            // Add MBTI Services
             builder.Services.AddScoped<IMBTIQuestionService, MBTIQuestionService>();
+            builder.Services.AddScoped<IMBTITestService, MBTITestService>();
 
             // Add HttpClient for calling Backend API
             builder.Services.AddHttpClient();

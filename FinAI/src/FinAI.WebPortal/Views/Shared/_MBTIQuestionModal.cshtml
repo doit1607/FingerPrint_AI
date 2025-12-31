@@ -55,29 +55,67 @@
             </div>
 
             <div class="form-group">
-                <label>
-                    <i class="bi bi-list-check"></i>
-                    Các Đáp Án
+                <label style="display: flex; align-items: center; justify-content: space-between;">
+                    <span>
+                        <i class="bi bi-list-check"></i>
+                        Các Đáp Án
+                        <small class="form-text" style="margin-left: 10px; font-weight: normal;">
+                            💡 Khi sửa câu hỏi, các đáp án được load từ database
+                        </small>
+                    </span>
+                    <div style="display: flex; gap: 10px;">
+                        <button type="button" class="btn-add-answer" id="btnAddAnswer" title="Thêm đáp án">
+                            <i class="bi bi-plus-circle"></i> Thêm
+                        </button>
+                        <button type="button" class="btn-remove-answer" id="btnRemoveAnswer" title="Xóa đáp án cuối">
+                            <i class="bi bi-dash-circle"></i> Xóa
+                        </button>
+                    </div>
                 </label>
-                <div class="answers-list">
-                    <div class="answer-item">
+                <div class="answers-list" id="answersList">
+                    <!-- Answers will be dynamically added here -->
+                    <div class="answer-item" data-answer-index="1">
                         <span class="answer-number">1</span>
-                        <input type="text" class="form-control answer-input" id="answer1" value="Rất đồng ý" required>
+                        <input type="text" class="form-control answer-input" id="answer1" value="Rất đồng ý" required 
+                               title="Đáp án 1 - Điểm cao nhất">
+                        <button type="button" class="btn-delete-answer" data-index="1" title="Xóa đáp án này">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                        <small class="answer-info" id="answerInfo1" style="display: none; margin-left: 10px; color: #666;"></small>
                     </div>
-                    <div class="answer-item">
+                    <div class="answer-item" data-answer-index="2">
                         <span class="answer-number">2</span>
-                        <input type="text" class="form-control answer-input" id="answer2" value="Đồng ý" required>
+                        <input type="text" class="form-control answer-input" id="answer2" value="Đồng ý" required
+                               title="Đáp án 2">
+                        <button type="button" class="btn-delete-answer" data-index="2" title="Xóa đáp án này">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                        <small class="answer-info" id="answerInfo2" style="display: none; margin-left: 10px; color: #666;"></small>
                     </div>
-                    <div class="answer-item">
+                    <div class="answer-item" data-answer-index="3">
                         <span class="answer-number">3</span>
-                        <input type="text" class="form-control answer-input" id="answer3" value="Không đồng ý" required>
+                        <input type="text" class="form-control answer-input" id="answer3" value="Không đồng ý" required
+                               title="Đáp án 3">
+                        <button type="button" class="btn-delete-answer" data-index="3" title="Xóa đáp án này">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                        <small class="answer-info" id="answerInfo3" style="display: none; margin-left: 10px; color: #666;"></small>
                     </div>
-                    <div class="answer-item">
+                    <div class="answer-item" data-answer-index="4">
                         <span class="answer-number">4</span>
-                        <input type="text" class="form-control answer-input" id="answer4" value="Rất không đồng ý" required>
+                        <input type="text" class="form-control answer-input" id="answer4" value="Rất không đồng ý" required
+                               title="Đáp án 4 - Điểm thấp nhất">
+                        <button type="button" class="btn-delete-answer" data-index="4" title="Xóa đáp án này">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                        <small class="answer-info" id="answerInfo4" style="display: none; margin-left: 10px; color: #666;"></small>
                     </div>
                 </div>
-                <small class="form-text">Mặc định là thang đo Likert 4 mức độ</small>
+                <small class="form-text">
+                    Mặc định là thang đo Likert 4 mức độ. Các đáp án sẽ tự động được gán điểm số phù hợp với thang đo đã chọn.
+                    <br>
+                    <strong>Lưu ý:</strong> Tối thiểu 2 đáp án, tối đa 10 đáp án.
+                </small>
             </div>
 
             <div class="form-group checkbox-group">
@@ -99,6 +137,9 @@
                     <li><strong>JP:</strong> Câu hỏi ủng hộ người Nguyên tắc (kế hoạch, tổ chức)</li>
                     <li><strong>PJ:</strong> Câu hỏi ủng hộ người Linh hoạt (tự phát, thích nghi)</li>
                 </ul>
+                <p style="margin-top: 10px; font-style: italic; color: #666;">
+                    ℹ️ Điểm số tự động: Đáp án đầu tiên (điểm cao nhất) → Đáp án cuối cùng (0 điểm)
+                </p>
             </div>
 
             <div class="modal-actions">

@@ -247,11 +247,27 @@ namespace FinAI.WebPortal.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateMBTIQuestion([FromBody] CreateMBTIQuestionViewModel model)
         {
-            if (!ModelState.IsValid)
-                return Json(new { success = false, message = "Invalid data" });
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList();
+                    return Json(new { success = false, message = "Dữ liệu không hợp lệ: " + string.Join(", ", errors) });
+                }
 
-            var result = await _mbtiQuestionService.CreateQuestionAsync(model);
-            return Json(new { success = result, message = result ? "Question created successfully" : "Failed to create question" });
+                var result = await _mbtiQuestionService.CreateQuestionAsync(model);
+                return Json(new { 
+                    success = result, 
+                    message = result ? "Tạo câu hỏi thành công!" : "Không thể tạo câu hỏi. Vui lòng kiểm tra lại dữ liệu đầu vào." 
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
         }
 
         [HttpPost]

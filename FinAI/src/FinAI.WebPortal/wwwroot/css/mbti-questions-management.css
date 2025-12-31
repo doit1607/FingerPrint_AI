@@ -770,4 +770,213 @@ textarea.form-control {
     .stats-grid {
         grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     }
+
+    /* ✅ ANSWER ITEM LAYOUT - TỐI ƯU HIỂN THỊ TRÊN DIỆN RỘNG NHỎ */
+    .answer-item {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .answer-item .answer-input {
+        min-width: 100%;
+    }
+
+    .btn-delete-answer {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+    }
+
+    .answer-buttons-group {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .btn-add-answer,
+    .btn-remove-answer {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ✅ VALIDATION FEEDBACK */
+.answer-item.error .answer-input {
+    border-color: #dc3545;
+    background: rgba(220, 53, 69, 0.05);
+}
+
+.answer-item.error .answer-number {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+/* ✅ IMPROVED ANSWER MANAGEMENT BUTTONS */
+.btn-add-answer,
+.btn-remove-answer {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.btn-add-answer {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+    .btn-add-answer:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.5);
+    }
+
+    .btn-add-answer:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+.btn-remove-answer {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(245, 87, 108, 0.3);
+}
+
+    .btn-remove-answer:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(245, 87, 108, 0.5);
+    }
+
+    .btn-remove-answer:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+.btn-add-answer:disabled,
+.btn-remove-answer:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ✅ IMPROVED ANSWER ITEM LAYOUT */
+.answer-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    position: relative;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+    .answer-item:hover {
+        background: rgba(102, 126, 234, 0.05);
+    }
+
+    .answer-item .answer-number {
+        min-width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 50%;
+        font-weight: bold;
+        font-size: 14px;
+        flex-shrink: 0;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+
+    .answer-item .answer-input {
+        flex: 1;
+        padding: 10px 14px;
+        border: 2px solid #333333;
+        border-radius: 8px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+
+        .answer-item .answer-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .answer-item .answer-input::placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+.btn-delete-answer {
+    background: transparent;
+    border: none;
+    color: #dc3545;
+    cursor: pointer;
+    font-size: 22px;
+    padding: 6px;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+}
+
+    .btn-delete-answer:hover {
+        background: rgba(220, 53, 69, 0.1);
+        color: #c82333;
+        transform: scale(1.15) rotate(90deg);
+    }
+
+    .btn-delete-answer:active {
+        transform: scale(1) rotate(90deg);
+    }
+
+.answers-list {
+    margin-top: 15px;
+    padding: 10px;
+    background: rgba(102, 126, 234, 0.02);
+    border-radius: 12px;
+    border: 1px dashed rgba(102, 126, 234, 0.2);
+}
+
+/* ✅ ANSWER INFO (for edit mode) */
+.answer-info {
+    font-size: 12px;
+    color: #666;
+    font-weight: 500;
+    background: rgba(102, 126, 234, 0.1);
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+/* ✅ LABEL HEADER FOR ANSWERS SECTION */
+.form-group label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+    .form-group label i {
+        color: var(--primary-color);
+    }
+
+/* ✅ BUTTON GROUP FOR ADD/REMOVE */
+.answer-buttons-group {
+    display: flex;
+    gap: 10px;
 }
