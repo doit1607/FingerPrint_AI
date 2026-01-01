@@ -23,22 +23,32 @@ namespace Services
         {
             try
             {
+                var email = (model.Email ?? string.Empty).Trim();
+                _logger.LogInformation("Login attempt for email: {Email}", email);
+
+                // Tìm user theo Email
                 var user = await _context.Users
                     .Include(u => u.Role)
-                    .FirstOrDefaultAsync(u => 
-                        u.Email == model.Username || 
-                        u.PhoneNumber == model.Username);
+                    .FirstOrDefaultAsync(u => u.Email == email);
 
                 if (user == null)
                 {
-                    return (false, "Email hoặc số điện thoại không tồn tại", null);
+                    _logger.LogInformation("Login failed: user not found for email {Email}", email);
+                    return (false, "Email không tồn tại", null);
                 }
 
-                if (!VerifyPassword(model.Password, user.PasswordHash ?? ""))
+                _logger.LogInformation("User found (Id={UserId}) — checking password", user.UserId);
+
+                // Kiểm tra mật khẩu
+                var passwordMatches = VerifyPassword(model.Password, user.PasswordHash ?? string.Empty);
+                _logger.LogInformation("Password verification for user {UserId}: {Result}", user.UserId, passwordMatches);
+
+                if (!passwordMatches)
                 {
                     return (false, "Mật khẩu không chính xác", null);
                 }
 
+                _logger.LogInformation("Login successful for user {UserId}", user.UserId);
                 return (true, "Đăng nhập thành công", user);
             }
             catch (Exception ex)
