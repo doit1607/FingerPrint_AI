@@ -14,6 +14,15 @@ const btnAddAnswer = document.getElementById('btnAddAnswer');
 const btnRemoveAnswer = document.getElementById('btnRemoveAnswer');
 let answerCount = 4; // Start with 4 default answers
 
+// ✅ THÊM: Lắng nghe thay đổi dimension để cập nhật điểm số
+const dimensionSelect = document.getElementById('questionDimension');
+if (dimensionSelect) {
+    dimensionSelect.addEventListener('change', () => {
+        console.log('📊 Dimension changed, recalculating scores...');
+        recalculateScores();
+    });
+}
+
 // ✅ Open modal for adding question
 addQuestionBtn.addEventListener('click', () => {
     modalTitle.textContent = 'Thêm Câu Hỏi Mới';
@@ -23,11 +32,11 @@ addQuestionBtn.addEventListener('click', () => {
     // ✅ Reset to 4 default answers với nút thêm/xóa
     resetAnswersToDefault();
 
-    // Hide answer info
-    hideAnswerInfo();
-
     document.getElementById('questionIsActive').checked = true;
     modal.classList.add('active');
+    
+    // ✅ Calculate scores for default answers
+    recalculateScores();
 });
 
 // ✅ Reset answers to default (4 answers) - DYNAMIC
@@ -46,7 +55,7 @@ function resetAnswersToDefault() {
 }
 
 // ✅ Add new answer field - DYNAMIC
-function addAnswerField(index, value = '', optionValue = '', scoreValue = '') {
+function addAnswerField(index, value = '') {
     const answerItem = document.createElement('div');
     answerItem.className = 'answer-item';
     answerItem.setAttribute('data-answer-index', index);
@@ -60,7 +69,7 @@ function addAnswerField(index, value = '', optionValue = '', scoreValue = '') {
         <button type="button" class="btn-delete-answer" data-index="${index}" title="Xóa đáp án này">
             <i class="bi bi-x-circle"></i>
         </button>
-        <small class="answer-info" id="answerInfo${index}" style="display: none; margin-left: 10px; color: #666;"></small>
+        <small class="answer-info" id="answerInfo${index}"></small>
     `;
     
     answersList.appendChild(answerItem);
@@ -68,37 +77,115 @@ function addAnswerField(index, value = '', optionValue = '', scoreValue = '') {
     // ✅ Add delete button handler for this specific answer
     const deleteBtn = answerItem.querySelector('.btn-delete-answer');
     deleteBtn.addEventListener('click', () => deleteAnswer(index));
+}
+
+// ✅ THÊM: Tính toán lại tất cả ScoreValue và OptionValue
+function recalculateScores() {
+    const dimension = document.getElementById('questionDimension').value;
     
-    // Show option info if available (for edit mode)
-    if (optionValue && scoreValue !== '') {
-        showAnswerInfo(index, optionValue, scoreValue);
+    if (!dimension) {
+        console.log('⚠️ No dimension selected, hiding scores');
+        hideAllScores();
+        return;
     }
+    
+    // Parse dimension to get traits
+    const dimensionParts = dimension.split('/');
+    const trait1 = dimensionParts[0].trim(); // E, I, S, N, T, F, J, P
+    const trait2 = dimensionParts[1].trim(); // I, E, N, S, F, T, P, J
+    
+    console.log(`📊 Calculating scores for dimension ${dimension} (${trait1} vs ${trait2})`);
+    
+    // Get all answer items
+    const items = answersList.querySelectorAll('.answer-item');
+    const totalAnswers = items.length;
+    
+    if (totalAnswers === 0) {
+        console.log('⚠️ No answers found');
+        return;
+    }
+    
+    // ✅ LOGIC TÍNH ĐIỂM giống CreateAnswerOptions() trong C#
+    const maxScore = 3;
+    const scoreStep = totalAnswers > 1 ? maxScore / (totalAnswers - 1) : 0;
+    
+    console.log(`📊 Total answers: ${totalAnswers}, Max score: ${maxScore}, Score step: ${scoreStep}`);
+    
+    items.forEach((item, idx) => {
+        // Calculate score: 3 for first answer, 0 for last answer
+        let scoreValue = maxScore - (idx * scoreStep);
+        if (scoreValue < 0) scoreValue = 0;
+        
+        // ✅ FIX: Làm tròn giống C# (integer division)
+        // C#: int scoreStep = answers.Count > 1 ? maxScore / (answers.Count - 1) : 0;
+        // JavaScript cần làm tròn xuống như integer division
+        const scoreStepInt = totalAnswers > 1 ? Math.floor(maxScore / (totalAnswers - 1)) : 0;
+        scoreValue = maxScore - (idx * scoreStepInt);
+        if (scoreValue < 0) scoreValue = 0;
+        
+        // Assign trait: first half gets trait1, second half gets trait2
+        const optionValue = idx < (totalAnswers / 2.0) ? trait1 : trait2;
+        const isTrait1 = (optionValue === trait1);
+        
+        // Update display
+        const infoElement = item.querySelector('.answer-info');
+        if (infoElement) {
+            infoElement.textContent = `${optionValue} (+${scoreValue})`;
+            infoElement.style.display = 'inline-flex';
+            
+            // ✅ Add CSS class for styling
+            infoElement.classList.remove('trait-primary', 'trait-secondary');
+            infoElement.classList.add(isTrait1 ? 'trait-primary' : 'trait-secondary');
+        }
+        
+        console.log(`  Answer ${idx + 1}: "${item.querySelector('.answer-input').value}" → ${optionValue} (+${scoreValue})`);
+    });
+}
+
+// ✅ THÊM: Ẩn tất cả scores
+function hideAllScores() {
+    const allInfos = document.querySelectorAll('.answer-info');
+    allInfos.forEach(info => {
+        info.style.display = 'none';
+    });
 }
 
 // ✅ Delete specific answer
 function deleteAnswer(index) {
-    if (answerCount <= 2) {
+    // ✅ FIX: Đếm số lượng answer items THỰC TẾ trong DOM
+    const currentAnswerCount = answersList.querySelectorAll('.answer-item').length;
+    
+    console.log(`🗑️ Deleting answer ${index}, current count: ${currentAnswerCount}`);
+    
+    // ✅ CHỈ chặn khi còn đúng 2 đáp án (không cho xóa xuống còn 1)
+    if (currentAnswerCount <= 2) {
         showNotification('Phải có ít nhất 2 đáp án!', 'warning');
+        console.log('⚠️ Cannot delete - minimum 2 answers required');
         return;
     }
     
     const answerItem = answersList.querySelector(`[data-answer-index="${index}"]`);
     if (answerItem) {
         answerItem.remove();
+        console.log(`✅ Answer ${index} removed`);
         renumberAnswers();
+        
+        // ✅ THÊM: Tính toán lại điểm sau khi xóa
+        recalculateScores();
     }
 }
 
 // ✅ Renumber all answers after deletion
 function renumberAnswers() {
     const items = answersList.querySelectorAll('.answer-item');
+    console.log(`🔄 Renumbering ${items.length} answers`);
+    
     items.forEach((item, idx) => {
         const newIndex = idx + 1;
         item.setAttribute('data-answer-index', newIndex);
         item.querySelector('.answer-number').textContent = newIndex;
         
         const input = item.querySelector('.answer-input');
-        const oldId = input.id;
         input.id = `answer${newIndex}`;
         input.placeholder = `Nhập đáp án ${newIndex}`;
         input.title = `Đáp án ${newIndex}`;
@@ -106,15 +193,21 @@ function renumberAnswers() {
         const deleteBtn = item.querySelector('.btn-delete-answer');
         deleteBtn.setAttribute('data-index', newIndex);
         
-        // Re-attach delete handler
-        deleteBtn.onclick = () => deleteAnswer(newIndex);
+        // ✅ FIX: Xóa listener cũ trước khi gắn mới (tránh duplicate listeners)
+        const newDeleteBtn = deleteBtn.cloneNode(true);
+        deleteBtn.parentNode.replaceChild(newDeleteBtn, deleteBtn);
+        newDeleteBtn.addEventListener('click', () => deleteAnswer(newIndex));
         
         const infoElement = item.querySelector('.answer-info');
         if (infoElement) {
             infoElement.id = `answerInfo${newIndex}`;
         }
     });
+    
+    // ✅ FIX: Cập nhật answerCount dựa trên số lượng thực tế trong DOM
     answerCount = items.length;
+    console.log(`✅ Answer count updated to: ${answerCount}`);
+    
     updateAnswerButtons();
 }
 
@@ -135,11 +228,17 @@ btnAddAnswer.addEventListener('click', () => {
     }
     
     updateAnswerButtons();
+    
+    // ✅ THÊM: Tính toán lại điểm sau khi thêm
+    recalculateScores();
 });
 
 // ✅ Remove last answer button handler
 btnRemoveAnswer.addEventListener('click', () => {
-    if (answerCount <= 2) {
+    // ✅ FIX: Đếm số lượng thực tế trong DOM
+    const currentAnswerCount = answersList.querySelectorAll('.answer-item').length;
+    
+    if (currentAnswerCount <= 2) {
         showNotification('Phải có ít nhất 2 đáp án!', 'warning');
         return;
     }
@@ -149,6 +248,9 @@ btnRemoveAnswer.addEventListener('click', () => {
         lastItem.remove();
         answerCount--;
         updateAnswerButtons();
+        
+        // ✅ THÊM: Tính toán lại điểm sau khi xóa
+        recalculateScores();
     }
 });
 
@@ -194,18 +296,25 @@ modal.addEventListener('click', (e) => {
 
 // ✅ Helper: Hide answer info
 function hideAnswerInfo() {
-    const allInfos = document.querySelectorAll('.answer-info');
-    allInfos.forEach(info => {
-        info.style.display = 'none';
-    });
+    hideAllScores();
 }
 
-// ✅ Helper: Show answer info (for edit mode)
+// ✅ Helper: Show answer info (for edit mode) - DEPRECATED, use recalculateScores() instead
 function showAnswerInfo(index, optionValue, scoreValue) {
     const infoElement = document.getElementById(`answerInfo${index}`);
     if (infoElement) {
-        infoElement.textContent = `Giá trị: ${optionValue} | Điểm: ${scoreValue}`;
-        infoElement.style.display = 'inline';
+        infoElement.textContent = `${optionValue} (+${scoreValue})`;
+        infoElement.style.display = 'inline-flex';
+        
+        // ✅ Add CSS class for styling
+        const dimension = document.getElementById('questionDimension').value;
+        if (dimension) {
+            const trait1 = dimension.split('/')[0].trim();
+            const isTrait1 = (optionValue === trait1);
+            
+            infoElement.classList.remove('trait-primary', 'trait-secondary');
+            infoElement.classList.add(isTrait1 ? 'trait-primary' : 'trait-secondary');
+        }
     }
 }
 
@@ -234,39 +343,17 @@ document.querySelectorAll('.btn-edit').forEach(btn => {
                 console.log('📋 ===== QUESTION DATA FROM DATABASE =====');
                 console.log('Question object:', question);
                 console.log('question.dimension RAW value:', question.dimension);
-                console.log('question.dimension type:', typeof question.dimension);
-                console.log('question.dimension length:', question.dimension ? question.dimension.length : 0);
                 
                 modalTitle.textContent = 'Chỉnh Sửa Câu Hỏi';
 
                 document.getElementById('questionId').value = question.id;
                 document.getElementById('questionText').value = question.text;
                 
-                // ✅ LOG: Before setting dimension
+                // ✅ Set dimension FIRST before loading answers
                 const dimensionSelect = document.getElementById('questionDimension');
-                console.log('🎯 ===== SETTING DIMENSION VALUE =====');
-                console.log('SELECT element before:', dimensionSelect);
-                console.log('SELECT current value before:', dimensionSelect.value);
-                console.log('SELECT options available:', Array.from(dimensionSelect.options).map(opt => ({
-                    value: opt.value,
-                    text: opt.text,
-                    selected: opt.selected
-                })));
-                
                 dimensionSelect.value = question.dimension;
                 
-                console.log('SELECT value after setting:', dimensionSelect.value);
-                console.log('Did value change successfully?', dimensionSelect.value === question.dimension);
-                
-                // Check if the value exists in options
-                const optionExists = Array.from(dimensionSelect.options).some(opt => opt.value === question.dimension);
-                console.log('Does dimension value exist in SELECT options?', optionExists);
-                
-                if (!optionExists) {
-                    console.warn('⚠️ WARNING: Dimension value from DB does NOT exist in SELECT options!');
-                    console.warn('Expected value:', question.dimension);
-                    console.warn('Available values:', Array.from(dimensionSelect.options).map(opt => opt.value));
-                }
+                console.log('🎯 Dimension set to:', dimensionSelect.value);
                 
                 document.getElementById('questionOrder').value = question.orderIndex;
                 document.getElementById('questionIsActive').checked = question.isActive;
@@ -275,25 +362,17 @@ document.querySelectorAll('.btn-edit').forEach(btn => {
                 answersList.innerHTML = '';
                 answerCount = 0;
 
-                // ✅ Load Answer Options từ database
+                // ✅ Load Answer Options từ database (chỉ load text, scores sẽ tự động tính)
                 if (question.answerOptions && question.answerOptions.length > 0) {
-                    // Sort by DisplayOrder
                     const sortedOptions = question.answerOptions.sort((a, b) => a.displayOrder - b.displayOrder);
                     
-                    // Add each answer field
                     sortedOptions.forEach((option) => {
                         answerCount++;
-                        addAnswerField(
-                            answerCount,
-                            option.optionText,
-                            option.optionValue,
-                            option.scoreValue
-                        );
+                        addAnswerField(answerCount, option.optionText);
                     });
                     
                     console.log('✅ Loaded Answer Options from database:', sortedOptions);
                 } 
-                // Fallback: Nếu không có answerOptions, dùng answers (backward compatibility)
                 else if (question.answers && question.answers.length > 0) {
                     question.answers.forEach((text) => {
                         answerCount++;
@@ -303,6 +382,10 @@ document.querySelectorAll('.btn-edit').forEach(btn => {
                 }
 
                 updateAnswerButtons();
+                
+                // ✅ THÊM: Tính toán và hiển thị scores
+                recalculateScores();
+                
                 modal.classList.add('active');
             } else {
                 console.error('❌ Get question failed:', result.message);
@@ -310,10 +393,7 @@ document.querySelectorAll('.btn-edit').forEach(btn => {
             }
         } catch (error) {
             console.error('💥 ===== EXCEPTION IN GET QUESTION =====');
-            console.error('Error type:', error.name);
-            console.error('Error message:', error.message);
-            console.error('Error stack:', error.stack);
-            console.error('Full error:', error);
+            console.error('Error:', error);
             showNotification('Không thể tải dữ liệu câu hỏi', 'error');
         }
     });

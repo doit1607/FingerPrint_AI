@@ -18,10 +18,9 @@ namespace FinAI.ViewModels
     {
         public int Id { get; set; }
         public string Text { get; set; } = string.Empty;
-        public string Dimension { get; set; } = string.Empty; // EI, IE, SN, NS, TF, FT, JP, PJ
-        public List<string> Answers { get; set; } = new() { "Rất đồng ý", "Đồng ý", "Không đồng ý", "Rất không đồng ý" };
+        public string Dimension { get; set; } = string.Empty;
+        public List<string> Answers { get; set; } = new() {};
         
-        // ✅ THÊM: Chi tiết đầy đủ của Answer Options
         public List<MBTIAnswerOptionDto> AnswerOptions { get; set; } = new();
         
         public int OrderIndex { get; set; }
@@ -30,7 +29,6 @@ namespace FinAI.ViewModels
         public bool IsActive { get; set; } = true;
     }
 
-    // ✅ THÊM: DTO cho Answer Option
     public class MBTIAnswerOptionDto
     {
         public int OptionId { get; set; }
@@ -47,8 +45,8 @@ namespace FinAI.ViewModels
         public string Text { get; set; } = string.Empty;
         
         [Required(ErrorMessage = "Chiều đo không được để trống")]
-        [RegularExpression(@"^(EI|IE|SN|NS|TF|FT|JP|PJ)$", ErrorMessage = "Chiều đo phải là một trong: EI, IE, SN, NS, TF, FT, JP, PJ")]
-        public string Dimension { get; set; } = "EI";
+        [RegularExpression(@"^(E/I|I/E|S/N|N/S|T/F|F/T|J/P|P/J)$", ErrorMessage = "Chiều đo phải là một trong: EI, IE, SN, NS, TF, FT, JP, PJ")]
+        public string Dimension { get; set; } = "E/I";
         
         [Required(ErrorMessage = "Phải có ít nhất 2 đáp án")]
         [MinLength(2, ErrorMessage = "Phải có ít nhất 2 đáp án")]
@@ -71,7 +69,7 @@ namespace FinAI.ViewModels
         public string Text { get; set; } = string.Empty;
         
         [Required(ErrorMessage = "Chiều đo không được để trống")]
-        [RegularExpression(@"^(EI|IE|SN|NS|TF|FT|JP|PJ)$", ErrorMessage = "Chiều đo phải là một trong: EI, IE, SN, NS, TF, FT, JP, PJ")]
+        [RegularExpression(@"^(E/I|I/E|S/N|N/S|T/F|F/T|J/P|P/J)$", ErrorMessage = "Chiều đo phải là một trong: E/I, I/E, S/N, N/S, T/F, F/T, J/P, P/J")]
         public string Dimension { get; set; } = string.Empty;
         
         [Required(ErrorMessage = "Phải có ít nhất 2 đáp án")]

@@ -180,12 +180,20 @@ namespace Services
         {
             try
             {
+                Console.WriteLine($"[DEBUG] UpdateQuestionAsync started for ID: {model.Id}");
+                
                 var question = await _context.Mbtiquestions
                     .Include(q => q.MbtianswerOptions)
+                    .ThenInclude(o => o.MbtiuserAnswers) 
                     .FirstOrDefaultAsync(q => q.QuestionId == model.Id);
 
                 if (question == null)
+                {
+                    Console.WriteLine($"[ERROR] Question with ID {model.Id} not found");
                     return false;
+                }
+
+                Console.WriteLine($"[DEBUG] Found question, current options count: {question.MbtianswerOptions.Count}");
 
                 // Update question
                 question.QuestionText = model.Text;
@@ -194,22 +202,93 @@ namespace Services
                 question.IsActive = model.IsActive;
                 question.UpdatedAt = DateTime.Now;
 
-                // Update options
+                // ✅ GIẢI PHÁP HOÀN CHỈNH: Xử lý options một cách chính xác
                 if (model.Answers != null && model.Answers.Any())
                 {
-                    // Remove old options
-                    _context.MbtianswerOptions.RemoveRange(question.MbtianswerOptions);
+                    Console.WriteLine($"[DEBUG] Processing {model.Answers.Count} new answers");
                     
-                    // Add new options
-                    var newOptions = CreateAnswerOptions(question.QuestionId, model.Answers, model.Dimension);
-                    _context.MbtianswerOptions.AddRange(newOptions);
+                    // Lấy tất cả options hiện có
+                    var existingOptions = question.MbtianswerOptions.ToList();
+                    var newAnswersList = model.Answers;
+
+                    Console.WriteLine($"[DEBUG] Existing options: {existingOptions.Count}, New answers: {newAnswersList.Count}");
+
+                    // Tính toán values cho options mới
+                    var dimensionParts = model.Dimension.Split('/');
+                    string trait1 = dimensionParts[0].Trim();
+                    string trait2 = dimensionParts[1].Trim();
+                    int maxScore = 3;
+                    int scoreStep = newAnswersList.Count > 1 ? maxScore / (newAnswersList.Count - 1) : 0;
+
+                    // ✅ BƯỚC 1: XÓA các options CHƯA được sử dụng
+                    var unusedOptions = existingOptions.Where(o => !o.MbtiuserAnswers.Any()).ToList();
+                    if (unusedOptions.Any())
+                    {
+                        Console.WriteLine($"[DEBUG] Removing {unusedOptions.Count} unused options");
+                        _context.MbtianswerOptions.RemoveRange(unusedOptions);
+                    }
+
+                    // ✅ BƯỚC 2: ĐÁNH DẤU options ĐÃ được sử dụng bằng cách set DisplayOrder âm
+                    var usedOptions = existingOptions.Where(o => o.MbtiuserAnswers.Any()).ToList();
+                    if (usedOptions.Any())
+                    {
+                        Console.WriteLine($"[DEBUG] Marking {usedOptions.Count} used options as archived (DisplayOrder < 0)");
+                        foreach (var usedOption in usedOptions)
+                        {
+                            // Set DisplayOrder âm để đánh dấu là options cũ (archived)
+                            // Nhưng vẫn giữ lại để tính điểm cho các bài test cũ
+                            usedOption.DisplayOrder = -Math.Abs(usedOption.DisplayOrder);
+                        }
+                    }
+
+                    // ✅ BƯỚC 3: TẠO MỚI TẤT CẢ options từ danh sách answers mới
+                    Console.WriteLine($"[DEBUG] Creating {newAnswersList.Count} new active options");
+                    for (int i = 0; i < newAnswersList.Count; i++)
+                    {
+                        int scoreValue = maxScore - (i * scoreStep);
+                        if (scoreValue < 0) scoreValue = 0;
+                        string optionValue = i < (newAnswersList.Count / 2.0) ? trait1 : trait2;
+
+                        var newOption = new MbtianswerOption
+                        {
+                            QuestionId = question.QuestionId,
+                            OptionText = newAnswersList[i].Trim(),
+                            OptionValue = optionValue,
+                            ScoreValue = scoreValue,
+                            DisplayOrder = i + 1, // ✅ DisplayOrder dương = options hiện tại đang dùng
+                            CreatedAt = DateTime.Now
+                        };
+                        
+                        _context.MbtianswerOptions.Add(newOption);
+                        Console.WriteLine($"[DEBUG] Created option {i+1}: '{newOption.OptionText}' (Value: {optionValue}, Score: {scoreValue})");
+                    }
+
+                    Console.WriteLine($"[INFO] Options with DisplayOrder > 0: Current active options");
+                    Console.WriteLine($"[INFO] Options with DisplayOrder < 0: Archived options (for historical test data)");
                 }
 
+                Console.WriteLine("[DEBUG] Saving changes to database...");
                 await _context.SaveChangesAsync();
+                Console.WriteLine("[DEBUG] UpdateQuestionAsync completed successfully");
+                
                 return true;
             }
-            catch
+            catch (DbUpdateException dbEx)
             {
+                Console.WriteLine($"[ERROR] Database update failed: {dbEx.Message}");
+                Console.WriteLine($"[ERROR] Inner exception: {dbEx.InnerException?.Message}");
+                Console.WriteLine($"[ERROR] Stack trace: {dbEx.StackTrace}");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[ERROR] Error updating MBTI question: {ex.Message}");
+                Console.WriteLine($"[ERROR] Exception type: {ex.GetType().Name}");
+                Console.WriteLine($"[ERROR] Stack trace: {ex.StackTrace}");
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine($"[ERROR] Inner exception: {ex.InnerException.Message}");
+                }
                 return false;
             }
         }
@@ -300,28 +379,32 @@ namespace Services
         {
             var questions = await _context.Mbtiquestions
                 .Where(q => q.IsActive)
-                .Include(q => q.MbtianswerOptions)
+                .Include(q => q.MbtianswerOptions.Where(o => o.DisplayOrder > 0)) // ✅ Chỉ lấy options đang active
                 .OrderBy(q => q.DisplayOrder)
                 .ToListAsync();
 
             return questions.Select(q => MapToQuestionDto(q)).ToList();
         }
 
-        // ✅ Helper: Map từ Entity sang DTO
+        // ✅ Helper: Map từ Entity sang DTO - CHỈ LẤY OPTIONS ĐANG ACTIVE
         private MBTIQuestionDto MapToQuestionDto(Mbtiquestion question)
         {
+            // ✅ Chỉ lấy options có DisplayOrder > 0 (active options)
+            // Options có DisplayOrder < 0 là archived options (đã được sử dụng trong test cũ)
+            var activeOptions = question.MbtianswerOptions
+                .Where(o => o.DisplayOrder > 0)
+                .OrderBy(o => o.DisplayOrder)
+                .ToList();
+
             return new MBTIQuestionDto
             {
                 Id = question.QuestionId,
                 Text = question.QuestionText,
                 Dimension = question.QuestionCategory,
-                Answers = question.MbtianswerOptions
-                    .OrderBy(o => o.DisplayOrder)
+                Answers = activeOptions
                     .Select(o => o.OptionText)
                     .ToList(),
-                // ✅ THÊM: Map Answer Options đầy đủ
-                AnswerOptions = question.MbtianswerOptions
-                    .OrderBy(o => o.DisplayOrder)
+                AnswerOptions = activeOptions
                     .Select(o => new MBTIAnswerOptionDto
                     {
                         OptionId = o.OptionId,
@@ -346,7 +429,6 @@ namespace Services
             return maxOrder + 1;
         }
 
-        // Helper: Create answer options for a question
         private List<MbtianswerOption> CreateAnswerOptions(int questionId, List<string> answers, string dimension)
         {
             Console.WriteLine($"[DEBUG] CreateAnswerOptions - dimension: {dimension}, answers count: {answers.Count}");

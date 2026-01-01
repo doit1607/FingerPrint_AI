@@ -948,35 +948,35 @@ textarea.form-control {
     border: 1px dashed rgba(102, 126, 234, 0.2);
 }
 
-/* ✅ ANSWER INFO (for edit mode) */
+/* ✅ ANSWER INFO (for edit mode) - DYNAMIC SCORE DISPLAY */
 .answer-info {
-    font-size: 12px;
-    color: #666;
-    font-weight: 500;
-    background: rgba(102, 126, 234, 0.1);
-    padding: 4px 10px;
-    border-radius: 6px;
-    white-space: nowrap;
-}
-
-/* ✅ LABEL HEADER FOR ANSWERS SECTION */
-.form-group label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    color: var(--text-primary);
-    margin-bottom: 0.5rem;
+    font-size: 13px;
     font-weight: 600;
-    font-size: 0.95rem;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+    margin-left: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-    .form-group label i {
-        color: var(--primary-color);
-    }
+/* ✅ Color variants for different traits */
+.answer-info.trait-primary {
+    background: rgba(37, 99, 235, 0.15);
+    color: #2563eb;
+    border: 1px solid rgba(37, 99, 235, 0.3);
+}
 
-/* ✅ BUTTON GROUP FOR ADD/REMOVE */
-.answer-buttons-group {
-    display: flex;
-    gap: 10px;
+.answer-info.trait-secondary {
+    background: rgba(220, 38, 38, 0.15);
+    color: #dc2626;
+    border: 1px solid rgba(220, 38, 38, 0.3);
+}
+
+.answer-info:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
