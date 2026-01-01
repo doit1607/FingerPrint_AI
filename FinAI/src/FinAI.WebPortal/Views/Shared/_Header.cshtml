@@ -17,10 +17,9 @@
 		</ul>
 
 		@{
-			var userId = Context.Session.GetString("UserId");
-			var userName = Context.Session.GetString("UserName");
-			var userRole = Context.Session.GetString("UserRole");
-			var isAuthenticated = !string.IsNullOrEmpty(userId);
+			var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+			var userName = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value ?? string.Empty;
+			var userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Customer";
 		}
 
 		<div class="header-actions">
@@ -29,14 +28,14 @@
 				<div class="user-profile" id="userProfile">
 					<div class="user-avatar" id="userAvatar">
 						<img src="" alt="Avatar" id="avatarImg" style="display: none;">
-						<span class="avatar-placeholder" id="avatarPlaceholder">@userName?.Substring(0, 1).ToUpper()</span>
+						<span class="avatar-placeholder" id="avatarPlaceholder">@(!string.IsNullOrEmpty(userName) ? userName.Substring(0, 1).ToUpper() : "U")</span>
 					</div>
 					<div class="user-info">
 						<span class="user-name" id="userName">@userName</span>
 						<span class="user-role" id="userRole">@userRole</span>
 					</div>
 					<div class="user-dropdown" id="userDropdown">
-						<a href="Profile.html" onclick="goToProfile()">👤 Trang cá nhân</a>
+						<a asp-controller="Profile" asp-action="Index" onclick="goToProfile()">👤 Trang cá nhân</a>
 						<a href="#" onclick="goToSettings()">⚙️ Cài đặt</a>
 						<a href="#" onclick="goToHistory()">📊 Lịch sử tư vấn</a>
 						<a href="#" onclick="goToAppointments()">📅 Lịch hẹn</a>

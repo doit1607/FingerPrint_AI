@@ -1,6 +1,12 @@
 ﻿using FinAI.Infrastructure.Data;
+using FinAI.ViewModels;
+using FinAI.WebPortal.Middleware;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Services;
+using System.Text;
+
 namespace FinAI.WebPortal
 {
     public class Program
@@ -14,18 +20,61 @@ namespace FinAI.WebPortal
 
             // Add DbContext
             builder.Services.AddDbContext<FinAIDbContext>(opt =>
-    opt.UseSqlServer(builder.Configuration.GetConnectionString("MyCnn")));
+                opt.UseSqlServer(builder.Configuration.GetConnectionString("MyCnn")));
 
+            // Configure JWT Settings
+            builder.Services.Configure<JwtSettings>(
+                builder.Configuration.GetSection("JwtSettings"));
 
-            // Add Session
-            builder.Services.AddSession(options =>
+            var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
+
+            // Add JWT Authentication
+            builder.Services.AddAuthentication(options =>
             {
-                options.IdleTimeout = TimeSpan.FromMinutes(30);
-                options.Cookie.HttpOnly = true;
-                options.Cookie.IsEssential = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = jwtSettings!.Issuer,
+                    ValidAudience = jwtSettings.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret)),
+                    ClockSkew = TimeSpan.Zero
+                };
+
+                // Read token from cookie instead of Authorization header
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        // Try to get token from cookie first
+                        context.Token = context.Request.Cookies["AccessToken"];
+                        
+                        // If not in cookie, try Authorization header
+                        if (string.IsNullOrEmpty(context.Token))
+                        {
+                            var authorization = context.Request.Headers["Authorization"].ToString();
+                            if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer "))
+                            {
+                                context.Token = authorization.Substring("Bearer ".Length).Trim();
+                            }
+                        }
+                        
+                        return Task.CompletedTask;
+                    }
+                };
             });
 
+            builder.Services.AddAuthorization();
+
+            // Register Services
+            builder.Services.AddScoped<IJwtService, JwtService>();
             builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
             builder.Services.AddScoped<IUserManagementService, UserManagementService>();
             builder.Services.AddScoped<IServiceManagementService, ServiceManagementService>();
@@ -66,9 +115,11 @@ namespace FinAI.WebPortal
 
             app.UseRouting();
 
-            // Add Session middleware
-            app.UseSession();
+            // Add JWT Refresh Middleware (before Authentication)
+            app.UseJwtRefresh();
 
+            // Add Authentication & Authorization middleware
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapControllerRoute(

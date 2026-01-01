@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Services;
 using FinAI.ViewModels;
+using System.Security.Claims;
 
 namespace FinAI.WebPortal.Controllers
 {
@@ -25,24 +27,36 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = "Dữ liệu không hợp lệ" });
             }
 
-            var (success, message, user) = await _authService.LoginAsync(model);
+            var result = await _authService.LoginAsync(model);
 
-            if (!success || user == null)
+            if (!result.Success)
             {
-                return Json(new { success = false, message });
+                return Json(new { success = false, message = result.Message });
             }
 
-            HttpContext.Session.SetString("UserId", user.UserId.ToString());
-            HttpContext.Session.SetString("UserEmail", user.Email ?? "");
-            HttpContext.Session.SetString("UserName", $"{user.FirstName} {user.LastName}");
-            HttpContext.Session.SetString("UserRole", user.Role?.RoleName ?? "Customer");
+            // Store tokens in cookies (HttpOnly for security)
+            Response.Cookies.Append("AccessToken", result.AccessToken!, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = result.ExpiresAt
+            });
 
-            return Json(new { 
-                success = true, 
-                message,
-                userName = $"{user.FirstName} {user.LastName}",
-                userRole = user.Role?.RoleName ?? "Customer",
-                redirectUrl = "/" 
+            Response.Cookies.Append("RefreshToken", result.RefreshToken!, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddDays(7)
+            });
+
+            return Json(new
+            {
+                success = true,
+                message = result.Message,
+                user = result.User,
+                redirectUrl = "/"
             });
         }
 
@@ -58,39 +72,105 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = "Dữ liệu không hợp lệ" });
             }
 
-            var (success, message, user) = await _authService.RegisterAsync(model);
+            var result = await _authService.RegisterAsync(model);
 
-            if (!success || user == null)
+            if (!result.Success)
             {
-                return Json(new { success = false, message });
+                return Json(new { success = false, message = result.Message });
             }
 
-            // Auto login
-            HttpContext.Session.SetString("UserId", user.UserId.ToString());
-            HttpContext.Session.SetString("UserEmail", user.Email ?? "");
-            HttpContext.Session.SetString("UserName", $"{user.FirstName} {user.LastName}");
-            HttpContext.Session.SetString("UserRole", user.Role?.RoleName ?? "Customer");
+            // Store tokens in cookies (HttpOnly for security)
+            Response.Cookies.Append("AccessToken", result.AccessToken!, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = result.ExpiresAt
+            });
 
-            return Json(new { 
-                success = true, 
-                message,
-                userName = $"{user.FirstName} {user.LastName}",
-                userRole = user.Role?.RoleName ?? "Customer",
-                redirectUrl = "/" 
+            Response.Cookies.Append("RefreshToken", result.RefreshToken!, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddDays(7)
+            });
+
+            return Json(new
+            {
+                success = true,
+                message = result.Message,
+                user = result.User,
+                redirectUrl = "/"
             });
         }
 
         [HttpPost]
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
-            HttpContext.Session.Clear();
+            var refreshToken = Request.Cookies["RefreshToken"];
+            
+            if (!string.IsNullOrEmpty(refreshToken))
+            {
+                await _authService.LogoutAsync(refreshToken);
+            }
+
+            // Clear cookies
+            Response.Cookies.Delete("AccessToken");
+            Response.Cookies.Delete("RefreshToken");
+
             return RedirectToAction("Index", "Home");
         }
 
+        [HttpPost]
+        public async Task<IActionResult> RefreshToken()
+        {
+            var refreshToken = Request.Cookies["RefreshToken"];
+
+            if (string.IsNullOrEmpty(refreshToken))
+            {
+                return Json(new { success = false, message = "Không tìm thấy refresh token" });
+            }
+
+            var result = await _authService.RefreshTokenAsync(refreshToken);
+
+            if (!result.Success)
+            {
+                Response.Cookies.Delete("AccessToken");
+                Response.Cookies.Delete("RefreshToken");
+                return Json(new { success = false, message = result.Message });
+            }
+
+            // Update cookies with new tokens
+            Response.Cookies.Append("AccessToken", result.AccessToken!, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = result.ExpiresAt
+            });
+
+            Response.Cookies.Append("RefreshToken", result.RefreshToken!, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddDays(7)
+            });
+
+            return Json(new
+            {
+                success = true,
+                message = result.Message,
+                user = result.User
+            });
+        }
+
         [HttpGet]
+        [Authorize]
         public IActionResult CheckAuth()
         {
-            var userId = HttpContext.Session.GetString("UserId");
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             
             if (string.IsNullOrEmpty(userId))
             {
@@ -99,9 +179,10 @@ namespace FinAI.WebPortal.Controllers
 
             var userData = new
             {
-                name = HttpContext.Session.GetString("UserName"),
-                email = HttpContext.Session.GetString("UserEmail"),
-                role = HttpContext.Session.GetString("UserRole")
+                userId = userId,
+                name = User.FindFirst(ClaimTypes.Name)?.Value,
+                email = User.FindFirst(ClaimTypes.Email)?.Value,
+                role = User.FindFirst(ClaimTypes.Role)?.Value
             };
 
             return Json(new { authenticated = true, userData });
