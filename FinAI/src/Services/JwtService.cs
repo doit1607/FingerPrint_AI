@@ -1,4 +1,4 @@
-using FinAI.Infrastructure.Data;
+﻿using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using FinAI.ViewModels;
 using Microsoft.EntityFrameworkCore;
@@ -127,8 +127,8 @@ namespace Services
 
             if (refreshToken != null)
             {
-                refreshToken.IsRevoked = true;
-                refreshToken.RevokedAt = DateTime.UtcNow;
+                refreshToken.IsRevoked = true;      // ← Đánh dấu revoked
+                refreshToken.RevokedAt = DateTime.UtcNow; // ← Ghi thời gian revoke
                 await _context.SaveChangesAsync();
             }
         }

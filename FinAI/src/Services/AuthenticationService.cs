@@ -238,7 +238,7 @@ namespace Services
         {
             try
             {
-                await _jwtService.RevokeRefreshTokenAsync(refreshToken);
+                await _jwtService.RevokeRefreshTokenAsync(refreshToken); // ← Đánh dấu token là revoked
             }
             catch (Exception ex)
             {

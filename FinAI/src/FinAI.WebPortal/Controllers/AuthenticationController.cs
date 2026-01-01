@@ -112,12 +112,12 @@ namespace FinAI.WebPortal.Controllers
             
             if (!string.IsNullOrEmpty(refreshToken))
             {
-                await _authService.LogoutAsync(refreshToken);
+                await _authService.LogoutAsync(refreshToken); // ← Revoke refresh token
             }
 
             // Clear cookies
-            Response.Cookies.Delete("AccessToken");
-            Response.Cookies.Delete("RefreshToken");
+            Response.Cookies.Delete("AccessToken");  // ← Xóa Access Token
+            Response.Cookies.Delete("RefreshToken"); // ← Xóa Refresh Token
 
             return RedirectToAction("Index", "Home");
         }
