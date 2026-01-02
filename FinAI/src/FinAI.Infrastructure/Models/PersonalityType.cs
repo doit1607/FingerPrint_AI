@@ -3,9 +3,11 @@ using System.Collections.Generic;
 
 namespace FinAI.Infrastructure.Models;
 
-public partial class MbtipersonalityType
+public partial class PersonalityType
 {
     public int TypeId { get; set; }
+
+    public int CategoryId { get; set; }
 
     public string TypeCode { get; set; } = null!;
 
@@ -27,7 +29,11 @@ public partial class MbtipersonalityType
 
     public string? ColorCode { get; set; }
 
+    public string? ImageUrl { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    public virtual TestCategory Category { get; set; } = null!;
 }

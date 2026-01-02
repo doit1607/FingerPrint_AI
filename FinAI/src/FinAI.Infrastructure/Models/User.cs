@@ -39,8 +39,6 @@ public partial class User
 
     public virtual ICollection<BlogPost> BlogPosts { get; set; } = new List<BlogPost>();
 
-    public virtual ICollection<MbtitestSession> MbtitestSessions { get; set; } = new List<MbtitestSession>();
-
     public virtual ICollection<Message> MessageReceivers { get; set; } = new List<Message>();
 
     public virtual ICollection<Message> MessageSenders { get; set; } = new List<Message>();
@@ -48,4 +46,6 @@ public partial class User
     public virtual ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 
     public virtual Role Role { get; set; } = null!;
+
+    public virtual ICollection<TestSession> TestSessions { get; set; } = new List<TestSession>();
 }

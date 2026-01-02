@@ -13,7 +13,7 @@ let sessionId = null;
 // ✅ Load Questions from API
 async function loadQuestionsFromAPI() {
     try {
-        const response = await fetch('/MBTITest/GetQuestions');
+        const response = await fetch('/Test/GetQuestions');
         const result = await response.json();
         
         if (result.success && result.data) {
@@ -41,7 +41,7 @@ async function loadQuestionsFromAPI() {
 // ✅ Load Personality Types from API (for fallback)
 async function loadPersonalityTypesFromAPI() {
     try {
-        const response = await fetch('/MBTITest/GetPersonalityTypes');
+        const response = await fetch('/Test/GetPersonalityTypes');
         const result = await response.json();
         
         if (result.success && result.data) {
@@ -287,7 +287,7 @@ async function submitTest() {
         btnSubmit.disabled = true;
 
         // ✅ Call API
-        const response = await fetch('/MBTITest/SubmitTest', {
+        const response = await fetch('/Test/SubmitTest', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

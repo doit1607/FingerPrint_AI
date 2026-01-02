@@ -9,18 +9,18 @@ namespace FinAI.WebPortal.Controllers
         private readonly IUserManagementService _userManagementService;
         private readonly IServiceManagementService _serviceManagementService;
         private readonly IBlogManagementService _blogManagementService;
-        private readonly IMBTIQuestionService _mbtiQuestionService;
+        private readonly ITestManagementService _testManagementService;
 
         public AdminController(
             IUserManagementService userManagementService,
             IServiceManagementService serviceManagementService,
             IBlogManagementService blogManagementService,
-            IMBTIQuestionService mbtiQuestionService)
+            ITestManagementService testManagementService)
         {
             _userManagementService = userManagementService;
             _serviceManagementService = serviceManagementService;
             _blogManagementService = blogManagementService;
-            _mbtiQuestionService = mbtiQuestionService;
+            _testManagementService = testManagementService;
         }
 
         public IActionResult Dashboard()
@@ -221,7 +221,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         public async Task<IActionResult> PublishBlogPost(int id)
-        {
+        {   
             var result = await _blogManagementService.PublishBlogPostAsync(id);
             return Json(new { success = result, message = result ? "Blog post published successfully" : "Failed to publish blog post" });
         }
@@ -236,16 +236,93 @@ namespace FinAI.WebPortal.Controllers
             return Json(new { success = true, data = post });
         }
 
-        // MBTI Question Management Methods
+        //// MBTI Question Management Methods
+        //[HttpGet]
+        //public async Task<IActionResult> MBTIQuestions(int page = 1, string searchTerm = "", string dimensionFilter = "All")
+        //{
+        //    var model = await _mbtiQuestionService.GetQuestionsAsync(page, 20, searchTerm, dimensionFilter);
+        //    return View(model);
+        //}
+
+        //[HttpPost]
+        //public async Task<IActionResult> CreateMBTIQuestion([FromBody] CreateMBTIQuestionViewModel model)
+        //{
+        //    try
+        //    {
+        //        if (!ModelState.IsValid)
+        //        {
+        //            var errors = ModelState.Values
+        //                .SelectMany(v => v.Errors)
+        //                .Select(e => e.ErrorMessage)
+        //                .ToList();
+        //            return Json(new { success = false, message = "Dữ liệu không hợp lệ: " + string.Join(", ", errors) });
+        //        }
+
+        //        var result = await _mbtiQuestionService.CreateQuestionAsync(model);
+        //        return Json(new
+        //        {
+        //            success = result,
+        //            message = result ? "Tạo câu hỏi thành công!" : "Không thể tạo câu hỏi. Vui lòng kiểm tra lại dữ liệu đầu vào."
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+        //    }
+        //}
+
+        //[HttpPost]
+        //public async Task<IActionResult> UpdateMBTIQuestion([FromBody] EditMBTIQuestionViewModel model)
+        //{
+        //    if (!ModelState.IsValid)
+        //        return Json(new { success = false, message = "Invalid data" });
+
+        //    var result = await _mbtiQuestionService.UpdateQuestionAsync(model);
+        //    return Json(new { success = result, message = result ? "Question updated successfully" : "Failed to update question" });
+        //}
+
+        //[HttpPost]
+        //public async Task<IActionResult> DeleteMBTIQuestion(int id)
+        //{
+        //    var result = await _mbtiQuestionService.DeleteQuestionAsync(id);
+        //    return Json(new { success = result, message = result ? "Question deleted successfully" : "Failed to delete question" });
+        //}
+
+        //[HttpPost]
+        //public async Task<IActionResult> ToggleMBTIQuestionStatus(int id)
+        //{
+        //    var result = await _mbtiQuestionService.ToggleQuestionStatusAsync(id);
+        //    return Json(new { success = result, message = result ? "Status updated successfully" : "Failed to update status" });
+        //}
+
+        //[HttpGet]
+        //public async Task<IActionResult> GetMBTIQuestion(int id)
+        //{
+        //    var question = await _mbtiQuestionService.GetQuestionByIdAsync(id);
+        //    if (question == null)
+        //        return Json(new { success = false, message = "Question not found" });
+
+        //    return Json(new { success = true, data = question });
+        //}
+
+        //[HttpPost]
+        //public async Task<IActionResult> ReorderMBTIQuestions([FromBody] List<int> questionIds)
+        //{
+        //    var result = await _mbtiQuestionService.ReorderQuestionsAsync(questionIds);
+        //    return Json(new { success = result, message = result ? "Questions reordered successfully" : "Failed to reorder questions" });
+        //}
+
+        // Test Management Methods
         [HttpGet]
-        public async Task<IActionResult> MBTIQuestions(int page = 1, string searchTerm = "", string dimensionFilter = "All")
+        public async Task<IActionResult> Tests(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string difficultyFilter = "All")
         {
-            var model = await _mbtiQuestionService.GetQuestionsAsync(page, 20, searchTerm, dimensionFilter);
+            var model = await _testManagementService.GetTestsAsync(page, 12, searchTerm, categoryFilter, statusFilter, difficultyFilter);
             return View(model);
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateMBTIQuestion([FromBody] CreateMBTIQuestionViewModel model)
+        [Route("Admin/CreateTest")]
+        public async Task<IActionResult> CreateTest([FromBody] CreateTestViewModel model)
         {
             try
             {
@@ -258,10 +335,59 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = "Dữ liệu không hợp lệ: " + string.Join(", ", errors) });
                 }
 
-                var result = await _mbtiQuestionService.CreateQuestionAsync(model);
-                return Json(new { 
-                    success = result, 
-                    message = result ? "Tạo câu hỏi thành công!" : "Không thể tạo câu hỏi. Vui lòng kiểm tra lại dữ liệu đầu vào." 
+                var result = await _testManagementService.CreateTestAsync(model);
+                return Json(new
+                {
+                    success = result,
+                    message = result ? "Tạo bài test thành công!" : "Không thể tạo bài test. Vui lòng thử lại."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpPut]
+        [Route("Admin/Tests/Update/{id}")]
+        public async Task<IActionResult> UpdateTest(int id, [FromBody] UpdateTestViewModel model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList();
+                    return Json(new { success = false, message = "Dữ liệu không hợp lệ: " + string.Join(", ", errors) });
+                }
+
+                model.Id = id;
+                var result = await _testManagementService.UpdateTestAsync(model);
+                return Json(new
+                {
+                    success = result,
+                    message = result ? "Cập nhật bài test thành công!" : "Không thể cập nhật bài test."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpDelete]
+        [Route("Admin/Tests/Delete/{id}")]
+        public async Task<IActionResult> DeleteTest(int id)
+        {
+            try
+            {
+                var result = await _testManagementService.DeleteTestAsync(id);
+                return Json(new
+                {
+                    success = result,
+                    message = result ? "Đã xóa bài test thành công!" : "Không thể xóa bài test."
                 });
             }
             catch (Exception ex)
@@ -271,44 +397,73 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateMBTIQuestion([FromBody] EditMBTIQuestionViewModel model)
+        [Route("Admin/Tests/ToggleStatus/{id}")]
+        public async Task<IActionResult> ToggleTestStatus(int id)
         {
-            if (!ModelState.IsValid)
-                return Json(new { success = false, message = "Invalid data" });
-
-            var result = await _mbtiQuestionService.UpdateQuestionAsync(model);
-            return Json(new { success = result, message = result ? "Question updated successfully" : "Failed to update question" });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> DeleteMBTIQuestion(int id)
-        {
-            var result = await _mbtiQuestionService.DeleteQuestionAsync(id);
-            return Json(new { success = result, message = result ? "Question deleted successfully" : "Failed to delete question" });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> ToggleMBTIQuestionStatus(int id)
-        {
-            var result = await _mbtiQuestionService.ToggleQuestionStatusAsync(id);
-            return Json(new { success = result, message = result ? "Status updated successfully" : "Failed to update status" });
+            try
+            {
+                var result = await _testManagementService.ToggleTestStatusAsync(id);
+                return Json(new
+                {
+                    success = result,
+                    message = result ? "Đã thay đổi trạng thái thành công!" : "Không thể thay đổi trạng thái."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetMBTIQuestion(int id)
+        [Route("Admin/Tests/GetTest/{id}")]
+        public async Task<IActionResult> GetTest(int id)
         {
-            var question = await _mbtiQuestionService.GetQuestionByIdAsync(id);
-            if (question == null)
-                return Json(new { success = false, message = "Question not found" });
+            try
+            {
+                var test = await _testManagementService.GetTestByIdAsync(id);
+                if (test == null)
+                    return Json(new { success = false, message = "Không tìm thấy bài test" });
 
-            return Json(new { success = true, data = question });
+                return Json(new { success = true, data = test });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
         }
 
-        [HttpPost]
-        public async Task<IActionResult> ReorderMBTIQuestions([FromBody] List<int> questionIds)
+        [HttpGet]
+        [Route("Admin/Tests/GetCategories")]
+        public async Task<IActionResult> GetTestCategories()
         {
-            var result = await _mbtiQuestionService.ReorderQuestionsAsync(questionIds);
-            return Json(new { success = result, message = result ? "Questions reordered successfully" : "Failed to reorder questions" });
+            try
+            {
+                var categories = await _testManagementService.GetCategoriesAsync();
+                return Json(new { success = true, data = categories });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpGet]
+        [Route("Admin/Tests/Details/{id}")]
+        public async Task<IActionResult> TestDetail(int id, int page = 1, string searchTerm = "", string categoryFilter = "All")
+        {
+            try
+            {
+                var model = await _testManagementService.GetTestDetailAsync(id, page, 20, searchTerm, categoryFilter);
+                if (model == null)
+                    return NotFound();
+
+                return View("TestDetail", model);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Tests");
+            }
         }
 
         [HttpGet]
@@ -392,8 +547,114 @@ namespace FinAI.WebPortal.Controllers
             };
 
             model.ActiveConversation = model.Conversations.FirstOrDefault();
-            
+
             return View(model);
         }
+
+        #region Question Management
+
+        [HttpGet]
+        [Route("Admin/Questions/Get/{id}")]
+        public async Task<IActionResult> GetQuestion(int id)
+        {
+            try
+            {
+                var question = await _testManagementService.GetQuestionByIdAsync(id);
+                if (question == null)
+                    return Json(new { success = false, message = "Không tìm thấy câu hỏi" });
+
+                return Json(new { success = true, data = question });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Route("Admin/Questions/Create")]
+        public async Task<IActionResult> CreateQuestion([FromBody] CreateQuestionViewModel model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToList();
+                    return Json(new { success = false, message = string.Join(", ", errors) });
+                }
+
+                var questionId = await _testManagementService.CreateQuestionAsync(model);
+                return Json(new
+                {
+                    success = questionId > 0,
+                    questionId,
+                    message = questionId > 0 ? "Tạo câu hỏi thành công!" : "Không thể tạo câu hỏi."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpPut]
+        [Route("Admin/Questions/Update/{id}")]
+        public async Task<IActionResult> UpdateQuestion(int id, [FromBody] UpdateQuestionViewModel model)
+        {
+            try
+            {
+                model.QuestionId = id;
+                var result = await _testManagementService.UpdateQuestionAsync(model);
+                return Json(new
+                {
+                    success = result,
+                    message = result ? "Cập nhật câu hỏi thành công!" : "Không thể cập nhật câu hỏi."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpDelete]
+        [Route("Admin/Questions/Delete/{id}")]
+        public async Task<IActionResult> DeleteQuestion(int id)
+        {
+            try
+            {
+                var result = await _testManagementService.DeleteQuestionAsync(id);
+                return Json(new
+                {
+                    success = result,
+                    message = result ? "Đã xóa câu hỏi!" : "Không thể xóa câu hỏi."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Route("Admin/Questions/ToggleStatus/{id}")]
+        public async Task<IActionResult> ToggleQuestionStatus(int id)
+        {
+            try
+            {
+                var result = await _testManagementService.ToggleQuestionStatusAsync(id);
+                return Json(new
+                {
+                    success = result,
+                    message = result ? "Đã thay đổi trạng thái!" : "Không thể thay đổi trạng thái."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        #endregion
     }
 }

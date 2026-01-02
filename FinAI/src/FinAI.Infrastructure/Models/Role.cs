@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FinAI.Infrastructure.Models;
 
@@ -10,7 +9,6 @@ public partial class Role
 
     public string RoleName { get; set; } = null!;
 
-    [Column("RoleDescription")]
     public string? RoleDescription { get; set; }
 
     public bool IsActive { get; set; }
