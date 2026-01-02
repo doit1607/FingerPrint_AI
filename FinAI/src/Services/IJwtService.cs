@@ -1,4 +1,4 @@
-using FinAI.Infrastructure.Models;
+﻿using FinAI.Infrastructure.Models;
 using System.Security.Claims;
 
 namespace Services
