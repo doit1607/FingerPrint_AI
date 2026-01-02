@@ -1,4 +1,4 @@
-﻿// ================= TOAST =================
+﻿// ========== TOAST ==========
 function showToast(type, title, message, duration = 3000) {
     const container = document.getElementById('toastContainer');
     if (!container) return;
@@ -8,7 +8,7 @@ function showToast(type, title, message, duration = 3000) {
 
     let icon = '✅';
     if (type === 'error') icon = '❌';
-    if (type === 'info') icon = 'ℹ️';
+    else if (type === 'info') icon = 'ℹ️';
 
     toast.innerHTML = `
         <div class="toast-icon">${icon}</div>
@@ -16,23 +16,24 @@ function showToast(type, title, message, duration = 3000) {
             <div class="toast-title">${title}</div>
             <div class="toast-message">${message}</div>
         </div>
-        <button class="toast-close">×</button>
+        <button class="toast-close" onclick="closeToast(this)">×</button>
     `;
 
     container.appendChild(toast);
 
-    toast.querySelector('.toast-close').onclick = () => {
-        toast.classList.add('hiding');
-        setTimeout(() => toast.remove(), 300);
-    };
-
     setTimeout(() => {
-        toast.classList.add('hiding');
-        setTimeout(() => toast.remove(), 300);
+        closeToast(toast.querySelector('.toast-close'));
     }, duration);
 }
 
-// ================= THEME =================
+function closeToast(btn) {
+    const toast = btn.closest('.toast');
+    if (!toast) return;
+    toast.classList.add('hiding');
+    setTimeout(() => toast.remove(), 300);
+}
+
+// ========== THEME ==========
 function toggleTheme() {
     const body = document.body;
     const icon = document.querySelector('#themeToggle .theme-icon');
@@ -60,12 +61,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// ================= PASSWORD =================
+// ========== PASSWORD ==========
 function togglePassword() {
     const input = document.getElementById('password');
     const icon = document.getElementById('toggleIcon');
-
-    if (!input || !icon) return;
 
     if (input.type === 'password') {
         input.type = 'text';
@@ -76,90 +75,61 @@ function togglePassword() {
     }
 }
 
-// ================= LOGIN =================
+// ========== LOGIN HANDLE ==========
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('loginForm');
     if (!form) return;
 
-    form.addEventListener('submit', async (e) => {
+    form.addEventListener('submit', async function (e) {
         e.preventDefault();
 
         const btn = document.getElementById('loginBtn');
         const btnText = btn.querySelector('.btn-text');
+        const formData = new FormData(this);
 
-        const emailInput = form.querySelector('input[name="Email"]');
-        const passwordInput = form.querySelector('input[name="Password"]');
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
 
-        if (!emailInput || !passwordInput) {
-            showToast('error', 'Lỗi giao diện', 'Không tìm thấy input');
-            return;
-        }
-
-        const email = emailInput.value.trim();
-        const password = passwordInput.value.trim();
-
-        if (!email || !password) {
-            showToast(
-                'error',
-                'Thiếu thông tin',
-                'Vui lòng nhập email và mật khẩu',
-                4000
-            );
+        if (!username || !password) {
+            showToast('error', 'Thiếu thông tin', 'Vui lòng nhập đầy đủ tài khoản và mật khẩu', 4000);
             return;
         }
 
         btn.disabled = true;
         btnText.textContent = 'Đang đăng nhập...';
-
-        const formData = new FormData(form);
+        showToast('info', 'Đang xử lý', 'Vui lòng chờ...', 2000);
 
         try {
             const response = await fetch('/Authentication/Login', {
                 method: 'POST',
-                body: formData
+                body: formData,
+                credentials: 'same-origin'
             });
-
-            if (!response.ok) {
-                throw new Error('HTTP Error');
-            }
 
             const result = await response.json();
 
+            await new Promise(r => setTimeout(r, 1200));
+
             if (result.success) {
-                showToast(
-                    'success',
-                    'Đăng nhập thành công',
-                    'Đang chuyển hướng...',
-                    1500
-                );
+                showToast('success', 'Đăng nhập thành công', 'Đang chuyển hướng...', 1500);
                 setTimeout(() => {
                     window.location.href = result.redirectUrl || '/';
                 }, 1500);
             } else {
-                showToast(
-                    'error',
-                    'Đăng nhập thất bại',
-                    result.message || 'Sai email hoặc mật khẩu',
-                    4000
-                );
+                showToast('error', 'Đăng nhập thất bại', result.message || 'Sai tài khoản hoặc mật khẩu', 4000);
                 btn.disabled = false;
                 btnText.textContent = 'Đăng Nhập';
             }
         } catch (err) {
             console.error(err);
-            showToast(
-                'error',
-                'Lỗi hệ thống',
-                'Không thể kết nối máy chủ',
-                4000
-            );
+            showToast('error', 'Lỗi hệ thống', 'Không thể kết nối máy chủ', 4000);
             btn.disabled = false;
             btnText.textContent = 'Đăng Nhập';
         }
     });
 });
 
-// ================= OTHER =================
+// ========== OTHER ==========
 function loginWithGoogle() {
     showToast('info', 'Đang phát triển', 'Google Login chưa sẵn sàng', 3000);
 }

@@ -9,13 +9,16 @@ namespace FinAI.ViewModels
 {
     public class LoginViewModel
     {
-        [Required(ErrorMessage = "Email là bắt buộc")]
-        [EmailAddress(ErrorMessage = "Email không hợp lệ")]
-        public string Email { get; set; } = "";
+        [Required(ErrorMessage = "Email hoặc số điện thoại là bắt buộc")]
+        [Display(Name = "Email hoặc Số điện thoại")]
+        public string Username { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Mật khẩu là bắt buộc")]
-        public string Password { get; set; } = "";
+        [DataType(DataType.Password)]
+        [Display(Name = "Mật khẩu")]
+        public string Password { get; set; } = string.Empty;
 
+        [Display(Name = "Ghi nhớ đăng nhập")]
         public bool RememberMe { get; set; }
     }
 }

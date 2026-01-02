@@ -12,53 +12,84 @@ namespace Services
     {
         private readonly FinAIDbContext _context;
         private readonly ILogger<AuthenticationService> _logger;
+        private readonly IJwtService _jwtService;
 
-        public AuthenticationService(FinAIDbContext context, ILogger<AuthenticationService> logger)
+        public AuthenticationService(
+            FinAIDbContext context,
+            ILogger<AuthenticationService> logger,
+            IJwtService jwtService)
         {
             _context = context;
             _logger = logger;
+            _jwtService = jwtService;
         }
 
-        public async Task<(bool Success, string Message, User? User)> LoginAsync(LoginViewModel model)
+        public async Task<AuthResponseViewModel> LoginAsync(LoginViewModel model)
         {
             try
             {
-                var email = (model.Email ?? string.Empty).Trim();
-                _logger.LogInformation("Login attempt for email: {Email}", email);
-
-                // Tìm user theo Email
                 var user = await _context.Users
                     .Include(u => u.Role)
-                    .FirstOrDefaultAsync(u => u.Email == email);
+                    .FirstOrDefaultAsync(u =>
+                        u.Email == model.Username ||
+                        u.PhoneNumber == model.Username);
 
                 if (user == null)
                 {
-                    _logger.LogInformation("Login failed: user not found for email {Email}", email);
-                    return (false, "Email không tồn tại", null);
+                    return new AuthResponseViewModel
+                    {
+                        Success = false,
+                        Message = "Email hoặc số điện thoại không tồn tại"
+                    };
                 }
 
-                _logger.LogInformation("User found (Id={UserId}) — checking password", user.UserId);
-
-                // Kiểm tra mật khẩu
-                var passwordMatches = VerifyPassword(model.Password, user.PasswordHash ?? string.Empty);
-                _logger.LogInformation("Password verification for user {UserId}: {Result}", user.UserId, passwordMatches);
-
-                if (!passwordMatches)
+                if (!VerifyPassword(model.Password, user.PasswordHash ?? ""))
                 {
-                    return (false, "Mật khẩu không chính xác", null);
+                    return new AuthResponseViewModel
+                    {
+                        Success = false,
+                        Message = "Mật khẩu không chính xác"
+                    };
                 }
 
-                _logger.LogInformation("Login successful for user {UserId}", user.UserId);
-                return (true, "Đăng nhập thành công", user);
+                // Update last login
+                user.LastLoginAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+
+                // Generate tokens
+                var accessToken = _jwtService.GenerateAccessToken(user);
+                var refreshToken = _jwtService.GenerateRefreshToken();
+                await _jwtService.SaveRefreshTokenAsync(user.UserId, refreshToken);
+
+                return new AuthResponseViewModel
+                {
+                    Success = true,
+                    Message = "Đăng nhập thành công",
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    ExpiresAt = DateTime.UtcNow.AddMinutes(60),
+                    User = new UserInfoViewModel
+                    {
+                        UserId = user.UserId,
+                        Email = user.Email,
+                        FirstName = user.FirstName,
+                        LastName = user.LastName,
+                        Role = user.Role?.RoleName ?? "Customer"
+                    }
+                };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error during login");
-                return (false, "Đã xảy ra lỗi khi đăng nhập", null);
+                return new AuthResponseViewModel
+                {
+                    Success = false,
+                    Message = "Đã xảy ra lỗi khi đăng nhập"
+                };
             }
         }
 
-        public async Task<(bool Success, string Message, User? User)> RegisterAsync(RegisterViewModel model)
+        public async Task<AuthResponseViewModel> RegisterAsync(RegisterViewModel model)
         {
             try
             {
@@ -67,13 +98,21 @@ namespace Services
                 if (await _context.Users.AnyAsync(u => u.Email == model.Email))
                 {
                     _logger.LogWarning("Email already exists: {Email}", model.Email);
-                    return (false, "Email đã được sử dụng", null);
+                    return new AuthResponseViewModel
+                    {
+                        Success = false,
+                        Message = "Email đã được sử dụng"
+                    };
                 }
 
                 if (await _context.Users.AnyAsync(u => u.PhoneNumber == model.PhoneNumber))
                 {
                     _logger.LogWarning("Phone number already exists: {Phone}", model.PhoneNumber);
-                    return (false, "Số điện thoại đã được sử dụng", null);
+                    return new AuthResponseViewModel
+                    {
+                        Success = false,
+                        Message = "Số điện thoại đã được sử dụng"
+                    };
                 }
 
                 var newUser = new User
@@ -86,37 +125,126 @@ namespace Services
                     DateOfBirth = model.DateOfBirth,
                     PasswordHash = HashPassword(model.Password),
                     RoleId = 2,
-                    CreatedAt = DateTime.Now,
-                    UpdatedAt = DateTime.Now, // ✅ Thêm này
-                    IsActive = true,          // ✅ Thêm này
-                    EmailConfirmed = false    // ✅ Thêm này
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow,
+                    IsActive = true,
+                    EmailConfirmed = false
                 };
 
                 _logger.LogInformation("Adding new user to context");
                 _context.Users.Add(newUser);
-                
+
                 _logger.LogInformation("Saving changes to database");
                 await _context.SaveChangesAsync();
-                
+
                 _logger.LogInformation("Loading role for user");
                 await _context.Entry(newUser).Reference(u => u.Role).LoadAsync();
 
+                // Generate tokens for auto-login
+                var accessToken = _jwtService.GenerateAccessToken(newUser);
+                var refreshToken = _jwtService.GenerateRefreshToken();
+                await _jwtService.SaveRefreshTokenAsync(newUser.UserId, refreshToken);
+
                 _logger.LogInformation("Registration successful for email: {Email}", model.Email);
-                return (true, "Đăng ký thành công", newUser);
+                return new AuthResponseViewModel
+                {
+                    Success = true,
+                    Message = "Đăng ký thành công",
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    ExpiresAt = DateTime.UtcNow.AddMinutes(60),
+                    User = new UserInfoViewModel
+                    {
+                        UserId = newUser.UserId,
+                        Email = newUser.Email,
+                        FirstName = newUser.FirstName,
+                        LastName = newUser.LastName,
+                        Role = newUser.Role?.RoleName ?? "Customer"
+                    }
+                };
             }
             catch (DbUpdateException dbEx)
             {
                 _logger.LogError(dbEx, "Database error during registration. Inner exception: {InnerException}", dbEx.InnerException?.Message);
-                return (false, $"Lỗi database: {dbEx.InnerException?.Message ?? dbEx.Message}", null);
+                return new AuthResponseViewModel
+                {
+                    Success = false,
+                    Message = $"Lỗi database: {dbEx.InnerException?.Message ?? dbEx.Message}"
+                };
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected error during registration");
-                return (false, $"Đã xảy ra lỗi: {ex.Message}", null);
+                return new AuthResponseViewModel
+                {
+                    Success = false,
+                    Message = $"Đã xảy ra lỗi: {ex.Message}"
+                };
             }
         }
 
-        public Task LogoutAsync() => Task.CompletedTask;
+        public async Task<AuthResponseViewModel> RefreshTokenAsync(string refreshToken)
+        {
+            try
+            {
+                var storedToken = await _jwtService.GetRefreshTokenAsync(refreshToken);
+
+                if (storedToken == null)
+                {
+                    return new AuthResponseViewModel
+                    {
+                        Success = false,
+                        Message = "Token không hợp lệ hoặc đã hết hạn"
+                    };
+                }
+
+                // Generate new tokens
+                var newAccessToken = _jwtService.GenerateAccessToken(storedToken.User);
+                var newRefreshToken = _jwtService.GenerateRefreshToken();
+
+                // Revoke old token and save new one
+                await _jwtService.RevokeRefreshTokenAsync(refreshToken);
+                await _jwtService.SaveRefreshTokenAsync(storedToken.UserId, newRefreshToken);
+
+                return new AuthResponseViewModel
+                {
+                    Success = true,
+                    Message = "Token đã được làm mới",
+                    AccessToken = newAccessToken,
+                    RefreshToken = newRefreshToken,
+                    ExpiresAt = DateTime.UtcNow.AddMinutes(60),
+                    User = new UserInfoViewModel
+                    {
+                        UserId = storedToken.User.UserId,
+                        Email = storedToken.User.Email,
+                        FirstName = storedToken.User.FirstName,
+                        LastName = storedToken.User.LastName,
+                        Role = storedToken.User.Role?.RoleName ?? "Customer"
+                    }
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during token refresh");
+                return new AuthResponseViewModel
+                {
+                    Success = false,
+                    Message = "Đã xảy ra lỗi khi làm mới token"
+                };
+            }
+        }
+
+        public async Task LogoutAsync(string refreshToken)
+        {
+            try
+            {
+                await _jwtService.RevokeRefreshTokenAsync(refreshToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during logout");
+            }
+        }
 
         public async Task<User?> GetUserByEmailAsync(string email)
         {

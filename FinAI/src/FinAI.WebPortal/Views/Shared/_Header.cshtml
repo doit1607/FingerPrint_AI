@@ -1,9 +1,11 @@
-﻿<header id="header">
+﻿@using System.Security.Claims
+<header id="header">
 	<nav>
 		<div class="logo">
 			<a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">
-			<img id="logoImg" src="/assets/img/logo_chutrang.png" alt="" style="height: 50px; width: 50px;">
-			Hi!Five</a>
+				<img id="logoImg" src="/assets/img/logo_chutrang.png" alt="" style="height: 50px; width: 50px;">
+				Hi!Five
+			</a>
 		</div>
 		<div class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileMenu()">
 			<span></span>
@@ -14,13 +16,20 @@
 			<li><a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">Trang chủ</a></li>
 			<li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li>
 			<li><a asp-controller="Blog" asp-action="Index" onclick="closeMobileMenu()">Tin tức</a></li>
+			@if (User.IsInRole("User"))
+			{
+				<li>
+					<a asp-controller="MBTITest" asp-action="Index">
+						Bài test
+					</a>
+				</li>
+			}
 		</ul>
 
 		@{
-			var userId = Context.Session.GetString("UserId");
-			var userName = Context.Session.GetString("UserName");
-			var userRole = Context.Session.GetString("UserRole");
-			var isAuthenticated = !string.IsNullOrEmpty(userId);
+			var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+			var userName = User.Identity?.Name;
+			var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
 		}
 
 		<div class="header-actions">
@@ -29,34 +38,50 @@
 				<div class="user-profile" id="userProfile">
 					<div class="user-avatar" id="userAvatar">
 						<img src="" alt="Avatar" id="avatarImg" style="display: none;">
-						<span class="avatar-placeholder" id="avatarPlaceholder">@userName?.Substring(0, 1).ToUpper()</span>
-					</div>
+						<span class="avatar-placeholder" id="avatarPlaceholder">
+							@(string.IsNullOrEmpty(userName) ? "U" : userName.Substring(0, 1).ToUpper())
+					</span>
+				</div>
+
 					<div class="user-info">
-						<span class="user-name" id="userName">@userName</span>
-						<span class="user-role" id="userRole">@userRole</span>
+						<span class="user-name">@userName</span>
+						<span class="user-role">@userRole</span>
 					</div>
+
 					<div class="user-dropdown" id="userDropdown">
-						<a href="Profile.html" onclick="goToProfile()">👤 Trang cá nhân</a>
-						<a href="#" onclick="goToSettings()">⚙️ Cài đặt</a>
-						<a href="#" onclick="goToHistory()">📊 Lịch sử tư vấn</a>
-						<a href="#" onclick="goToAppointments()">📅 Lịch hẹn</a>
+						<a asp-controller="Profile" asp-action="Index">👤 Trang cá nhân</a>
+						<a asp-controller="Profile"
+						   asp-action="Index"
+						   asp-route-tab="history">
+							📊 Lịch sử tư vấn
+						</a>
+						<a asp-controller="Profile"
+						   asp-action="Index"
+						   asp-route-tab="settings">
+							⚙️ Cài đặt
+						</a>
+						@* <a href="#" onclick="goToAppointments()">📅 Lịch hẹn</a> *@
 						<hr>
 						<a href="#" onclick="handleLogout()" class="logout-link">🚪 Đăng xuất</a>
 					</div>
 				</div>
-				
-				<!-- Hidden form for logout -->
-				<form id="logoutForm" asp-controller="Authentication" asp-action="Logout" method="post" style="display: none;">
+
+				<!-- Logout form -->
+				<form id="logoutForm"
+					  asp-controller="Authentication"
+					  asp-action="Logout"
+					  method="post"
+					  style="display:none;">
 					@Html.AntiForgeryToken()
 				</form>
-			}
+						}
 			else
 			{
 				<button class="login-btn" id="loginBtn" onclick="handleLogin()">
 					Đăng Nhập
 				</button>
 			}
-			
+
 			<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
 				<span class="theme-icon">🌙</span>
 			</button>
@@ -75,14 +100,6 @@
 		}
 	}
 
-	function goToProfile() {
-		alert('Chức năng Trang cá nhân đang được phát triển');
-	}
-
-	function goToSettings() {
-		alert('Chức năng Cài đặt đang được phát triển');
-	}
-
 	function goToHistory() {
 		alert('Chức năng Lịch sử tư vấn đang được phát triển');
 	}
@@ -93,22 +110,22 @@
 
 	@if (isAuthenticated)
 	{
-		<text>
-		document.addEventListener('DOMContentLoaded', () => {
-			const userProfile = document.querySelector('.user-profile');
-			const userDropdown = document.getElementById('userDropdown');
+				<text>
+				document.addEventListener('DOMContentLoaded', () => {
+					const userProfile = document.querySelector('.user-profile');
+					const userDropdown = document.getElementById('userDropdown');
 
-			if (userProfile && userDropdown) {
-				userProfile.addEventListener('click', (e) => {
-					e.stopPropagation();
-					userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
-				});
+					if (userProfile && userDropdown) {
+						userProfile.addEventListener('click', (e) => {
+							e.stopPropagation();
+							userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
+						});
 
-				document.addEventListener('click', () => {
-					userDropdown.style.display = 'none';
+						document.addEventListener('click', () => {
+							userDropdown.style.display = 'none';
+						});
+					}
 				});
-			}
-		});
-		</text>
+				</text>
 	}
 </script>
