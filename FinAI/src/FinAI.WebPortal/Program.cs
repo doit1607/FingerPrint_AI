@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Services;
 using System.Text;
-using System.Security.Claims;
 
 namespace FinAI.WebPortal
 {
@@ -46,9 +45,7 @@ namespace FinAI.WebPortal
                     ValidIssuer = jwtSettings!.Issuer,
                     ValidAudience = jwtSettings.Audience,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret)),
-                    ClockSkew = TimeSpan.Zero,
-                    NameClaimType = ClaimTypes.Name,
-                    RoleClaimType = ClaimTypes.Role
+                    ClockSkew = TimeSpan.Zero
                 };
 
                 // Read token from cookie instead of Authorization header
@@ -58,7 +55,7 @@ namespace FinAI.WebPortal
                     {
                         // Try to get token from cookie first
                         context.Token = context.Request.Cookies["AccessToken"];
-
+                        
                         // If not in cookie, try Authorization header
                         if (string.IsNullOrEmpty(context.Token))
                         {
@@ -68,7 +65,7 @@ namespace FinAI.WebPortal
                                 context.Token = authorization.Substring("Bearer ".Length).Trim();
                             }
                         }
-
+                        
                         return Task.CompletedTask;
                     }
                 };
@@ -82,10 +79,7 @@ namespace FinAI.WebPortal
             builder.Services.AddScoped<IUserManagementService, UserManagementService>();
             builder.Services.AddScoped<IServiceManagementService, ServiceManagementService>();
             builder.Services.AddScoped<IBlogManagementService, BlogManagementService>();
-
-            // Add MBTI Services
-            builder.Services.AddScoped<IMBTIQuestionService, MBTIQuestionService>();
-            builder.Services.AddScoped<IMBTITestService, MBTITestService>();
+            builder.Services.AddScoped<ITestManagementService, TestManagementService>();
 
             // Add HttpClient for calling Backend API
             builder.Services.AddHttpClient();
@@ -117,11 +111,6 @@ namespace FinAI.WebPortal
             app.UseStaticFiles();
 
             app.UseRouting();
-
-            app.UseCookiePolicy(new CookiePolicyOptions
-            {
-                MinimumSameSitePolicy = SameSiteMode.Lax
-            });
 
             // Add JWT Refresh Middleware (before Authentication)
             app.UseJwtRefresh();

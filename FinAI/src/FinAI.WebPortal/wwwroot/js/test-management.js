@@ -1,0 +1,707 @@
+﻿// Test Management JavaScript
+
+// DOM Elements
+const addTestBtn = document.getElementById('addTestBtn');
+const testModal = document.getElementById('testModal');
+const testForm = document.getElementById('testForm');
+const searchInput = document.getElementById('searchInput');
+const categoryFilter = document.getElementById('categoryFilter');
+const statusFilter = document.getElementById('statusFilter');
+const difficultyFilter = document.getElementById('difficultyFilter');
+
+// Categories cache
+let categoriesLoaded = false;
+
+// Questions storage (for new tests)
+let tempQuestions = [];
+let editingQuestionIndex = -1;
+    
+// Event Listeners
+document.addEventListener('DOMContentLoaded', function () {
+    initializeEventListeners();
+    initializeTabs();
+    loadCategories();
+});
+
+function initializeEventListeners() {
+    if (addTestBtn) {
+        addTestBtn.addEventListener('click', openAddTestModal);
+    }
+
+    if (testForm) {
+        testForm.addEventListener('submit', handleFormSubmit);
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', debounce(handleSearch, 500));
+    }
+
+    if (categoryFilter) {
+        categoryFilter.addEventListener('change', handleFilterChange);
+    }
+
+    if (statusFilter) {
+        statusFilter.addEventListener('change', handleFilterChange);
+    }
+
+    if (difficultyFilter) {
+        difficultyFilter.addEventListener('change', handleFilterChange);
+    }
+
+    document.querySelectorAll('.btn-view').forEach(btn => {
+        btn.addEventListener('click', handleViewTest);
+    });
+
+    document.querySelectorAll('.btn-edit').forEach(btn => {
+        btn.addEventListener('click', handleEditTest);
+    });
+
+    document.querySelectorAll('.btn-toggle').forEach(btn => {
+        btn.addEventListener('click', handleToggleStatus);
+    });
+
+    document.querySelectorAll('.btn-delete').forEach(btn => {
+        btn.addEventListener('click', handleDeleteTest);
+    });
+}
+
+// Tab functionality
+function initializeTabs() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const tabId = this.dataset.tab;
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(tabId + 'Content').classList.add('active');
+        });
+    });
+}
+
+// Load Categories from API
+async function loadCategories() {
+    try {
+        const response = await fetch('/Admin/Tests/GetCategories');
+        const result = await response.json();
+
+        if (result.success && result.data) {
+            const categorySelect = document.getElementById('testCategory');
+            if (categorySelect) {
+                categorySelect.innerHTML = '<option value="">Chọn danh mục</option>';
+                
+                result.data.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category.categoryName;
+                    option.textContent = category.categoryName;
+                    categorySelect.appendChild(option);
+                });
+                
+                categoriesLoaded = true;
+            }
+        }
+    } catch (error) {
+        console.error('Error loading categories:', error);
+    }
+}
+
+// Modal Functions
+function openAddTestModal() {
+    const modalTitle = document.getElementById('modalTitle');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const testId = document.getElementById('testId');
+    
+    if (!modalTitle || !submitBtnText || !testId) {
+        console.error('Required modal elements not found');
+        return;
+    }
+    
+    modalTitle.textContent = 'Thêm Bài Test Mới';
+    submitBtnText.textContent = 'Lưu Bài Test';
+    testForm.reset();
+    testId.value = '';
+    tempQuestions = [];
+    
+    // Open modal first
+    openTestModal();
+    
+    // Then initialize content after modal is visible
+    setTimeout(() => {
+        renderQuestions();
+        
+        // Reset to first tab - check if element exists
+        const firstTabBtn = document.querySelector('.tab-btn[data-tab="basicInfo"]');
+        if (firstTabBtn) {
+            firstTabBtn.click();
+        }
+        
+        if (!categoriesLoaded) {
+            loadCategories();
+        }
+    }, 0);
+}
+
+function openEditTestModal(testId) {
+    const modalTitle = document.getElementById('modalTitle');
+    const submitBtnText = document.getElementById('submitBtnText');
+    
+    if (!modalTitle || !submitBtnText) {
+        console.error('Required modal elements not found');
+        return;
+    }
+    
+    modalTitle.textContent = 'Chỉnh Sửa Bài Test';
+    submitBtnText.textContent = 'Cập Nhật';
+
+    fetchTestData(testId).then(data => {
+        if (data) {
+            populateForm(data);
+            // Load questions for this test
+            loadTestQuestions(testId);
+            openTestModal();
+        }
+    });
+}
+
+async function loadTestQuestions(testId) {
+    try {
+        const response = await fetch(`/Admin/Tests/Details/${testId}?page=1&pageSize=100`);
+        // This returns HTML, so we need a separate API endpoint
+        // For now, we'll use the existing data from GetTestDetail
+        // You may need to create a separate API endpoint for questions only
+        
+        // Reset temp questions for edit mode
+        tempQuestions = [];
+        renderQuestions();
+    } catch (error) {
+        console.error('Error loading questions:', error);
+    }
+}
+
+function openTestModal() {
+    testModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeTestModal() {
+    testModal.classList.remove('active');
+    document.body.style.overflow = '';
+    testForm.reset();
+    tempQuestions = [];
+}
+
+// Question Management Functions
+function addNewQuestion() {
+    editingQuestionIndex = -1;
+    document.getElementById('questionModalTitle').textContent = 'Thêm Câu Hỏi';
+    document.getElementById('questionSubmitBtnText').textContent = 'Thêm Câu Hỏi';
+    
+    // Reset form
+    document.getElementById('editQuestionId').value = '';
+    document.getElementById('editQuestionIndex').value = '';
+    document.getElementById('questionText').value = '';
+    document.getElementById('questionType').value = 'SingleChoice';
+    document.getElementById('questionCategory').value = '';
+    document.getElementById('questionOrder').value = tempQuestions.length + 1;
+    document.getElementById('questionRequired').checked = true;
+    document.getElementById('questionActive').checked = true;
+    
+    // Reset answer options with 2 default options
+    renderAnswerOptions([
+        { optionText: '', optionValue: '', pointValue: 0, scoreDimension: '', displayOrder: 1 },
+        { optionText: '', optionValue: '', pointValue: 0, scoreDimension: '', displayOrder: 2 }
+    ]);
+    
+    openQuestionModal();
+}
+
+function editQuestion(index) {
+    editingQuestionIndex = index;
+    const question = tempQuestions[index];
+    
+    document.getElementById('questionModalTitle').textContent = 'Chỉnh Sửa Câu Hỏi';
+    document.getElementById('questionSubmitBtnText').textContent = 'Cập Nhật';
+    
+    document.getElementById('editQuestionId').value = question.questionId || '';
+    document.getElementById('editQuestionIndex').value = index;
+    document.getElementById('questionText').value = question.questionText;
+    document.getElementById('questionType').value = question.questionType;
+    document.getElementById('questionCategory').value = question.questionCategory || '';
+    document.getElementById('questionOrder').value = question.displayOrder;
+    document.getElementById('questionRequired').checked = question.isRequired;
+    document.getElementById('questionActive').checked = question.isActive;
+    
+    renderAnswerOptions(question.answerOptions || []);
+    
+    openQuestionModal();
+}
+
+function deleteQuestion(index) {
+    if (confirm('Bạn có chắc muốn xóa câu hỏi này?')) {
+        tempQuestions.splice(index, 1);
+        // Update display orders
+        tempQuestions.forEach((q, i) => q.displayOrder = i + 1);
+        renderQuestions();
+        showNotification('success', 'Đã xóa câu hỏi!');
+    }
+}
+
+function saveQuestion() {
+    const questionText = document.getElementById('questionText').value.trim();
+    
+    if (!questionText) {
+        showNotification('error', 'Vui lòng nhập nội dung câu hỏi!');
+        return;
+    }
+    
+    const answerOptions = getAnswerOptionsFromForm();
+    
+    if (answerOptions.length < 2) {
+        showNotification('error', 'Câu hỏi cần có ít nhất 2 đáp án!');
+        return;
+    }
+    
+    const question = {
+        questionId: document.getElementById('editQuestionId').value || null,
+        questionText: questionText,
+        questionType: document.getElementById('questionType').value,
+        questionCategory: document.getElementById('questionCategory').value || null,
+        displayOrder: parseInt(document.getElementById('questionOrder').value) || tempQuestions.length + 1,
+        isRequired: document.getElementById('questionRequired').checked,
+        isActive: document.getElementById('questionActive').checked,
+        answerOptions: answerOptions
+    };
+    
+    if (editingQuestionIndex >= 0) {
+        // Update existing question
+        tempQuestions[editingQuestionIndex] = question;
+        showNotification('success', 'Đã cập nhật câu hỏi!');
+    } else {
+        // Add new question
+        tempQuestions.push(question);
+        showNotification('success', 'Đã thêm câu hỏi!');
+    }
+    
+    renderQuestions();
+    closeQuestionModal();
+}
+
+function renderQuestions() {
+    const container = document.getElementById('questionsContainer');
+    const emptyMessage = document.getElementById('emptyQuestionsMessage');
+    const badge = document.getElementById('questionCountBadge');
+    
+    // Check if required elements exist
+    if (!container) {
+        console.warn('questionsContainer element not found');
+        return;
+    }
+    
+    if (badge) {
+        badge.textContent = tempQuestions.length;
+    }
+    
+    if (tempQuestions.length === 0) {
+        container.innerHTML = '';
+        if (emptyMessage) {
+            container.appendChild(emptyMessage);
+            emptyMessage.style.display = 'block';
+        }
+        return;
+    }
+    
+    if (emptyMessage) {
+        emptyMessage.style.display = 'none';
+    }
+    
+    container.innerHTML = tempQuestions.map((q, index) => `
+        <div class="question-item-card">
+            <div class="question-item-header">
+                <span class="question-item-number">Câu ${index + 1}</span>
+                <div class="question-item-actions">
+                    <button type="button" onclick="editQuestion(${index})" title="Sửa">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button type="button" class="btn-delete" onclick="deleteQuestion(${index})" title="Xóa">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="question-item-text">${escapeHtml(q.questionText)}</div>
+            <div class="question-item-meta">
+                <span class="type-badge">${getQuestionTypeLabel(q.questionType)}</span>
+                <span class="options-count">${q.answerOptions?.length || 0} đáp án</span>
+                ${q.questionCategory ? `<span>${q.questionCategory}</span>` : ''}
+                ${!q.isActive ? '<span style="background:#fee2e2;color:#dc2626;">Ẩn</span>' : ''}
+            </div>
+        </div>
+    `).join('');
+}
+
+function getQuestionTypeLabel(type) {
+    const labels = {
+        'SingleChoice': 'Chọn một',
+        'MultipleChoice': 'Chọn nhiều',
+        'Scale': 'Thang điểm',
+        'Text': 'Tự luận'
+    };
+    return labels[type] || type;
+}
+
+// Answer Options Functions
+function renderAnswerOptions(options) {
+    const container = document.getElementById('answerOptionsContainer');
+    
+    if (!options || options.length === 0) {
+        options = [
+            { optionText: '', optionValue: '', pointValue: 0, scoreDimension: '', displayOrder: 1 },
+            { optionText: '', optionValue: '', pointValue: 0, scoreDimension: '', displayOrder: 2 }
+        ];
+    }
+    
+    container.innerHTML = options.map((opt, index) => `
+        <div class="answer-option-item" data-index="${index}">
+            <span class="option-label">${String.fromCharCode(65 + index)}</span>
+            <div class="option-content">
+                <input type="text" class="option-text" placeholder="Nội dung đáp án *" 
+                    value="${escapeHtml(opt.optionText || '')}" required>
+                <div class="option-row">
+                    <input type="text" class="option-value" placeholder="Giá trị (VD: A, B, E, I...)" 
+                        value="${escapeHtml(opt.optionValue || '')}">
+                    <input type="number" class="option-point" placeholder="Điểm" 
+                        value="${opt.pointValue || 0}">
+                </div>
+                <input type="text" class="option-dimension" placeholder="Chiều điểm (VD: E-I, T-F...)" 
+                    value="${escapeHtml(opt.scoreDimension || '')}">
+                <input type="hidden" class="option-id" value="${opt.optionId || ''}">
+            </div>
+            <div class="option-actions">
+                <button type="button" class="btn-remove-option" onclick="removeAnswerOption(${index})" 
+                    ${options.length <= 2 ? 'disabled style="opacity:0.5"' : ''}>
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function addAnswerOption() {
+    const container = document.getElementById('answerOptionsContainer');
+    const currentCount = container.querySelectorAll('.answer-option-item').length;
+    
+    if (currentCount >= 10) {
+        showNotification('error', 'Tối đa 10 đáp án!');
+        return;
+    }
+    
+    const newIndex = currentCount;
+    const newOption = document.createElement('div');
+    newOption.className = 'answer-option-item';
+    newOption.dataset.index = newIndex;
+    newOption.innerHTML = `
+        <span class="option-label">${String.fromCharCode(65 + newIndex)}</span>
+        <div class="option-content">
+            <input type="text" class="option-text" placeholder="Nội dung đáp án *" required>
+            <div class="option-row">
+                <input type="text" class="option-value" placeholder="Giá trị (VD: A, B, E, I...)">
+                <input type="number" class="option-point" placeholder="Điểm" value="0">
+            </div>
+            <input type="text" class="option-dimension" placeholder="Chiều điểm (VD: E-I, T-F...)">
+            <input type="hidden" class="option-id" value="">
+        </div>
+        <div class="option-actions">
+            <button type="button" class="btn-remove-option" onclick="removeAnswerOption(${newIndex})">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    `;
+    
+    container.appendChild(newOption);
+    updateRemoveButtons();
+}
+
+function removeAnswerOption(index) {
+    const container = document.getElementById('answerOptionsContainer');
+    const items = container.querySelectorAll('.answer-option-item');
+    
+    if (items.length <= 2) {
+        showNotification('error', 'Cần có ít nhất 2 đáp án!');
+        return;
+    }
+    
+    items[index].remove();
+    
+    // Re-index remaining options
+    container.querySelectorAll('.answer-option-item').forEach((item, i) => {
+        item.dataset.index = i;
+        item.querySelector('.option-label').textContent = String.fromCharCode(65 + i);
+        item.querySelector('.btn-remove-option').setAttribute('onclick', `removeAnswerOption(${i})`);
+    });
+    
+    updateRemoveButtons();
+}
+
+function updateRemoveButtons() {
+    const container = document.getElementById('answerOptionsContainer');
+    const items = container.querySelectorAll('.answer-option-item');
+    const canRemove = items.length > 2;
+    
+    items.forEach(item => {
+        const btn = item.querySelector('.btn-remove-option');
+        btn.disabled = !canRemove;
+        btn.style.opacity = canRemove ? '1' : '0.5';
+    });
+}
+
+function getAnswerOptionsFromForm() {
+    const container = document.getElementById('answerOptionsContainer');
+    const items = container.querySelectorAll('.answer-option-item');
+    const options = [];
+    
+    items.forEach((item, index) => {
+        const optionText = item.querySelector('.option-text').value.trim();
+        if (optionText) {
+            options.push({
+                optionId: item.querySelector('.option-id').value || null,
+                optionText: optionText,
+                optionValue: item.querySelector('.option-value').value.trim() || null,
+                pointValue: parseInt(item.querySelector('.option-point').value) || 0,
+                scoreDimension: item.querySelector('.option-dimension').value.trim() || null,
+                displayOrder: index + 1
+            });
+        }
+    });
+    
+    return options;
+}
+
+// Question Modal Functions
+function openQuestionModal() {
+    document.getElementById('questionModal').classList.add('active');
+}
+
+function closeQuestionModal() {
+    document.getElementById('questionModal').classList.remove('active');
+    editingQuestionIndex = -1;
+}
+
+// Form Handling
+async function handleFormSubmit(e) {
+    e.preventDefault();
+
+    const formData = new FormData(testForm);
+    
+    const testData = {
+        title: formData.get('title'),
+        description: formData.get('description'),
+        category: formData.get('category'),
+        difficulty: formData.get('difficulty'),
+        status: formData.get('status'),
+        duration: parseInt(formData.get('duration')) || 0,
+        instructions: formData.get('instructions') || ''
+        // ❌ BỎ dòng này: questionCount: ...
+    };
+
+    if (!testData.title || !testData.description || !testData.category) {
+        showNotification('error', 'Vui lòng điền đầy đủ thông tin bắt buộc!');
+        return;
+    }
+
+    if (testData.duration <= 0) {
+        showNotification('error', 'Thời gian làm bài phải lớn hơn 0!');
+        return;
+    }
+
+    try {
+        const testId = document.getElementById('testId').value;
+        const url = testId ? `/Admin/Tests/Update/${testId}` : '/Admin/CreateTest';
+        const method = testId ? 'PUT' : 'POST';
+
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(testData)
+        });
+
+        const result = await response.json();
+
+        if (response.ok && result.success) {
+            showNotification('success', result.message || 'Thành công!');
+            closeTestModal();
+            setTimeout(() => window.location.reload(), 1000);
+        } else {
+            showNotification('error', result.message || 'Có lỗi xảy ra!');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        showNotification('error', 'Không thể kết nối đến server!');
+    }
+}
+
+function populateForm(data) {
+    document.getElementById('testId').value = data.id;
+    document.getElementById('testTitle').value = data.title;
+    document.getElementById('testDescription').value = data.description;
+    document.getElementById('testCategory').value = data.category;
+    document.getElementById('testDifficulty').value = data.difficulty;
+    document.getElementById('testDuration').value = data.duration;
+    document.getElementById('testStatus').value = data.status;
+    document.getElementById('testInstructions').value = data.instructions || '';
+}
+
+// Action Handlers
+async function handleViewTest(e) {
+    const testId = e.currentTarget.dataset.id;
+    window.location.href = `/Admin/Tests/Details/${testId}`;
+}
+
+async function handleEditTest(e) {
+    const testId = e.currentTarget.dataset.id;
+    openEditTestModal(testId);
+}
+
+async function handleToggleStatus(e) {
+    const testId = e.currentTarget.dataset.id;
+
+    if (confirm('Bạn có chắc muốn thay đổi trạng thái bài test này?')) {
+        try {
+            const response = await fetch(`/Admin/Tests/ToggleStatus/${testId}`, { method: 'POST' });
+            const result = await response.json();
+
+            if (response.ok && result.success) {
+                showNotification('success', 'Đã thay đổi trạng thái!');
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                showNotification('error', result.message || 'Không thể thay đổi trạng thái!');
+            }
+        } catch (error) {
+            showNotification('error', 'Có lỗi xảy ra!');
+        }
+    }
+}
+
+async function handleDeleteTest(e) {
+    const testId = e.currentTarget.dataset.id;
+
+    if (confirm('Bạn có chắc muốn xóa bài test này?')) {
+        try {
+            const response = await fetch(`/Admin/Tests/Delete/${testId}`, { method: 'DELETE' });
+            const result = await response.json();           
+
+            if (response.ok && result.success) {
+                showNotification('success', 'Đã xóa bài test!');
+                const testCard = document.querySelector(`[data-test-id="${testId}"]`);
+                if (testCard) {
+                    testCard.style.animation = 'fadeOut 0.3s ease';
+                    setTimeout(() => testCard.remove(), 300);
+                }
+            } else {
+                showNotification('error', result.message || 'Không thể xóa bài test!');
+            }
+        } catch (error) {
+            showNotification('error', 'Có lỗi xảy ra!');
+        }
+    }
+}
+
+// Filter and Search
+function handleSearch(e) {
+    applyFilters({ searchTerm: e.target.value });
+}
+
+function handleFilterChange() {
+    applyFilters({
+        searchTerm: searchInput ? searchInput.value : '',
+        categoryFilter: categoryFilter ? categoryFilter.value : 'All',
+        statusFilter: statusFilter ? statusFilter.value : 'All',
+        difficultyFilter: difficultyFilter ? difficultyFilter.value : 'All'
+    });
+}
+
+function applyFilters(filters) {
+    const params = new URLSearchParams();
+    if (filters.searchTerm) params.append('searchTerm', filters.searchTerm);
+    if (filters.categoryFilter && filters.categoryFilter !== 'All') params.append('categoryFilter', filters.categoryFilter);
+    if (filters.statusFilter && filters.statusFilter !== 'All') params.append('statusFilter', filters.statusFilter);
+    if (filters.difficultyFilter && filters.difficultyFilter !== 'All') params.append('difficultyFilter', filters.difficultyFilter);
+    window.location.href = `?${params.toString()}`;
+}
+
+// Utility Functions
+async function fetchTestData(testId) {
+    try {
+        const response = await fetch(`/Admin/Tests/GetTest/${testId}`);
+        const result = await response.json();
+        return result.success ? result.data : null;
+    } catch (error) {
+        console.error('Error:', error);
+        return null;
+    }
+}
+
+function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func(...args), wait);
+    };
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function showNotification(type, message) {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.innerHTML = `
+        <div class="notification-content">
+            <i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.classList.add('show'), 100);
+    setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Notification Styles
+const notificationStyles = document.createElement('style');
+notificationStyles.textContent = `
+    .notification {
+        position: fixed; top: 20px; right: 20px; padding: 1rem 1.5rem;
+        border-radius: 10px; background: white; box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        z-index: 9999; opacity: 0; transform: translateX(400px); transition: all 0.3s ease;
+    }
+    .notification.show { opacity: 1; transform: translateX(0); }
+    .notification-success { border-left: 4px solid #06d6a0; }
+    .notification-error { border-left: 4px solid #ff7675; }
+    .notification-content { display: flex; align-items: center; gap: 0.75rem; font-size: 0.875rem; font-weight: 500; }
+    .notification-success i { color: #06d6a0; font-size: 1.25rem; }
+    .notification-error i { color: #ff7675; font-size: 1.25rem; }
+`;
+document.head.appendChild(notificationStyles);
+
+// Close modal events
+document.addEventListener('click', e => {
+    if (e.target.classList.contains('modal-overlay')) {
+        if (testModal?.classList.contains('active')) closeTestModal();
+        if (document.getElementById('questionModal')?.classList.contains('active')) closeQuestionModal();
+    }
+});
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        if (document.getElementById('questionModal')?.classList.contains('active')) closeQuestionModal();
+        else if (testModal?.classList.contains('active')) closeTestModal();
+    }
+});

@@ -35,7 +35,7 @@
 			<i class="bi bi-bar-chart-line"></i>
 			<span>Analytics</span>
 		</a> *@
-		<a href="@Url.Action("Users", "Admin")" class="nav-item @(IsActive("Admin", "UserManagement") ? "active" : "")">
+		<a href="@Url.Action("Users", "Admin")" class="nav-item @(IsActive("Admin", "Users") ? "active" : "")">
 			<i class="bi bi-people"></i>
 			<span>Users</span>
 		</a>
@@ -51,7 +51,7 @@
 			<i class="bi bi-currency-dollar"></i>
 			<span>Transactions</span>
 		</a> *@
-		<a href="@Url.Action("Blogs", "Admin")" class="nav-item @(IsActive("Admin", "Blog") ? "active" : "")">
+		<a href="@Url.Action("Blogs", "Admin")" class="nav-item @(IsActive("Admin", "Blogs") ? "active" : "")">
 			<i class="bi bi-journal-text"></i>
 			<span>Blog Posts</span>
 		</a>
@@ -68,9 +68,9 @@
 			<span>Settings</span>
 		</a> *@
 		<!-- Thêm menu item cho MBTI Questions -->
-		<a href="@Url.Action("MBTIQuestions", "Admin")" class="nav-item @(IsActive("Admin", "MBTIQuestions") ? "active" : "")">
+		<a href="@Url.Action("Tests", "Admin")" class="nav-item @(IsActive("Admin", "Tests") ? "active" : "")">
 			<i class="bi bi-question-circle"></i>
-			<span>MBTI Questions</span>
+			<span>Tests</span>
 		</a>
 	</nav>
 
