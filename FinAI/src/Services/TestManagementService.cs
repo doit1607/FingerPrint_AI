@@ -202,7 +202,7 @@ namespace Services
                     Description = model.Description,
                     Instructions = model.Instructions,
                     DurationMinutes = model.Duration,
-                    TotalQuestions = model.QuestionCount,
+                    TotalQuestions = 0, // ✅ Mặc định là 0, sẽ tự động cập nhật khi thêm câu hỏi
                     PassingScore = null,
                     IsActive = model.Status == "Active",
                     CreatedAt = DateTime.UtcNow,
@@ -212,7 +212,7 @@ namespace Services
                 _context.Tests.Add(test);
                 await _context.SaveChangesAsync();
 
-                _logger.LogInformation("Created new test: {Title}", model.Title);
+                _logger.LogInformation("Created new test: {Title} with ID: {TestId}", model.Title, test.TestId);
                 return true;
             }
             catch (Exception ex)
@@ -227,39 +227,42 @@ namespace Services
             try
             {
                 var test = await _context.Tests.FindAsync(model.Id);
-                if (test == null)
-                {
-                    _logger.LogWarning("Test not found: {Id}", model.Id);
-                    return false;
-                }
+                if (test == null) return false;
 
-                var category = await _context.TestCategories
-                    .FirstOrDefaultAsync(c => c.CategoryName == model.Category);
-
-                if (category == null)
-                {
-                    _logger.LogWarning("Category not found: {Category}", model.Category);
-                    return false;
-                }
-
-                test.CategoryId = category.CategoryId;
-                test.TestName = model.Title;
-                test.TestSlug = GenerateSlug(model.Title);
+   
+                // ✅ ĐÚNG - Mapping theo entity Test thực tế:
+                test.TestName = model.Title;  // Test.TestName thay vì Title
                 test.Description = model.Description;
                 test.Instructions = model.Instructions;
-                test.DurationMinutes = model.Duration;
-                test.TotalQuestions = model.QuestionCount;
-                test.IsActive = model.Status == "Active";
+                test.DurationMinutes = model.Duration;  // Test.DurationMinutes thay vì Duration
+                test.IsActive = model.Status == "Active";  // Test.IsActive thay vì Status
                 test.UpdatedAt = DateTime.UtcNow;
 
-                await _context.SaveChangesAsync();
+                // Cập nhật Category nếu thay đổi
+                if (!string.IsNullOrEmpty(model.Category))
+                {
+                    var category = await _context.TestCategories
+                        .FirstOrDefaultAsync(c => c.CategoryName == model.Category);
+                    
+                    if (category != null)
+                    {
+                        test.CategoryId = category.CategoryId;
+                    }
+                }
 
-                _logger.LogInformation("Updated test: {Id} - {Title}", test.TestId, test.TestName);
+                // ✅ TỰ ĐỘNG CẬP NHẬT TotalQuestions - Sửa tên DbSet
+                test.TotalQuestions = await _context.Questions  // Đổi từ TestQuestions → Questions
+                    .Where(q => q.TestId == model.Id && q.IsActive)
+                    .CountAsync();
+
+                await _context.SaveChangesAsync();
+                
+                _logger.LogInformation("Updated test: {Id} - {Title}", model.Id, model.Title);
                 return true;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error updating test");
+                _logger.LogError(ex, "Error updating test: {Id}", model.Id);
                 return false;
             }
         }
@@ -329,7 +332,7 @@ namespace Services
                 .Replace("ó", "o").Replace("ò", "o").Replace("ỏ", "o").Replace("õ", "o").Replace("ọ", "o")
                 .Replace("ô", "o").Replace("ố", "o").Replace("ồ", "o").Replace("ổ", "o").Replace("ỗ", "o").Replace("ộ", "o")
                 .Replace("ơ", "o").Replace("ớ", "o").Replace("ờ", "o").Replace("ở", "o").Replace("ỡ", "o").Replace("ợ", "o")
-                .Replace("ú", "u").Replace("ù", "u").Replace("ủ", "u").Replace("ũ", "u").Replace("ụ", "u")
+                .Replace("ú", "u").Replace("ù", "u").Replace("ủ", "u").Replace("ũ", "u").Replace("ị", "u")
                 .Replace("ư", "u").Replace("ứ", "u").Replace("ừ", "u").Replace("ử", "u").Replace("ữ", "u").Replace("ự", "u")
                 .Replace("ý", "y").Replace("ỳ", "y").Replace("ỷ", "y").Replace("ỹ", "y").Replace("ỵ", "y");
         }
@@ -702,6 +705,7 @@ namespace Services
             }
         }
 
+
         public async Task<bool> ToggleQuestionStatusAsync(int questionId)
         {
             try
@@ -734,6 +738,106 @@ namespace Services
             {
                 _logger.LogError(ex, "Error toggling question status");
                 return false;
+            }
+        }
+
+        public async Task<List<QuestionDetailViewModel>> GetQuestionsByTestIdAsync(int testId)
+        {
+            try
+            {
+                var questions = await _context.Questions
+                    .Where(q => q.TestId == testId && q.IsActive) // ✅ Giữ filter IsActive
+                    .Include(q => q.AnswerOptions.Where(a => a.DisplayOrder > 0).OrderBy(a => a.DisplayOrder))
+                    .OrderBy(q => q.DisplayOrder)
+                    .Select(q => new QuestionDetailViewModel
+                    {
+                        QuestionId = q.QuestionId,
+                        QuestionText = q.QuestionText,
+                        QuestionType = q.QuestionType,
+                        QuestionCategory = q.QuestionCategory,
+                        ImageUrl = q.ImageUrl,
+                        DisplayOrder = q.DisplayOrder,
+                        IsRequired = q.IsRequired,
+                        IsActive = q.IsActive,
+                        CreatedAt = q.CreatedAt,
+                        AnswerOptions = q.AnswerOptions.Select(a => new AnswerOptionViewModel
+                        {
+                            OptionId = a.OptionId,
+                            OptionText = a.OptionText,
+                            OptionValue = a.OptionValue,
+                            PointValue = a.PointValue,
+                            ScoreDimension = a.ScoreDimension,
+                            ImageUrl = a.ImageUrl,
+                            DisplayOrder = a.DisplayOrder
+                        }).ToList()
+                    })
+                    .ToListAsync();
+
+                if (questions.Count == 0)
+                {
+                    _logger.LogWarning("No active questions found for test {TestId}. Check database.", testId);
+                }
+                else
+                {
+                    _logger.LogInformation("Retrieved {Count} active questions for test {TestId}", questions.Count, testId);
+                }
+                
+                return questions;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting questions for test: {TestId}", testId);
+                return new List<QuestionDetailViewModel>();
+            }
+        }
+
+        // ✅ THÊM method mới cho ADMIN - Lấy tất cả questions
+        public async Task<List<QuestionDetailViewModel>> GetAllQuestionsByTestIdAsync(int testId, bool includeInactive = true)
+        {
+            try
+            {
+                var query = _context.Questions.Where(q => q.TestId == testId);
+                
+                if (!includeInactive)
+                {
+                    query = query.Where(q => q.IsActive);
+                }
+
+                var questions = await query
+                    .Include(q => q.AnswerOptions.OrderBy(a => a.DisplayOrder))
+                    .OrderBy(q => q.DisplayOrder)
+                    .Select(q => new QuestionDetailViewModel
+                    {
+                        QuestionId = q.QuestionId,
+                        QuestionText = q.QuestionText,
+                        QuestionType = q.QuestionType,
+                        QuestionCategory = q.QuestionCategory,
+                        ImageUrl = q.ImageUrl,
+                        DisplayOrder = q.DisplayOrder,
+                        IsRequired = q.IsRequired,
+                        IsActive = q.IsActive,
+                        CreatedAt = q.CreatedAt,
+                        AnswerOptions = q.AnswerOptions.Select(a => new AnswerOptionViewModel
+                        {
+                            OptionId = a.OptionId,
+                            OptionText = a.OptionText,
+                            OptionValue = a.OptionValue,
+                            PointValue = a.PointValue,
+                            ScoreDimension = a.ScoreDimension,
+                            ImageUrl = a.ImageUrl,
+                            DisplayOrder = a.DisplayOrder
+                        }).ToList()
+                    })
+                    .ToListAsync();
+
+                _logger.LogInformation("Retrieved {Count} questions (includeInactive: {IncludeInactive}) for test {TestId}", 
+                    questions.Count, includeInactive, testId);
+                return questions;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting all questions for test: {TestId}", testId);
+                return new List<QuestionDetailViewModel>();
             }
         }
 

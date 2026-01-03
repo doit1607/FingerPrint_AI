@@ -1,105 +1,91 @@
 ﻿<!-- Test Modal -->
 <div class="modal" id="testModal">
-    <div class="modal-overlay" onclick="closeTestModal()"></div>
-    <div class="modal-container">
-        <div class="modal-header">
-            <h2 id="modalTitle">Thêm Bài Test Mới</h2>
-            <button class="modal-close" onclick="closeTestModal()">
-                <i class="bi bi-x-lg"></i>
-            </button>
-        </div>
+	<div class="modal-overlay" onclick="closeTestModal()"></div>
+	<div class="modal-container">
+		<div class="modal-header">
+			<h2 id="modalTitle">Thêm Bài Test Mới</h2>
+			<button class="modal-close" onclick="closeTestModal()">
+				<i class="bi bi-x-lg"></i>
+			</button>
+		</div>
 
-        <form id="testForm">
-            <input type="hidden" id="testId" name="testId">
-            
-            <div class="modal-body">
-                <!-- Basic Information -->
-                <div class="form-section">
-                    <h3>Thông Tin Cơ Bản</h3>
-                    
-                    <div class="form-group">
-                        <label for="testTitle">Tiêu Đề <span class="required">*</span></label>
-                        <input type="text" id="testTitle" name="title" class="form-control" required>
-                    </div>
+		<form id="testForm">
+			<input type="hidden" id="testId" name="testId">
 
-                    <div class="form-group">
-                        <label for="testDescription">Mô Tả <span class="required">*</span></label>
-                        <textarea id="testDescription" name="description" class="form-control" rows="4" required></textarea>
-                    </div>
+			<div class="modal-body">
+				<!-- Basic Information -->
+				<div class="form-section">
+					<h3>Thông Tin Cơ Bản</h3>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="testCategory">Danh Mục <span class="required">*</span></label>
-                            <select id="testCategory" name="category" class="form-control" required>
-                                <option value="">Đang tải danh mục...</option>
-                            </select>
-                        </div>
+					<div class="form-group">
+						<label for="testTitle">Tiêu Đề <span class="required">*</span></label>
+						<input type="text" id="testTitle" name="title" class="form-control" required>
+					</div>
 
-                        <div class="form-group">
-                            <label for="testDifficulty">Độ Khó <span class="required">*</span></label>
-                            <select id="testDifficulty" name="difficulty" class="form-control" required>
-                                <option value="">Chọn độ khó</option>
-                                <option value="Easy">Dễ</option>
-                                <option value="Medium">Trung Bình</option>
-                                <option value="Hard">Khó</option>
-                            </select>
-                        </div>
-                    </div>
+					<div class="form-group">
+						<label for="testDescription">Mô Tả <span class="required">*</span></label>
+						<textarea id="testDescription" name="description" class="form-control" rows="4" required></textarea>
+					</div>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="testDuration">Thời Gian (phút) <span class="required">*</span></label>
-                            <input type="number" id="testDuration" name="duration" class="form-control" min="1" required>
-                        </div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="testCategory">Danh Mục <span class="required">*</span></label>
+							<select id="testCategory" name="category" class="form-control" required>
+								<option value="">Đang tải danh mục...</option>
+							</select>
+						</div>
 
-                        <div class="form-group">
-                            <label for="testQuestionCount">Số Câu Hỏi <span class="required">*</span></label>
-                            <input type="number" id="testQuestionCount" name="questionCount" class="form-control" min="1" required>
-                        </div>
-                    </div>
+						<div class="form-group">
+							<label for="testDifficulty">Độ Khó <span class="required">*</span></label>
+							<select id="testDifficulty" name="difficulty" class="form-control" required>
+								<option value="">Chọn độ khó</option>
+								<option value="Easy">Dễ</option>
+								<option value="Medium">Trung Bình</option>
+								<option value="Hard">Khó</option>
+							</select>
+						</div>
+					</div>
 
-                    <div class="form-group">
-                        <label for="testStatus">Trạng Thái <span class="required">*</span></label>
-                        <select id="testStatus" name="status" class="form-control" required>
-                            <option value="Draft">Nháp</option>
-                            <option value="Active">Đang Hoạt Động</option>
-                            <option value="Archived">Lưu Trữ</option>
-                        </select>
-                    </div>
-                </div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="testDuration">Thời Gian (phút) <span class="required">*</span></label>
+							<input type="number" id="testDuration" name="duration" class="form-control" min="1" required>
+						</div>
 
-                <!-- Instructions Section -->
-                <div class="form-section">
-                    <h3>Hướng Dẫn</h3>
-                    <div class="form-group">
-                        <label for="testInstructions">Hướng Dẫn Làm Bài</label>
-                        <textarea id="testInstructions" name="instructions" class="form-control" rows="6" 
-                            placeholder="Nhập hướng dẫn chi tiết cho người làm bài..."></textarea>
-                    </div>
-                </div>
+						<div class="form-group">
+							<label for="testStatus">Trạng Thái <span class="required">*</span></label>
+							<select id="testStatus" name="status" class="form-control" required>
+								<option value="Draft">Nháp</option>
+								<option value="Active">Đang Hoạt Động</option>
+								<option value="Archived">Lưu Trữ</option>
+							</select>
+						</div>
+					</div>
 
-                <!-- Questions Section -->
-                <div class="form-section">
-                    <h3>Câu Hỏi</h3>
-                    <div id="questionsContainer">
-                        <div class="alert alert-info">
-                            <i class="bi bi-info-circle"></i>
-                            Sau khi lưu bài test, bạn có thể thêm câu hỏi trong phần quản lý câu hỏi.
-                        </div>
-                    </div>
-                </div>
-            </div>
 
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closeTestModal()">
-                    <i class="bi bi-x-circle"></i>
-                    Hủy
-                </button>
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-check-circle"></i>
-                    <span id="submitBtnText">Lưu Bài Test</span>
-                </button>
-            </div>
-        </form>
-    </div>
+				</div>
+
+				<!-- Instructions Section -->
+				<div class="form-section">
+					<h3>Hướng Dẫn</h3>
+					<div class="form-group">
+						<label for="testInstructions">Hướng Dẫn Làm Bài</label>
+						<textarea id="testInstructions" name="instructions" class="form-control" rows="6"
+								  placeholder="Nhập hướng dẫn chi tiết cho người làm bài..."></textarea>
+					</div>
+				</div>
+			</div>
+
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" onclick="closeTestModal()">
+					<i class="bi bi-x-circle"></i>
+					Hủy
+				</button>
+				<button type="submit" class="btn btn-primary">
+					<i class="bi bi-check-circle"></i>
+					<span id="submitBtnText">Lưu Bài Test</span>
+				</button>
+			</div>
+		</form>
+	</div>
 </div>

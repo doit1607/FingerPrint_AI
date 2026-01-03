@@ -10,80 +10,118 @@ let startTime = null;
 let timerInterval = null;
 let sessionId = null;
 
-// ✅ Load Questions from API
-async function loadQuestionsFromAPI() {
+// ✅ ĐÚNG - Load Questions from API và GÁN vào mbtiQuestions
+async function loadQuestionsFromAPI(testId) {
+    // ✅ Validate testId
+    if (!testId || isNaN(testId) || parseInt(testId) <= 0) {
+        console.error('Invalid testId provided:', testId);
+        showError('TestId không hợp lệ');
+        return false;
+    }
+
     try {
-        const response = await fetch('/Test/GetQuestions');
-        const result = await response.json();
+        console.log(`Loading questions for testId: ${testId}`);
         
-        if (result.success && result.data) {
-            // Convert API data to format compatible with existing code
+        const response = await fetch(`/Test/GetQuestions?testId=${testId}`);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const result = await response.json();
+        console.log('API Response:', result);
+        
+        if (result.success && result.data && result.data.length > 0) {
+            // ✅ GÁN dữ liệu vào mbtiQuestions
             mbtiQuestions = result.data.map(q => ({
                 id: q.questionId,
                 text: q.questionText,
-                dimension: q.questionCategory, // EI, SN, TF, JP
+                dimension: q.scoreDimension || getDimensionFromType(q.questionType),
+                category: q.questionCategory,
                 answers: q.options.map(opt => opt.optionText),
-                options: q.options // Keep full option data for submission
+                options: q.options, // Lưu full options để submit
+                type: q.questionType,
+                displayOrder: q.displayOrder
             }));
             
-            console.log(`✅ Loaded ${mbtiQuestions.length} questions from database`);
+            console.log(`✅ Loaded ${mbtiQuestions.length} questions into array`);
             return true;
         } else {
-            console.error('❌ Failed to load questions:', result.message);
+            console.warn('No questions found:', result.message);
+            showError(result.message || 'Không tìm thấy câu hỏi');
             return false;
         }
     } catch (error) {
-        console.error('❌ Error loading questions:', error);
+        console.error('❌ Failed to load questions:', error);
+        showError('Không thể tải câu hỏi. Vui lòng thử lại!');
         return false;
     }
 }
 
-// ✅ Load Personality Types from API (for fallback)
-async function loadPersonalityTypesFromAPI() {
-    try {
-        const response = await fetch('/Test/GetPersonalityTypes');
-        const result = await response.json();
-        
-        if (result.success && result.data) {
-            // Convert array to object keyed by typeCode
-            mbtiTypes = {};
-            result.data.forEach(type => {
-                mbtiTypes[type.typeCode] = {
-                    name: `${type.typeCode} - ${type.typeNickname}`,
-                    description: type.description,
-                    strengths: type.strengths,
-                    weaknesses: type.weaknesses,
-                    careers: type.careers,
-                    workStyle: type.workStyle || []
-                };
-            });
-            
-            console.log(`✅ Loaded ${Object.keys(mbtiTypes).length} personality types`);
-            return true;
-        }
-    } catch (error) {
-        console.error('❌ Error loading personality types:', error);
-        return false;
+// ✅ Helper function to extract dimension from question type or category
+function getDimensionFromType(questionType) {
+    // Fallback logic if dimension not provided
+    const typeMap = {
+        'Extraversion': 'E-I',
+        'Introversion': 'E-I',
+        'Sensing': 'S-N',
+        'Intuition': 'S-N',
+        'Thinking': 'T-F',
+        'Feeling': 'T-F',
+        'Judging': 'J-P',
+        'Perceiving': 'J-P'
+    };
+    return typeMap[questionType] || 'E-I';
+}
+
+function showError(message) {
+    const container = document.getElementById('questionsContainer');
+    if (container) {
+        container.innerHTML = `
+            <div style="text-align: center; padding: 3rem; color: #ef4444;">
+                <i class="bi bi-exclamation-triangle" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                <h3>${message}</h3>
+                <button onclick="window.location.reload()" 
+                        style="margin-top: 1rem; padding: 0.5rem 1rem; 
+                               background: #3b82f6; color: white; border: none; 
+                               border-radius: 0.5rem; cursor: pointer;">
+                    Thử lại
+                </button>
+            </div>
+        `;
     }
 }
 
-// Initialize Test
+// ✅ Initialize Test
 async function initTest() {
+    console.log('🚀 Initializing test...');
+    
     currentQuestion = 0;
     answers = {};
     scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
 
     // Hide result section
-    document.getElementById('resultSection').style.display = 'none';
-    document.getElementById('test').scrollIntoView({ behavior: 'smooth' });
+    const resultSection = document.getElementById('resultSection');
+    if (resultSection) {
+        resultSection.style.display = 'none';
+    }
 
+    // ✅ Load questions if not loaded
     if (mbtiQuestions.length === 0) {
-        const loaded = await loadQuestionsFromAPI();
+        const testId = getTestIdFromUrl();
+        if (!testId) {
+            showError('Không tìm thấy Test ID trong URL');
+            return;
+        }
+
+        const loaded = await loadQuestionsFromAPI(testId);
         if (!loaded) {
-            alert('❌ Không thể tải câu hỏi. Vui lòng thử lại!');
+            console.error('❌ Failed to load questions');
             return;
         }
     }
+
+    console.log(`✅ Test initialized with ${mbtiQuestions.length} questions`);
 
     // Initialize questions grid
     initQuestionsGrid();
@@ -96,11 +134,38 @@ async function initTest() {
 
     // Update stats
     updateStats();
+
+    // Scroll to test section
+    const testSection = document.getElementById('test');
+    if (testSection) {
+        testSection.scrollIntoView({ behavior: 'smooth' });
+    }
+}
+
+// ✅ Get TestId from URL
+function getTestIdFromUrl() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const testId = urlParams.get('testId');
+    
+    console.log('URL:', window.location.href);
+    console.log('TestId from URL:', testId);
+    
+    if (!testId || isNaN(testId) || parseInt(testId) <= 0) {
+        console.error('Invalid testId:', testId);
+        return null;
+    }
+    
+    return parseInt(testId);
 }
 
 // Initialize Questions Grid in Sidebar
 function initQuestionsGrid() {
     const grid = document.getElementById('questionsGrid');
+    if (!grid) {
+        console.warn('Questions grid container not found');
+        return;
+    }
+
     grid.innerHTML = '';
 
     for (let i = 0; i < mbtiQuestions.length; i++) {
@@ -131,6 +196,11 @@ function updateQuestionsGrid() {
 
 // Go to specific question
 function goToQuestion(index) {
+    if (index < 0 || index >= mbtiQuestions.length) {
+        console.warn('Invalid question index:', index);
+        return;
+    }
+
     currentQuestion = index;
     loadQuestion();
     updateQuestionsGrid();
@@ -139,11 +209,30 @@ function goToQuestion(index) {
 
 // Load Question
 function loadQuestion() {
+    if (mbtiQuestions.length === 0) {
+        console.error('No questions loaded');
+        return;
+    }
+
     const question = mbtiQuestions[currentQuestion];
-    document.getElementById('questionNumber').textContent = `Câu hỏi ${currentQuestion + 1}`;
-    document.getElementById('questionText').textContent = question.text;
+    
+    const questionNumberEl = document.getElementById('questionNumber');
+    const questionTextEl = document.getElementById('questionText');
+    
+    if (questionNumberEl) {
+        questionNumberEl.textContent = `Câu hỏi ${currentQuestion + 1}`;
+    }
+    
+    if (questionTextEl) {
+        questionTextEl.textContent = question.text;
+    }
 
     const answersContainer = document.getElementById('answersContainer');
+    if (!answersContainer) {
+        console.error('Answers container not found');
+        return;
+    }
+
     answersContainer.innerHTML = '';
 
     question.answers.forEach((answer, index) => {
@@ -164,12 +253,28 @@ function loadQuestion() {
 
     // Update progress
     const progress = ((currentQuestion + 1) / mbtiQuestions.length) * 100;
-    document.getElementById('progressFill').style.width = `${progress}%`;
-    document.getElementById('progressText').textContent = `Câu ${currentQuestion + 1} / ${mbtiQuestions.length}`;
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    
+    if (progressFill) {
+        progressFill.style.width = `${progress}%`;
+    }
+    
+    if (progressText) {
+        progressText.textContent = `Câu ${currentQuestion + 1} / ${mbtiQuestions.length}`;
+    }
 
     // Update buttons
-    document.getElementById('btnPrev').disabled = currentQuestion === 0;
-    document.getElementById('btnNext').disabled = false;
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    
+    if (btnPrev) {
+        btnPrev.disabled = currentQuestion === 0;
+    }
+    
+    if (btnNext) {
+        btnNext.disabled = false;
+    }
 }
 
 // Select Answer
@@ -190,13 +295,10 @@ function selectAnswer(answerIndex) {
 function nextQuestion() {
     if (currentQuestion < mbtiQuestions.length - 1) {
         currentQuestion++;
-    } else {
-        currentQuestion = 0;
+        loadQuestion();
+        updateQuestionsGrid();
+        updateStats();
     }
-    
-    loadQuestion();
-    updateQuestionsGrid();
-    updateStats();
 }
 
 function previousQuestion() {
@@ -213,8 +315,11 @@ function updateStats() {
     const answeredCount = Object.keys(answers).length;
     const remainingCount = mbtiQuestions.length - answeredCount;
 
-    document.getElementById('answeredCount').textContent = answeredCount;
-    document.getElementById('remainingCount').textContent = remainingCount;
+    const answeredEl = document.getElementById('answeredCount');
+    const remainingEl = document.getElementById('remainingCount');
+    
+    if (answeredEl) answeredEl.textContent = answeredCount;
+    if (remainingEl) remainingEl.textContent = remainingCount;
 }
 
 // Timer Functions
@@ -227,14 +332,18 @@ function startTimer() {
         const minutes = Math.floor(diff / 60);
         const seconds = diff % 60;
 
-        document.getElementById('timerValue').textContent =
-            `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        const timerEl = document.getElementById('timerValue');
+        if (timerEl) {
+            timerEl.textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
     }, 1000);
 }
 
 function stopTimer() {
     if (timerInterval) {
         clearInterval(timerInterval);
+        timerInterval = null;
     }
 }
 
@@ -244,33 +353,33 @@ function getTimeSpent() {
     return Math.floor((now - startTime) / 1000);
 }
 
-// ✅ Submit Test - Call API
+// ✅ Submit Test
 async function submitTest() {
-    // Check if all questions are answered
+    if (mbtiQuestions.length === 0) {
+        alert('❌ Không có câu hỏi để submit!');
+        return;
+    }
+
     const unanswered = mbtiQuestions.length - Object.keys(answers).length;
     
     if (unanswered > 0) {
         const confirmSubmit = confirm(
             `⚠️ Bạn còn ${unanswered} câu chưa trả lời.\n\n` +
-            `Kết quả có thể không chính xác nếu bạn chưa trả lời đủ câu hỏi.\n\n` +
-            `Bạn có chắc muốn xem kết quả ngay?`
+            `Kết quả có thể không chính xác.\n\n` +
+            `Bạn có chắc muốn xem kết quả?`
         );
         
-        if (!confirmSubmit) {
-            return;
-        }
+        if (!confirmSubmit) return;
     }
 
     stopTimer();
 
-    // ✅ Prepare submission data
     const submissionData = {
-        userId: null, // TODO: Get from logged in user
+        userId: null,
         answers: {},
         timeSpent: getTimeSpent()
     };
 
-    // Convert answers to API format: QuestionId => OptionId
     Object.keys(answers).forEach(questionIndex => {
         const question = mbtiQuestions[questionIndex];
         const answerIndex = answers[questionIndex];
@@ -280,47 +389,41 @@ async function submitTest() {
     });
 
     try {
-        // Show loading
         const btnSubmit = document.getElementById('btnSubmit');
-        const originalText = btnSubmit.innerHTML;
-        btnSubmit.innerHTML = '<i class="bi bi-hourglass-split"></i> Đang xử lý...';
-        btnSubmit.disabled = true;
+        if (btnSubmit) {
+            const originalText = btnSubmit.innerHTML;
+            btnSubmit.innerHTML = '<i class="bi bi-hourglass-split"></i> Đang xử lý...';
+            btnSubmit.disabled = true;
 
-        // ✅ Call API
-        const response = await fetch('/Test/SubmitTest', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(submissionData)
-        });
+            const response = await fetch('/Test/SubmitTest', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(submissionData)
+            });
 
-        const result = await response.json();
+            const result = await response.json();
 
-        // Restore button
-        btnSubmit.innerHTML = originalText;
-        btnSubmit.disabled = false;
+            btnSubmit.innerHTML = originalText;
+            btnSubmit.disabled = false;
 
-        if (result.success && result.result) {
-            displayResult(result.result);
-            sessionId = result.sessionId;
-        } else {
-            alert('❌ ' + (result.message || 'Có lỗi xảy ra khi xử lý kết quả'));
+            if (result.success && result.result) {
+                displayResult(result.result);
+                sessionId = result.sessionId;
+            } else {
+                alert('❌ ' + (result.message || 'Có lỗi xảy ra'));
+            }
         }
     } catch (error) {
         console.error('Error submitting test:', error);
-        alert('❌ Không thể gửi kết quả. Vui lòng thử lại!');
-        
-        // Restore button
-        const btnSubmit = document.getElementById('btnSubmit');
-        btnSubmit.innerHTML = '<i class="bi bi-check-circle"></i> Xem kết quả';
-        btnSubmit.disabled = false;
+        alert('❌ Không thể gửi kết quả!');
     }
 }
 
-// ✅ Display Result
+// Display Result (giữ nguyên code cũ)
 function displayResult(result) {
-    // Display result
+    const resultSection = document.getElementById('resultSection');
+    if (!resultSection) return;
+
     document.getElementById('resultType').textContent = result.typeName || result.typeCode;
     document.getElementById('resultDescription').textContent = result.description;
 
@@ -361,27 +464,27 @@ function displayResult(result) {
     });
 
     // Show result section
-    document.getElementById('resultSection').style.display = 'block';
-    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+    resultSection.style.display = 'block';
+    resultSection.scrollIntoView({ behavior: 'smooth' });
 }
 
-// Helper Functions
+// Helper functions (giữ nguyên)
 function downloadResult() {
-    alert('Tính năng tải xuống kết quả đang được phát triển!');
+    alert('Tính năng đang phát triển!');
 }
 
 function retakeTest() {
-    if (confirm('Bạn có chắc muốn làm lại bài test?')) {
+    if (confirm('Làm lại bài test?')) {
         initTest();
     }
 }
 
 function shareResult() {
-    alert('Tính năng chia sẻ kết quả đang được phát triển!');
+    alert('Tính năng đang phát triển!');
 }
 
 // ✅ Initialize on page load
 document.addEventListener('DOMContentLoaded', async () => {
-    console.log('🚀 MBTI Test - Loading from database...');
+    console.log('🚀 MBTI Test Page Loaded');
     await initTest();
 });

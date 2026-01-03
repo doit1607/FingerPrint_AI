@@ -15,7 +15,7 @@ let categoriesLoaded = false;
 // Questions storage (for new tests)
 let tempQuestions = [];
 let editingQuestionIndex = -1;
-
+    
 // Event Listeners
 document.addEventListener('DOMContentLoaded', function () {
     initializeEventListeners();
@@ -110,26 +110,51 @@ async function loadCategories() {
 
 // Modal Functions
 function openAddTestModal() {
-    document.getElementById('modalTitle').textContent = 'Thêm Bài Test Mới';
-    document.getElementById('submitBtnText').textContent = 'Lưu Bài Test';
-    testForm.reset();
-    document.getElementById('testId').value = '';
-    tempQuestions = [];
-    renderQuestions();
+    const modalTitle = document.getElementById('modalTitle');
+    const submitBtnText = document.getElementById('submitBtnText');
+    const testId = document.getElementById('testId');
     
-    // Reset to first tab
-    document.querySelector('.tab-btn[data-tab="basicInfo"]').click();
-    
-    if (!categoriesLoaded) {
-        loadCategories();
+    if (!modalTitle || !submitBtnText || !testId) {
+        console.error('Required modal elements not found');
+        return;
     }
     
+    modalTitle.textContent = 'Thêm Bài Test Mới';
+    submitBtnText.textContent = 'Lưu Bài Test';
+    testForm.reset();
+    testId.value = '';
+    tempQuestions = [];
+    
+    // Open modal first
     openTestModal();
+    
+    // Then initialize content after modal is visible
+    setTimeout(() => {
+        renderQuestions();
+        
+        // Reset to first tab - check if element exists
+        const firstTabBtn = document.querySelector('.tab-btn[data-tab="basicInfo"]');
+        if (firstTabBtn) {
+            firstTabBtn.click();
+        }
+        
+        if (!categoriesLoaded) {
+            loadCategories();
+        }
+    }, 0);
 }
 
 function openEditTestModal(testId) {
-    document.getElementById('modalTitle').textContent = 'Chỉnh Sửa Bài Test';
-    document.getElementById('submitBtnText').textContent = 'Cập Nhật';
+    const modalTitle = document.getElementById('modalTitle');
+    const submitBtnText = document.getElementById('submitBtnText');
+    
+    if (!modalTitle || !submitBtnText) {
+        console.error('Required modal elements not found');
+        return;
+    }
+    
+    modalTitle.textContent = 'Chỉnh Sửa Bài Test';
+    submitBtnText.textContent = 'Cập Nhật';
 
     fetchTestData(testId).then(data => {
         if (data) {
@@ -269,16 +294,28 @@ function renderQuestions() {
     const emptyMessage = document.getElementById('emptyQuestionsMessage');
     const badge = document.getElementById('questionCountBadge');
     
-    badge.textContent = tempQuestions.length;
-    
-    if (tempQuestions.length === 0) {
-        container.innerHTML = '';
-        container.appendChild(emptyMessage);
-        emptyMessage.style.display = 'block';
+    // Check if required elements exist
+    if (!container) {
+        console.warn('questionsContainer element not found');
         return;
     }
     
-    emptyMessage.style.display = 'none';
+    if (badge) {
+        badge.textContent = tempQuestions.length;
+    }
+    
+    if (tempQuestions.length === 0) {
+        container.innerHTML = '';
+        if (emptyMessage) {
+            container.appendChild(emptyMessage);
+            emptyMessage.style.display = 'block';
+        }
+        return;
+    }
+    
+    if (emptyMessage) {
+        emptyMessage.style.display = 'none';
+    }
     
     container.innerHTML = tempQuestions.map((q, index) => `
         <div class="question-item-card">
@@ -463,9 +500,9 @@ async function handleFormSubmit(e) {
         category: formData.get('category'),
         difficulty: formData.get('difficulty'),
         status: formData.get('status'),
-        questionCount: tempQuestions.length || parseInt(formData.get('questionCount')) || 0,
         duration: parseInt(formData.get('duration')) || 0,
         instructions: formData.get('instructions') || ''
+        // ❌ BỎ dòng này: questionCount: ...
     };
 
     if (!testData.title || !testData.description || !testData.category) {
@@ -483,9 +520,6 @@ async function handleFormSubmit(e) {
         const url = testId ? `/Admin/Tests/Update/${testId}` : '/Admin/CreateTest';
         const method = testId ? 'PUT' : 'POST';
 
-        // Update questionCount based on tempQuestions
-        testData.questionCount = tempQuestions.length || testData.questionCount;
-
         const response = await fetch(url, {
             method: method,
             headers: { 'Content-Type': 'application/json' },
@@ -495,12 +529,6 @@ async function handleFormSubmit(e) {
         const result = await response.json();
 
         if (response.ok && result.success) {
-            // If creating new test and has questions, save them
-            if (!testId && tempQuestions.length > 0) {
-                // Need to get the new test ID - this would require modifying CreateTest to return the ID
-                // For now, we'll reload and let user add questions through TestDetail page
-            }
-            
             showNotification('success', result.message || 'Thành công!');
             closeTestModal();
             setTimeout(() => window.location.reload(), 1000);

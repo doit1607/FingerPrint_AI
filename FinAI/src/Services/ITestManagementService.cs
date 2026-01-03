@@ -12,12 +12,14 @@ namespace Services
         Task<bool> ToggleTestStatusAsync(int id);
         Task<TestDetailViewModel?> GetTestDetailAsync(int testId, int page, int pageSize, string searchTerm, string categoryFilter);
         Task<List<TestCategoryViewModel>> GetCategoriesAsync();
-        
+
         // Question Management
         Task<QuestionDetailViewModel?> GetQuestionByIdAsync(int questionId);
         Task<int> CreateQuestionAsync(CreateQuestionViewModel model);
         Task<bool> UpdateQuestionAsync(UpdateQuestionViewModel model);
         Task<bool> DeleteQuestionAsync(int questionId);
         Task<bool> ToggleQuestionStatusAsync(int questionId);
+        Task<List<QuestionDetailViewModel>> GetQuestionsByTestIdAsync(int testId);
+
     }
 }

@@ -23,9 +23,6 @@ namespace FinAI.ViewModels
         [Required(ErrorMessage = "Trạng thái không được để trống")]
         public string Status { get; set; } = "Draft";
 
-        [Range(1, int.MaxValue, ErrorMessage = "Số câu hỏi phải lớn hơn 0")]
-        public int QuestionCount { get; set; }
-
         [Range(1, 1440, ErrorMessage = "Thời gian làm bài phải từ 1-1440 phút")]
         public int Duration { get; set; }
 
