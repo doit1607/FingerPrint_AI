@@ -1,0 +1,31 @@
+﻿@{
+    var pageTitle = ViewData["PageTitle"]?.ToString() ?? ViewData["Title"]?.ToString() ?? "Admin";
+}
+
+<div class="top-bar">
+    <div class="top-bar-left">
+        <h2 class="page-title">@pageTitle</h2>
+    </div>
+    <div class="top-bar-actions">
+        <!-- ✅ SIMPLE THEME TOGGLE - CHỈ Light/Dark -->
+        <button class="icon-btn" id="themeToggle" title="Toggle Dark Mode">
+            <i class="bi bi-moon-fill" id="themeIcon"></i>
+        </button>
+        
+        <button class="icon-btn" title="Notifications">
+            <i class="bi bi-bell"></i>
+            <span class="badge">5</span>
+        </button>
+        <button class="icon-btn" title="Messages">
+            <i class="bi bi-envelope"></i>
+            <span class="badge">3</span>
+        </button>
+        <div class="user-menu">
+            <img src="https://via.placeholder.com/40" alt="Admin" class="user-avatar">
+            <div class="user-info">
+                <span class="user-name">Admin User</span>
+                <span class="user-role">Administrator</span>
+            </div>
+        </div>
+    </div>
+</div>

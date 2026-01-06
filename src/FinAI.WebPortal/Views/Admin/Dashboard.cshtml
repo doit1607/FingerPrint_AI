@@ -1,0 +1,226 @@
+﻿@{
+	ViewData["Title"] = "Dashboard";
+	ViewData["PageTitle"] = "Dashboard";
+	Layout = "_AdminLayout";
+}
+
+@section Styles {
+	<style>
+		.chart-card .card-body {
+			height: 350px;
+			padding: 1.5rem;
+		}
+
+		#activityChart {
+			max-height: 300px;
+		}
+	</style>
+}
+
+<!-- Page Header -->
+<div class="page-header">
+	<div>
+		<h1>Dashboard Overview</h1>
+		<p>Welcome back! Here's what's happening with your FinAI platform today.</p>
+	</div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+	<div class="stat-card stat-primary">
+		<div class="stat-icon">
+			<i class="bi bi-people-fill"></i>
+		</div>
+		<div class="stat-content">
+			<h3>1,284</h3>
+			<p>Total Users</p>
+			<span class="stat-change positive">
+				<i class="bi bi-arrow-up"></i> 12.5%
+			</span>
+		</div>
+	</div>
+
+	<div class="stat-card stat-success">
+		<div class="stat-icon">
+			<i class="bi bi-currency-dollar"></i>
+		</div>
+		<div class="stat-content">
+			<h3>$45,231</h3>
+			<p>Revenue</p>
+			<span class="stat-change positive">
+				<i class="bi bi-arrow-up"></i> 8.2%
+			</span>
+		</div>
+	</div>
+
+	<div class="stat-card stat-warning">
+		<div class="stat-icon">
+			<i class="bi bi-credit-card-fill"></i>
+		</div>
+		<div class="stat-content">
+			<h3>567</h3>
+			<p>Active Subscriptions</p>
+			<span class="stat-change positive">
+				<i class="bi bi-arrow-up"></i> 5.7%
+			</span>
+		</div>
+	</div>
+
+	<div class="stat-card stat-danger">
+		<div class="stat-icon">
+			<i class="bi bi-chat-dots-fill"></i>
+		</div>
+		<div class="stat-content">
+			<h3>8,432</h3>
+			<p>AI Chat Sessions</p>
+			<span class="stat-change positive">
+				<i class="bi bi-arrow-up"></i> 18.3%
+			</span>
+		</div>
+	</div>
+</div>
+
+<!-- Charts and Tables -->
+<div class="content-grid">
+	<!-- Revenue Chart -->
+	<div class="dashboard-card chart-card">
+		<div class="card-header">
+			<h3>Revenue Overview</h3>
+			<div class="card-actions">
+				<select class="form-select-sm">
+					<option>Last 7 days</option>
+					<option>Last 30 days</option>
+					<option>Last 90 days</option>
+				</select>
+			</div>
+		</div>
+		<div class="card-body">
+			<canvas id="revenueChart"></canvas>
+		</div>
+	</div>
+
+	<!-- Recent Users -->
+	<div class="dashboard-card">
+		<div class="card-header">
+			<h3>Recent Users</h3>
+			<a href="@Url.Action("UserManagement", "Admin")" class="link-primary">View All</a>
+		</div>
+		<div class="card-body">
+			<div class="user-list">
+				<div class="user-item">
+					<img src="https://via.placeholder.com/40" alt="User" class="user-img">
+					<div class="user-details">
+						<h4>Nguyễn Văn A</h4>
+						<p>nguyenvana@example.com</p>
+					</div>
+					<span class="badge-success">Active</span>
+				</div>
+				<div class="user-item">
+					<img src="https://via.placeholder.com/40" alt="User" class="user-img">
+					<div class="user-details">
+						<h4>Trần Thị B</h4>
+						<p>tranthib@example.com</p>
+					</div>
+					<span class="badge-success">Active</span>
+				</div>
+				<div class="user-item">
+					<img src="https://via.placeholder.com/40" alt="User" class="user-img">
+					<div class="user-details">
+						<h4>Lê Văn C</h4>
+						<p>levanc@example.com</p>
+					</div>
+					<span class="badge-warning">Pending</span>
+				</div>
+				<div class="user-item">
+					<img src="https://via.placeholder.com/40" alt="User" class="user-img">
+					<div class="user-details">
+						<h4>Phạm Thị D</h4>
+						<p>phamthid@example.com</p>
+					</div>
+					<span class="badge-success">Active</span>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<!-- User Activity Chart -->
+	<div class="dashboard-card">
+		<div class="card-header">
+			<h3>User Activity</h3>
+		</div>
+		<div class="card-body">
+			<canvas id="activityChart"></canvas>
+		</div>
+	</div>
+
+	<!-- Recent Transactions -->
+	<div class="dashboard-card">
+		<div class="card-header">
+			<h3>Recent Transactions</h3>
+			<a href="@Url.Action("Transactions", "Admin")" class="link-primary">View All</a>
+		</div>
+		<div class="card-body">
+			<div class="table-responsive">
+				<table class="data-table">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>User</th>
+							<th>Plan</th>
+							<th>Amount</th>
+							<th>Status</th>
+							<th>Date</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>#1001</td>
+							<td>Nguyễn Văn A</td>
+							<td>Premium</td>
+							<td>$29.99</td>
+							<td><span class="badge-success">Completed</span></td>
+							<td>2025-12-20</td>
+						</tr>
+						<tr>
+							<td>#1002</td>
+							<td>Trần Thị B</td>
+							<td>Basic</td>
+							<td>$9.99</td>
+							<td><span class="badge-success">Completed</span></td>
+							<td>2025-12-20</td>
+						</tr>
+						<tr>
+							<td>#1003</td>
+							<td>Lê Văn C</td>
+							<td>Enterprise</td>
+							<td>$99.99</td>
+							<td><span class="badge-warning">Pending</span></td>
+							<td>2025-12-19</td>
+						</tr>
+						<tr>
+							<td>#1004</td>
+							<td>Phạm Thị D</td>
+							<td>Premium</td>
+							<td>$29.99</td>
+							<td><span class="badge-success">Completed</span></td>
+							<td>2025-12-19</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<!-- ✅ Load Chart.js TRƯỚC -->
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+	
+	<!-- ✅ Sau đó mới load admin-dashboard.js -->
+	<script>
+		// Đợi Chart.js load xong
+		if (typeof Chart !== 'undefined') {
+			console.log('✅ Chart.js loaded successfully');
+		}
+	</script>
+}

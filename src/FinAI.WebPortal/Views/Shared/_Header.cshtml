@@ -1,0 +1,131 @@
+﻿@using System.Security.Claims
+<header id="header">
+	<nav>
+		<div class="logo">
+			<a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">
+				<img id="logoImg" src="/assets/img/logo_chutrang.png" alt="" style="height: 50px; width: 50px;">
+				Hi!Five
+			</a>
+		</div>
+		<div class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileMenu()">
+			<span></span>
+			<span></span>
+			<span></span>
+		</div>
+		<ul class="nav-links" id="navLinks">
+			<li><a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">Trang chủ</a></li>
+			<li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li>
+			<li><a asp-controller="Blog" asp-action="Index" onclick="closeMobileMenu()">Tin tức</a></li>
+			@if (User.IsInRole("User"))
+			{
+				<li>
+					<a asp-controller="MBTITest" asp-action="Index">
+						Bài test
+					</a>
+				</li>
+			}
+		</ul>
+
+		@{
+			var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+			var userName = User.Identity?.Name;
+			var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
+		}
+
+		<div class="header-actions">
+			@if (isAuthenticated)
+			{
+				<div class="user-profile" id="userProfile">
+					<div class="user-avatar" id="userAvatar">
+						<img src="" alt="Avatar" id="avatarImg" style="display: none;">
+						<span class="avatar-placeholder" id="avatarPlaceholder">
+							@(string.IsNullOrEmpty(userName) ? "U" : userName.Substring(0, 1).ToUpper())
+					</span>
+				</div>
+
+					<div class="user-info">
+						<span class="user-name">@userName</span>
+						<span class="user-role">@userRole</span>
+					</div>
+
+					<div class="user-dropdown" id="userDropdown">
+						<a asp-controller="Profile" asp-action="Index">👤 Trang cá nhân</a>
+						<a asp-controller="Profile"
+						   asp-action="Index"
+						   asp-route-tab="history">
+							📊 Lịch sử tư vấn
+						</a>
+						<a asp-controller="Profile"
+						   asp-action="Index"
+						   asp-route-tab="settings">
+							⚙️ Cài đặt
+						</a>
+						@* <a href="#" onclick="goToAppointments()">📅 Lịch hẹn</a> *@
+						<hr>
+						<a href="#" onclick="handleLogout()" class="logout-link">🚪 Đăng xuất</a>
+					</div>
+				</div>
+
+				<!-- Logout form -->
+				<form id="logoutForm"
+					  asp-controller="Authentication"
+					  asp-action="Logout"
+					  method="post"
+					  style="display:none;">
+					@Html.AntiForgeryToken()
+				</form>
+						}
+			else
+			{
+				<button class="login-btn" id="loginBtn" onclick="handleLogin()">
+					Đăng Nhập
+				</button>
+			}
+
+			<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+				<span class="theme-icon">🌙</span>
+			</button>
+		</div>
+	</nav>
+</header>
+
+<script>
+	function handleLogin() {
+		window.location.href = '/Authentication/Login';
+	}
+
+	function handleLogout() {
+		if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+			document.getElementById('logoutForm').submit();
+		}
+	}
+
+	function goToHistory() {
+		alert('Chức năng Lịch sử tư vấn đang được phát triển');
+	}
+
+	function goToAppointments() {
+		alert('Chức năng Lịch hẹn đang được phát triển');
+	}
+
+	@if (isAuthenticated)
+	{
+				<text>
+				document.addEventListener('DOMContentLoaded', () => {
+					const userProfile = document.querySelector('.user-profile');
+					const userDropdown = document.getElementById('userDropdown');
+
+					if (userProfile && userDropdown) {
+						userProfile.addEventListener('click', (e) => {
+							e.stopPropagation();
+							userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
+						});
+
+						document.addEventListener('click', () => {
+							userDropdown.style.display = 'none';
+						});
+					}
+				});
+				</text>
+	}
+</script>

@@ -1,0 +1,206 @@
+@model FinAI.ViewModels.UserManagementViewModel
+@{
+    ViewData["Title"] = "User Management";
+    ViewData["PageTitle"] = "User Management";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user-management.css" />
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>User Management</h1>
+        <p>Manage and monitor all users in your FinAI platform.</p>
+    </div>
+    <button class="btn-add-user" id="addUserBtn">
+        <i class="bi bi-plus-circle"></i>
+        Add New User
+    </button>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.TotalUsers</h3>
+            <p>Total Users</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="bi bi-person-check-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Users.Count(u => u.Status == "Active")</h3>
+            <p>Active Users</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="bi bi-person-x-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Users.Count(u => u.Status == "Inactive")</h3>
+            <p>Inactive Users</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="bi bi-shield-fill-check"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Users.Count(u => u.Role == "Admin")</h3>
+            <p>Administrators</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3>Filter Users</h3>
+    </div>
+    <div class="card-body">
+        <div class="filter-section">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by name or email..." value="@Model.SearchTerm">
+            </div>
+            <div class="filter-group">
+                <select id="roleFilter" class="filter-select">
+                    <option value="All" selected="@(Model.RoleFilter == "All")">All Roles</option>
+                    <option value="Admin" selected="@(Model.RoleFilter == "Admin")">Admin</option>
+                    <option value="Manager" selected="@(Model.RoleFilter == "Manager")">Manager</option>
+                    <option value="User" selected="@(Model.RoleFilter == "User")">User</option>
+                </select>
+                <select id="statusFilter" class="filter-select">
+                    <option value="All" selected="@(Model.StatusFilter == "All")">All Status</option>
+                    <option value="Active" selected="@(Model.StatusFilter == "Active")">Active</option>
+                    <option value="Inactive" selected="@(Model.StatusFilter == "Inactive")">Inactive</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3>All Users</h3>
+        <span class="user-count">@Model.Users.Count users</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Last Login</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model.Users)
+                    {
+                        <tr data-user-id="@user.Id">
+                            <td>
+                                <div class="user-cell">
+                                    <img src="@user.AvatarUrl" alt="@user.FullName" class="user-img">
+                                    <span class="user-name-text">@user.FullName</span>
+                                </div>
+                            </td>
+                            <td>@user.Email</td>
+                            <td>
+                                @if (user.Role == "Admin")
+                                {
+                                    <span class="badge-danger">@user.Role</span>
+                                }
+                                else if (user.Role == "Manager")
+                                {
+                                    <span class="badge-primary">@user.Role</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-success">@user.Role</span>
+                                }
+                            </td>
+                            <td>
+                                @if (user.Status == "Active")
+                                {
+                                    <span class="badge-success">@user.Status</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-warning">@user.Status</span>
+                                }
+                            </td>
+                            <td>@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td>@(user.LastLogin?.ToString("MMM dd, yyyy") ?? "Never")</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-action btn-edit" data-id="@user.Id" title="Edit User">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </button>
+                                    <button class="btn-action btn-toggle" data-id="@user.Id" title="Toggle Status">
+                                        <i class="bi bi-power"></i>
+                                    </button>
+                                    <button class="btn-action btn-delete" data-id="@user.Id" title="Delete User">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="pagination-wrapper">
+        <nav class="pagination">
+            @if (Model.CurrentPage > 1)
+            {
+                <a href="?page=@(Model.CurrentPage - 1)&searchTerm=@Model.SearchTerm&roleFilter=@Model.RoleFilter&statusFilter=@Model.StatusFilter" class="page-btn">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            }
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a href="?page=@i&searchTerm=@Model.SearchTerm&roleFilter=@Model.RoleFilter&statusFilter=@Model.StatusFilter"
+                   class="page-btn @(i == Model.CurrentPage ? "active" : "")">@i</a>
+            }
+
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a href="?page=@(Model.CurrentPage + 1)&searchTerm=@Model.SearchTerm&roleFilter=@Model.RoleFilter&statusFilter=@Model.StatusFilter" class="page-btn">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            }
+        </nav>
+    </div>
+}
+
+<!-- User Modal -->
+@await Html.PartialAsync("_UserModal")
+
+@section Scripts {
+    <script src="~/js/user-management.js"></script>
+}

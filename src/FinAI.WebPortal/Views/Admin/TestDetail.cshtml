@@ -1,0 +1,276 @@
+﻿@model FinAI.ViewModels.TestDetailViewModel
+@{
+    ViewData["Title"] = Model.TestName;
+    ViewData["PageTitle"] = "Chi Tiết Bài Test";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/test-detail.css" />
+}
+
+<!-- Page Header - Use new class to avoid conflict -->
+<div class="test-detail-header">
+    <div>
+        <div class="breadcrumb">
+            <a asp-action="Tests">Quản lý Tests</a>
+            <i class="bi bi-chevron-right"></i>
+            <span>@Model.TestName</span>
+        </div>
+        <h1>@Model.TestName</h1>
+        <p>@Model.Description</p>
+    </div>
+    <div class="header-actions">
+        <button class="btn-back" onclick="window.history.back()">
+            <i class="bi bi-arrow-left"></i>
+            Quay Lại
+        </button>
+        <button class="btn-add-question" id="addQuestionBtn">
+            <i class="bi bi-plus-circle"></i>
+            Thêm Câu Hỏi
+        </button>
+    </div>
+</div>
+
+<!-- Test Info Cards - Use existing stats-grid from admin-dashboard -->
+<div class="stats-grid test-detail-stats">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="bi bi-folder"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.CategoryName</h3>
+            <p>Danh Mục</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="bi bi-question-circle"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.TotalQuestions</h3>
+            <p>Tổng Câu Hỏi</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="bi bi-clock"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@(Model.DurationMinutes ?? 0)</h3>
+            <p>Phút</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-info">
+        <div class="stat-icon">
+            <i class="bi bi-people"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.TotalAttempts</h3>
+            <p>Lượt Làm</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="bi bi-graph-up"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.CompletionRate%</h3>
+            <p>Hoàn Thành</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3>Tìm Kiếm & Lọc</h3>
+    </div>
+    <div class="card-body">
+        <form method="get" class="filter-section">
+            <input type="hidden" name="id" value="@Model.TestId" />
+            
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" name="searchTerm" placeholder="Tìm kiếm câu hỏi..." value="@Model.SearchTerm">
+            </div>
+            
+            <div class="filter-group">
+                <select name="categoryFilter" class="filter-select">
+                    <option value="All" selected="@(Model.CategoryFilter == "All")">Tất Cả Danh Mục</option>
+                    @{
+                        var categories = Model.Questions
+                            .Where(q => !string.IsNullOrEmpty(q.QuestionCategory))
+                            .Select(q => q.QuestionCategory)
+                            .Distinct()
+                            .OrderBy(c => c);
+                        
+                        foreach (var category in categories)
+                        {
+                            <option value="@category" selected="@(Model.CategoryFilter == category)">@category</option>
+                        }
+                    }
+                </select>
+                
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-funnel"></i>
+                    Lọc
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Questions List -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3>Danh Sách Câu Hỏi</h3>
+        <span class="question-count-badge">@Model.Questions.Count câu hỏi</span>
+    </div>
+    <div class="card-body">
+        @if (Model.Questions.Any())
+        {
+            <div class="questions-list">
+                @foreach (var question in Model.Questions)
+                {
+                    <div class="question-item" data-question-id="@question.QuestionId">
+                        <div class="question-header">
+                            <div class="question-info">
+                                <span class="question-number">#@question.DisplayOrder</span>
+                                @if (!string.IsNullOrEmpty(question.QuestionCategory))
+                                {
+                                    <span class="category-badge">@question.QuestionCategory</span>
+                                }
+                                <span class="question-type-badge">@question.QuestionType</span>
+                                @if (question.IsRequired)
+                                {
+                                    <span class="required-badge">Bắt buộc</span>
+                                }
+                                @if (!question.IsActive)
+                                {
+                                    <span class="inactive-badge">Đã ẩn</span>
+                                }
+                            </div>
+                            <div class="question-actions">
+                                <button class="btn-action btn-edit" data-id="@question.QuestionId" title="Sửa">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <button class="btn-action btn-toggle" data-id="@question.QuestionId" title="Ẩn/Hiện">
+                                    <i class="bi bi-eye@(question.IsActive ? "-slash" : "")"></i>
+                                </button>
+                                <button class="btn-action btn-delete" data-id="@question.QuestionId" title="Xóa">
+                                    <i class="bi bi-trash-fill"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="question-content">
+                            @if (!string.IsNullOrEmpty(question.ImageUrl))
+                            {
+                                <div class="question-image">
+                                    <img src="@question.ImageUrl" alt="Question Image" />
+                                </div>
+                            }
+                            <div class="question-text">
+                                @question.QuestionText
+                            </div>
+                        </div>
+
+                        <div class="answer-options">
+                            <h4>Đáp Án:</h4>
+                            <div class="options-list">
+                                @foreach (var option in question.AnswerOptions.OrderBy(a => a.DisplayOrder))
+                                {
+                                    <div class="option-item">
+                                        <div class="option-header">
+                                            <span class="option-label">@((char)('A' + option.DisplayOrder - 1))</span>
+                                            @if (!string.IsNullOrEmpty(option.ImageUrl))
+                                            {
+                                                <img src="@option.ImageUrl" alt="Option Image" class="option-image-thumb" />
+                                            }
+                                        </div>
+                                        <div class="option-content">
+                                            <div class="option-text">@option.OptionText</div>
+                                            <div class="option-meta">
+                                                @if (!string.IsNullOrEmpty(option.ScoreDimension))
+                                                {
+                                                    <span class="dimension-tag">@option.ScoreDimension</span>
+                                                }
+                                                <span class="point-value">@option.PointValue điểm</span>
+                                                @if (!string.IsNullOrEmpty(option.OptionValue))
+                                                {
+                                                    <span class="option-value-tag">@option.OptionValue</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="question-footer">
+                            <span class="created-date">
+                                <i class="bi bi-calendar"></i>
+                                Tạo: @question.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </span>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h3>Chưa có câu hỏi nào</h3>
+                <p>Hãy thêm câu hỏi đầu tiên cho bài test này</p>
+                <button class="btn-add-question" id="addFirstQuestionBtn">
+                    <i class="bi bi-plus-circle"></i>
+                    Thêm Câu Hỏi
+                </button>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="pagination-wrapper">
+        <nav class="pagination">
+            @if (Model.CurrentPage > 1)
+            {
+                <a href="?id=@Model.TestId&page=@(Model.CurrentPage - 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter" class="page-btn">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            }
+            
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a href="?id=@Model.TestId&page=@i&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter" 
+                   class="page-btn @(i == Model.CurrentPage ? "active" : "")">@i</a>
+            }
+            
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a href="?id=@Model.TestId&page=@(Model.CurrentPage + 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter" class="page-btn">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            }
+        </nav>
+    </div>
+}
+
+<!-- Hidden field to store TestId for JavaScript -->
+<input type="hidden" id="currentTestId" value="@Model.TestId" />
+
+<!-- Question Modal -->
+@await Html.PartialAsync("_QuestionModal")
+
+@section Scripts {
+    <script src="~/js/test-detail.js"></script>
+}

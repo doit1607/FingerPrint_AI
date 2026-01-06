@@ -1,0 +1,195 @@
+@model FinAI.ViewModels.ServiceManagementViewModel
+@{
+    ViewData["Title"] = "Service Management";
+    ViewData["PageTitle"] = "Service Management";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/service-management.css" />
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>Service Management</h1>
+        <p>Manage and monitor all services offered on your FinAI platform.</p>
+    </div>
+    <button class="btn-add-service" id="addServiceBtn">
+        <i class="bi bi-plus-circle"></i>
+        Add New Service
+    </button>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="bi bi-grid-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.TotalServices</h3>
+            <p>Total Services</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Services.Count(s => s.Status == "Active")</h3>
+            <p>Active Services</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="bi bi-pause-circle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Services.Count(s => s.Status == "Inactive")</h3>
+            <p>Inactive Services</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Services.Sum(s => s.TotalSubscribers)</h3>
+            <p>Total Subscribers</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3>Filter Services</h3>
+    </div>
+    <div class="card-body">
+        <div class="filter-section">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by name or description..." value="@Model.SearchTerm">
+            </div>
+            <div class="filter-group">
+                <select id="categoryFilter" class="filter-select">
+                    <option value="All" selected="@(Model.CategoryFilter == "All")">All Categories</option>
+                    <option value="AI Services" selected="@(Model.CategoryFilter == "AI Services")">AI Services</option>
+                    <option value="Financial Analysis" selected="@(Model.CategoryFilter == "Financial Analysis")">Financial Analysis</option>
+                    <option value="Tax Services" selected="@(Model.CategoryFilter == "Tax Services")">Tax Services</option>
+                    <option value="Trading" selected="@(Model.CategoryFilter == "Trading")">Trading</option>
+                    <option value="Analytics" selected="@(Model.CategoryFilter == "Analytics")">Analytics</option>
+                </select>
+                <select id="statusFilter" class="filter-select">
+                    <option value="All" selected="@(Model.StatusFilter == "All")">All Status</option>
+                    <option value="Active" selected="@(Model.StatusFilter == "Active")">Active</option>
+                    <option value="Inactive" selected="@(Model.StatusFilter == "Inactive")">Inactive</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Services Grid -->
+<div class="services-grid">
+    @foreach (var service in Model.Services)
+    {
+        <div class="service-card" data-service-id="@service.Id">
+            <div class="service-header">
+                <div class="service-icon">
+                    <i class="bi @service.IconClass"></i>
+                </div>
+                <div class="service-actions">
+                    <button class="btn-action btn-edit" data-id="@service.Id" title="Edit Service">
+                        <i class="bi bi-pencil-fill"></i>
+                    </button>
+                    <button class="btn-action btn-toggle" data-id="@service.Id" title="Toggle Status">
+                        <i class="bi bi-power"></i>
+                    </button>
+                    <button class="btn-action btn-delete" data-id="@service.Id" title="Delete Service">
+                        <i class="bi bi-trash-fill"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="service-body">
+                <h3>@service.Name</h3>
+                <p class="service-description">@service.Description</p>
+                
+                <div class="service-meta">
+                    <span class="service-category">
+                        <i class="bi bi-tag"></i>
+                        @service.Category
+                    </span>
+                    @if (service.Status == "Active")
+                    {
+                        <span class="badge-success">@service.Status</span>
+                    }
+                    else
+                    {
+                        <span class="badge-warning">@service.Status</span>
+                    }
+                </div>
+
+                <div class="service-features">
+                    @foreach (var feature in service.Features.Take(3))
+                    {
+                        <span class="feature-tag">
+                            <i class="bi bi-check-circle"></i>
+                            @feature
+                        </span>
+                    }
+                </div>
+
+                <div class="service-footer">
+                    <div class="service-price">
+                        <span class="price-amount">$@service.Price.ToString("0.00")</span>
+                        <span class="price-period">/@service.PricingModel</span>
+                    </div>
+                    <div class="service-subscribers">
+                        <i class="bi bi-people"></i>
+                        <span>@service.TotalSubscribers subscribers</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="pagination-wrapper">
+        <nav class="pagination">
+            @if (Model.CurrentPage > 1)
+            {
+                <a href="?page=@(Model.CurrentPage - 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter" class="page-btn">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            }
+            
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a href="?page=@i&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter" 
+                   class="page-btn @(i == Model.CurrentPage ? "active" : "")">@i</a>
+            }
+            
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a href="?page=@(Model.CurrentPage + 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter" class="page-btn">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            }
+        </nav>
+    </div>
+}
+
+<!-- Service Modal -->
+@await Html.PartialAsync("_ServiceModal")
+
+@section Scripts {
+    <script src="~/js/service-management.js"></script>
+}
