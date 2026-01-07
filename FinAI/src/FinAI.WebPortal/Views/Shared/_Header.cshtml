@@ -14,7 +14,7 @@
 		</div>
 		<ul class="nav-links" id="navLinks">
 			<li><a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">Trang chủ</a></li>
-			<li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li>
+			@* <li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li> *@
 			<li><a asp-controller="Blog" asp-action="Index" onclick="closeMobileMenu()">Tin tức</a></li>
 			@if (User.IsInRole("User"))
 			{
