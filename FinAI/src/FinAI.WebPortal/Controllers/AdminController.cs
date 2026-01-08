@@ -1,6 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Services;
+﻿using System.Text.Json;
+using FinAI.Infrastructure.Data;
 using FinAI.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Services;
 
 namespace FinAI.WebPortal.Controllers
 {
@@ -10,25 +13,24 @@ namespace FinAI.WebPortal.Controllers
         private readonly IServiceManagementService _serviceManagementService;
         private readonly IBlogManagementService _blogManagementService;
         private readonly ITestManagementService _testManagementService;
+        private readonly FinAIDbContext _context;
 
         public AdminController(
             IUserManagementService userManagementService,
             IServiceManagementService serviceManagementService,
             IBlogManagementService blogManagementService,
-            ITestManagementService testManagementService)
+            ITestManagementService testManagementService,
+            FinAIDbContext context)
         {
             _userManagementService = userManagementService;
             _serviceManagementService = serviceManagementService;
             _blogManagementService = blogManagementService;
             _testManagementService = testManagementService;
+            _context = context;
         }
 
+        // ===== VIEW ACTIONS =====
         public IActionResult Dashboard()
-        {
-            return View();
-        }
-
-        public IActionResult Analytics()
         {
             return View();
         }
@@ -38,15 +40,13 @@ namespace FinAI.WebPortal.Controllers
             return View();
         }
 
-        public IActionResult Services()
+        public async Task<IActionResult> Services(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All")
         {
-            return View();
+            var model = await _serviceManagementService.GetServicesAsync(page, 10, searchTerm, categoryFilter, statusFilter);
+
+            return View(model);
         }
 
-        public IActionResult Subscriptions()
-        {
-            return View();
-        }
 
         public IActionResult Transactions()
         {
@@ -73,15 +73,10 @@ namespace FinAI.WebPortal.Controllers
             return View();
         }
 
-        // User Management Methods
-        [HttpGet]
-        public async Task<IActionResult> Users(int page = 1, string searchTerm = "", string roleFilter = "All", string statusFilter = "All")
-        {
-            var model = await _userManagementService.GetUsersAsync(page, 10, searchTerm, roleFilter, statusFilter);
-            return View(model);
-        }
+        // ===== USER MANAGEMENT API ENDPOINTS =====
 
         [HttpPost]
+        [Route("Admin/CreateUser")]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserViewModel model)
         {
             if (!ModelState.IsValid)
@@ -92,6 +87,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
+        [Route("Admin/UpdateUser")]
         public async Task<IActionResult> UpdateUser([FromBody] EditUserViewModel model)
         {
             if (!ModelState.IsValid)
@@ -102,6 +98,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
+        [Route("Admin/DeleteUser")]
         public async Task<IActionResult> DeleteUser(int id)
         {
             var result = await _userManagementService.DeleteUserAsync(id);
@@ -109,6 +106,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
+        [Route("Admin/ToggleUserStatus")]
         public async Task<IActionResult> ToggleUserStatus(int id)
         {
             var result = await _userManagementService.ToggleUserStatusAsync(id);
@@ -116,6 +114,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
+        [Route("Admin/GetUser/{id}")]
         public async Task<IActionResult> GetUser(int id)
         {
             var user = await _userManagementService.GetUserByIdAsync(id);
@@ -125,67 +124,323 @@ namespace FinAI.WebPortal.Controllers
             return Json(new { success = true, data = user });
         }
 
-        // Service Management Methods
         [HttpGet]
-        public async Task<IActionResult> Services(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All")
+        [Route("Admin/GetAllUsers")]
+        public async Task<IActionResult> GetAllUsers(int page = 1, string searchTerm = "", string roleFilter = "All", string statusFilter = "All")
         {
-            var model = await _serviceManagementService.GetServicesAsync(page, 10, searchTerm, categoryFilter, statusFilter);
-            return View(model);
+            var model = await _userManagementService.GetUsersAsync(page, 10, searchTerm, roleFilter, statusFilter);
+            return Json(new { success = true, data = model });
         }
 
-        [HttpPost]
-        public async Task<IActionResult> CreateService([FromBody] CreateServiceViewModel model)
-        {
-            if (!ModelState.IsValid)
-                return Json(new { success = false, message = "Invalid data" });
-
-            var result = await _serviceManagementService.CreateServiceAsync(model);
-            return Json(new { success = result, message = result ? "Service created successfully" : "Failed to create service" });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> UpdateService([FromBody] EditServiceViewModel model)
-        {
-            if (!ModelState.IsValid)
-                return Json(new { success = false, message = "Invalid data" });
-
-            var result = await _serviceManagementService.UpdateServiceAsync(model);
-            return Json(new { success = result, message = result ? "Service updated successfully" : "Failed to update service" });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> DeleteService(int id)
-        {
-            var result = await _serviceManagementService.DeleteServiceAsync(id);
-            return Json(new { success = result, message = result ? "Service deleted successfully" : "Failed to delete service" });
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> ToggleServiceStatus(int id)
-        {
-            var result = await _serviceManagementService.ToggleServiceStatusAsync(id);
-            return Json(new { success = result, message = result ? "Status updated successfully" : "Failed to update status" });
-        }
-
+        /// </summary>
         [HttpGet]
-        public async Task<IActionResult> GetService(int id)
+        public async Task<IActionResult> GetAllServices()
         {
-            var service = await _serviceManagementService.GetServiceByIdAsync(id);
-            if (service == null)
-                return Json(new { success = false, message = "Service not found" });
+            try
+            {
+                // ✅ Dùng service thay vì _context
+                var model = await _serviceManagementService.GetServicesAsync(1, 1000, "", "All", "All");
 
-            return Json(new { success = true, data = service });
+                var result = model.Services.Select(s => new
+                {
+                    ServiceId = s.Id,
+                    ServiceName = s.Name,
+                    ServiceSlug = GenerateSlug(s.Name),
+                    Description = s.Description,
+                    IconClass = s.IconClass,
+                    Price = s.Price,
+                    Currency = s.PricingModel, // Hoặc hardcode "VNĐ"
+                    Features = s.Features ?? new List<string>(),
+                    IsPopular = false, // Mock data không có field này
+                    IsActive = s.Status == "Active",
+                    DisplayOrder = 0,
+                    CreatedAt = s.CreatedAt,
+                    UpdatedAt = s.UpdatedAt ?? s.CreatedAt,
+                    FormattedPrice = $"{s.Price:N0} {s.PricingModel}",
+                    FeatureCount = s.Features?.Count ?? 0,
+                    Status = s.Status
+                }).ToList();
+
+                return Json(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Lỗi khi tải dữ liệu dịch vụ",
+                    error = ex.Message
+                });
+            }
         }
 
-        // Blog Management Methods
+        /// <summary>
+        /// Lấy thông tin chi tiết một service
+        /// GET: /Admin/GetServiceDetail/{id}
+        /// </summary>
         [HttpGet]
-        public async Task<IActionResult> Blogs(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string sortBy = "Latest")
+        public async Task<IActionResult> GetServiceDetail(int id)
         {
-            var model = await _blogManagementService.GetBlogPostsAsync(page, 12, searchTerm, categoryFilter, statusFilter, sortBy);
-            return View(model);
+            try
+            {
+                var service = await _serviceManagementService.GetServiceByIdAsync(id);
+
+                if (service == null)
+                {
+                    return Json(new { success = false, message = "Không tìm thấy dịch vụ" });
+                }
+
+                var result = new
+                {
+                    ServiceId = service.Id,
+                    ServiceName = service.Name,
+                    ServiceSlug = GenerateSlug(service.Name),
+                    Description = service.Description,
+                    IconClass = service.IconClass,
+                    Price = service.Price,
+                    Currency = service.PricingModel,
+                    Features = service.Features ?? new List<string>(),
+                    FeaturesRaw = string.Join(";", service.Features ?? new List<string>()),
+                    IsPopular = false,
+                    IsActive = service.Status == "Active",
+                    DisplayOrder = 0,
+                    CreatedAt = service.CreatedAt,
+                    UpdatedAt = service.UpdatedAt ?? service.CreatedAt
+                };
+
+                return Json(new { success = true, data = result });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Lỗi khi tải chi tiết dịch vụ",
+                    error = ex.Message
+                });
+            }
         }
+
+        /// <summary>
+        /// Tạo service mới
+        /// POST: /Admin/CreateNewService
+        /// </summary>
+        [HttpPost]
+        [Route("Admin/CreateNewService")]
+        public async Task<IActionResult> CreateNewService([FromBody] CreateServiceDto model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList();
+                    return Json(new { success = false, message = string.Join(", ", errors) });
+                }
+
+                var slug = GenerateSlug(model.ServiceName);
+
+                var service = new FinAI.Infrastructure.Models.Service
+                {
+                    ServiceName = model.ServiceName,
+                    ServiceSlug = slug,
+                    Description = model.Description,
+                    IconClass = model.IconClass ?? "⭐",
+                    Price = model.Price,
+                    Currency = model.Currency ?? "VNĐ",
+                    Features = ConvertFeaturesToJson(model.Features),
+                    IsPopular = model.IsPopular,
+                    IsActive = true,
+                    DisplayOrder = model.DisplayOrder,
+                    CreatedAt = DateTime.Now,
+                    UpdatedAt = DateTime.Now
+                };
+
+                _context.Services.Add(service);
+                await _context.SaveChangesAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Tạo dịch vụ thành công!",
+                    serviceId = service.ServiceId
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Lỗi khi tạo dịch vụ",
+                    error = ex.Message
+                });
+            }
+        }
+
+        /// <summary>
+        /// Cập nhật service
+        /// PUT: /Admin/UpdateExistingService/{id}
+        /// </summary>
+        [HttpPut]
+        [Route("Admin/UpdateExistingService/{id}")]
+        public async Task<IActionResult> UpdateExistingService(int id, [FromBody] UpdateServiceDto model)
+        {
+            try
+            {
+                var service = await _context.Services.FindAsync(id);
+                if (service == null)
+                {
+                    return Json(new { success = false, message = "Không tìm thấy dịch vụ" });
+                }
+
+                service.ServiceName = model.ServiceName;
+                service.ServiceSlug = GenerateSlug(model.ServiceName);
+                service.Description = model.Description;
+                service.IconClass = model.IconClass ?? service.IconClass;
+                service.Price = model.Price;
+                service.Currency = model.Currency ?? service.Currency;
+                service.Features = ConvertFeaturesToJson(model.Features);
+                service.IsPopular = model.IsPopular;
+                service.DisplayOrder = model.DisplayOrder;
+                service.UpdatedAt = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Cập nhật dịch vụ thành công!" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Lỗi khi cập nhật dịch vụ",
+                    error = ex.Message
+                });
+            }
+        }
+
+        /// <summary>
+        /// Xóa service
+        /// DELETE: /Admin/DeleteExistingService/{id}
+        /// </summary>
+        [HttpDelete]
+        [Route("Admin/DeleteExistingService/{id}")]
+        public async Task<IActionResult> DeleteExistingService(int id)
+        {
+            try
+            {
+                var service = await _context.Services.FindAsync(id);
+                if (service == null)
+                {
+                    return Json(new { success = false, message = "Không tìm thấy dịch vụ" });
+                }
+
+                _context.Services.Remove(service);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Xóa dịch vụ thành công!" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Lỗi khi xóa dịch vụ",
+                    error = ex.Message
+                });
+            }
+        }
+
+        /// <summary>
+        /// Bật/tắt trạng thái active của service
+        /// POST: /Admin/ToggleServiceActiveStatus/{id}
+        /// </summary>
+        [HttpPost]
+        [Route("Admin/ToggleServiceActiveStatus/{id}")]
+        public async Task<IActionResult> ToggleServiceActiveStatus(int id)
+        {
+            try
+            {
+                var service = await _context.Services.FindAsync(id);
+                if (service == null)
+                {
+                    return Json(new { success = false, message = "Không tìm thấy dịch vụ" });
+                }
+
+                service.IsActive = !service.IsActive;
+                service.UpdatedAt = DateTime.Now;
+                await _context.SaveChangesAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    message = $"Dịch vụ đã được {(service.IsActive ? "kích hoạt" : "vô hiệu hóa")}!",
+                    isActive = service.IsActive
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Lỗi khi thay đổi trạng thái",
+                    error = ex.Message
+                });
+            }
+        }
+
+        // ===== DASHBOARD STATISTICS =====
+        [HttpGet]
+        [Route("Admin/GetDashboardStats")]
+        public async Task<IActionResult> GetDashboardStats()
+        {
+            try
+            {
+                var totalServices = await _context.Services.CountAsync();
+                var activeServices = await _context.Services.CountAsync(s => s.IsActive);
+                var totalUsers = await _context.Users.CountAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        totalServices,
+                        activeServices,
+                        totalUsers,
+                        timestamp = DateTime.Now
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+        private string ConvertFeaturesToJson(List<string> features)
+        {
+            if (features == null || !features.Any())
+            {
+                return "[]";
+            }
+
+            return JsonSerializer.Serialize(features);
+        }
+
+        private string GenerateSlug(string text)
+        {
+            text = text.ToLower().Trim();
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", "-");
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"[^a-z0-9\-]", "");
+            return text;
+        }
+
+        // ===== BLOG MANAGEMENT =====
 
         [HttpPost]
+        [Route("Admin/CreateBlogPost")]
         public async Task<IActionResult> CreateBlogPost([FromBody] CreateBlogPostViewModel model)
         {
             if (!ModelState.IsValid)
@@ -196,6 +451,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
+        [Route("Admin/UpdateBlogPost")]
         public async Task<IActionResult> UpdateBlogPost([FromBody] EditBlogPostViewModel model)
         {
             if (!ModelState.IsValid)
@@ -206,6 +462,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
+        [Route("Admin/DeleteBlogPost")]
         public async Task<IActionResult> DeleteBlogPost(int id)
         {
             var result = await _blogManagementService.DeleteBlogPostAsync(id);
@@ -213,6 +470,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
+        [Route("Admin/ToggleFeatured")]
         public async Task<IActionResult> ToggleFeatured(int id)
         {
             var result = await _blogManagementService.ToggleFeaturedAsync(id);
@@ -220,13 +478,15 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
+        [Route("Admin/PublishBlogPost")]
         public async Task<IActionResult> PublishBlogPost(int id)
-        {   
+        {
             var result = await _blogManagementService.PublishBlogPostAsync(id);
             return Json(new { success = result, message = result ? "Blog post published successfully" : "Failed to publish blog post" });
         }
 
         [HttpGet]
+        [Route("Admin/GetBlogPost/{id}")]
         public async Task<IActionResult> GetBlogPost(int id)
         {
             var post = await _blogManagementService.GetBlogPostByIdAsync(id);
@@ -236,88 +496,14 @@ namespace FinAI.WebPortal.Controllers
             return Json(new { success = true, data = post });
         }
 
-        //// MBTI Question Management Methods
-        //[HttpGet]
-        //public async Task<IActionResult> MBTIQuestions(int page = 1, string searchTerm = "", string dimensionFilter = "All")
-        //{
-        //    var model = await _mbtiQuestionService.GetQuestionsAsync(page, 20, searchTerm, dimensionFilter);
-        //    return View(model);
-        //}
+        // ===== TEST MANAGEMENT =====
 
-        //[HttpPost]
-        //public async Task<IActionResult> CreateMBTIQuestion([FromBody] CreateMBTIQuestionViewModel model)
-        //{
-        //    try
-        //    {
-        //        if (!ModelState.IsValid)
-        //        {
-        //            var errors = ModelState.Values
-        //                .SelectMany(v => v.Errors)
-        //                .Select(e => e.ErrorMessage)
-        //                .ToList();
-        //            return Json(new { success = false, message = "Dữ liệu không hợp lệ: " + string.Join(", ", errors) });
-        //        }
-
-        //        var result = await _mbtiQuestionService.CreateQuestionAsync(model);
-        //        return Json(new
-        //        {
-        //            success = result,
-        //            message = result ? "Tạo câu hỏi thành công!" : "Không thể tạo câu hỏi. Vui lòng kiểm tra lại dữ liệu đầu vào."
-        //        });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
-        //    }
-        //}
-
-        //[HttpPost]
-        //public async Task<IActionResult> UpdateMBTIQuestion([FromBody] EditMBTIQuestionViewModel model)
-        //{
-        //    if (!ModelState.IsValid)
-        //        return Json(new { success = false, message = "Invalid data" });
-
-        //    var result = await _mbtiQuestionService.UpdateQuestionAsync(model);
-        //    return Json(new { success = result, message = result ? "Question updated successfully" : "Failed to update question" });
-        //}
-
-        //[HttpPost]
-        //public async Task<IActionResult> DeleteMBTIQuestion(int id)
-        //{
-        //    var result = await _mbtiQuestionService.DeleteQuestionAsync(id);
-        //    return Json(new { success = result, message = result ? "Question deleted successfully" : "Failed to delete question" });
-        //}
-
-        //[HttpPost]
-        //public async Task<IActionResult> ToggleMBTIQuestionStatus(int id)
-        //{
-        //    var result = await _mbtiQuestionService.ToggleQuestionStatusAsync(id);
-        //    return Json(new { success = result, message = result ? "Status updated successfully" : "Failed to update status" });
-        //}
-
-        //[HttpGet]
-        //public async Task<IActionResult> GetMBTIQuestion(int id)
-        //{
-        //    var question = await _mbtiQuestionService.GetQuestionByIdAsync(id);
-        //    if (question == null)
-        //        return Json(new { success = false, message = "Question not found" });
-
-        //    return Json(new { success = true, data = question });
-        //}
-
-        //[HttpPost]
-        //public async Task<IActionResult> ReorderMBTIQuestions([FromBody] List<int> questionIds)
-        //{
-        //    var result = await _mbtiQuestionService.ReorderQuestionsAsync(questionIds);
-        //    return Json(new { success = result, message = result ? "Questions reordered successfully" : "Failed to reorder questions" });
-        //}
-
-        // Test Management Methods
         [HttpGet]
+        [Route("Admin/GetAllTests")]
         public async Task<IActionResult> Tests(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string difficultyFilter = "All")
         {
             var model = await _testManagementService.GetTestsAsync(page, 12, searchTerm, categoryFilter, statusFilter, difficultyFilter);
-            return View(model);
+            return Json(new { success = true, data = model });
         }
 
         [HttpPost]
@@ -466,10 +652,11 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
+        // ===== MESSAGES =====
+
         [HttpGet]
         public IActionResult Messages()
         {
-            // Mock data for UI demonstration
             var model = new MessageViewModel
             {
                 Conversations = new List<ConversationDto>
@@ -517,41 +704,16 @@ namespace FinAI.WebPortal.Controllers
                                 IsSentByAdmin = false
                             }
                         }
-                    },
-                    new ConversationDto
-                    {
-                        Id = 2,
-                        UserId = 102,
-                        UserName = "Trần Thị B",
-                        UserAvatar = "https://via.placeholder.com/50",
-                        LastMessage = "Cảm ơn admin đã hỗ trợ!",
-                        LastMessageTime = DateTime.Now.AddHours(-1),
-                        UnreadCount = 0,
-                        IsOnline = false,
-                        Messages = new List<MessageDto>()
-                    },
-                    new ConversationDto
-                    {
-                        Id = 3,
-                        UserId = 103,
-                        UserName = "Lê Văn C",
-                        UserAvatar = "https://via.placeholder.com/50",
-                        LastMessage = "Tôi muốn nâng cấp gói dịch vụ",
-                        LastMessageTime = DateTime.Now.AddHours(-3),
-                        UnreadCount = 1,
-                        IsOnline = true,
-                        Messages = new List<MessageDto>()
                     }
                 },
                 UnreadCount = 3
             };
 
             model.ActiveConversation = model.Conversations.FirstOrDefault();
-
             return View(model);
         }
 
-        #region Question Management
+        // ===== QUESTION MANAGEMENT =====
 
         [HttpGet]
         [Route("Admin/Questions/Get/{id}")]
@@ -654,7 +816,5 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
             }
         }
-
-        #endregion
     }
 }

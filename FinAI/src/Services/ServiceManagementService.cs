@@ -1,119 +1,65 @@
-﻿using FinAI.ViewModels;
+﻿using FinAI.Infrastructure.Data;
+using FinAI.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace Services
 {
     public class ServiceManagementService : IServiceManagementService
     {
-        // Mock data - Thay thế bằng database context thực tế
-        private static List<ServiceDto> _services = new()
+        private readonly FinAIDbContext _context;
+
+        public ServiceManagementService(FinAIDbContext context)
         {
-            new ServiceDto 
-            { 
-                Id = 1, 
-                Name = "AI Financial Advisor", 
-                Description = "Advanced AI-powered financial planning and investment advice",
-                Category = "AI Services",
-                Price = 99.99m,
-                PricingModel = "Monthly",
-                Status = "Active",
-                TotalSubscribers = 1250,
-                CreatedAt = DateTime.Now.AddMonths(-12),
-                UpdatedAt = DateTime.Now.AddDays(-5),
-                IconClass = "bi-robot",
-                Features = new List<string> { "24/7 AI Support", "Portfolio Analysis", "Investment Recommendations" }
-            },
-            new ServiceDto 
-            { 
-                Id = 2, 
-                Name = "Portfolio Management", 
-                Description = "Professional portfolio tracking and management tools",
-                Category = "Financial Analysis",
-                Price = 49.99m,
-                PricingModel = "Monthly",
-                Status = "Active",
-                TotalSubscribers = 2340,
-                CreatedAt = DateTime.Now.AddMonths(-10),
-                UpdatedAt = DateTime.Now.AddDays(-3),
-                IconClass = "bi-briefcase",
-                Features = new List<string> { "Real-time Tracking", "Performance Reports", "Risk Analysis" }
-            },
-            new ServiceDto 
-            { 
-                Id = 3, 
-                Name = "Tax Optimization", 
-                Description = "Smart tax planning and optimization strategies",
-                Category = "Tax Services",
-                Price = 79.99m,
-                PricingModel = "Yearly",
-                Status = "Active",
-                TotalSubscribers = 890,
-                CreatedAt = DateTime.Now.AddMonths(-8),
-                UpdatedAt = DateTime.Now.AddDays(-7),
-                IconClass = "bi-calculator",
-                Features = new List<string> { "Tax Planning", "Deduction Finder", "Filing Assistance" }
-            },
-            new ServiceDto 
-            { 
-                Id = 4, 
-                Name = "Crypto Trading Bot", 
-                Description = "Automated cryptocurrency trading with AI algorithms",
-                Category = "Trading",
-                Price = 149.99m,
-                PricingModel = "Monthly",
-                Status = "Inactive",
-                TotalSubscribers = 456,
-                CreatedAt = DateTime.Now.AddMonths(-6),
-                UpdatedAt = DateTime.Now.AddDays(-15),
-                IconClass = "bi-currency-bitcoin",
-                Features = new List<string> { "Automated Trading", "Risk Management", "Multi-Exchange Support" }
-            },
-            new ServiceDto 
-            { 
-                Id = 5, 
-                Name = "Business Analytics", 
-                Description = "Comprehensive business intelligence and analytics platform",
-                Category = "Analytics",
-                Price = 199.99m,
-                PricingModel = "Monthly",
-                Status = "Active",
-                TotalSubscribers = 678,
-                CreatedAt = DateTime.Now.AddMonths(-5),
-                UpdatedAt = DateTime.Now.AddDays(-2),
-                IconClass = "bi-graph-up",
-                Features = new List<string> { "Custom Reports", "Data Visualization", "Predictive Analytics" }
-            }
-        };
+            _context = context;
+        }
 
         public async Task<ServiceManagementViewModel> GetServicesAsync(int page, int pageSize, string searchTerm, string categoryFilter, string statusFilter)
         {
-            await Task.Delay(100);
-
-            var query = _services.AsQueryable();
+            var query = _context.Services.AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                query = query.Where(s => s.Name.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                        s.Description.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(s => s.ServiceName.Contains(searchTerm) ||
+                                        (s.Description != null && s.Description.Contains(searchTerm)));
             }
 
-            if (categoryFilter != "All")
+            if (statusFilter == "Active")
             {
-                query = query.Where(s => s.Category == categoryFilter);
+                query = query.Where(s => s.IsActive);
             }
-
-            if (statusFilter != "All")
+            else if (statusFilter == "Inactive")
             {
-                query = query.Where(s => s.Status == statusFilter);
+                query = query.Where(s => !s.IsActive);
             }
 
-            var totalServices = query.Count();
+            var totalServices = await query.CountAsync();
             var totalPages = (int)Math.Ceiling(totalServices / (double)pageSize);
 
-            var services = query
-                .OrderByDescending(s => s.CreatedAt)
+            // ✅ FIX: Lấy data trước, sau đó mới parse Features
+            var servicesData = await query
+                .OrderBy(s => s.DisplayOrder)
+                .ThenByDescending(s => s.CreatedAt)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToList();
+                .ToListAsync();
+
+            // ✅ Parse Features sau khi đã lấy data từ database
+            var services = servicesData.Select(s => new ServiceDto
+            {
+                Id = s.ServiceId,
+                Name = s.ServiceName,
+                Description = s.Description ?? "",
+                Category = "Service",
+                Price = s.Price,
+                PricingModel = s.Currency ?? "VNĐ",
+                Status = s.IsActive ? "Active" : "Inactive",
+                IconClass = s.IconClass ?? "bi-star",
+                Features = ParseFeatures(s.Features), // ✅ Bây giờ gọi được vì không còn trong query
+                TotalSubscribers = 0,
+                CreatedAt = s.CreatedAt,
+                UpdatedAt = s.UpdatedAt
+            }).ToList();
 
             return new ServiceManagementViewModel
             {
@@ -130,73 +76,158 @@ namespace Services
 
         public async Task<ServiceDto?> GetServiceByIdAsync(int id)
         {
-            await Task.Delay(50);
-            return _services.FirstOrDefault(s => s.Id == id);
+            var service = await _context.Services
+                .FirstOrDefaultAsync(s => s.ServiceId == id);
+
+            if (service == null) return null;
+
+            return new ServiceDto
+            {
+                Id = service.ServiceId,
+                Name = service.ServiceName,
+                Description = service.Description ?? "",
+                Category = "Service",
+                Price = service.Price,
+                PricingModel = service.Currency ?? "VNĐ",
+                Status = service.IsActive ? "Active" : "Inactive",
+                IconClass = service.IconClass ?? "bi-star",
+                Features = ParseFeatures(service.Features),
+                TotalSubscribers = 0,
+                CreatedAt = service.CreatedAt,
+                UpdatedAt = service.UpdatedAt
+            };
         }
 
         public async Task<bool> CreateServiceAsync(CreateServiceViewModel model)
         {
-            await Task.Delay(100);
-            
-            var newService = new ServiceDto
+            try
             {
-                Id = _services.Max(s => s.Id) + 1,
-                Name = model.Name,
-                Description = model.Description,
-                Category = model.Category,
-                Price = model.Price,
-                PricingModel = model.PricingModel,
-                Status = model.Status,
-                IconClass = model.IconClass,
-                Features = model.Features,
-                TotalSubscribers = 0,
-                CreatedAt = DateTime.Now,
-                UpdatedAt = null
-            };
+                var service = new FinAI.Infrastructure.Models.Service
+                {
+                    ServiceName = model.Name,
+                    ServiceSlug = GenerateSlug(model.Name),
+                    Description = model.Description,
+                    IconClass = model.IconClass,
+                    Price = model.Price,
+                    Currency = model.PricingModel,
+                    Features = ConvertFeaturesToJson(model.Features),
+                    IsPopular = false,
+                    IsActive = model.Status == "Active",
+                    DisplayOrder = 0,
+                    CreatedAt = DateTime.Now,
+                    UpdatedAt = DateTime.Now
+                };
 
-            _services.Add(newService);
-            return true;
+                _context.Services.Add(service);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public async Task<bool> UpdateServiceAsync(EditServiceViewModel model)
         {
-            await Task.Delay(100);
-            
-            var service = _services.FirstOrDefault(s => s.Id == model.Id);
-            if (service == null) return false;
+            try
+            {
+                var service = await _context.Services.FindAsync(model.Id);
+                if (service == null) return false;
 
-            service.Name = model.Name;
-            service.Description = model.Description;
-            service.Category = model.Category;
-            service.Price = model.Price;
-            service.PricingModel = model.PricingModel;
-            service.Status = model.Status;
-            service.IconClass = model.IconClass;
-            service.Features = model.Features;
-            service.UpdatedAt = DateTime.Now;
+                service.ServiceName = model.Name;
+                service.ServiceSlug = GenerateSlug(model.Name);
+                service.Description = model.Description;
+                service.IconClass = model.IconClass;
+                service.Price = model.Price;
+                service.Currency = model.PricingModel;
+                service.Features = ConvertFeaturesToJson(model.Features);
+                service.IsActive = model.Status == "Active";
+                service.UpdatedAt = DateTime.Now;
 
-            return true;
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public async Task<bool> DeleteServiceAsync(int id)
         {
-            await Task.Delay(100);
-            var service = _services.FirstOrDefault(s => s.Id == id);
-            if (service == null) return false;
+            try
+            {
+                var service = await _context.Services.FindAsync(id);
+                if (service == null) return false;
 
-            _services.Remove(service);
-            return true;
+                _context.Services.Remove(service);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         public async Task<bool> ToggleServiceStatusAsync(int id)
         {
-            await Task.Delay(100);
-            var service = _services.FirstOrDefault(s => s.Id == id);
-            if (service == null) return false;
+            try
+            {
+                var service = await _context.Services.FindAsync(id);
+                if (service == null) return false;
 
-            service.Status = service.Status == "Active" ? "Inactive" : "Active";
-            service.UpdatedAt = DateTime.Now;
-            return true;
+                service.IsActive = !service.IsActive;
+                service.UpdatedAt = DateTime.Now;
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        // ✅ Helper methods - Có thể để private hoặc static đều được
+        private static List<string> ParseFeatures(string? featuresJson)
+        {
+            if (string.IsNullOrWhiteSpace(featuresJson))
+                return new List<string>();
+
+            try
+            {
+                if (featuresJson.TrimStart().StartsWith("["))
+                {
+                    var features = JsonSerializer.Deserialize<List<string>>(featuresJson);
+                    return features ?? new List<string>();
+                }
+
+                return featuresJson.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(f => f.Trim())
+                    .Where(f => !string.IsNullOrWhiteSpace(f))
+                    .ToList();
+            }
+            catch
+            {
+                return new List<string> { featuresJson };
+            }
+        }
+
+        private static string ConvertFeaturesToJson(List<string> features)
+        {
+            if (features == null || !features.Any())
+                return "[]";
+
+            return JsonSerializer.Serialize(features);
+        }
+
+        private static string GenerateSlug(string text)
+        {
+            text = text.ToLower().Trim();
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", "-");
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"[^a-z0-9\-]", "");
+            return text;
         }
     }
 }
