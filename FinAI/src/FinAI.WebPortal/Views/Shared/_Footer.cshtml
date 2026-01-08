@@ -1,6 +1,16 @@
-﻿<footer>
-    <div class="footer-content">
-        <div class="footer-section">
+﻿<style>
+    .offset-md-3 {
+        margin-left: 25.55555% !important;
+    }
+
+    /* Hoặc nếu muốn dịch nhiều hơn */
+    .custom-offset {
+        margin-left: 100px !important;
+    }
+</style>
+<footer>
+    <div class="footer-content row justify-content-center text-white">
+        <div class="footer-section col-md-4">
             <div class="footer-logo">
                 <img id="footerLogoImg" src="~/assets/img/logo_chutrang.png" alt="Hi!Five Logo" style="height: 100px; width: 100px;">
                 Hi!Five
@@ -18,15 +28,15 @@
 
         @* <div class="footer-section">
             <h3>Dịch Vụ</h3>
-            <p><a asp-controller="Service" asp-action="Fingerprint">• Phân tích vân tay cá nhân</a></p>
-            <p><a asp-controller="Service" asp-action="Career">• Tư vấn định hướng nghề nghiệp</a></p>
-            <p><a asp-controller="Service" asp-action="Family">• Tư vấn giáo dục con cái</a></p>
-            <p><a asp-controller="Service" asp-action="Talent">• Phát triển tài năng bẩm sinh</a></p>
+            <p> Phân tích vân tay cá nhân</p>
+            <p> Tư vấn định hướng nghề nghiệp</p>
+            <p> Tư vấn giáo dục con cái</p>
+            <p> Phát triển tài năng bẩm sinh</p>
         </div> *@
 
-        <div class="footer-section">
+        <div class="footer-section col-md-4 text-center offset-md-3">
             <h3>Liên Hệ</h3>
-            <p>📞 Hotline:  0358682635</p>
+            <p>📞 Hotline: 0358682635</p>
             <p>📧 Email: hifivesinhtracvantay@gmail.com</p>
             <p>📍 Địa chỉ: Đại học FPT Hà Nội</p>
             <p>⏰ Thời gian: 8:00 - 20:00 (Hàng ngày)</p>
