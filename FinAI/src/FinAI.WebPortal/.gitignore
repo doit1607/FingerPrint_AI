@@ -1,0 +1,23 @@
+﻿## ASP.NET Core
+bin/
+obj/
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+
+## Secrets & configs
+appsettings.Development.json
+appsettings.*.Development.json
+appsettings.Local.json
+
+## User Secrets
+secrets.json
+
+## Logs
+*.log
+
+## OS
+.DS_Store
+Thumbs.db
