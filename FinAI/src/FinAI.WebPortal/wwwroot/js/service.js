@@ -1,87 +1,153 @@
 ﻿// ===== SERVICES DATA =====
-const services = [
-    {
-        icon: '👤',
-        title: 'Gói Cá Nhân Cơ Bản',
-        description: 'Phân tích sinh trắc học vân tay toàn diện cho cá nhân, phù hợp với người muốn tìm hiểu bản thân',
-        features: [
-            'Quét và phân tích 10 ngón tay',
-            'Báo cáo chi tiết 30+ trang',
-            'Phân tích tính cách và năng lực',
-            'Tư vấn trực tiếp 1 giờ',
-            'Hỗ trợ sau phân tích 1 tháng'
-        ],
-        price: '199.000',
-        unit: 'VNĐ',
-        popular: false
-    },
-    {
-        icon: '⭐',
-        title: 'Gói Định Hướng Nghề Nghiệp',
-        description: 'Dành cho học sinh, sinh viên và người muốn chuyển đổi nghề nghiệp',
-        features: [
-            'Tất cả dịch vụ gói cơ bản',
-            'Báo cáo định hướng nghề nghiệp chi tiết',
-            'Phân tích 8 loại trí thông minh',
-            'Tư vấn lộ trình phát triển sự nghiệp',
-            'Hỗ trợ sau phân tích 3 tháng'
-        ],
-        price: '299.000',
-        unit: 'VNĐ',
-        popular: true
-    },
-    {
-        icon: '👨‍👩‍👧‍👦',
-        title: 'Gói Gia Đình',
-        description: 'Phân tích cho cả gia đình, giúp hiểu rõ và hỗ trợ nhau tốt hơn',
-        features: [
-            'Phân tích cho 2-4 thành viên',
-            'Báo cáo từng người + báo cáo tổng hợp',
-            'Tư vấn phương pháp giáo dục con',
-            'Phân tích tương thích trong gia đình',
-            'Hỗ trợ sau phân tích 6 tháng'
-        ],
-        price: '399.000',
-        unit: 'VNĐ',
-        popular: false
+let services = [];
+
+// ===== LOAD SERVICES FROM API =====
+async function loadServicesFromAPI() {
+    try {
+        const response = await fetch('/Service/GetServices');
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const data = await response.json();
+        
+        console.log('✅ Services loaded from API:', data);
+        
+        // Transform API data to match UI format
+        services = data.map(service => {
+            // Features is now already an array from API
+            const features = Array.isArray(service.features) 
+                ? service.features 
+                : [];
+            
+            console.log('Service:', service.serviceName, 'Features:', features);
+            
+            return {
+                id: service.serviceId,
+                icon: service.iconClass || '⭐',
+                title: service.serviceName,
+                description: service.description || '',
+                features: features,
+                price: formatPrice(service.price),
+                unit: service.currency || 'VNĐ',
+                popular: service.isPopular
+            };
+        });
+        
+        console.log('✅ Transformed services:', services);
+        renderServices();
+    } catch (error) {
+        console.error('❌ Error loading services:', error);
+        loadDefaultServices();
+        renderServices();
     }
-];
+}
+
+// ===== FORMAT PRICE =====
+function formatPrice(price) {
+    return new Intl.NumberFormat('vi-VN').format(price);
+}
+
+// ===== FALLBACK DEFAULT SERVICES =====
+function loadDefaultServices() {
+    console.log('⚠️ Using default services (API failed)');
+    services = [
+        {
+            icon: '👤',
+            title: 'Gói Cá Nhân Cơ Bản',
+            description: 'Phân tích sinh trắc học vân tay toàn diện cho cá nhân, phù hợp với người muốn tìm hiểu bản thân',
+            features: [
+                'Quét và phân tích 10 ngón tay',
+                'Báo cáo chi tiết 30+ trang',
+                'Phân tích tính cách và năng lực',
+                'Tư vấn trực tiếp 1 giờ',
+                'Hỗ trợ sau phân tích 1 tháng'
+            ],
+            price: '2.500.000',
+            unit: 'VNĐ',
+            popular: false
+        },
+        {
+            icon: '⭐',
+            title: 'Gói Định Hướng Nghề Nghiệp',
+            description: 'Dành cho học sinh, sinh viên và người muốn chuyển đổi nghề nghiệp',
+            features: [
+                'Tất cả dịch vụ gói cơ bản',
+                'Báo cáo định hướng nghề nghiệp chi tiết',
+                'Phân tích 8 loại trí thông minh',
+                'Tư vấn lộ trình phát triển sự nghiệp',
+                'Hỗ trợ sau phân tích 3 tháng'
+            ],
+            price: '4.200.000',
+            unit: 'VNĐ',
+            popular: true
+        },
+        {
+            icon: '👨‍👩‍👧‍👦',
+            title: 'Gói Gia Đình',
+            description: 'Phân tích cho cả gia đình, giúp hiểu rõ và hỗ trợ nhau tốt hơn',
+            features: [
+                'Phân tích cho 2-4 thành viên',
+                'Báo cáo từng người + báo cáo tổng hợp',
+                'Tư vấn phương pháp giáo dục con',
+                'Phân tích tương thích trong gia đình',
+                'Hỗ trợ sau phân tích 6 tháng'
+            ],
+            price: '7.500.000',
+            unit: 'VNĐ',
+            popular: false
+        }
+    ];
+}
 
 // ===== RENDER SERVICES =====
 function renderServices() {
     const servicesGrid = document.getElementById('servicesGrid');
-    servicesGrid.innerHTML = services.map(service => `
-    <div class="service-card">
-        ${service.popular ? '<span class="popular-badge">🔥 PHỔ BIẾN NHẤT</span>' : ''}
-        <div class="service-header">
-            <div class="service-icon">${service.icon}</div>
-            <h2 class="service-title">${service.title}</h2>
-            <p class="service-description">${service.description}</p>
-        </div>
-        <div class="service-body">
-            <ul class="service-features">
-                ${service.features.map(feature => `<li>${feature}</li>`).join('')}
-            </ul>
-            <div class="service-price">
-                <div class="price-label">Chỉ từ</div>
-                <div class="price-amount">${service.price}</div>
-                <div class="price-unit">${service.unit}</div>
+    if (!servicesGrid) {
+        console.error('❌ servicesGrid element not found');
+        return;
+    }
+    
+    console.log(`✅ Rendering ${services.length} services`);
+    
+    servicesGrid.innerHTML = services.map(service => {
+        const featuresHtml = service.features && service.features.length > 0
+            ? service.features.map(feature => `<li>${feature}</li>`).join('')
+            : '<li>Đang cập nhật...</li>';
+        
+        return `
+        <div class="service-card">
+            ${service.popular ? '<span class="popular-badge">🔥 PHỔ BIẾN NHẤT</span>' : ''}
+            <div class="service-header">
+                <div class="service-icon">${service.icon}</div>
+                <h2 class="service-title">${service.title}</h2>
+                <p class="service-description">${service.description}</p>
             </div>
-            <button class="service-button" onclick="bookService('${service.title}')">
-                Đăng Ký Ngay
-            </button>
+            <div class="service-body">
+                <ul class="service-features">
+                    ${featuresHtml}
+                </ul>
+                <div class="service-price">
+                    <div class="price-label">Chỉ từ</div>
+                    <div class="price-amount">${service.price}</div>
+                    <div class="price-unit">${service.unit}</div>
+                </div>
+                <button class="service-button" onclick="bookService('${service.title}')">
+                    Đăng Ký Ngay
+                </button>
+            </div>
         </div>
-    </div>
-    `).join('');
+        `;
+    }).join('');
 
-    // Trigger animations
     setTimeout(() => {
         animateServiceCards();
     }, 100);
 }
 
-// Initial render
-renderServices();
+// Initial load
+document.addEventListener('DOMContentLoaded', () => {
+    loadServicesFromAPI();
+});
 
 // ===== ANIMATE SERVICE CARDS =====
 function animateServiceCards() {

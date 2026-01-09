@@ -347,6 +347,47 @@ INSERT INTO PersonalityTypes (CategoryId, TypeCode, TypeName, TypeNickname, Desc
 (@BrainCatId, 'BALANCED', N'Cân Bằng Hai Bán Cầu', N'The Integrator', N'Bạn sử dụng cân bằng cả hai bán cầu não, kết hợp logic và sáng tạo.', N'Linh hoạt trong tư duy, Cân bằng logic và sáng tạo, Thích nghi tốt, Đa năng', N'Có thể thiếu chuyên sâu, Đôi khi phân vân giữa hai hướng', N'Quản lý dự án, Giáo dục, Tư vấn, Kinh doanh, R&D', '⚖️', '#10B981');
 GO
 
+INSERT INTO Services 
+(ServiceName, ServiceSlug, Description, IconClass, Price, Currency, Features, IsPopular, IsActive, DisplayOrder)
+VALUES
+(
+    N'Gói Phân Tích Cơ Bản',
+    N'goi-phan-tich-co-ban',
+    N'Phân tích vân tay cơ bản, cung cấp thông tin tính cách và xu hướng nghề nghiệp.',
+    N'fa-solid fa-fingerprint',
+    299000,
+    N'VND',
+    N'Phân tích tính cách;Xu hướng nghề nghiệp;Báo cáo PDF',
+    0,
+    1,
+    1
+),
+(
+    N'Gói Phân Tích Nâng Cao',
+    N'goi-phan-tich-nang-cao',
+    N'Phân tích chuyên sâu vân tay bằng AI, bao gồm tính cách, nghề nghiệp và kỹ năng nổi trội.',
+    N'fa-solid fa-brain',
+    599000,
+    N'VND',
+    N'Phân tích chuyên sâu;Gợi ý nghề nghiệp;Phân tích kỹ năng;Báo cáo chi tiết',
+    1,
+    1,
+    2
+),
+(
+    N'Gói Phân Tích Chuyên Gia',
+    N'goi-phan-tich-chuyen-gia',
+    N'Tư vấn 1-1 với chuyên gia kết hợp báo cáo AI chi tiết.',
+    N'fa-solid fa-user-tie',
+    1299000,
+    N'VND',
+    N'Phân tích toàn diện;Tư vấn 1-1;Định hướng phát triển dài hạn;Báo cáo cao cấp',
+    1,
+    1,
+    3
+);
+GO
+
 -- ============================================= 
 -- STORED PROCEDURES
 -- ============================================= 
