@@ -14,8 +14,10 @@
 		</div>
 		<ul class="nav-links" id="navLinks">
 			<li><a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">Trang chủ</a></li>
-			 <li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li>
+			<li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li>
 			<li><a asp-controller="Blog" asp-action="Index" onclick="closeMobileMenu()">Tin tức</a></li>
+			<li><a asp-controller="Test" asp-action="Tests" onclick="closeMobileMenu()">Bài Test</a></li>
+			<li><a asp-controller="Admin" asp-action="Services" onclick="closeMobileMenu()">Admin</a></li>
 			@if (User.IsInRole("User"))
 			{
 				<li>
@@ -40,8 +42,8 @@
 						<img src="" alt="Avatar" id="avatarImg" style="display: none;">
 						<span class="avatar-placeholder" id="avatarPlaceholder">
 							@(string.IsNullOrEmpty(userName) ? "U" : userName.Substring(0, 1).ToUpper())
-					</span>
-				</div>
+						</span>
+					</div>
 
 					<div class="user-info">
 						<span class="user-name">@userName</span>
@@ -74,7 +76,7 @@
 					  style="display:none;">
 					@Html.AntiForgeryToken()
 				</form>
-						}
+			}
 			else
 			{
 				<button class="login-btn" id="loginBtn" onclick="handleLogin()">
@@ -110,22 +112,22 @@
 
 	@if (isAuthenticated)
 	{
-				<text>
-				document.addEventListener('DOMContentLoaded', () => {
-					const userProfile = document.querySelector('.user-profile');
-					const userDropdown = document.getElementById('userDropdown');
+					<text>
+					document.addEventListener('DOMContentLoaded', () => {
+						const userProfile = document.querySelector('.user-profile');
+						const userDropdown = document.getElementById('userDropdown');
 
-					if (userProfile && userDropdown) {
-						userProfile.addEventListener('click', (e) => {
-							e.stopPropagation();
-							userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
-						});
+						if (userProfile && userDropdown) {
+							userProfile.addEventListener('click', (e) => {
+								e.stopPropagation();
+								userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
+							});
 
-						document.addEventListener('click', () => {
-							userDropdown.style.display = 'none';
-						});
-					}
-				});
-				</text>
+							document.addEventListener('click', () => {
+								userDropdown.style.display = 'none';
+							});
+						}
+					});
+					</text>
 	}
 </script>

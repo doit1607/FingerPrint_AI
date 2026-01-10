@@ -1,0 +1,213 @@
+﻿@{
+    ViewData["Title"] = "Danh Sách Bài Test";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/user-tests.css" asp-append-version="true">
+}
+
+@section Header {
+    @await Html.PartialAsync("_Header")
+}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Khám Phá Bản Thân</h1>
+        <p>
+            Làm các bài test tâm lý để hiểu rõ hơn về tính cách, điểm mạnh và khuynh hướng nghề nghiệp của bạn
+        </p>
+    </div>
+</section>
+
+<!-- Filter Section -->
+<section class="filter-section">
+    <div class="filter-tabs">
+        <button class="filter-tab active" data-category="all">Tất cả</button>
+        <button class="filter-tab" data-category="personality">Tính cách</button>
+        <button class="filter-tab" data-category="career">Nghề nghiệp</button>
+        <button class="filter-tab" data-category="intelligence">Trí thông minh</button>
+        <button class="filter-tab" data-category="emotional">Cảm xúc</button>
+    </div>
+</section>
+
+<!-- Tests Grid -->
+<section class="tests-container">
+    <div class="tests-grid" id="testsGrid">
+        <!-- Test cards will be rendered here by JavaScript -->
+    </div>
+
+    <!-- Empty State (hidden by default) -->
+    <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="empty-icon">📝</div>
+        <h3>Không tìm thấy bài test nào</h3>
+        <p>Vui lòng thử lọc theo danh mục khác</p>
+    </div>
+</section>
+
+@section Footer {
+    @await Html.PartialAsync("_Footer")
+}
+
+@section Scripts {
+    <script>
+        let allTests = [];
+        let currentCategory = 'all';
+
+        // Load tests on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadTests();
+            await loadCategories();
+        });
+
+        // Load tests from API
+        async function loadTests(category = null) {
+            try {
+                const url = category 
+                    ? `/Test/GetTests?category=${category}` 
+                    : '/Test/GetTests';
+                
+                const response = await fetch(url);
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    allTests = result.data;
+                    renderTests(allTests);
+                } else {
+                    showEmptyState();
+                }
+            } catch (error) {
+                console.error('Error loading tests:', error);
+                showEmptyState();
+            }
+        }
+
+        // Load categories (optional - nếu muốn dynamic categories)
+        async function loadCategories() {
+            try {
+                const response = await fetch('/Test/GetCategories');
+                const result = await response.json();
+                
+                if (result.success && result.data) {
+                    // TODO: Render dynamic category tabs
+                    console.log('Categories:', result.data);
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        // Render test cards
+        function renderTests(testsToRender) {
+            const testsGrid = document.getElementById('testsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (testsToRender.length === 0) {
+                testsGrid.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            testsGrid.innerHTML = testsToRender.map(test => `
+                <div class="test-card" data-category="${test.category}">
+                    ${test.featured ? '<div class="featured-badge">🔥 Phổ Biến</div>' : ''}
+                    <div class="test-header">
+                        <div class="test-category">${test.categoryName}</div>
+                        <div class="test-icon">${test.icon}</div>
+                        <h3 class="test-title">${test.title}</h3>
+                    </div>
+                    <div class="test-body">
+                        <p class="test-description">${test.description}</p>
+
+                        <div class="test-meta">
+                            <div class="meta-item">
+                                <span class="meta-icon">⏱️</span>
+                                <div class="meta-content">
+                                    <div class="meta-label">Thời gian</div>
+                                    <div class="meta-value">${test.duration} phút</div>
+                                </div>
+                            </div>
+                            <div class="meta-item">
+                                <span class="meta-icon">📝</span>
+                                <div class="meta-content">
+                                    <div class="meta-label">Câu hỏi</div>
+                                    <div class="meta-value">${test.questions} câu</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="test-stats">
+                            <div class="stat-badge">
+                                <span class="stat-value">${test.difficulty}</span>
+                                <span class="stat-label">Độ khó</span>
+                            </div>
+                            <div class="stat-badge">
+                                <span class="stat-value">${test.completed ? 'Đã làm' : 'Chưa làm'}</span>
+                                <span class="stat-label">Trạng thái</span>
+                            </div>
+                        </div>
+
+                        ${test.progress > 0 && test.progress < 100 ? `
+                            <div class="test-progress">
+                                <div class="progress-label">
+                                    <span>Tiến độ</span>
+                                    <span class="progress-percentage">${test.progress}%</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-fill" style="width: ${test.progress}%"></div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <button class="test-button ${test.completed ? 'completed' : test.progress > 0 ? 'in-progress' : ''}"
+                                onclick="startTest(${test.id})">
+                            ${test.completed ? '✓ Xem Kết Quả' : test.progress > 0 ? '↻ Tiếp Tục' : '▶ Bắt Đầu'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Trigger animations
+            setTimeout(() => {
+                animateTestCards();
+            }, 100);
+        }
+
+        // Filter tests
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', async function () {
+                // Update active state
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+
+                const category = this.dataset.category;
+                currentCategory = category;
+
+                if (category === 'all') {
+                    await loadTests();
+                } else {
+                    await loadTests(category);
+                }
+            });
+        });
+
+        // Start test
+        function startTest(testId) {
+            window.location.href = `/Test/Index?testId=${testId}`;
+        }
+
+        // Show empty state
+        function showEmptyState() {
+            document.getElementById('testsGrid').innerHTML = '';
+            document.getElementById('emptyState').style.display = 'block';
+        }
+
+        // Animate cards
+        function animateTestCards() {
+            document.querySelectorAll('.test-card').forEach(card => {
+                card.classList.add('animate');
+            });
+        }
+    </script>
+}

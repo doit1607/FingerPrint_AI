@@ -36,30 +36,28 @@ namespace Services
             var totalServices = await query.CountAsync();
             var totalPages = (int)Math.Ceiling(totalServices / (double)pageSize);
 
-            // ✅ FIX: Lấy data trước, sau đó mới parse Features
-            var servicesData = await query
+            var services = await query
                 .OrderBy(s => s.DisplayOrder)
                 .ThenByDescending(s => s.CreatedAt)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .Select(s => new ServiceDto
+                {
+                    Id = s.ServiceId,
+                    Name = s.ServiceName,
+                    Description = s.Description ?? "",
+                    Category = "Service", // Default category
+                    Price = s.Price,
+                    PricingModel = s.Currency ?? "VNĐ",
+                    Status = s.IsActive ? "Active" : "Inactive",
+                    IconClass = s.IconClass ?? "bi-star",
+                    Features = ParseFeatures(s.Features),
+                    TotalSubscribers = 0, // TODO: Implement subscription tracking
+                    CreatedAt = s.CreatedAt,
+                    UpdatedAt = s.UpdatedAt,
+                    FormattedPrice = FormatPrice(s.Price, s.Currency ?? "VNĐ")
+                })
                 .ToListAsync();
-
-            // ✅ Parse Features sau khi đã lấy data từ database
-            var services = servicesData.Select(s => new ServiceDto
-            {
-                Id = s.ServiceId,
-                Name = s.ServiceName,
-                Description = s.Description ?? "",
-                Category = "Service",
-                Price = s.Price,
-                PricingModel = s.Currency ?? "VNĐ",
-                Status = s.IsActive ? "Active" : "Inactive",
-                IconClass = s.IconClass ?? "bi-star",
-                Features = ParseFeatures(s.Features), // ✅ Bây giờ gọi được vì không còn trong query
-                TotalSubscribers = 0,
-                CreatedAt = s.CreatedAt,
-                UpdatedAt = s.UpdatedAt
-            }).ToList();
 
             return new ServiceManagementViewModel
             {
@@ -94,7 +92,8 @@ namespace Services
                 Features = ParseFeatures(service.Features),
                 TotalSubscribers = 0,
                 CreatedAt = service.CreatedAt,
-                UpdatedAt = service.UpdatedAt
+                UpdatedAt = service.UpdatedAt,
+                FormattedPrice = FormatPrice(service.Price, service.Currency ?? "VNĐ")
             };
         }
 
@@ -189,7 +188,7 @@ namespace Services
             }
         }
 
-        // ✅ Helper methods - Có thể để private hoặc static đều được
+        // Helper methods - CHANGED TO STATIC
         private static List<string> ParseFeatures(string? featuresJson)
         {
             if (string.IsNullOrWhiteSpace(featuresJson))
@@ -228,6 +227,25 @@ namespace Services
             text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", "-");
             text = System.Text.RegularExpressions.Regex.Replace(text, @"[^a-z0-9\-]", "");
             return text;
+        }
+
+        private static string FormatPrice(decimal price, string currency)
+        {
+            if (currency.ToUpper() == "VNĐ" || currency.ToUpper() == "VND")
+            {
+                // Format Vietnamese currency: 2.500.000 VNĐ
+                return $"{price:N0}".Replace(",", ".") + " VNĐ";
+            }
+            else if (currency.ToUpper() == "USD" || currency == "$")
+            {
+                // Format USD: $2,500.00
+                return $"${price:N2}";
+            }
+            else
+            {
+                // Default format with currency code
+                return $"{price:N2} {currency}";
+            }
         }
     }
 }

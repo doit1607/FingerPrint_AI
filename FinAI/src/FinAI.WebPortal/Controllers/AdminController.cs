@@ -3,6 +3,7 @@ using FinAI.Infrastructure.Data;
 using FinAI.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Services;
 
 namespace FinAI.WebPortal.Controllers
@@ -13,6 +14,7 @@ namespace FinAI.WebPortal.Controllers
         private readonly IServiceManagementService _serviceManagementService;
         private readonly IBlogManagementService _blogManagementService;
         private readonly ITestManagementService _testManagementService;
+        private readonly ILogger<AdminController> _logger;
         private readonly FinAIDbContext _context;
 
         public AdminController(
@@ -20,6 +22,7 @@ namespace FinAI.WebPortal.Controllers
             IServiceManagementService serviceManagementService,
             IBlogManagementService blogManagementService,
             ITestManagementService testManagementService,
+            ILogger<AdminController> logger,
             FinAIDbContext context)
         {
             _userManagementService = userManagementService;
@@ -27,6 +30,7 @@ namespace FinAI.WebPortal.Controllers
             _blogManagementService = blogManagementService;
             _testManagementService = testManagementService;
             _context = context;
+            _logger = logger;
         }
 
         // ===== VIEW ACTIONS =====
@@ -499,8 +503,15 @@ namespace FinAI.WebPortal.Controllers
         // ===== TEST MANAGEMENT =====
 
         [HttpGet]
-        [Route("Admin/GetAllTests")]
         public async Task<IActionResult> Tests(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string difficultyFilter = "All")
+        {
+            var model = await _testManagementService.GetTestsAsync(page, 12, searchTerm, categoryFilter, statusFilter, difficultyFilter);
+            return View(model);
+        }
+
+        [HttpGet]
+        [Route("Admin/GetAllTests")]
+        public async Task<IActionResult> GetAllTests(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string difficultyFilter = "All")
         {
             var model = await _testManagementService.GetTestsAsync(page, 12, searchTerm, categoryFilter, statusFilter, difficultyFilter);
             return Json(new { success = true, data = model });
@@ -816,5 +827,266 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
             }
         }
+
+        #region PersonalityTypes Management
+        [HttpGet]
+        [Route("Admin/PersonalityTypes")] // ✅ Thêm Route này
+
+        public async Task<IActionResult> PersonalityTypes(
+            int page = 1, 
+            int pageSize = 10, 
+            string? searchTerm = null, 
+            int? categoryFilter = null)
+        {
+            try
+            {
+                var viewModel = await _testManagementService.GetPersonalityTypesAsync(
+                    page, 
+                    pageSize, 
+                    searchTerm, 
+                    categoryFilter);
+                
+                return View(viewModel);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading personality types");
+                TempData["Error"] = "Có lỗi xảy ra khi tải danh sách loại tính cách";
+                return RedirectToAction("Dashboard");
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreatePersonalityType()
+        {
+            try
+            {
+                var categories = await _testManagementService.GetCategoriesAsync();
+                ViewBag.Categories = categories;
+                return View(new CreatePersonalityTypeViewModel());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading create personality type form");
+                TempData["Error"] = "Có lỗi xảy ra";
+                return RedirectToAction("PersonalityTypes");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreatePersonalityType(CreatePersonalityTypeViewModel model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var categories = await _testManagementService.GetCategoriesAsync();
+                    ViewBag.Categories = categories;
+                    return View(model);
+                }
+
+                var success = await _testManagementService.CreatePersonalityTypeAsync(model);
+
+                if (success)
+                {
+                    TempData["Success"] = $"Đã tạo loại tính cách {model.TypeCode} thành công!";
+                    return RedirectToAction("PersonalityTypes");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Mã loại tính cách đã tồn tại hoặc có lỗi xảy ra");
+                    var categories = await _testManagementService.GetCategoriesAsync();
+                    ViewBag.Categories = categories;
+                    return View(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating personality type");
+                ModelState.AddModelError("", "Có lỗi xảy ra khi tạo loại tính cách");
+                var categories = await _testManagementService.GetCategoriesAsync();
+                ViewBag.Categories = categories;
+                return View(model);
+            }
+        }
+
+        [HttpGet]
+        [Route("Admin/GetPersonalityType/{id}")]
+        public async Task<IActionResult> GetPersonalityType(int id)
+        {
+            try
+            {
+                _logger.LogInformation("Getting personality type with ID: {Id}", id);
+                
+                var personalityType = await _testManagementService.GetPersonalityTypeByIdAsync(id);
+                
+                if (personalityType == null)
+                {
+                    _logger.LogWarning("Personality type not found: {Id}", id);
+                    return Json(new { success = false, message = "Không tìm thấy loại tính cách" });
+                }
+
+                // Create result object with safe null handling
+                var result = new
+                {
+                    typeId = personalityType.TypeId,
+                    categoryId = personalityType.CategoryId,
+                    categoryName = personalityType.CategoryName ?? "Unknown",
+                    typeCode = personalityType.TypeCode ?? "",
+                    typeName = personalityType.TypeName ?? "",
+                    typeNickname = personalityType.TypeNickname ?? "",
+                    description = personalityType.Description ?? "",
+                    strengths = personalityType.Strengths ?? "[]",
+                    weaknesses = personalityType.Weaknesses ?? "[]",
+                    careerPaths = personalityType.CareerPaths ?? "[]",
+                    famousPersons = personalityType.FamousPersons ?? "[]",
+                    iconClass = personalityType.IconClass ?? "",
+                    colorCode = personalityType.ColorCode ?? "#667eea",
+                    imageUrl = personalityType.ImageUrl ?? "",
+                    createdAt = personalityType.CreatedAt,
+                    updatedAt = personalityType.UpdatedAt
+                };
+
+                _logger.LogInformation("Successfully retrieved personality type: {TypeCode}", personalityType.TypeCode);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting personality type: {Id}", id);
+                return Json(new 
+                { 
+                    success = false, 
+                    message = "Có lỗi xảy ra khi tải dữ liệu",
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace
+                });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditPersonalityType(int id)
+        {
+            try
+            {
+                var personalityType = await _testManagementService.GetPersonalityTypeByIdAsync(id);
+                
+                if (personalityType == null)
+                {
+                    TempData["Error"] = "Không tìm thấy loại tính cách";
+                    return RedirectToAction("PersonalityTypes");
+                }
+
+                var model = new UpdatePersonalityTypeViewModel
+                {
+                    TypeId = personalityType.TypeId,
+                    CategoryId = personalityType.CategoryId,
+                    TypeCode = personalityType.TypeCode,
+                    TypeName = personalityType.TypeName,
+                    TypeNickname = personalityType.TypeNickname,
+                    Description = personalityType.Description,
+                    StrengthsText = ConvertJsonArrayToText(personalityType.Strengths),
+                    WeaknessesText = ConvertJsonArrayToText(personalityType.Weaknesses),
+                    CareerPathsText = ConvertJsonArrayToText(personalityType.CareerPaths),
+                    FamousPersonsText = ConvertJsonArrayToText(personalityType.FamousPersons),
+                    IconClass = personalityType.IconClass,
+                    ColorCode = personalityType.ColorCode,
+                    ImageUrl = personalityType.ImageUrl
+                };
+
+                var categories = await _testManagementService.GetCategoriesAsync();
+                ViewBag.Categories = categories;
+                
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading personality type for edit: {Id}", id);
+                TempData["Error"] = "Có lỗi xảy ra";
+                return RedirectToAction("PersonalityTypes");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditPersonalityType(UpdatePersonalityTypeViewModel model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var categories = await _testManagementService.GetCategoriesAsync();
+                    ViewBag.Categories = categories;
+                    return View(model);
+                }
+
+                var success = await _testManagementService.UpdatePersonalityTypeAsync(model);
+
+                if (success)
+                {
+                    TempData["Success"] = $"Đã cập nhật loại tính cách {model.TypeCode} thành công!";
+                    return RedirectToAction("PersonalityTypes");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Không tìm thấy loại tính cách hoặc có lỗi xảy ra");
+                    var categories = await _testManagementService.GetCategoriesAsync();
+                    ViewBag.Categories = categories;
+                    return View(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating personality type: {Id}", model.TypeId);
+                ModelState.AddModelError("", "Có lỗi xảy ra khi cập nhật");
+                var categories = await _testManagementService.GetCategoriesAsync();
+                ViewBag.Categories = categories;
+                return View(model);
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeletePersonalityType(int id)
+        {
+            try
+            {
+                var success = await _testManagementService.DeletePersonalityTypeAsync(id);
+
+                if (success)
+                {
+                    TempData["Success"] = "Đã xóa loại tính cách thành công!";
+                }
+                else
+                {
+                    TempData["Error"] = "Không tìm thấy loại tính cách";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error deleting personality type: {Id}", id);
+                TempData["Error"] = "Có lỗi xảy ra khi xóa loại tính cách";
+            }
+
+            return RedirectToAction("PersonalityTypes");
+        }
+
+        // Helper method
+        private string ConvertJsonArrayToText(string? json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return string.Empty;
+
+            try
+            {
+                var array = System.Text.Json.JsonSerializer.Deserialize<List<string>>(json);
+                return array != null ? string.Join(Environment.NewLine, array) : string.Empty;
+            }
+            catch
+            {
+                return json; // Return as-is if not valid JSON
+            }
+        }
+        #endregion
     }
 }

@@ -21,5 +21,18 @@ namespace Services
         Task<bool> ToggleQuestionStatusAsync(int questionId);
         Task<List<QuestionDetailViewModel>> GetQuestionsByTestIdAsync(int testId);
 
+        // PersonalityType Management
+        Task<PersonalityTypeManagementViewModel> GetPersonalityTypesAsync(
+            int page, 
+            int pageSize, 
+            string? searchTerm = null, 
+            int? categoryFilter = null);
+        Task<PersonalityTypeViewModel?> GetPersonalityTypeByIdAsync(int id);
+        Task<bool> CreatePersonalityTypeAsync(CreatePersonalityTypeViewModel model);
+        Task<bool> UpdatePersonalityTypeAsync(UpdatePersonalityTypeViewModel model);
+        Task<bool> DeletePersonalityTypeAsync(int id);
+        
+        // Submit Test & Get Result
+        Task<TestResultViewModel> SubmitTestAsync(SubmitTestRequest request);
     }
 }
