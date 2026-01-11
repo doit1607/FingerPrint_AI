@@ -7,11 +7,11 @@ namespace FinAI.WebPortal.Controllers
 {
     public class TestController : Controller
     {
-        private readonly ITestManagementService _testManagementService;
+        private readonly ITestService _testManagementService;
         private readonly ILogger<TestController> _logger;
 
         public TestController(
-            ITestManagementService testManagementService,
+            ITestService testManagementService,
             ILogger<TestController> logger) 
         {
             _testManagementService = testManagementService;
@@ -41,10 +41,9 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogInformation("GetTests API called with category: {Category}", category);
 
-                // Lấy tất cả tests từ service
                 var testsResult = await _testManagementService.GetTestsAsync(
                     page: 1,
-                    pageSize: 100, // Lấy nhiều để hiển thị hết
+                    pageSize: 100,
                     searchTerm: "",
                     categoryFilter: category ?? "All",
                     statusFilter: includeInactive == true ? "All" : "Active",
@@ -61,7 +60,6 @@ namespace FinAI.WebPortal.Controllers
                     });
                 }
 
-                // Map sang format cho frontend
                 var tests = testsResult.Tests.Select(t => new
                 {
                     id = t.Id,
@@ -73,9 +71,9 @@ namespace FinAI.WebPortal.Controllers
                     duration = t.Duration.ToString(),
                     questions = t.QuestionCount.ToString(),
                     difficulty = t.Difficulty,
-                    completed = false, // TODO: Get from user session
-                    progress = 0, // TODO: Get from user session
-                    featured = t.CompletionRate > 50 // Featured nếu completion rate > 50%
+                    completed = false,
+                    progress = 0,
+                    featured = t.CompletionRate > 50
                 }).ToList();
 
                 return Json(new
@@ -114,7 +112,7 @@ namespace FinAI.WebPortal.Controllers
                     code = c.CategoryCode,
                     name = c.CategoryName,
                     icon = c.Icon ?? "📝",
-                    count = 0 // TODO: Get test count per category
+                    count = 0
                 }).ToList();
 
                 return Json(new
@@ -136,7 +134,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         /// <summary>
-        /// Trang làm bài test (existing method)
+        /// Trang làm bài test
         /// </summary>
         [HttpGet]
         public async Task<IActionResult> Index(int? testId)
@@ -174,7 +172,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         /// <summary>
-        /// API lấy questions của test (existing method)
+        /// API lấy questions của test
         /// </summary>
         [HttpGet]
         [Route("Test/GetQuestions")]
@@ -240,7 +238,8 @@ namespace FinAI.WebPortal.Controllers
         [Route("Test/SubmitTest")]
         public async Task<IActionResult> SubmitTest([FromBody] SubmitTestRequest request)
         {
-            _logger.LogInformation("SubmitTest called for testId: {TestId}", request.TestId);
+            _logger.LogInformation("SubmitTest called for testId: {TestId}, userId: {UserId}", 
+                request.TestId, request.UserId);
             
             try
             {
@@ -253,6 +252,15 @@ namespace FinAI.WebPortal.Controllers
                     });
                 }
 
+                if (request.UserId <= 0)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "User ID không hợp lệ. Vui lòng đăng nhập để làm bài test."
+                    });
+                }
+
                 if (request.Answers == null || !request.Answers.Any())
                 {
                     return Json(new
@@ -262,25 +270,67 @@ namespace FinAI.WebPortal.Controllers
                     });
                 }
 
-                // TODO: Implement save test result logic
-                // - Create TestSession
-                // - Save UserAnswers
-                // - Calculate scores
-                // - Generate result
+                var result = await _testManagementService.SubmitTestAsync(request);
 
                 _logger.LogInformation(
-                    "Test {TestId} submitted with {AnswerCount} answers, time spent: {TimeSpent}s",
-                    request.TestId,
-                    request.Answers.Count,
-                    request.TimeSpent
+                    "Test submitted successfully. SessionId: {SessionId}, Score: {Score}, Type: {Type}",
+                    result.SessionId,
+                    result.TotalScore,
+                    result.ResultTypeCode ?? "N/A"
                 );
 
                 return Json(new
                 {
                     success = true,
-                    message = "Đã nộp bài thành công",
-                    resultId = 0, // TODO: Return actual result ID
-                    score = 0 // TODO: Return calculated score
+                    message = "Nộp bài thành công!",
+                    data = new
+                    {
+                        sessionId = result.SessionId,
+                        testId = result.TestId,
+                        testName = result.TestName,
+                        score = result.TotalScore,
+                        answeredQuestions = result.AnsweredQuestions,
+                        totalQuestions = result.TotalQuestions,
+                        completionRate = result.TotalQuestions > 0 
+                            ? Math.Round((decimal)result.AnsweredQuestions / result.TotalQuestions * 100, 0) 
+                            : 0,
+                        timeSpent = result.TimeSpent,
+                        resultTypeCode = result.ResultTypeCode,
+                        
+                        // ✅ ADD: CategoryCode and ResultSummary
+                        categoryCode = result.CategoryCode,
+                        resultSummary = result.ResultSummary,
+                        
+                        // ✅ Personality Type (for MBTI only)
+                        personalityType = result.PersonalityType != null ? new
+                        {
+                            typeId = result.PersonalityType.TypeId,
+                            typeCode = result.PersonalityType.TypeCode,
+                            typeName = result.PersonalityType.TypeName,
+                            typeNickname = result.PersonalityType.TypeNickname,
+                            description = result.PersonalityType.Description,
+                            strengths = result.PersonalityType.Strengths,
+                            weaknesses = result.PersonalityType.Weaknesses,
+                            careerPaths = result.PersonalityType.CareerPaths,
+                            famousPersons = result.PersonalityType.FamousPersons,
+                            colorCode = result.PersonalityType.ColorCode,
+                            iconClass = result.PersonalityType.IconClass
+                        } : null,
+                        
+                        // ✅ Dimension Scores (for all test types)
+                        dimensionScores = result.DimensionScores,
+                        
+                        completedAt = result.CompletedAt
+                    }
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Validation error submitting test");
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
                 });
             }
             catch (Exception ex)
@@ -289,21 +339,49 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = "Có lỗi xảy ra khi nộp bài"
+                    message = "Có lỗi xảy ra khi nộp bài. Vui lòng thử lại."
                 });
             }
         }
 
         /// <summary>
-        /// API lấy tiến độ làm bài của user
+        /// Xem kết quả test
         /// </summary>
         [HttpGet]
-        [Route("Test/GetUserProgress")]
-        public async Task<IActionResult> GetUserProgress([FromQuery] int? userId)
+        [Route("Test/Result/{sessionId}")]
+        public async Task<IActionResult> Result(int sessionId)
         {
             try
             {
-                if (!userId.HasValue || userId.Value <= 0)
+                var session = await _testManagementService.GetTestSessionAsync(sessionId);
+                
+                if (session == null)
+                {
+                    TempData["ErrorMessage"] = "Không tìm thấy kết quả test";
+                    return RedirectToAction("Tests");
+                }
+
+                // TODO: Get full result details and pass to view
+                return View(session);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading test result");
+                TempData["ErrorMessage"] = "Có lỗi xảy ra khi tải kết quả";
+                return RedirectToAction("Tests");
+            }
+        }
+
+        /// <summary>
+        /// API lấy lịch sử test của user
+        /// </summary>
+        [HttpGet]
+        [Route("Test/GetUserHistory")]
+        public async Task<IActionResult> GetUserHistory([FromQuery] int userId, [FromQuery] int? testId = null)
+        {
+            try
+            {
+                if (userId <= 0)
                 {
                     return Json(new
                     {
@@ -313,19 +391,30 @@ namespace FinAI.WebPortal.Controllers
                     });
                 }
 
-                // TODO: Implement get user progress from database
-                // Get TestSessions for user
-                
+                var history = await _testManagementService.GetUserTestHistoryAsync(userId, testId);
+
                 return Json(new
                 {
                     success = true,
                     message = "Success",
-                    data = new List<object>() // TODO: Return actual progress data
+                    totalSessions = history.Count,
+                    data = history.Select(h => new
+                    {
+                        sessionId = h.SessionId,
+                        testId = h.TestId,
+                        testName = h.TestName,
+                        startedAt = h.StartedAt,
+                        completedAt = h.CompletedAt,
+                        isCompleted = h.IsCompleted,
+                        totalScore = h.TotalScore,
+                        resultTypeCode = h.ResultTypeCode,
+                        timeSpent = h.TimeSpent
+                    }).ToList()
                 });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting user progress");
+                _logger.LogError(ex, "Error getting user test history");
                 return Json(new
                 {
                     success = false,
@@ -335,11 +424,121 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        #region Helper Methods
+        /// <summary>
+        /// API lấy VARK style by code
+        /// </summary>
+        //[HttpGet]
+        //[Route("Test/GetVARKStyle")]
+        //public async Task<IActionResult> GetVARKStyle([FromQuery] string styleCode)
+        //{
+        //    try
+        //    {
+        //        if (string.IsNullOrEmpty(styleCode))
+        //        {
+        //            return Json(new
+        //            {
+        //                success = false,
+        //                message = "Style code is required",
+        //                data = (object?)null
+        //            });
+        //        }
+
+        //        var varkStyle = await _testManagementService.GetVARKStyleByCodeAsync(styleCode);
+
+        //        if (varkStyle == null)
+        //        {
+        //            return Json(new
+        //            {
+        //                success = false,
+        //                message = "VARK style not found",
+        //                data = (object?)null
+        //            });
+        //        }
+
+        //        return Json(new
+        //        {
+        //            success = true,
+        //            data = new
+        //            {
+        //                styleCode = varkStyle.StyleCode,
+        //                styleName = varkStyle.StyleName,
+        //                description = varkStyle.Description,
+        //                learningTips = varkStyle.LearningTips,
+        //                weaknesses = varkStyle.Weaknesses,
+        //                tools = varkStyle.Tools,
+        //                advice = varkStyle.Advice
+        //            }
+        //        });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError(ex, "Error getting VARK style");
+        //        return Json(new
+        //        {
+        //            success = false,
+        //            message = "Error loading VARK style",
+        //            data = (object?)null
+        //        });
+        //    }
+        //}
 
         /// <summary>
-        /// Map category name to code for frontend
+        /// API lấy tất cả VARK styles
         /// </summary>
+        [HttpGet]
+        [Route("Test/GetVARKStyles")]
+        public async Task<IActionResult> GetVARKStyles()
+        {
+            try
+            {
+                var varkStyles = await _testManagementService.GetAllVARKStylesAsync();
+
+                if (varkStyles == null || !varkStyles.Any())
+                {
+                    _logger.LogWarning("No VARK styles found in database");
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No VARK styles found",
+                        data = new List<object>()
+                    });
+                }
+
+                var result = varkStyles.Select(v => new
+                {
+                    styleId = v.StyleId,
+                    styleCode = v.StyleCode,
+                    styleName = v.StyleName,
+                    description = v.Description,
+                    learningTips = v.LearningTips,
+                    weaknesses = v.Weaknesses,
+                    tools = v.Tools,
+                    advice = v.Advice
+                }).ToList();
+
+                _logger.LogInformation("Loaded {Count} VARK styles successfully", result.Count);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Success",
+                    data = result
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting all VARK styles");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error loading VARK styles: " + ex.Message,
+                    data = new List<object>()
+                });
+            }
+        }
+
+        #region Helper Methods
+
         private string MapCategoryToCode(string categoryName)
         {
             return categoryName.ToLower() switch
@@ -353,9 +552,6 @@ namespace FinAI.WebPortal.Controllers
             };
         }
 
-        /// <summary>
-        /// Get icon for category
-        /// </summary>
         private string GetCategoryIcon(string categoryName)
         {
             return categoryName.ToLower() switch
@@ -371,16 +567,4 @@ namespace FinAI.WebPortal.Controllers
 
         #endregion
     }
-
-    #region Request Models
-
-    public class SubmitTestRequest
-    {
-        public int TestId { get; set; }
-        public int? UserId { get; set; }
-        public Dictionary<int, int> Answers { get; set; } = new();
-        public int TimeSpent { get; set; }
-    }
-
-    #endregion
 }

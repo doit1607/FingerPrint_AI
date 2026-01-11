@@ -271,6 +271,21 @@ CREATE TABLE PersonalityTypes (
 );
 GO
 
+-- Optional: VARK Styles table
+CREATE TABLE VARKStyles (
+    StyleId INT PRIMARY KEY IDENTITY(1,1),
+    StyleCode NVARCHAR(1) NOT NULL,  -- V, A, R, K
+    StyleName NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(MAX),
+    LearningTips NVARCHAR(MAX),  -- JSON array
+    Weaknesses NVARCHAR(MAX),     -- JSON array
+    Tools NVARCHAR(MAX),          -- JSON array
+    Advice NVARCHAR(MAX),         -- JSON array
+    CreatedAt DATETIME2 NOT NULL,
+    UpdatedAt DATETIME2 NOT NULL
+);
+GO
+
 -- ============================================= 
 -- INDEXES
 -- ============================================= 
@@ -302,13 +317,15 @@ GO
 
 -- Insert Test Categories
 INSERT INTO TestCategories (CategoryName, CategoryCode, Description, Icon, DisplayOrder) VALUES
-(N'MBTI - Phân Tích Tính Cách', 'mbti', N'Trắc nghiệm tính cách MBTI 16 nhóm dựa trên lý thuyết của Carl Jung', '🧠', 1),
-(N'Não Trái - Não Phải', 'brain', N'Phân tích xu hướng tư duy và xử lý thông tin của bộ não', '🧩', 2),
-(N'EQ - Trí Tuệ Cảm Xúc', 'eq', N'Đánh giá khả năng nhận biết, quản lý và sử dụng cảm xúc', '❤️', 3),
-(N'IQ - Chỉ Số Thông Minh', 'iq', N'Đo lường khả năng tư duy logic và giải quyết vấn đề', '🎓', 4),
-(N'Phong Cách Học Tập', 'learning', N'Xác định phương pháp học tập hiệu quả nhất cho bạn', '📚', 5),
-(N'Định Hướng Nghề Nghiệp', 'career', N'Khám phá nghề nghiệp phù hợp với năng lực và đam mê', '🎯', 6),
-(N'Trí Thông Minh Đa Dạng', 'multiple', N'Phân tích 8 loại trí thông minh theo Howard Gardner', '🌈', 7);
+(N'MBTI - Phân Tích Tính Cách', 'mbti', N'Trắc nghiệm tính cách MBTI 16 nhóm dựa trên lý thuyết của Carl Jung', '', 1),
+(N'Não Trái - Não Phải', 'brain', N'Phân tích xu hướng tư duy và xử lý thông tin của bộ não', '', 2),
+(N'EQ - Trí Tuệ Cảm Xúc', 'eq', N'Đánh giá khả năng nhận biết, quản lý và sử dụng cảm xúc', '❤', 3),
+(N'IQ - Chỉ Số Thông Minh', 'iq', N'Đo lường khả năng tư duy logic và giải quyết vấn đề', '', 4),
+(N'Phong Cách Học Tập', 'learning', N'Xác định phương pháp học tập hiệu quả nhất cho bạn', '', 5),
+(N'Định Hướng Nghề Nghiệp', 'career', N'Khám phá nghề nghiệp phù hợp với năng lực và đam mê', '', 6),
+(N'Trí Thông Minh Đa Dạng', 'multiple', N'Phân tích 8 loại trí thông minh theo Howard Gardner', '', 7),
+(N'VARK', 'vark', N'VARK', '', 8);
+
 GO
 
 -- Insert Tests for each category

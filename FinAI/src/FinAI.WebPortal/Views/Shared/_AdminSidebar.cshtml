@@ -2,17 +2,20 @@
 	var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
 	var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
 
-	bool IsActive(string controller, string action = null)
+	bool IsActive(string controller, string? action = null)
 	{
 		if (action == null)
-			return currentController?.Equals(controller, StringComparison.OrdinalIgnoreCase) == true;
-		return currentController?.Equals(controller, StringComparison.OrdinalIgnoreCase) == true &&
-			   currentAction?.Equals(action, StringComparison.OrdinalIgnoreCase) == true;
+			return currentController?.Equals(controller, StringComparison.OrdinalIgnoreCase) ?? false;
+		return (currentController?.Equals(controller, StringComparison.OrdinalIgnoreCase) ?? false) &&
+			   (currentAction?.Equals(action, StringComparison.OrdinalIgnoreCase) ?? false);
 	}
 
+	// ✅ FIXED: Include VARKStyles in active check
 	bool IsTestMenuActive()
 	{
-		return IsActive("Admin", "Tests") || IsActive("Admin", "PersonalityTypes");
+		return IsActive("Admin", "Tests") ||
+			   IsActive("Admin", "PersonalityTypes") ||
+			   IsActive("Admin", "VARKStyles");
 	}
 }
 
@@ -64,6 +67,10 @@
 				<a href="@Url.Action("PersonalityTypes", "Admin")" class="dropdown-item @(IsActive("Admin", "PersonalityTypes") ? "active" : "")">
 					<i class="bi bi-person-badge"></i>
 					<span>Personality Types</span>
+				</a>
+				<a href="@Url.Action("VARKStyles", "Admin")" class="dropdown-item @(IsActive("Admin", "VARKStyles") ? "active" : "")">
+					<i class="bi bi-mortarboard"></i>
+					<span>VARK Styles</span>
 				</a>
 			</div>
 		</div>
@@ -166,21 +173,18 @@
 
 	/* Responsive */
 	@@media (max-width: 768px) {
-		.dropdown-menu
-
-	{
-		margin-left: 0.5rem;
-	}
-
-	.dropdown-item {
-		padding: 0.7rem 0.8rem 0.7rem 1.2rem;
-		font-size: 0.9rem;
-	}
-
-		.dropdown-item:hover {
-			padding-left: 1.5rem;
+		.dropdown-menu {
+			margin-left: 0.5rem;
 		}
 
+		.dropdown-item {
+			padding: 0.7rem 0.8rem 0.7rem 1.2rem;
+			font-size: 0.9rem;
+		}
+
+			.dropdown-item:hover {
+				padding-left: 1.5rem;
+			}
 	}
 </style>
 

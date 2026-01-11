@@ -7,12 +7,12 @@ using System.Text.Json;
 
 namespace Services
 {
-    public class TestManagementService : ITestManagementService
+    public class TestService : ITestService
     {
         private readonly FinAIDbContext _context;
-        private readonly ILogger<TestManagementService> _logger;
+        private readonly ILogger<TestService> _logger;
 
-        public TestManagementService(FinAIDbContext context, ILogger<TestManagementService> logger)
+        public TestService(FinAIDbContext context, ILogger<TestService> logger)
         {
             _context = context;
             _logger = logger;
@@ -230,7 +230,7 @@ namespace Services
                 var test = await _context.Tests.FindAsync(model.Id);
                 if (test == null) return false;
 
-   
+
                 // ✅ ĐÚNG - Mapping theo entity Test thực tế:
                 test.TestName = model.Title;  // Test.TestName thay vì Title
                 test.Description = model.Description;
@@ -244,7 +244,7 @@ namespace Services
                 {
                     var category = await _context.TestCategories
                         .FirstOrDefaultAsync(c => c.CategoryName == model.Category);
-                    
+
                     if (category != null)
                     {
                         test.CategoryId = category.CategoryId;
@@ -257,7 +257,7 @@ namespace Services
                     .CountAsync();
 
                 await _context.SaveChangesAsync();
-                
+
                 _logger.LogInformation("Updated test: {Id} - {Title}", model.Id, model.Title);
                 return true;
             }
@@ -324,8 +324,8 @@ namespace Services
             return title.ToLower()
                 .Replace(" ", "-")
                 .Replace("á", "a").Replace("à", "a").Replace("ả", "a").Replace("ã", "a").Replace("ạ", "a")
-                .Replace("ă", "a").Replace("ắ", "a").Replace("ằ", "a").Replace("ẳ", "a").Replace("ẵ", "a").Replace("ặ", "a")
-                .Replace("â", "a").Replace("ấ", "a").Replace("ầ", "a").Replace("ẩ", "a").Replace("ẫ", "a").Replace("ậ", "a")
+                .Replace("ă", "a").Replace("Ắ", "a").Replace("ằ", "a").Replace("ẳ", "a").Replace("ẵ", "a").Replace("ặ", "a")
+                .Replace("â", "a").Replace("Ấ", "a").Replace("ầ", "a").Replace("ẩ", "a").Replace("ẫ", "a").Replace("ậ", "a")
                 .Replace("đ", "d")
                 .Replace("é", "e").Replace("è", "e").Replace("ẻ", "e").Replace("ẽ", "e").Replace("ẹ", "e")
                 .Replace("ê", "e").Replace("ế", "e").Replace("ề", "e").Replace("ể", "e").Replace("ễ", "e").Replace("ệ", "e")
@@ -339,10 +339,10 @@ namespace Services
         }
 
         public async Task<TestDetailViewModel?> GetTestDetailAsync(
-            int testId, 
-            int page, 
-            int pageSize, 
-            string searchTerm, 
+            int testId,
+            int page,
+            int pageSize,
+            string searchTerm,
             string categoryFilter)
         {
             try
@@ -363,7 +363,7 @@ namespace Services
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
                     searchTerm = searchTerm.ToLower();
-                    questionsQuery = questionsQuery.Where(q => 
+                    questionsQuery = questionsQuery.Where(q =>
                         q.QuestionText.ToLower().Contains(searchTerm) ||
                         (q.QuestionCategory != null && q.QuestionCategory.ToLower().Contains(searchTerm)));
                 }
@@ -408,8 +408,8 @@ namespace Services
                 // Calculate stats
                 var totalSessions = await _context.TestSessions.CountAsync(ts => ts.TestId == testId);
                 var completedSessions = await _context.TestSessions.CountAsync(ts => ts.TestId == testId && ts.IsCompleted);
-                var completionRate = totalSessions > 0 
-                    ? Math.Round((decimal)completedSessions / totalSessions * 100, 0) 
+                var completionRate = totalSessions > 0
+                    ? Math.Round((decimal)completedSessions / totalSessions * 100, 0)
                     : 0;
 
                 return new TestDetailViewModel
@@ -681,7 +681,7 @@ namespace Services
 
                 // Xóa answer options trước
                 _context.AnswerOptions.RemoveRange(question.AnswerOptions);
-                
+
                 // Xóa question
                 _context.Questions.Remove(question);
                 await _context.SaveChangesAsync();
@@ -730,7 +730,7 @@ namespace Services
                     await _context.SaveChangesAsync();
                 }
 
-                _logger.LogInformation("Toggled question status: {QuestionId} - New Status: {Status}", 
+                _logger.LogInformation("Toggled question status: {QuestionId} - New Status: {Status}",
                     questionId, question.IsActive ? "Active" : "Inactive");
                 return true;
             }
@@ -781,7 +781,7 @@ namespace Services
                 {
                     _logger.LogInformation("Retrieved {Count} active questions for test {TestId}", questions.Count, testId);
                 }
-                
+
                 return questions;
             }
             catch (Exception ex)
@@ -797,7 +797,7 @@ namespace Services
             try
             {
                 var query = _context.Questions.Where(q => q.TestId == testId);
-                
+
                 if (!includeInactive)
                 {
                     query = query.Where(q => q.IsActive);
@@ -830,7 +830,7 @@ namespace Services
                     })
                     .ToListAsync();
 
-                _logger.LogInformation("Retrieved {Count} questions (includeInactive: {IncludeInactive}) for test {TestId}", 
+                _logger.LogInformation("Retrieved {Count} questions (includeInactive: {IncludeInactive}) for test {TestId}",
                     questions.Count, includeInactive, testId);
                 return questions;
             }
@@ -844,9 +844,9 @@ namespace Services
         #region PersonalityType Management
 
         public async Task<PersonalityTypeManagementViewModel> GetPersonalityTypesAsync(
-            int page, 
-            int pageSize, 
-            string? searchTerm = null, 
+            int page,
+            int pageSize,
+            string? searchTerm = null,
             int? categoryFilter = null)
         {
             try
@@ -858,7 +858,7 @@ namespace Services
                 // Apply filters
                 if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
-                    query = query.Where(p => 
+                    query = query.Where(p =>
                         p.TypeCode.Contains(searchTerm) ||
                         p.TypeName.Contains(searchTerm) ||
                         (p.TypeNickname != null && p.TypeNickname.Contains(searchTerm)));
@@ -1091,12 +1091,657 @@ namespace Services
 
             return lines.Any() ? JsonSerializer.Serialize(lines) : null;
         }
+        #endregion
 
-        public Task<TestResultViewModel> SubmitTestAsync(SubmitTestRequest request)
+        // Thêm vào cuối class TestManagementService, trước #endregion PersonalityType Management
+
+        #region Test Submission & Results
+
+        public async Task<TestResultViewModel> SubmitTestAsync(SubmitTestRequest request)
         {
-            throw new NotImplementedException();
+            try
+            {
+                _logger.LogInformation("Submitting test {TestId} for user {UserId}", request.TestId, request.UserId);
+
+                // 1. Validate test
+                var test = await _context.Tests
+                    .Include(t => t.Category)
+                    .FirstOrDefaultAsync(t => t.TestId == request.TestId);
+
+                if (test == null)
+                    throw new InvalidOperationException($"Test {request.TestId} not found");
+
+                // ✅ LOG: Category info
+                _logger.LogInformation("Test: {TestName}, Category: {CategoryCode} ({CategoryName})",
+                    test.TestName, test.Category.CategoryCode, test.Category.CategoryName);
+
+                // 2. Validate user
+                var user = await _context.Users.FindAsync(request.UserId);
+                if (user == null)
+                    throw new InvalidOperationException($"User {request.UserId} not found");
+
+                // 3. Get questions
+                var questions = await _context.Questions
+                    .Where(q => q.TestId == request.TestId && q.IsActive)
+                    .Include(q => q.AnswerOptions)
+                    .ToListAsync();
+
+                if (!questions.Any())
+                    throw new InvalidOperationException("Test has no active questions");
+
+                // 4. Create session
+                var session = new TestSession
+                {
+                    UserId = request.UserId,
+                    TestId = request.TestId,
+                    StartedAt = DateTime.UtcNow.AddSeconds(-request.TimeSpent),
+                    CompletedAt = DateTime.UtcNow,
+                    IsCompleted = true,
+                    TotalScore = 0
+                };
+
+                _context.TestSessions.Add(session);
+                await _context.SaveChangesAsync();
+
+                // 5. Process answers
+                var dimensionScores = new Dictionary<string, int>();
+                var answerDetails = new List<AnswerDetailDto>();
+                int totalScore = 0;
+
+                foreach (var questionAnswer in request.Answers)
+                {
+                    var questionId = questionAnswer.Key;
+                    var optionId = questionAnswer.Value;
+
+                    var question = questions.FirstOrDefault(q => q.QuestionId == questionId);
+                    if (question == null) continue;
+
+                    var selectedOption = question.AnswerOptions.FirstOrDefault(o => o.OptionId == optionId);
+                    if (selectedOption == null) continue;
+
+                    var userAnswer = new UserAnswer
+                    {
+                        SessionId = session.SessionId,
+                        QuestionId = questionId,
+                        SelectedOptionId = optionId,
+                        AnswerValue = selectedOption.PointValue,
+                        AnsweredAt = DateTime.UtcNow
+                    };
+
+                    _context.UserAnswers.Add(userAnswer);
+
+                    int pointValue = selectedOption.PointValue;
+                    totalScore += pointValue;
+
+                    // ✅ Track dimension scores
+                    if (!string.IsNullOrEmpty(selectedOption.ScoreDimension))
+                    {
+                        if (!dimensionScores.ContainsKey(selectedOption.ScoreDimension))
+                        {
+                            dimensionScores[selectedOption.ScoreDimension] = 0;
+                        }
+                        dimensionScores[selectedOption.ScoreDimension] += pointValue;
+                    }
+                    else
+                    {
+                        // ✅ LOG: Missing ScoreDimension
+                        _logger.LogWarning("⚠️ Question {QuestionId}, Option {OptionId} has NULL ScoreDimension!",
+                            questionId, optionId);
+                    }
+
+                    answerDetails.Add(new AnswerDetailDto
+                    {
+                        QuestionId = questionId,
+                        QuestionText = question.QuestionText,
+                        SelectedOptionId = optionId,
+                        SelectedOptionText = selectedOption.OptionText,
+                        PointValue = pointValue,
+                        ScoreDimension = selectedOption.ScoreDimension
+                    });
+                }
+
+                // ✅ LOG: Dimension scores
+                if (dimensionScores.Any())
+                {
+                    _logger.LogInformation("Dimension scores: {Scores}",
+                        string.Join(", ", dimensionScores.Select(kv => $"{kv.Key}={kv.Value}")));
+                }
+                else
+                {
+                    _logger.LogWarning("⚠️ NO dimension scores! Cannot calculate MBTI type!");
+                }
+
+                // 6. Determine result
+                string? resultTypeCode = null;
+                PersonalityTypeResultDto? personalityType = null;
+                string resultSummary = "";
+
+                var categoryCode = test.Category.CategoryCode.ToUpperInvariant();
+
+                // ✅ FIX: Check if dimensionScores has data before calculating MBTI
+                if ((categoryCode == "MBTI" || categoryCode == "PERSONALITY") && dimensionScores.Any())
+                {
+                    resultTypeCode = CalculateMBTIType(dimensionScores);
+                    _logger.LogInformation("Calculated MBTI Type: {TypeCode}", resultTypeCode);
+
+                    personalityType = await GetPersonalityTypeDetailsAsync(resultTypeCode);
+
+                    if (personalityType == null)
+                    {
+                        _logger.LogWarning("⚠️ PersonalityType '{TypeCode}' not found in database!", resultTypeCode);
+                        resultSummary = $"Type: {resultTypeCode} (Data not available)";
+                    }
+                    else
+                    {
+                        resultSummary = $"Personality Type: {resultTypeCode} - {personalityType.TypeName}";
+                    }
+                }
+                else if (categoryCode == "VARK")
+                {
+                    if (dimensionScores.Any())
+                    {
+                        resultTypeCode = GetDominantDimension(dimensionScores);
+                        resultSummary = $"Learning Style: {GetVARKStyleName(resultTypeCode)}";
+                    }
+                    else
+                    {
+                        resultTypeCode = "N/A";
+                        resultSummary = "No learning style data available";
+                    }
+                }
+                else if (categoryCode == "IQ" || categoryCode == "INTELLIGENCE")
+                {
+                    int iqScore = CalculateIQScore(totalScore, questions.Count);
+                    resultTypeCode = GetIQCategory(iqScore);
+                    resultSummary = $"IQ Score: {iqScore} ({resultTypeCode})";
+                }
+                else
+                {
+                    resultTypeCode = "GENERAL";
+                    resultSummary = $"Total Score: {totalScore}/{questions.Count * 10}";
+                }
+
+                // 7. Update session
+                session.TotalScore = totalScore;
+                session.ResultTypeCode = resultTypeCode;
+                session.ResultJson = JsonSerializer.Serialize(new
+                {
+                    dimensionScores,
+                    totalScore,
+                    resultTypeCode,
+                    resultSummary,
+                    categoryCode,
+                    answeredQuestions = request.Answers.Count,
+                    totalQuestions = questions.Count
+                });
+
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation("Test completed: SessionId={SessionId}, Type={Type}, Summary={Summary}",
+                    session.SessionId, resultTypeCode, resultSummary);
+
+                // 8. Return result
+                return new TestResultViewModel
+                {
+                    SessionId = session.SessionId,
+                    TestId = test.TestId,
+                    TestName = test.TestName,
+                    UserId = user.UserId,
+                    UserName = $"{user.FirstName} {user.LastName}".Trim(),
+                    StartedAt = session.StartedAt,
+                    CompletedAt = session.CompletedAt ?? DateTime.UtcNow,
+                    TimeSpent = request.TimeSpent,
+                    TotalQuestions = questions.Count,
+                    AnsweredQuestions = request.Answers.Count,
+                    TotalScore = totalScore,
+                    ResultTypeCode = resultTypeCode,
+                    PersonalityType = personalityType,
+                    DimensionScores = dimensionScores,
+                    Answers = answerDetails,
+                    IsCompleted = true,
+                    CategoryCode = categoryCode,
+                    ResultSummary = resultSummary
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error submitting test");
+                throw;
+            }
         }
 
+        public async Task<TestSessionViewModel?> GetTestSessionAsync(int sessionId)
+        {
+            try
+            {
+                var session = await _context.TestSessions
+                    .Include(s => s.Test)
+                    .Include(s => s.User)
+                    .FirstOrDefaultAsync(s => s.SessionId == sessionId);
+
+                if (session == null) return null;
+
+                var timeSpent = session.CompletedAt.HasValue
+                    ? (int)(session.CompletedAt.Value - session.StartedAt).TotalSeconds
+                    : (int)(DateTime.UtcNow - session.StartedAt).TotalSeconds;
+
+                return new TestSessionViewModel
+                {
+                    SessionId = session.SessionId,
+                    TestId = session.TestId,
+                    TestName = session.Test.TestName,
+                    StartedAt = session.StartedAt,
+                    CompletedAt = session.CompletedAt,
+                    IsCompleted = session.IsCompleted,
+                    TotalScore = session.TotalScore,
+                    ResultTypeCode = session.ResultTypeCode,
+                    TimeSpent = timeSpent
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting test session {SessionId}", sessionId);
+                return null;
+            }
+        }
+
+        public async Task<List<TestSessionViewModel>> GetUserTestHistoryAsync(int userId, int? testId = null)
+        {
+            try
+            {
+                var query = _context.TestSessions
+                    .Include(s => s.Test)
+                    .Where(s => s.UserId == userId);
+
+                if (testId.HasValue)
+                {
+                    query = query.Where(s => s.TestId == testId.Value);
+                }
+
+                var sessions = await query
+                    .OrderByDescending(s => s.StartedAt)
+                    .Select(s => new TestSessionViewModel
+                    {
+                        SessionId = s.SessionId,
+                        TestId = s.TestId,
+                        TestName = s.Test.TestName,
+                        StartedAt = s.StartedAt,
+                        CompletedAt = s.CompletedAt,
+                        IsCompleted = s.IsCompleted,
+                        TotalScore = s.TotalScore,
+                        ResultTypeCode = s.ResultTypeCode,
+                        TimeSpent = s.CompletedAt.HasValue
+                            ? (int)(s.CompletedAt.Value - s.StartedAt).TotalSeconds
+                            : (int)(DateTime.UtcNow - s.StartedAt).TotalSeconds
+                    })
+                    .ToListAsync();
+
+                return sessions;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting test history for user {UserId}", userId);
+                return new List<TestSessionViewModel>();
+            }
+        }
+
+        #region Helper Methods
+
+        private string GetDominantDimension(Dictionary<string, int> scores)
+        {
+            if (!scores.Any()) return "N/A";
+
+            var dominant = scores.OrderByDescending(kv => kv.Value).First();
+            return dominant.Key;
+        }
+
+        private string GetVARKStyleName(string code)
+        {
+            return code switch
+            {
+                "V" => "Visual (Học qua hình ảnh)",
+                "A" => "Aural (Học qua âm thanh)",
+                "R" => "Read/Write (Học qua đọc viết)",
+                "K" => "Kinesthetic (Học qua thực hành)",
+                _ => "Unknown"
+            };
+        }
+
+        private int CalculateIQScore(int totalScore, int totalQuestions)
+        {
+            // Simple IQ calculation: map score to IQ range
+            double percentage = (double)totalScore / (totalQuestions * 10) * 100;
+
+            // IQ formula: 100 + (percentage - 50) * 0.6
+            int iq = (int)(100 + (percentage - 50) * 0.6);
+
+            return Math.Clamp(iq, 70, 145); // IQ range: 70-145
+        }
+
+        private string GetIQCategory(int iqScore)
+        {
+            return iqScore switch
+            {
+                >= 130 => "Very Superior",
+                >= 120 => "Superior",
+                >= 110 => "High Average",
+                >= 90 => "Average",
+                >= 80 => "Low Average",
+                >= 70 => "Borderline",
+                _ => "Below Average"
+            };
+        }
+
+        private async Task<PersonalityTypeResultDto?> GetPersonalityTypeDetailsAsync(string? typeCode)
+        {
+            if (string.IsNullOrEmpty(typeCode)) return null;
+
+            var personalityTypeEntity = await _context.PersonalityTypes
+                .FirstOrDefaultAsync(p => p.TypeCode == typeCode);
+
+            if (personalityTypeEntity == null) return null;
+
+            return new PersonalityTypeResultDto
+            {
+                TypeId = personalityTypeEntity.TypeId,
+                TypeCode = personalityTypeEntity.TypeCode,
+                TypeName = personalityTypeEntity.TypeName,
+                TypeNickname = personalityTypeEntity.TypeNickname,
+                Description = personalityTypeEntity.Description,
+                Strengths = ParseJsonArray(personalityTypeEntity.Strengths),
+                Weaknesses = ParseJsonArray(personalityTypeEntity.Weaknesses),
+                CareerPaths = ParseJsonArray(personalityTypeEntity.CareerPaths),
+                FamousPersons = ParseJsonArray(personalityTypeEntity.FamousPersons),
+                ColorCode = personalityTypeEntity.ColorCode,
+                IconClass = personalityTypeEntity.IconClass
+            };
+        }
+
+        private string CalculateMBTIType(Dictionary<string, int> dimensionScores)
+        {
+            var mbtiType = "";
+
+            // E vs I
+            var eScore = dimensionScores.GetValueOrDefault("E", 0);
+            var iScore = dimensionScores.GetValueOrDefault("I", 0);
+            mbtiType += eScore > iScore ? "E" : "I";
+
+            // S vs N
+            var sScore = dimensionScores.GetValueOrDefault("S", 0);
+            var nScore = dimensionScores.GetValueOrDefault("N", 0);
+            mbtiType += sScore > nScore ? "S" : "N";
+
+            // T vs F
+            var tScore = dimensionScores.GetValueOrDefault("T", 0);
+            var fScore = dimensionScores.GetValueOrDefault("F", 0);
+            mbtiType += tScore > fScore ? "T" : "F";
+
+            // J vs P
+            var jScore = dimensionScores.GetValueOrDefault("J", 0);
+            var pScore = dimensionScores.GetValueOrDefault("P", 0);
+            mbtiType += jScore > pScore ? "J" : "P";
+
+            return mbtiType;
+        }
+
+        private List<string> ParseJsonArray(string? json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return new List<string>();
+
+            try
+            {
+                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
+            }
+            catch
+            {
+                return new List<string>();
+            }
+        }
+
+        #region VARK Styles Management
+
+        public async Task<VARKStyleManagementViewModel> GetVARKStylesAsync(
+            int page,
+            int pageSize,
+            string? searchTerm = null)
+        {
+            try
+            {
+                var query = _context.Varkstyles.AsQueryable();
+
+                if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    query = query.Where(v =>
+                        v.StyleCode.Contains(searchTerm) ||
+                        v.StyleName.Contains(searchTerm));
+                }
+
+                var totalCount = await query.CountAsync();
+                var totalPages = (int)Math.Ceiling(totalCount / (double)pageSize);
+
+                var varkStyles = await query
+                    .OrderBy(v => v.StyleCode)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .Select(v => new VARKStyleViewModel
+                    {
+                        StyleId = v.StyleId,
+                        StyleCode = v.StyleCode,
+                        StyleName = v.StyleName,
+                        Description = v.Description,
+                        LearningTips = v.LearningTips,
+                        Weaknesses = v.Weaknesses,
+                        Tools = v.Tools,
+                        Advice = v.Advice,
+                        CreatedAt = v.CreatedAt,
+                        UpdatedAt = v.UpdatedAt
+                    })
+                    .ToListAsync();
+
+                return new VARKStyleManagementViewModel
+                {
+                    VARKStyles = varkStyles,
+                    CurrentPage = page,
+                    TotalPages = totalPages,
+                    PageSize = pageSize,
+                    SearchTerm = searchTerm
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting VARK styles");
+                throw;
+            }
+        }
+
+        public async Task<VARKStyleViewModel?> GetVARKStyleByIdAsync(int id)
+        {
+            try
+            {
+                return await _context.Varkstyles
+                    .Where(v => v.StyleId == id)
+                    .Select(v => new VARKStyleViewModel
+                    {
+                        StyleId = v.StyleId,
+                        StyleCode = v.StyleCode,
+                        StyleName = v.StyleName,
+                        Description = v.Description,
+                        LearningTips = v.LearningTips,
+                        Weaknesses = v.Weaknesses,
+                        Tools = v.Tools,
+                        Advice = v.Advice,
+                        CreatedAt = v.CreatedAt,
+                        UpdatedAt = v.UpdatedAt
+                    })
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting VARK style by id: {Id}", id);
+                return null;
+            }
+        }
+
+        public async Task<bool> CreateVARKStyleAsync(CreateVARKStyleViewModel model)
+        {
+            try
+            {
+                var exists = await _context.Varkstyles
+                    .AnyAsync(v => v.StyleCode == model.StyleCode);
+
+                if (exists)
+                {
+                    _logger.LogWarning("VARK style with code {StyleCode} already exists", model.StyleCode);
+                    return false;
+                }
+
+                var varkStyle = new Varkstyle
+                {
+                    StyleCode = model.StyleCode.ToUpperInvariant(),
+                    StyleName = model.StyleName,
+                    Description = model.Description,
+                    LearningTips = ConvertTextToJsonArray(model.LearningTipsText),
+                    Weaknesses = ConvertTextToJsonArray(model.WeaknessesText),
+                    Tools = ConvertTextToJsonArray(model.ToolsText),
+                    Advice = ConvertTextToJsonArray(model.AdviceText),
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                _context.Varkstyles.Add(varkStyle);
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation("Created VARK style: {StyleCode}", model.StyleCode);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating VARK style");
+                return false;
+            }
+        }
+
+        public async Task<bool> UpdateVARKStyleAsync(UpdateVARKStyleViewModel model)
+        {
+            try
+            {
+                var varkStyle = await _context.Varkstyles
+                    .FirstOrDefaultAsync(v => v.StyleId == model.StyleId);
+
+                if (varkStyle == null)
+                {
+                    _logger.LogWarning("VARK style not found: {StyleId}", model.StyleId);
+                    return false;
+                }
+
+                var codeConflict = await _context.Varkstyles
+                    .AnyAsync(v => v.StyleCode == model.StyleCode && v.StyleId != model.StyleId);
+
+                if (codeConflict)
+                {
+                    _logger.LogWarning("VARK style code conflict: {StyleCode}", model.StyleCode);
+                    return false;
+                }
+
+                varkStyle.StyleCode = model.StyleCode.ToUpperInvariant();
+                varkStyle.StyleName = model.StyleName;
+                varkStyle.Description = model.Description;
+                varkStyle.LearningTips = ConvertTextToJsonArray(model.LearningTipsText);
+                varkStyle.Weaknesses = ConvertTextToJsonArray(model.WeaknessesText);
+                varkStyle.Tools = ConvertTextToJsonArray(model.ToolsText);
+                varkStyle.Advice = ConvertTextToJsonArray(model.AdviceText);
+                varkStyle.UpdatedAt = DateTime.UtcNow;
+
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation("Updated VARK style: {StyleId}", model.StyleId);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating VARK style: {StyleId}", model.StyleId);
+                return false;
+            }
+        }
+
+        public async Task<bool> DeleteVARKStyleAsync(int id)
+        {
+            try
+            {
+                var varkStyle = await _context.Varkstyles
+                    .FirstOrDefaultAsync(v => v.StyleId == id);
+
+                if (varkStyle == null)
+                {
+                    _logger.LogWarning("VARK style not found: {StyleId}", id);
+                    return false;
+                }
+
+                _context.Varkstyles.Remove(varkStyle);
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation("Deleted VARK style: {StyleId}", id);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error deleting VARK style: {StyleId}", id);
+                return false;
+            }
+        }
+
+        public async Task<VARKStyleViewModel?> GetVARKStyleByCodeAsync(string styleCode)
+        {
+            try
+            {
+                return await _context.Varkstyles
+                    .Where(v => v.StyleCode == styleCode.ToUpperInvariant())
+                    .Select(v => new VARKStyleViewModel
+                    {
+                        StyleId = v.StyleId,
+                        StyleCode = v.StyleCode,
+                        StyleName = v.StyleName,
+                        Description = v.Description,
+                        LearningTips = v.LearningTips,
+                        Weaknesses = v.Weaknesses,
+                        Tools = v.Tools,
+                        Advice = v.Advice,
+                        CreatedAt = v.CreatedAt,
+                        UpdatedAt = v.UpdatedAt
+                    })
+                    .FirstOrDefaultAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting VARK style by code: {StyleCode}", styleCode);
+                return null;
+            }
+        }
+
+        public async Task<List<VARKStyleViewModel>> GetAllVARKStylesAsync()
+        {
+            var varkStyles = await _context.Varkstyles
+                .OrderBy(v => v.StyleCode)
+                .Select(v => new VARKStyleViewModel
+                {
+                    StyleId = v.StyleId,
+                    StyleCode = v.StyleCode,
+                    StyleName = v.StyleName,
+                    Description = v.Description,
+                    LearningTips = v.LearningTips,
+                    Weaknesses = v.Weaknesses,
+                    Tools = v.Tools,
+                    Advice = v.Advice,
+                    CreatedAt = v.CreatedAt,
+                    UpdatedAt = v.UpdatedAt
+                })
+                .ToListAsync();
+
+            return varkStyles;
+        }
+
+        #endregion
+        #endregion
         #endregion
     }
 }

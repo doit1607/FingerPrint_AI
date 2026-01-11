@@ -129,7 +129,7 @@
     </div>
 </section>
 
-<!-- Result Section (Hidden initially) -->
+<!-- Result Section -->
 <section class="result-section" id="resultSection" style="display: none;">
     <div class="section-header">
         <span class="section-badge">🎉 Kết quả của bạn</span>
@@ -139,26 +139,36 @@
         </p>
     </div>
 
+    <!-- Result Stats -->
+    <div class="result-stats" id="resultStats" style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 3rem;">
+        <!-- Stats will be populated by JavaScript -->
+    </div>
+
+    <!-- ✅ ADD: Chart Container -->
+    <div class="chart-container" id="chartContainer" style="max-width: 800px; margin: 0 auto 3rem; display: none;">
+        <canvas id="resultChart"></canvas>
+    </div>
+
     <div class="result-container">
         <div class="result-grid">
             <div class="result-card">
                 <div class="result-icon">💪</div>
-                <h3>Điểm Mạnh</h3>
+                <h3 id="resultCard1Title">Điểm Mạnh</h3>
                 <ul id="strengths"></ul>
             </div>
             <div class="result-card">
                 <div class="result-icon">⚠️</div>
-                <h3>Điểm Yếu</h3>
+                <h3 id="resultCard2Title">Điểm Yếu</h3>
                 <ul id="weaknesses"></ul>
             </div>
             <div class="result-card">
                 <div class="result-icon">💼</div>
-                <h3>Nghề Nghiệp Phù Hợp</h3>
+                <h3 id="resultCard3Title">Nghề Nghiệp Phù Hợp</h3>
                 <ul id="careers"></ul>
             </div>
             <div class="result-card">
                 <div class="result-icon">🌟</div>
-                <h3>Phong Cách Làm Việc</h3>
+                <h3 id="resultCard4Title">Người Nổi Tiếng Cùng Nhóm</h3>
                 <ul id="workStyle"></ul>
             </div>
         </div>
