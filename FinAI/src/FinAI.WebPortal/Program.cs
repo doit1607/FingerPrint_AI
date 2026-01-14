@@ -1,6 +1,7 @@
 ﻿using FinAI.Infrastructure.Data;
 using FinAI.ViewModels;
 using FinAI.WebPortal.Middleware;
+using FinAI.WebPortal.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -74,6 +75,8 @@ namespace FinAI.WebPortal
             builder.Services.AddAuthorization();
 
             // Register Services
+            builder.Services.AddHttpClient<GeminiService>();
+            builder.Services.AddScoped<GeminiService>();
             builder.Services.AddScoped<IJwtService, JwtService>();
             builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
             builder.Services.AddScoped<IUserManagementService, UserManagementService>();
