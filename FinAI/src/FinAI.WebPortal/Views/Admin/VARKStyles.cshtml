@@ -1,0 +1,137 @@
+﻿@model FinAI.ViewModels.VARKStyleManagementViewModel
+
+@{
+    ViewData["Title"] = "VARK Styles Management";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/vark-styles.css" asp-append-version="true">
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>
+            <i class="bi bi-mortarboard"></i>
+            VARK Learning Styles
+        </h1>
+        <p>Quản lý các phong cách học tập VARK (Visual, Aural, Read/Write, Kinesthetic)</p>
+    </div>
+    <button class="btn-add-test" onclick="openCreateModal()">
+        <i class="bi bi-plus-circle"></i>
+        Add New Style
+    </button>
+</div>
+
+<!-- Search and Filters -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3><i class="bi bi-funnel"></i> Search & Filter</h3>
+    </div>
+    <div class="card-body">
+        <form method="get" asp-action="VARKStyles" class="filter-section">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" 
+                       name="searchTerm" 
+                       value="@Model.SearchTerm" 
+                       placeholder="Search by code or name...">
+            </div>
+            <div class="filter-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i>
+                    Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- VARK Styles Grid -->
+<div class="tests-grid">
+    @if (Model.VARKStyles.Any())
+    {
+        @foreach (var style in Model.VARKStyles)
+        {
+            <div class="test-card">
+                <div class="test-header">
+                    <div class="test-category">
+                        <i class="bi bi-mortarboard"></i>
+                        @style.StyleCode
+                    </div>
+                    <div class="test-actions">
+                        <button class="btn-action btn-edit" onclick="openEditModal(@style.StyleId)" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn-action btn-delete" onclick="deleteVARKStyle(@style.StyleId)" title="Delete">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="test-body">
+                    <h3>@style.StyleName</h3>
+                    <p class="test-description">@style.Description</p>
+
+                    <div class="test-stats">
+                        <div class="stat-item">
+                            <i class="bi bi-lightbulb"></i>
+                            <span>@(System.Text.Json.JsonSerializer.Deserialize<List<string>>(style.LearningTips ?? "[]")?.Count ?? 0) Learning Tips</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <span>@(System.Text.Json.JsonSerializer.Deserialize<List<string>>(style.Weaknesses ?? "[]")?.Count ?? 0) Weaknesses</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="bi bi-tools"></i>
+                            <span>@(System.Text.Json.JsonSerializer.Deserialize<List<string>>(style.Tools ?? "[]")?.Count ?? 0) Tools</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="bi bi-chat-quote"></i>
+                            <span>@(System.Text.Json.JsonSerializer.Deserialize<List<string>>(style.Advice ?? "[]")?.Count ?? 0) Advice</span>
+                        </div>
+                    </div>
+
+                    <div class="test-footer">
+                        <small>
+                            <i class="bi bi-clock"></i>
+                            Updated: @style.UpdatedAt.ToString("dd/MM/yyyy HH:mm")
+                        </small>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state" style="grid-column: 1 / -1;">
+            <i class="bi bi-inbox"></i>
+            <h3>No VARK Styles Found</h3>
+            <p>Click "Add New Style" to create your first VARK learning style.</p>
+        </div>
+    }
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="pagination-wrapper">
+        <div class="pagination">
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a href="?page=@i&searchTerm=@Model.SearchTerm" 
+                   class="page-btn @(i == Model.CurrentPage ? "active" : "")">
+                    @i
+                </a>
+            }
+        </div>
+    </div>
+}
+
+<!-- VARK Style Modal -->
+@await Html.PartialAsync("_VARKStyleModal")
+
+@section Scripts {
+    <script src="~/js/vark-styles.js" asp-append-version="true"></script>
+}

@@ -3,12 +3,27 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="description" content="@(ViewData["Description"] ?? "Hi!Five - Trung tâm tư vấn sinh trắc học vân tay hàng đầu Việt Nam")">
+	<meta name="keywords" content="sinh trắc học, vân tay, tính cách, nghề nghiệp, MBTI, VARK">
+	<meta name="author" content="Hi!Five Team">
+
 	<title>@ViewData["Title"] - Hi!Five</title>
+
+	<!-- Favicon -->
+	<link rel="icon" type="image/png" href="/assets/img/logo_chutrang.png">
+
+	<!-- Bootstrap Icons -->
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-	@if (IsSectionDefined("Styles"))
-	{
-		@RenderSection("Styles", required: false)
-	}
+
+	<!-- ✅ CORE CSS FILES (always load) -->
+	<link rel="stylesheet" href="~/css/common.css" asp-append-version="true">
+
+	<!-- ✅ THEME LOADER - Load trước để tránh flash -->
+	<script src="~/js/theme-loader.js"></script>
+
+	<!-- Page-specific styles -->
+	@await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
 	<!-- Animated Background -->
@@ -20,26 +35,36 @@
 		</div>
 	</div>
 
-	@if (IsSectionDefined("Header"))
+	<!-- ✅ Header: CHỈ HIỆN NÊU PAGE DEFINE Section "Header" -->
+			@if (IsSectionDefined("Header"))
 	{
-		@RenderSection("Header", required: false)
+		@await RenderSectionAsync("Header", required: false)
 	}
 
-	<main>
+	<!-- Main Content -->
+	<main role="main">
 		@RenderBody()
 	</main>
 
+	<!-- ✅ Footer: CHỈ HIỆN NẾU PAGE DEFINE Section "Footer" -->
 	@if (IsSectionDefined("Footer"))
 	{
-		@RenderSection("Footer", required: false)
+		@await RenderSectionAsync("Footer", required: false)
 	}
 
-	<!-- ✅ SAU ĐÓ MỚI LOAD SCRIPTS CỦA PAGE -->
-	@await RenderSectionAsync("Scripts", required: false)
-
+	<!-- ✅ Chat Widget: CHỈ HIỆN NẾU PAGE DEFINE Section "ChatWidget" -->
 	@if (IsSectionDefined("ChatWidget"))
 	{
-		@RenderSection("ChatWidget", required: false)
+		@await RenderSectionAsync("ChatWidget", required: false)
 	}
+
+	<!-- ✅ CORE JAVASCRIPT FILES -->
+	<script src="~/js/common.js" asp-append-version="true"></script>
+
+	<!-- ✅ Chart.js - Only load once -->
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+	<!-- Page-specific scripts -->
+	@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

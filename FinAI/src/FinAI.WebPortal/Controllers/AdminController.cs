@@ -4,6 +4,7 @@ using FinAI.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Services;
 
 namespace FinAI.WebPortal.Controllers
@@ -13,21 +14,24 @@ namespace FinAI.WebPortal.Controllers
         private readonly IUserManagementService _userManagementService;
         private readonly IServiceManagementService _serviceManagementService;
         private readonly IBlogManagementService _blogManagementService;
-        private readonly ITestManagementService _testManagementService;
+        private readonly ITestService _testService;
+        private readonly ILogger<AdminController> _logger;
         private readonly FinAIDbContext _context;
 
         public AdminController(
             IUserManagementService userManagementService,
             IServiceManagementService serviceManagementService,
             IBlogManagementService blogManagementService,
-            ITestManagementService testManagementService,
+            ITestService testManagementService,
+            ILogger<AdminController> logger,
             FinAIDbContext context)
         {
             _userManagementService = userManagementService;
             _serviceManagementService = serviceManagementService;
             _blogManagementService = blogManagementService;
-            _testManagementService = testManagementService;
+            _testService = testManagementService;
             _context = context;
+            _logger = logger;
         }
 
         // ===== VIEW ACTIONS =====
@@ -542,10 +546,17 @@ namespace FinAI.WebPortal.Controllers
         // ===== TEST MANAGEMENT =====
 
         [HttpGet]
-        [Route("Admin/GetAllTests")]
         public async Task<IActionResult> Tests(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string difficultyFilter = "All")
         {
-            var model = await _testManagementService.GetTestsAsync(page, 12, searchTerm, categoryFilter, statusFilter, difficultyFilter);
+            var model = await _testService.GetTestsAsync(page, 12, searchTerm, categoryFilter, statusFilter, difficultyFilter);
+            return View(model);
+        }
+
+        [HttpGet]
+        [Route("Admin/GetAllTests")]
+        public async Task<IActionResult> GetAllTests(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string difficultyFilter = "All")
+        {
+            var model = await _testService.GetTestsAsync(page, 12, searchTerm, categoryFilter, statusFilter, difficultyFilter);
             return Json(new { success = true, data = model });
         }
 
@@ -564,7 +575,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = "Dữ liệu không hợp lệ: " + string.Join(", ", errors) });
                 }
 
-                var result = await _testManagementService.CreateTestAsync(model);
+                var result = await _testService.CreateTestAsync(model);
                 return Json(new
                 {
                     success = result,
@@ -593,7 +604,7 @@ namespace FinAI.WebPortal.Controllers
                 }
 
                 model.Id = id;
-                var result = await _testManagementService.UpdateTestAsync(model);
+                var result = await _testService.UpdateTestAsync(model);
                 return Json(new
                 {
                     success = result,
@@ -612,7 +623,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testManagementService.DeleteTestAsync(id);
+                var result = await _testService.DeleteTestAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -631,7 +642,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testManagementService.ToggleTestStatusAsync(id);
+                var result = await _testService.ToggleTestStatusAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -650,7 +661,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var test = await _testManagementService.GetTestByIdAsync(id);
+                var test = await _testService.GetTestByIdAsync(id);
                 if (test == null)
                     return Json(new { success = false, message = "Không tìm thấy bài test" });
 
@@ -668,7 +679,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var categories = await _testManagementService.GetCategoriesAsync();
+                var categories = await _testService.GetCategoriesAsync();
                 return Json(new { success = true, data = categories });
             }
             catch (Exception ex)
@@ -683,7 +694,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var model = await _testManagementService.GetTestDetailAsync(id, page, 20, searchTerm, categoryFilter);
+                var model = await _testService.GetTestDetailAsync(id, page, 20, searchTerm, categoryFilter);
                 if (model == null)
                     return NotFound();
 
@@ -764,7 +775,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var question = await _testManagementService.GetQuestionByIdAsync(id);
+                var question = await _testService.GetQuestionByIdAsync(id);
                 if (question == null)
                     return Json(new { success = false, message = "Không tìm thấy câu hỏi" });
 
@@ -788,7 +799,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = string.Join(", ", errors) });
                 }
 
-                var questionId = await _testManagementService.CreateQuestionAsync(model);
+                var questionId = await _testService.CreateQuestionAsync(model);
                 return Json(new
                 {
                     success = questionId > 0,
@@ -809,7 +820,7 @@ namespace FinAI.WebPortal.Controllers
             try
             {
                 model.QuestionId = id;
-                var result = await _testManagementService.UpdateQuestionAsync(model);
+                var result = await _testService.UpdateQuestionAsync(model);
                 return Json(new
                 {
                     success = result,
@@ -828,7 +839,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testManagementService.DeleteQuestionAsync(id);
+                var result = await _testService.DeleteQuestionAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -847,7 +858,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testManagementService.ToggleQuestionStatusAsync(id);
+                var result = await _testService.ToggleQuestionStatusAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -859,5 +870,432 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
             }
         }
+
+        #region PersonalityTypes Management
+        [HttpGet]
+        [Route("Admin/PersonalityTypes")] // ✅ Thêm Route này
+
+        public async Task<IActionResult> PersonalityTypes(
+            int page = 1, 
+            int pageSize = 10, 
+            string? searchTerm = null, 
+            int? categoryFilter = null)
+        {
+            try
+            {
+                var viewModel = await _testService.GetPersonalityTypesAsync(
+                    page, 
+                    pageSize, 
+                    searchTerm, 
+                    categoryFilter);
+                
+                return View(viewModel);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading personality types");
+                TempData["Error"] = "Có lỗi xảy ra khi tải danh sách loại tính cách";
+                return RedirectToAction("Dashboard");
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CreatePersonalityType()
+        {
+            try
+            {
+                var categories = await _testService.GetCategoriesAsync();
+                ViewBag.Categories = categories;
+                return View(new CreatePersonalityTypeViewModel());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading create personality type form");
+                TempData["Error"] = "Có lỗi xảy ra";
+                return RedirectToAction("PersonalityTypes");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreatePersonalityType(CreatePersonalityTypeViewModel model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var categories = await _testService.GetCategoriesAsync();
+                    ViewBag.Categories = categories;
+                    return View(model);
+                }
+
+                var success = await _testService.CreatePersonalityTypeAsync(model);
+
+                if (success)
+                {
+                    TempData["Success"] = $"Đã tạo loại tính cách {model.TypeCode} thành công!";
+                    return RedirectToAction("PersonalityTypes");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Mã loại tính cách đã tồn tại hoặc có lỗi xảy ra");
+                    var categories = await _testService.GetCategoriesAsync();
+                    ViewBag.Categories = categories;
+                    return View(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating personality type");
+                ModelState.AddModelError("", "Có lỗi xảy ra khi tạo loại tính cách");
+                var categories = await _testService.GetCategoriesAsync();
+                ViewBag.Categories = categories;
+                return View(model);
+            }
+        }
+
+        [HttpGet]
+        [Route("Admin/GetPersonalityType/{id}")]
+        public async Task<IActionResult> GetPersonalityType(int id)
+        {
+            try
+            {
+                _logger.LogInformation("Getting personality type with ID: {Id}", id);
+                
+                var personalityType = await _testService.GetPersonalityTypeByIdAsync(id);
+                
+                if (personalityType == null)
+                {
+                    _logger.LogWarning("Personality type not found: {Id}", id);
+                    return Json(new { success = false, message = "Không tìm thấy loại tính cách" });
+                }
+
+                // Create result object with safe null handling
+                var result = new
+                {
+                    typeId = personalityType.TypeId,
+                    categoryId = personalityType.CategoryId,
+                    categoryName = personalityType.CategoryName ?? "Unknown",
+                    typeCode = personalityType.TypeCode ?? "",
+                    typeName = personalityType.TypeName ?? "",
+                    typeNickname = personalityType.TypeNickname ?? "",
+                    description = personalityType.Description ?? "",
+                    strengths = personalityType.Strengths ?? "[]",
+                    weaknesses = personalityType.Weaknesses ?? "[]",
+                    careerPaths = personalityType.CareerPaths ?? "[]",
+                    famousPersons = personalityType.FamousPersons ?? "[]",
+                    iconClass = personalityType.IconClass ?? "",
+                    colorCode = personalityType.ColorCode ?? "#667eea",
+                    imageUrl = personalityType.ImageUrl ?? "",
+                    createdAt = personalityType.CreatedAt,
+                    updatedAt = personalityType.UpdatedAt
+                };
+
+                _logger.LogInformation("Successfully retrieved personality type: {TypeCode}", personalityType.TypeCode);
+                return Json(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting personality type: {Id}", id);
+                return Json(new 
+                { 
+                    success = false, 
+                    message = "Có lỗi xảy ra khi tải dữ liệu",
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace
+                });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditPersonalityType(int id)
+        {
+            try
+            {
+                var personalityType = await _testService.GetPersonalityTypeByIdAsync(id);
+                
+                if (personalityType == null)
+                {
+                    TempData["Error"] = "Không tìm thấy loại tính cách";
+                    return RedirectToAction("PersonalityTypes");
+                }
+
+                var model = new UpdatePersonalityTypeViewModel
+                {
+                    TypeId = personalityType.TypeId,
+                    CategoryId = personalityType.CategoryId,
+                    TypeCode = personalityType.TypeCode,
+                    TypeName = personalityType.TypeName,
+                    TypeNickname = personalityType.TypeNickname,
+                    Description = personalityType.Description,
+                    StrengthsText = ConvertJsonArrayToText(personalityType.Strengths),
+                    WeaknessesText = ConvertJsonArrayToText(personalityType.Weaknesses),
+                    CareerPathsText = ConvertJsonArrayToText(personalityType.CareerPaths),
+                    FamousPersonsText = ConvertJsonArrayToText(personalityType.FamousPersons),
+                    IconClass = personalityType.IconClass,
+                    ColorCode = personalityType.ColorCode,
+                    ImageUrl = personalityType.ImageUrl
+                };
+
+                var categories = await _testService.GetCategoriesAsync();
+                ViewBag.Categories = categories;
+                
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading personality type for edit: {Id}", id);
+                TempData["Error"] = "Có lỗi xảy ra";
+                return RedirectToAction("PersonalityTypes");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditPersonalityType(UpdatePersonalityTypeViewModel model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    var categories = await _testService.GetCategoriesAsync();
+                    ViewBag.Categories = categories;
+                    return View(model);
+                }
+
+                var success = await _testService.UpdatePersonalityTypeAsync(model);
+
+                if (success)
+                {
+                    TempData["Success"] = $"Đã cập nhật loại tính cách {model.TypeCode} thành công!";
+                    return RedirectToAction("PersonalityTypes");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Không tìm thấy loại tính cách hoặc có lỗi xảy ra");
+                    var categories = await _testService.GetCategoriesAsync();
+                    ViewBag.Categories = categories;
+                    return View(model);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating personality type: {Id}", model.TypeId);
+                ModelState.AddModelError("", "Có lỗi xảy ra khi cập nhật");
+                var categories = await _testService.GetCategoriesAsync();
+                ViewBag.Categories = categories;
+                return View(model);
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeletePersonalityType(int id)
+        {
+            try
+            {
+                var success = await _testService.DeletePersonalityTypeAsync(id);
+
+                if (success)
+                {
+                    TempData["Success"] = "Đã xóa loại tính cách thành công!";
+                }
+                else
+                {
+                    TempData["Error"] = "Không tìm thấy loại tính cách";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error deleting personality type: {Id}", id);
+                TempData["Error"] = "Có lỗi xảy ra khi xóa loại tính cách";
+            }
+
+            return RedirectToAction("PersonalityTypes");
+        }
+
+        // Helper method
+        private string ConvertJsonArrayToText(string? json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+                return string.Empty;
+
+            try
+            {
+                var array = System.Text.Json.JsonSerializer.Deserialize<List<string>>(json);
+                return array != null ? string.Join(Environment.NewLine, array) : string.Empty;
+            }
+            catch
+            {
+                return json; // Return as-is if not valid JSON
+            }
+        }
+        #endregion
+
+        // ✅ ADD: VARK Styles Management Actions
+
+        #region VARK Styles Management
+
+        [HttpGet]
+        public async Task<IActionResult> VARKStyles(int page = 1, string? searchTerm = null)
+        {
+            try
+            {
+                var pageSize = 10;
+                var model = await _testService.GetVARKStylesAsync(page, pageSize, searchTerm);
+
+                return View(model);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading VARK styles page");
+                TempData["ErrorMessage"] = "Có lỗi xảy ra khi tải danh sách VARK styles";
+                return RedirectToAction("Dashboard");
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetVARKStyle(int id)
+        {
+            try
+            {
+                var varkStyle = await _testService.GetVARKStyleByIdAsync(id);
+
+                if (varkStyle == null)
+                {
+                    return Json(new { success = false, message = "VARK style not found" });
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    data = varkStyle
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting VARK style {Id}", id);
+                return Json(new { success = false, message = "Error loading VARK style" });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateVARKStyle([FromBody] CreateVARKStyleViewModel model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid data"
+                    });
+                }
+
+                var success = await _testService.CreateVARKStyleAsync(model);
+
+                if (success)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "VARK style created successfully"
+                    });
+                }
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Failed to create VARK style. Code may already exist."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error creating VARK style");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error creating VARK style"
+                });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateVARKStyle([FromBody] UpdateVARKStyleViewModel model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Invalid data"
+                    });
+                }
+
+                var success = await _testService.UpdateVARKStyleAsync(model);
+
+                if (success)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "VARK style updated successfully"
+                    });
+                }
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Failed to update VARK style"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error updating VARK style");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error updating VARK style"
+                });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteVARKStyle(int id)
+        {
+            try
+            {
+                var success = await _testService.DeleteVARKStyleAsync(id);
+
+                if (success)
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        message = "VARK style deleted successfully"
+                    });
+                }
+
+                return Json(new
+                {
+                    success = false,
+                    message = "Failed to delete VARK style"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error deleting VARK style");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error deleting VARK style"
+                });
+            }
+        }
+
+        #endregion
     }
 }

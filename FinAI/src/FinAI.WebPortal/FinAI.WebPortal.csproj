@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <Folder Include="Services\" />
+    <Folder Include="wwwroot\assets\img\slides\" />
   </ItemGroup>
 
 </Project>

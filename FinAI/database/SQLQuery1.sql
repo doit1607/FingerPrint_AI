@@ -271,6 +271,21 @@ CREATE TABLE PersonalityTypes (
 );
 GO
 
+-- Optional: VARK Styles table
+CREATE TABLE VARKStyles (
+    StyleId INT PRIMARY KEY IDENTITY(1,1),
+    StyleCode NVARCHAR(1) NOT NULL,  -- V, A, R, K
+    StyleName NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(MAX),
+    LearningTips NVARCHAR(MAX),  -- JSON array
+    Weaknesses NVARCHAR(MAX),     -- JSON array
+    Tools NVARCHAR(MAX),          -- JSON array
+    Advice NVARCHAR(MAX),         -- JSON array
+    CreatedAt DATETIME2 NOT NULL,
+    UpdatedAt DATETIME2 NOT NULL
+);
+GO
+
 -- ============================================= 
 -- INDEXES
 -- ============================================= 
@@ -302,13 +317,15 @@ GO
 
 -- Insert Test Categories
 INSERT INTO TestCategories (CategoryName, CategoryCode, Description, Icon, DisplayOrder) VALUES
-(N'MBTI - Phân Tích Tính Cách', 'mbti', N'Trắc nghiệm tính cách MBTI 16 nhóm dựa trên lý thuyết của Carl Jung', '🧠', 1),
-(N'Não Trái - Não Phải', 'brain', N'Phân tích xu hướng tư duy và xử lý thông tin của bộ não', '🧩', 2),
-(N'EQ - Trí Tuệ Cảm Xúc', 'eq', N'Đánh giá khả năng nhận biết, quản lý và sử dụng cảm xúc', '❤️', 3),
-(N'IQ - Chỉ Số Thông Minh', 'iq', N'Đo lường khả năng tư duy logic và giải quyết vấn đề', '🎓', 4),
-(N'Phong Cách Học Tập', 'learning', N'Xác định phương pháp học tập hiệu quả nhất cho bạn', '📚', 5),
-(N'Định Hướng Nghề Nghiệp', 'career', N'Khám phá nghề nghiệp phù hợp với năng lực và đam mê', '🎯', 6),
-(N'Trí Thông Minh Đa Dạng', 'multiple', N'Phân tích 8 loại trí thông minh theo Howard Gardner', '🌈', 7);
+(N'MBTI - Phân Tích Tính Cách', 'mbti', N'Trắc nghiệm tính cách MBTI 16 nhóm dựa trên lý thuyết của Carl Jung', '', 1),
+(N'Não Trái - Não Phải', 'brain', N'Phân tích xu hướng tư duy và xử lý thông tin của bộ não', '', 2),
+(N'EQ - Trí Tuệ Cảm Xúc', 'eq', N'Đánh giá khả năng nhận biết, quản lý và sử dụng cảm xúc', '❤', 3),
+(N'IQ - Chỉ Số Thông Minh', 'iq', N'Đo lường khả năng tư duy logic và giải quyết vấn đề', '', 4),
+(N'Phong Cách Học Tập', 'learning', N'Xác định phương pháp học tập hiệu quả nhất cho bạn', '', 5),
+(N'Định Hướng Nghề Nghiệp', 'career', N'Khám phá nghề nghiệp phù hợp với năng lực và đam mê', '', 6),
+(N'Trí Thông Minh Đa Dạng', 'multiple', N'Phân tích 8 loại trí thông minh theo Howard Gardner', '', 7),
+(N'VARK', 'vark', N'VARK', '', 8);
+
 GO
 
 -- Insert Tests for each category
@@ -386,6 +403,37 @@ VALUES
     1,
     3
 );
+GO
+
+INSERT INTO VARKStyles (StyleCode, StyleName, Description, LearningTips, Weaknesses, Tools, Advice, CreatedAt, UpdatedAt)
+VALUES 
+('V', 'Visual (Hình ảnh)', 'Học tốt qua hình ảnh, sơ đồ, và biểu đồ', 
+'["Sử dụng mind maps và sơ đồ tư duy","Xem video giảng dạy","Vẽ hình minh họa cho concepts","Dùng màu sắc để highlight thông tin quan trọng"]',
+'["Khó tiếp thu qua nghe","Cần nhiều hình ảnh minh họa","Dễ mất tập trung nếu thiếu visual aids"]',
+'["Mind mapping software (MindMeister, XMind)","Flashcards với hình ảnh (Quizlet)","Video tutorials (YouTube, Khan Academy)","Infographics và charts"]',
+'["Tạo sơ đồ tư duy cho mỗi chủ đề","Dùng màu sắc để phân loại thông tin","Xem video giảng dạy trước khi đọc sách","Vẽ diagrams để ghi nhớ concepts"]',
+GETUTCDATE(), GETUTCDATE()),
+
+('A', 'Aural (Âm thanh)', 'Học tốt qua nghe giảng, thảo luận, và podcast',
+'["Nghe audio books và podcasts","Tham gia thảo luận nhóm","Đọc to nội dung cần học","Ghi âm bài giảng để nghe lại"]',
+'["Khó nhớ khi chỉ đọc","Cần môi trường yên tĩnh để học","Dễ bị phân tâm bởi âm thanh xung quanh"]',
+'["Podcasts và audiobooks","Recording lectures","Text-to-speech tools","Group discussions và study groups"]',
+'["Đọc to nội dung cần học","Tham gia discussions nhiều hơn","Record và nghe lại bài giảng","Giải thích concepts cho người khác"]',
+GETUTCDATE(), GETUTCDATE()),
+
+('R', 'Read/Write (Đọc viết)', 'Học tốt qua đọc sách, viết ghi chú, và tài liệu văn bản',
+'["Viết tóm tắt và ghi chú chi tiết","Đọc sách và tài liệu","Làm bài tập viết","Tạo danh sách và checklist"]',
+'["Khó tiếp thu qua thuyết trình","Cần thời gian để đọc và ghi chú","Ít hiệu quả với video không có phụ đề"]',
+'["Note-taking apps (Notion, Evernote)","E-books và PDF readers","Summarization tools","Writing exercises"]',
+'["Viết tóm tắt sau mỗi bài học","Tạo glossary riêng","Đọc nhiều tài liệu tham khảo","Làm bài tập viết thường xuyên"]',
+GETUTCDATE(), GETUTCDATE()),
+
+('K', 'Kinesthetic (Thực hành)', 'Học tốt qua thực hành, hoạt động tay chân, và kinh nghiệm thực tế',
+'["Thực hành qua dự án thực tế","Làm thí nghiệm và demo","Học qua hoạt động nhóm","Break time thường xuyên để vận động"]',
+'["Khó ngồi yên lâu","Cần thực hành để hiểu","Học chậm hơn nếu chỉ lý thuyết"]',
+'["Lab experiments","Project-based learning platforms","Interactive simulations","Field trips và practical workshops"]',
+'["Tìm cơ hội thực hành ngay","Tham gia labs và workshops","Học qua dự án thực tế","Take breaks để vận động"]',
+GETUTCDATE(), GETUTCDATE());
 GO
 
 -- ============================================= 

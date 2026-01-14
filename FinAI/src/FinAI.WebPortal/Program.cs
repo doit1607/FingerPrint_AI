@@ -79,7 +79,7 @@ namespace FinAI.WebPortal
             builder.Services.AddScoped<IUserManagementService, UserManagementService>();
             builder.Services.AddScoped<IServiceManagementService, ServiceManagementService>();
             builder.Services.AddScoped<IBlogManagementService, BlogManagementService>();
-            builder.Services.AddScoped<ITestManagementService, TestManagementService>();
+            builder.Services.AddScoped<ITestService, TestService>();
 
             // Add HttpClient for calling Backend API
             builder.Services.AddHttpClient();

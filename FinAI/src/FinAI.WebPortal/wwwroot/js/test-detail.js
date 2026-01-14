@@ -8,10 +8,10 @@ const testTypeConfigs = {
         scoreGroups: ['V', 'A', 'R', 'K'],
         groupLabels: { 'V': 'Visual', 'A': 'Aural', 'R': 'Read/Write', 'K': 'Kinesthetic' },
         defaultAnswers: [
-            { text: 'Xem hình ảnh, biểu đồ, video', group: 'V' },
-            { text: 'Nghe giảng, thảo luận', group: 'A' },
-            { text: 'Đọc tài liệu, ghi chép', group: 'R' },
-            { text: 'Thực hành, trải nghiệm', group: 'K' }
+            { text: 'A', group: 'V' },
+            { text: 'B', group: 'A' },
+            { text: 'C', group: 'R' },
+            { text: 'D', group: 'K' }
         ],
         legendClass: 'vark'
     },
