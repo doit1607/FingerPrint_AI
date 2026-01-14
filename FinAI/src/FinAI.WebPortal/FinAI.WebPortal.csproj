@@ -18,7 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FinAI.Infrastructure\FinAI.Infrastructure.csproj" />
-    <ProjectReference Include="..\Services\Services.csproj" />
+    <ProjectReference Include="..\FinAI.Services\FinAI.Services.csproj" />
   </ItemGroup>
 
   <ItemGroup>
