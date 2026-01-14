@@ -1,54 +1,69 @@
-﻿using FinAI.ViewModels;
+﻿using FinAI.Infrastructure.Data;
+using FinAI.Infrastructure.Models;
+using FinAI.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using BCrypt.Net;
 
 namespace Services
 {
     public class UserManagementService : IUserManagementService
     {
-        // Mock data - Thay thế bằng database context thực tế
-        private static List<UserDto> _users = new()
+        private readonly FinAIDbContext _context;
+
+        public UserManagementService(FinAIDbContext context)
         {
-            new UserDto { Id = 1, FullName = "Admin User", Email = "admin@finai.com", Role = "Admin", Status = "Active", CreatedAt = DateTime.Now.AddMonths(-6), LastLogin = DateTime.Now },
-            new UserDto { Id = 2, FullName = "John Doe", Email = "john@example.com", Role = "User", Status = "Active", CreatedAt = DateTime.Now.AddMonths(-3), LastLogin = DateTime.Now.AddDays(-2) },
-            new UserDto { Id = 3, FullName = "Jane Smith", Email = "jane@example.com", Role = "Manager", Status = "Active", CreatedAt = DateTime.Now.AddMonths(-2), LastLogin = DateTime.Now.AddDays(-1) },
-            new UserDto { Id = 4, FullName = "Bob Wilson", Email = "bob@example.com", Role = "User", Status = "Inactive", CreatedAt = DateTime.Now.AddMonths(-1), LastLogin = DateTime.Now.AddDays(-10) },
-        };
+            _context = context;
+        }
 
         public async Task<UserManagementViewModel> GetUsersAsync(int page, int pageSize, string searchTerm, string roleFilter, string statusFilter)
         {
-            await Task.Delay(100); // Simulate async operation
+            //await Task.Delay(100); Simulate async operation
 
-            var query = _users.AsQueryable();
+            var query = _context.Users.Include(u => u.Role).AsQueryable();
 
             // Apply filters
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                query = query.Where(u => u.FullName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
-                                        u.Email.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(u =>
+                (u.FirstName + " " + u.LastName).Contains(searchTerm) ||
+                u.Email.Contains(searchTerm));
             }
 
             if (roleFilter != "All")
             {
-                query = query.Where(u => u.Role == roleFilter);
+                query = query.Where(u => u.Role.RoleName == roleFilter);
             }
 
             if (statusFilter != "All")
             {
-                query = query.Where(u => u.Status == statusFilter);
+                bool IsActive = statusFilter == "Active";
+                query = query.Where(u => u.IsActive == IsActive);
             }
 
-            var totalUsers = query.Count();
+            int totalUsers = await query.CountAsync();
             var totalPages = (int)Math.Ceiling(totalUsers / (double)pageSize);
 
-            var users = query
+            var users = await query
+                .OrderByDescending(u => u.CreatedAt)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .ToList();
+                .Select(u => new UserDto
+                {
+                    Id = u.UserId,
+                    FullName = u.FirstName + " " + u.LastName,
+                    Email = u.Email,
+                    Role = u.Role.RoleName,
+                    Status = u.IsActive ? "Active" : "Inactive",
+                    CreatedAt = u.CreatedAt,
+                    LastLogin = u.LastLoginAt,
+                    AvatarUrl = u.AvatarUrl ?? "/images/default-avatar.png"
+                }).ToListAsync();
 
             return new UserManagementViewModel
             {
                 Users = users,
                 TotalUsers = totalUsers,
-                TotalPages = totalPages,
+                TotalPages = (int)Math.Ceiling(totalUsers / (double)pageSize),
                 CurrentPage = page,
                 PageSize = pageSize,
                 SearchTerm = searchTerm,
@@ -59,61 +74,122 @@ namespace Services
 
         public async Task<UserDto?> GetUserByIdAsync(int id)
         {
-            await Task.Delay(50);
-            return _users.FirstOrDefault(u => u.Id == id);
+            var user = await _context.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.UserId == id);
+
+            if (user == null) return null;
+
+            return new UserDto
+            {
+                Id = user.UserId,
+                FullName = $"{user.FirstName} {user.LastName}",
+                Email = user.Email,
+                Role = user.Role.RoleName,
+                Status = user.IsActive ? "Active" : "Inactive",
+                CreatedAt = user.CreatedAt,
+                LastLogin = user.LastLoginAt,
+                AvatarUrl = user.AvatarUrl ?? "/images/default-avatar.png"
+            };
         }
 
         public async Task<bool> CreateUserAsync(CreateUserViewModel model)
         {
-            await Task.Delay(100);
-            
-            var newUser = new UserDto
+            // check mail exists
+            var existingUser = await _context.Users.AnyAsync(u => u.Email == model.Email);
+            if (existingUser) return false;
+            // Tách họ tên
+            var nameParts = model.FullName.Trim().Split(' ', 2);
+            var firstName = nameParts[0];
+            var lastName = nameParts.Length > 1 ? nameParts[1] : "";
+            var role = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == model.Role);
+            if (role == null) return false;
+
+            var user = new User
             {
-                Id = _users.Max(u => u.Id) + 1,
-                FullName = model.FullName,
                 Email = model.Email,
-                Role = model.Role,
-                Status = model.Status,
-                CreatedAt = DateTime.Now,
-                LastLogin = null
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                FirstName = firstName,
+                LastName = lastName,
+                RoleId = role.RoleId,
+                IsActive = model.Status == "Active",
+                EmailConfirmed = false,
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+                AvatarUrl = "/images/default-avatar.png"
             };
 
-            _users.Add(newUser);
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
             return true;
+            // tra ve UserDto sau khi tao
+            //return newUser = new UserDto
+            //{
+            //    Id = _context.Users.Max(u => u.UserId) + 1,
+            //    FullName = model.FullName,
+            //    Email = model.Email,
+            //    Role = model.Role,
+            //    Status = model.Status,
+            //    CreatedAt = DateTime.Now,
+            //    LastLogin = null
+            //};
         }
 
         public async Task<bool> UpdateUserAsync(EditUserViewModel model)
         {
-            await Task.Delay(100);
-            
-            var user = _users.FirstOrDefault(u => u.Id == model.Id);
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.UserId == model.Id);
+
             if (user == null) return false;
 
-            user.FullName = model.FullName;
-            user.Email = model.Email;
-            user.Role = model.Role;
-            user.Status = model.Status;
+            // Tách họ tên
+            var nameParts = model.FullName.Trim().Split(' ', 2);
+            user.FirstName = nameParts[0];
+            user.LastName = nameParts.Length > 1 ? nameParts[1] : "";
 
+            // Cập nhật email
+            user.Email = model.Email;
+
+            // Cập nhật role
+            var role = await _context.Roles
+                .FirstOrDefaultAsync(r => r.RoleName == model.Role);
+
+            if (role == null) return false;
+
+            user.RoleId = role.RoleId;
+
+            // Cập nhật trạng thái
+            user.IsActive = model.Status == "Active";
+
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
             return true;
         }
 
         public async Task<bool> DeleteUserAsync(int id)
         {
-            await Task.Delay(100);
-            var user = _users.FirstOrDefault(u => u.Id == id);
+            var user = await _context.Users
+                .FirstOrDefaultAsync(u => u.UserId == id);
+
             if (user == null) return false;
 
-            _users.Remove(user);
+            user.IsActive = false;
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
             return true;
         }
 
         public async Task<bool> ToggleUserStatusAsync(int id)
         {
-            await Task.Delay(100);
-            var user = _users.FirstOrDefault(u => u.Id == id);
+            var user = await _context.Users.FindAsync(id);
             if (user == null) return false;
 
-            user.Status = user.Status == "Active" ? "Inactive" : "Active";
+            user.IsActive = !user.IsActive;
+            user.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
             return true;
         }
     }

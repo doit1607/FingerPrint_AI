@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using FinAI.Infrastructure.Data;
 using FinAI.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Services;
@@ -35,9 +36,13 @@ namespace FinAI.WebPortal.Controllers
             return View();
         }
 
-        public IActionResult Users()
+        public async Task<IActionResult> Users(int page = 1, string searchTerm = "",
+                    string roleFilter = "All", string statusFilter = "All")
         {
-            return View();
+            var model = await _userManagementService.GetUsersAsync(
+                page, 10, searchTerm, roleFilter, statusFilter);
+
+            return View(model);
         }
 
         public async Task<IActionResult> Services(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All")
@@ -75,6 +80,7 @@ namespace FinAI.WebPortal.Controllers
 
         // ===== USER MANAGEMENT API ENDPOINTS =====
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Admin/CreateUser")]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserViewModel model)
@@ -82,10 +88,20 @@ namespace FinAI.WebPortal.Controllers
             if (!ModelState.IsValid)
                 return Json(new { success = false, message = "Invalid data" });
 
-            var result = await _userManagementService.CreateUserAsync(model);
-            return Json(new { success = result, message = result ? "User created successfully" : "Failed to create user" });
+            var userDto = await _userManagementService.CreateUserAsync(model);
+
+            if (userDto == null)
+                return Json(new { success = false, message = "Email already exists or invalid role" });
+
+            return Json(new
+            {
+                success = true,
+                message = "User created successfully",
+                data = userDto
+            });
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Admin/UpdateUser")]
         public async Task<IActionResult> UpdateUser([FromBody] EditUserViewModel model)
@@ -93,24 +109,51 @@ namespace FinAI.WebPortal.Controllers
             if (!ModelState.IsValid)
                 return Json(new { success = false, message = "Invalid data" });
 
-            var result = await _userManagementService.UpdateUserAsync(model);
-            return Json(new { success = result, message = result ? "User updated successfully" : "Failed to update user" });
+            var userDto = await _userManagementService.UpdateUserAsync(model);
+
+            if (userDto == null)
+                return Json(new { success = false, message = "User not found" });
+
+            return Json(new
+            {
+                success = true,
+                message = "User updated successfully",
+                data = userDto
+            });
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Admin/DeleteUser")]
-        public async Task<IActionResult> DeleteUser(int id)
+        public async Task<IActionResult> DeleteUser([FromBody] int id)
         {
+            if (id <= 0)
+                return Json(new { success = false, message = "Invalid user id" });
+
             var result = await _userManagementService.DeleteUserAsync(id);
-            return Json(new { success = result, message = result ? "User deleted successfully" : "Failed to delete user" });
+
+            return Json(new
+            {
+                success = result,
+                message = result ? "User deleted successfully" : "User not found"
+            });
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Admin/ToggleUserStatus")]
-        public async Task<IActionResult> ToggleUserStatus(int id)
+        public async Task<IActionResult> ToggleUserStatus([FromBody] int id)
         {
+            if (id <= 0)
+                return Json(new { success = false, message = "Invalid user id" });
+
             var result = await _userManagementService.ToggleUserStatusAsync(id);
-            return Json(new { success = result, message = result ? "Status updated successfully" : "Failed to update status" });
+
+            return Json(new
+            {
+                success = result,
+                message = result ? "User status updated successfully" : "User not found"
+            });
         }
 
         [HttpGet]
