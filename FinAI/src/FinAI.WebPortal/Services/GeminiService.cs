@@ -5,7 +5,7 @@ using Markdig;
 using Polly;
 using Polly.Retry;
 
-namespace FinAI.BackendServer.Services
+namespace FinAI.WebPortal.Services
 {
     public class GeminiService
     {
@@ -22,18 +22,25 @@ namespace FinAI.BackendServer.Services
             _httpClient = httpClient;
             _configuration = configuration;
             _logger = logger;
-            _apiKey = _configuration["Gemini:ApiKey"] ?? throw new ArgumentNullException("Gemini API Key not found");
+
+            // ✅ Đọc từ Environment Variable hoặc User Secrets
+            _apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY")
+                      ?? _configuration["Gemini:ApiKey"]
+                      ?? throw new ArgumentNullException("Gemini API Key not found");
 
             _markdownPipeline = new MarkdownPipelineBuilder()
                 .UseAdvancedExtensions()
                 .Build();
 
-            // Configure retry policy
+            // ✅ Cải thiện retry policy - KHÔNG retry khi lỗi quota/permission
             _retryPolicy = Policy
-                .Handle<HttpRequestException>()
+                .Handle<HttpRequestException>(ex =>
+                    !ex.Message.Contains("TooManyRequests") &&
+                    !ex.Message.Contains("Forbidden") &&
+                    !ex.Message.Contains("RESOURCE_EXHAUSTED"))
                 .Or<TaskCanceledException>()
                 .WaitAndRetryAsync(
-                    retryCount: 3,
+                    retryCount: 2, // Giảm từ 3 xuống 2
                     sleepDurationProvider: retryAttempt => TimeSpan.FromSeconds(Math.Pow(2, retryAttempt)),
                     onRetry: (exception, timeSpan, retryCount, context) =>
                     {
@@ -62,7 +69,7 @@ namespace FinAI.BackendServer.Services
             {
                 return await _retryPolicy.ExecuteAsync(async () =>
                 {
-                    var modelName = "gemini-2.5-flash";
+                    var modelName = "gemini-2.5-flash"; // ✅ Sử dụng model mới hơn
                     var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{modelName}:generateContent?key={_apiKey}";
 
                     var systemContext = @"Bạn là AI Assistant chuyên nghiệp của Hi!Five - Trung tâm tư vấn sinh trắc học vân tay hàng đầu Việt Nam.
@@ -137,9 +144,18 @@ Hãy trả lời thân thiện, chuyên nghiệp với định dạng Markdown."
                     {
                         _logger.LogError("Gemini API Error: {StatusCode} - {Content}", response.StatusCode, responseContent);
 
-                        // Handle specific error codes
+                        // ✅ Xử lý các lỗi đặc biệt - KHÔNG retry
                         if (response.StatusCode == System.Net.HttpStatusCode.TooManyRequests ||
-                            response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
+                            response.StatusCode == System.Net.HttpStatusCode.Forbidden ||
+                            responseContent.Contains("RESOURCE_EXHAUSTED") ||
+                            responseContent.Contains("quota"))
+                        {
+                            _isApiAvailable = false;
+                            _logger.LogWarning("API quota exceeded or forbidden, switching to fallback mode permanently");
+                            return GetFallbackResponse(userMessage);
+                        }
+
+                        if (response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
                         {
                             _isApiAvailable = false;
                             _logger.LogWarning("API temporarily unavailable, switching to fallback mode");
@@ -173,6 +189,7 @@ Hãy trả lời thân thiện, chuyên nghiệp với định dạng Markdown."
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error calling Gemini API after retries");
+                _isApiAvailable = false; // ✅ Đánh dấu API không khả dụng
                 return GetFallbackResponse(userMessage);
             }
         }
@@ -298,7 +315,7 @@ Thứ 2 - Chủ Nhật: 8:00 - 20:00
 
             var defaultResponse = @"## 👋 Xin chào! Tôi là AI Assistant của Hi!Five
 
-⚠️ *Hiện tại hệ thống AI đang bận, tôi đang sử dụng chế độ tự động trả lời*
+⚠️ *Hiện tại hệ thống AI đang bận hoặc đạt giới hạn, tôi đang sử dụng chế độ tự động trả lời*
 
 Tôi có thể giúp bạn tìm hiểu về:
 
