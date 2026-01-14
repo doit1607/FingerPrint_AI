@@ -9,7 +9,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Services
+namespace FinAI.Services
 {
     public class JwtService : IJwtService
     {

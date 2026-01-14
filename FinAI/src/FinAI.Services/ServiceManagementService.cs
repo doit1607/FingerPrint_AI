@@ -3,7 +3,7 @@ using FinAI.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 
-namespace Services
+namespace FinAI.Services
 {
     public class ServiceManagementService : IServiceManagementService
     {

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
-namespace Services
+namespace FinAI.Services
 {
     public class TestService : ITestService
     {

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
-using Services;
+using FinAI.Services;
 using FinAI.ViewModels;
 
 namespace FinAI.WebPortal.Controllers

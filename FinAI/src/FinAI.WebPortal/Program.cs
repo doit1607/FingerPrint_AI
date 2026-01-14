@@ -5,7 +5,7 @@ using FinAI.WebPortal.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Services;
+using FinAI.Services;
 using System.Text;
 
 namespace FinAI.WebPortal

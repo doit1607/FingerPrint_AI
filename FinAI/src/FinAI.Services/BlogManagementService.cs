@@ -1,6 +1,6 @@
 using FinAI.ViewModels;
 
-namespace Services
+namespace FinAI.Services
 {
     public class BlogManagementService : IBlogManagementService
     {

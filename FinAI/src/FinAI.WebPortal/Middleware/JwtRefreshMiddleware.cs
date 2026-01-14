@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Http;
-using Services;
+using FinAI.Services;
 using System.IdentityModel.Tokens.Jwt;
 
 namespace FinAI.WebPortal.Middleware

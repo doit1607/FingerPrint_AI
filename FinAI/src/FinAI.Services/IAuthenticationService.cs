@@ -1,7 +1,7 @@
 using FinAI.Infrastructure.Models;
 using FinAI.ViewModels;
 
-namespace Services
+namespace FinAI.Services
 {
     public interface IAuthenticationService
     {
