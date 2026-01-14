@@ -1,7 +1,7 @@
 ﻿using FinAI.Infrastructure.Models;
 using System.Security.Claims;
 
-namespace Services
+namespace FinAI.Services
 {
     public interface IJwtService
     {

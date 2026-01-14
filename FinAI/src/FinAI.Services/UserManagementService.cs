@@ -4,7 +4,7 @@ using FinAI.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using BCrypt.Net;
 
-namespace Services
+namespace FinAI.Services
 {
     public class UserManagementService : IUserManagementService
     {

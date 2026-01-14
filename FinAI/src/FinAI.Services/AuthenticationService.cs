@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Services
+namespace FinAI.Services
 {
     public class AuthenticationService : IAuthenticationService
     {
