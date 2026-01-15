@@ -2,23 +2,20 @@
 @import 'common.css';
 
 /* ✅ CONTAINER - OVERRIDE FOR PROFILE */
-.container {
+.profile-container .container {
     max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 2rem;
 }
 
-/* ✅ GRID SYSTEM - CHỈ CẦN CHO PROFILE */
-.row {
+.profile-container .row {
     display: flex;
     flex-wrap: wrap;
     margin: 0 -1rem;
 }
 
-.col-md-3,
-.col-md-6,
-.col-sm-6,
-.col-12 {
+.profile-container .col-md-3,
+.profile-container .col-md-6,
+.profile-container .col-sm-6,
+.profile-container .col-12 {
     padding: 0 1rem;
     width: 100%;
 }

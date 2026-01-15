@@ -17,7 +17,7 @@
 			<li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li>
 			<li><a asp-controller="Blog" asp-action="Index" onclick="closeMobileMenu()">Tin tức</a></li>
 			<li><a asp-controller="Test" asp-action="Tests" onclick="closeMobileMenu()">Bài Test</a></li>
-			<li><a asp-controller="Admin" asp-action="Services" onclick="closeMobileMenu()">Admin</a></li>
+			@* <li><a asp-controller="Admin" asp-action="Services" onclick="closeMobileMenu()">Admin</a></li> *@
 			@if (User.IsInRole("User"))
 			{
 				<li>
