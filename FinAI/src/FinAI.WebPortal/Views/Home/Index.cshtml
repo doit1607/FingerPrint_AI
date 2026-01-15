@@ -22,8 +22,9 @@
 			sinh
 		</p>
 		<div class="hero-buttons">
-			<button class="cta-button" onclick="alert('Liên hệ: 0123-456-789\nEmail: contact@sinhtracvantay.com')">
-				Trải nghiệm ngay
+			<button class="cta-button"
+					onclick="window.location.href='@Url.Action("Index", "AIChat")'">
+				Trải nghiệm ngay - AI
 			</button>
 			@* <button class="cta-button cta-secondary" onclick="alert('Tìm hiểu thêm về dịch vụ của chúng tôi!')"> *@
 			@* 	Tìm *@
@@ -371,7 +372,7 @@
 </section>
 
 <!-- CTA Section -->
-<section class="cta-section" id="contact">
+@* <section class="cta-section" id="contact">
 	<div class="cta-box">
 		<h2>Trải Nghiệm AI Phân Tích Vân Tay Miễn Phí</h2>
 		<p>Đừng vội tin lời quảng cáo. Hãy tự mình kiểm chứng sức mạnh của công nghệ định hướng nghề nghiệp 4.0 ngay bây giờ.</p>
@@ -379,14 +380,14 @@
 			<button class="cta-button"
 					onclick="alert('📞 Hotline: 0123-456-789\n📧 Email: contact@sinhtracvantay.com\n📍 Địa chỉ: Hà Nội, Việt Nam\n\nChúng tôi sẽ liên hệ lại với bạn trong vòng 24h!')">
 				Bắt Đầu Trải Nghiệm
-			</button>
+			</button> *@
 			@* <button class="cta-button cta-secondary" onclick="alert('Tải về brochure và bảng giá chi tiết!')"> *@
 			@* 	Tải *@
 			@* 	Tài Liệu *@
 			@* </button> *@
-		</div>
+@* 		</div>
 	</div>
-</section>
+</section> *@
 
 @section Footer {
 	@await Html.PartialAsync("_Footer")
