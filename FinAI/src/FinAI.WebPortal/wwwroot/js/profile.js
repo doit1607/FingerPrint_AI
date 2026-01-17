@@ -126,23 +126,6 @@ function uploadAvatar(event) {
     }
 }
 
-// Handle Profile Form Submit
-document.getElementById('profileForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    const fullName = document.getElementById('fullName').value;
-
-    document.getElementById('profileName').textContent = fullName;
-    document.getElementById('userName').textContent = fullName;
-    document.getElementById('avatarPlaceholder').textContent = fullName.charAt(0).toUpperCase();
-    document.getElementById('avatarPlaceholderNav').textContent = fullName.charAt(0).toUpperCase();
-
-    const userData = JSON.parse(localStorage.getItem('userData') || '{ }');
-    userData.name = fullName;
-    localStorage.setItem('userData', JSON.stringify(userData));
-
-    alert('✅ Thông tin đã được cập nhật thành công!');
-});
-
 // Delete Account
 function deleteAccount() {
     const confirmation = confirm(

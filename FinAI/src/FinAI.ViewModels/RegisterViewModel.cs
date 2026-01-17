@@ -30,7 +30,7 @@ namespace FinAI.ViewModels
         [Required(ErrorMessage = "Ngày sinh là bắt buộc")]
         [Display(Name = "Ngày sinh")]
         [DataType(DataType.Date)]
-        public DateOnly DateOfBirth { get; set; }
+        public DateTime DateOfBirth { get; set; }
 
         [Required(ErrorMessage = "Mật khẩu là bắt buộc")]
         [StringLength(100, ErrorMessage = "Mật khẩu phải có ít nhất {2} ký tự", MinimumLength = 6)]
