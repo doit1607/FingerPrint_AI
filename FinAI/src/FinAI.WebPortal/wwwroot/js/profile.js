@@ -167,7 +167,8 @@ function handleLogin() {
     window.location.href = 'login.html';
 }
 
-function handleLogout() {
+// Renamed to avoid clobbering the header logout handler that submits the server logout form.
+function localHandleLogout() {
     if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
         localStorage.removeItem('userData');
         window.location.href = 'Home.html';
@@ -210,17 +211,6 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             });
         }
     });
-});
-
-// Form validation
-const forms = document.querySelectorAll('form');
-forms.forEach(form => {
-    if (form.id !== 'profileForm') {
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            alert('✅ Thay đổi đã được lưu thành công!');
-        });
-    }
 });
 
 // Notification settings
