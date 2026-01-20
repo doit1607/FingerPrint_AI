@@ -62,9 +62,24 @@ namespace FinAI.WebPortal.Controllers
             return View();
         }
 
-        public IActionResult Blogs()
+        public async Task<IActionResult> Blogs(
+    int page = 1,
+    string searchTerm = "",
+    string categoryFilter = "All",
+    string statusFilter = "All",
+    string sortBy = "Newest"
+)
         {
-            return View();
+            var model = await _blogManagementService.GetBlogPostsAsync(
+                page: page,
+                pageSize: 10,
+                searchTerm: searchTerm,
+                categoryFilter: categoryFilter,
+                statusFilter: statusFilter,
+                sortBy: sortBy
+            );
+
+            return View(model);
         }
 
         public IActionResult AIChat()
@@ -876,19 +891,19 @@ namespace FinAI.WebPortal.Controllers
         [Route("Admin/PersonalityTypes")] // ✅ Thêm Route này
 
         public async Task<IActionResult> PersonalityTypes(
-            int page = 1, 
-            int pageSize = 10, 
-            string? searchTerm = null, 
+            int page = 1,
+            int pageSize = 10,
+            string? searchTerm = null,
             int? categoryFilter = null)
         {
             try
             {
                 var viewModel = await _testService.GetPersonalityTypesAsync(
-                    page, 
-                    pageSize, 
-                    searchTerm, 
+                    page,
+                    pageSize,
+                    searchTerm,
                     categoryFilter);
-                
+
                 return View(viewModel);
             }
             catch (Exception ex)
@@ -961,9 +976,9 @@ namespace FinAI.WebPortal.Controllers
             try
             {
                 _logger.LogInformation("Getting personality type with ID: {Id}", id);
-                
+
                 var personalityType = await _testService.GetPersonalityTypeByIdAsync(id);
-                
+
                 if (personalityType == null)
                 {
                     _logger.LogWarning("Personality type not found: {Id}", id);
@@ -997,9 +1012,9 @@ namespace FinAI.WebPortal.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting personality type: {Id}", id);
-                return Json(new 
-                { 
-                    success = false, 
+                return Json(new
+                {
+                    success = false,
                     message = "Có lỗi xảy ra khi tải dữ liệu",
                     error = ex.Message,
                     stackTrace = ex.StackTrace
@@ -1013,7 +1028,7 @@ namespace FinAI.WebPortal.Controllers
             try
             {
                 var personalityType = await _testService.GetPersonalityTypeByIdAsync(id);
-                
+
                 if (personalityType == null)
                 {
                     TempData["Error"] = "Không tìm thấy loại tính cách";
@@ -1039,7 +1054,7 @@ namespace FinAI.WebPortal.Controllers
 
                 var categories = await _testService.GetCategoriesAsync();
                 ViewBag.Categories = categories;
-                
+
                 return View(model);
             }
             catch (Exception ex)
