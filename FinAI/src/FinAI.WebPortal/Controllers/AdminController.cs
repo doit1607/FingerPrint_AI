@@ -66,9 +66,24 @@ namespace FinAI.WebPortal.Controllers
             return View();
         }
 
-        public IActionResult Blogs()
+        public async Task<IActionResult> Blogs(
+    int page = 1,
+    string searchTerm = "",
+    string categoryFilter = "All",
+    string statusFilter = "All",
+    string sortBy = "Newest"
+)
         {
-            return View();
+            var model = await _blogManagementService.GetBlogPostsAsync(
+                page: page,
+                pageSize: 10,
+                searchTerm: searchTerm,
+                categoryFilter: categoryFilter,
+                statusFilter: statusFilter,
+                sortBy: sortBy
+            );
+
+            return View(model);
         }
 
         public IActionResult AIChat()
@@ -1008,6 +1023,8 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
+                _logger.LogInformation("Getting personality type with ID: {Id}", id);
+
                 var personalityType = await _testService.GetPersonalityTypeByIdAsync(id);
 
                 if (personalityType == null)
@@ -1020,7 +1037,13 @@ namespace FinAI.WebPortal.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting personality type: {Id}", id);
-                return Json(new { success = false, message = "Có lỗi xảy ra khi tải dữ liệu" });
+                return Json(new
+                {
+                    success = false,
+                    message = "Có lỗi xảy ra khi tải dữ liệu",
+                    error = ex.Message,
+                    stackTrace = ex.StackTrace
+                });
             }
         }
 

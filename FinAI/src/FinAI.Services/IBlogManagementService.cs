@@ -4,7 +4,9 @@ namespace FinAI.Services
 {
     public interface IBlogManagementService
     {
-        Task<BlogManagementViewModel> GetBlogPostsAsync(int page, int pageSize, string searchTerm, string categoryFilter, string statusFilter, string sortBy);
+        Task<BlogManagementViewModel> GetBlogPostsAsync(int page,
+            int pageSize, string searchTerm, string categoryFilter,
+            string statusFilter, string sortBy);
         Task<BlogPostDto?> GetBlogPostByIdAsync(int id);
         Task<bool> CreateBlogPostAsync(CreateBlogPostViewModel model);
         Task<bool> UpdateBlogPostAsync(EditBlogPostViewModel model);
