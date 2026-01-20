@@ -52,7 +52,6 @@ namespace FinAI.Services
                     };
                 }
 
-                // Update last login
                 user.LastLoginAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
 
@@ -74,7 +73,8 @@ namespace FinAI.Services
                         Email = user.Email,
                         FirstName = user.FirstName,
                         LastName = user.LastName,
-                        Role = user.Role?.RoleName ?? "Customer"
+                        Role = user.Role?.RoleName ?? "Customer",
+                        RoleId = user.Role?.RoleId ?? 2
                     }
                 };
             }
@@ -89,6 +89,9 @@ namespace FinAI.Services
             }
         }
 
+        /// <summary>
+        /// ✅ FIX: Convert DateTime → DateOnly cho DateOfBirth
+        /// </summary>
         public async Task<AuthResponseViewModel> RegisterAsync(RegisterViewModel model)
         {
             try
@@ -122,9 +125,10 @@ namespace FinAI.Services
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
                     Gender = model.Gender,
-                    DateOfBirth = model.DateOfBirth,
+                    // ✅ FIX: Convert DateTime → DateOnly (không nullable)
+                    DateOfBirth = DateOnly.FromDateTime(model.DateOfBirth),
                     PasswordHash = HashPassword(model.Password),
-                    RoleId = 2,
+                    RoleId = 2, // Default to Customer role
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow,
                     IsActive = true,
@@ -238,7 +242,7 @@ namespace FinAI.Services
         {
             try
             {
-                await _jwtService.RevokeRefreshTokenAsync(refreshToken); // ← Đánh dấu token là revoked
+                await _jwtService.RevokeRefreshTokenAsync(refreshToken);
             }
             catch (Exception ex)
             {
@@ -248,17 +252,23 @@ namespace FinAI.Services
 
         public async Task<User?> GetUserByEmailAsync(string email)
         {
-            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.Email == email);
+            return await _context.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.Email == email);
         }
 
         public async Task<User?> GetUserByPhoneAsync(string phone)
         {
-            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.PhoneNumber == phone);
+            return await _context.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.PhoneNumber == phone);
         }
 
         public async Task<User?> GetUserByIdAsync(int userId)
         {
-            return await _context.Users.Include(u => u.Role).FirstOrDefaultAsync(u => u.UserId == userId);
+            return await _context.Users
+                .Include(u => u.Role)
+                .FirstOrDefaultAsync(u => u.UserId == userId);
         }
 
         public bool VerifyPassword(string password, string passwordHash)

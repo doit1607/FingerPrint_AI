@@ -27,23 +27,11 @@
 						<textarea id="testDescription" name="description" class="form-control" rows="4" required></textarea>
 					</div>
 
-					<div class="form-row">
-						<div class="form-group">
-							<label for="testCategory">Danh Mục <span class="required">*</span></label>
-							<select id="testCategory" name="category" class="form-control" required>
-								<option value="">Đang tải danh mục...</option>
-							</select>
-						</div>
-
-						<div class="form-group">
-							<label for="testDifficulty">Độ Khó <span class="required">*</span></label>
-							<select id="testDifficulty" name="difficulty" class="form-control" required>
-								<option value="">Chọn độ khó</option>
-								<option value="Easy">Dễ</option>
-								<option value="Medium">Trung Bình</option>
-								<option value="Hard">Khó</option>
-							</select>
-						</div>
+					<div class="form-group">
+						<label for="testCategory">Danh Mục <span class="required">*</span></label>
+						<select id="testCategory" name="categoryId" class="form-control" required>
+							<option value="">Đang tải danh mục...</option>
+						</select>
 					</div>
 
 					<div class="form-row">
@@ -55,9 +43,8 @@
 						<div class="form-group">
 							<label for="testStatus">Trạng Thái <span class="required">*</span></label>
 							<select id="testStatus" name="status" class="form-control" required>
-								<option value="Draft">Nháp</option>
-								<option value="Active">Đang Hoạt Động</option>
-								<option value="Archived">Lưu Trữ</option>
+								<option value="true">Đang Hoạt Động</option>
+								<option value="false">Ẩn</option>
 							</select>
 						</div>
 					</div>

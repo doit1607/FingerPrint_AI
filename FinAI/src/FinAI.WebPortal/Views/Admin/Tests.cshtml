@@ -38,7 +38,7 @@
             <i class="bi bi-check-circle-fill"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.Tests.Count(t => t.Status == "Active")</h3>
+            <h3>@Model.Tests.Count(t => t.IsActive)</h3>
             <p>Test Đang Hoạt Động</p>
         </div>
     </div>
@@ -48,8 +48,8 @@
             <i class="bi bi-pause-circle-fill"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.Tests.Count(t => t.Status == "Draft")</h3>
-            <p>Test Nháp</p>
+            <h3>@Model.Tests.Count(t => !t.IsActive)</h3>
+            <p>Test Không Hoạt Động</p>
         </div>
     </div>
 
@@ -84,18 +84,6 @@
                     <option value="EQ" selected="@(Model.CategoryFilter == "EQ")">EQ</option>
                     <option value="Skills" selected="@(Model.CategoryFilter == "Skills")">Kỹ Năng</option>
                 </select>
-                <select id="statusFilter" class="filter-select">
-                    <option value="All" selected="@(Model.StatusFilter == "All")">Tất Cả Trạng Thái</option>
-                    <option value="Active" selected="@(Model.StatusFilter == "Active")">Đang Hoạt Động</option>
-                    <option value="Draft" selected="@(Model.StatusFilter == "Draft")">Nháp</option>
-                    <option value="Archived" selected="@(Model.StatusFilter == "Archived")">Lưu Trữ</option>
-                </select>
-                <select id="difficultyFilter" class="filter-select">
-                    <option value="All" selected="@(Model.DifficultyFilter == "All")">Tất Cả Độ Khó</option>
-                    <option value="Easy" selected="@(Model.DifficultyFilter == "Easy")">Dễ</option>
-                    <option value="Medium" selected="@(Model.DifficultyFilter == "Medium")">Trung Bình</option>
-                    <option value="Hard" selected="@(Model.DifficultyFilter == "Hard")">Khó</option>
-                </select>
             </div>
         </div>
     </div>
@@ -109,7 +97,7 @@
             <div class="test-header">
                 <div class="test-category">
                     <i class="bi bi-tag-fill"></i>
-                    <span>@test.Category</span>
+                    <span>@test.CategoryName</span>
                 </div>
                 <div class="test-actions">
                     <button class="btn-action btn-view" 
@@ -130,45 +118,28 @@
             </div>
 
             <div class="test-body">
-                <h3>@test.Title</h3>
+                <h3>@test.TestName</h3>
                 <p class="test-description">@test.Description</p>
 
                 <div class="test-meta">
-                    @if (test.Status == "Active")
+                    @if (test.IsActive)
                     {
-                        <span class="badge-success">@test.Status</span>
-                    }
-                    else if (test.Status == "Draft")
-                    {
-                        <span class="badge-warning">@test.Status</span>
+                        <span class="badge-success">Đang Hoạt Động</span>
                     }
                     else
                     {
-                        <span class="badge-secondary">@test.Status</span>
-                    }
-
-                    @if (test.Difficulty == "Easy")
-                    {
-                        <span class="difficulty-badge difficulty-easy">Dễ</span>
-                    }
-                    else if (test.Difficulty == "Medium")
-                    {
-                        <span class="difficulty-badge difficulty-medium">Trung Bình</span>
-                    }
-                    else
-                    {
-                        <span class="difficulty-badge difficulty-hard">Khó</span>
+                        <span class="badge-warning">Không Hoạt Động</span>
                     }
                 </div>
 
                 <div class="test-stats">
                     <div class="stat-item">
                         <i class="bi bi-question-circle"></i>
-                        <span>@test.QuestionCount câu hỏi</span>
+                        <span>@test.TotalQuestions câu hỏi</span>
                     </div>
                     <div class="stat-item">
                         <i class="bi bi-clock"></i>
-                        <span>@test.Duration phút</span>
+                        <span>@(test.DurationMinutes ?? 0) phút</span>
                     </div>
                     <div class="stat-item">
                         <i class="bi bi-people"></i>
@@ -200,20 +171,20 @@
         <nav class="pagination">
             @if (Model.CurrentPage > 1)
             {
-                <a href="?page=@(Model.CurrentPage - 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter&difficultyFilter=@Model.DifficultyFilter" class="page-btn">
+                <a href="?page=@(Model.CurrentPage - 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter" class="page-btn">
                     <i class="bi bi-chevron-left"></i>
                 </a>
             }
 
             @for (int i = 1; i <= Model.TotalPages; i++)
             {
-                <a href="?page=@i&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter&difficultyFilter=@Model.DifficultyFilter"
+                <a href="?page=@i&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter"
                    class="page-btn @(i == Model.CurrentPage ? "active" : "")">@i</a>
             }
 
             @if (Model.CurrentPage < Model.TotalPages)
             {
-                <a href="?page=@(Model.CurrentPage + 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter&difficultyFilter=@Model.DifficultyFilter" class="page-btn">
+                <a href="?page=@(Model.CurrentPage + 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter" class="page-btn">
                     <i class="bi bi-chevron-right"></i>
                 </a>
             }

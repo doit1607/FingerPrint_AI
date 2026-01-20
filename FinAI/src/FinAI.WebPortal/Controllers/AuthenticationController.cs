@@ -34,7 +34,6 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = result.Message });
             }
 
-            // Store tokens in cookies (HttpOnly for security)
             Response.Cookies.Append("AccessToken", result.AccessToken!, new CookieOptions
             {
                 HttpOnly = true,
@@ -51,12 +50,18 @@ namespace FinAI.WebPortal.Controllers
                 Expires = DateTimeOffset.UtcNow.AddDays(7)
             });
 
+            var isAdmin = false;
+            if (result.User != null)
+            {
+                isAdmin = (result.User.Role == "Admin" || result.User.RoleId == 1);
+            }
+
             return Json(new
             {
                 success = true,
                 message = result.Message,
                 user = result.User,
-                redirectUrl = "/"
+                redirectUrl = isAdmin ? "/Admin/Dashboard" : "/"
             });
         }
 
@@ -79,7 +84,6 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = result.Message });
             }
 
-            // Store tokens in cookies (HttpOnly for security)
             Response.Cookies.Append("AccessToken", result.AccessToken!, new CookieOptions
             {
                 HttpOnly = true,
@@ -141,7 +145,6 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = result.Message });
             }
 
-            // Update cookies with new tokens
             Response.Cookies.Append("AccessToken", result.AccessToken!, new CookieOptions
             {
                 HttpOnly = true,

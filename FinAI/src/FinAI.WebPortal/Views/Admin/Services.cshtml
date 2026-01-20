@@ -38,7 +38,7 @@
             <i class="bi bi-check-circle-fill"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.Services.Count(s => s.Status == "Active")</h3>
+            <h3>@Model.Services.Count(s => s.IsActive == true)</h3>
             <p>Active Services</p>
         </div>
     </div>
@@ -48,7 +48,7 @@
             <i class="bi bi-pause-circle-fill"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.Services.Count(s => s.Status == "Inactive")</h3>
+            <h3>@Model.Services.Count(s => s.IsActive == false)</h3>
             <p>Inactive Services</p>
         </div>
     </div>
@@ -100,8 +100,10 @@
     {
         <div class="service-card" data-service-id="@service.Id">
             <div class="service-header">
-                <div class="service-icon">
-                    <i class="bi @service.IconClass"></i>
+                @* <div class="service-icon">
+                    <i class="bi "></i>
+                </div> *@
+                <div >
                 </div>
                 <div class="service-actions">
                     <button class="btn-action btn-edit" data-id="@service.Id" title="Edit Service">
@@ -116,22 +118,17 @@
                 </div>
             </div>
             <div class="service-body">
-                <h3>@service.Name</h3>
+                <h3>@service.ServiceName</h3>
                 <p class="service-description">@service.Description</p>
                 
                 <div class="service-meta">
                     <span class="service-category">
-                        <i class="bi bi-tag"></i>
-                        @service.Category
+                        @* <i class="bi bi-tag"></i> *@
+                        @* @service *@
                     </span>
-                    @if (service.Status == "Active")
-                    {
-                        <span class="badge-success">@service.Status</span>
-                    }
-                    else
-                    {
-                        <span class="badge-warning">@service.Status</span>
-                    }
+                    <span class="@(service.IsActive ? "badge-success" : "badge-warning")">
+                        @(service.IsActive ? "Active" : "Inactive")
+                    </span>
                 </div>
 
                 <div class="service-features">

@@ -13,8 +13,6 @@ public partial class BlogCategory
 
     public string? Description { get; set; }
 
-    public string? IconClass { get; set; }
-
     public int DisplayOrder { get; set; }
 
     public bool IsActive { get; set; }

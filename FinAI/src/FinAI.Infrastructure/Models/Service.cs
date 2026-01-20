@@ -13,9 +13,11 @@ public partial class Service
 
     public string? Description { get; set; }
 
-    public string? IconClass { get; set; }
-
     public decimal Price { get; set; }
+
+    public int? DurationDay { get; set; }
+
+    public string? ServiceType { get; set; }
 
     public string Currency { get; set; } = null!;
 
@@ -30,4 +32,6 @@ public partial class Service
     public DateTime CreatedAt { get; set; }
 
     public DateTime UpdatedAt { get; set; }
+
+    public virtual ICollection<UserSubscription> UserSubscriptions { get; set; } = new List<UserSubscription>();
 }

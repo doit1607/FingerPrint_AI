@@ -36,7 +36,6 @@ namespace FinAI.WebPortal.Controllers
                     s.ServiceName,
                     s.ServiceSlug,
                     s.Description,
-                    s.IconClass,
                     s.Price,
                     s.Currency,
                     Features = ParseFeatures(s.Features),

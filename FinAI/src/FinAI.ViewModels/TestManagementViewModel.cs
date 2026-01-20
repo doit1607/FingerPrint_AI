@@ -7,29 +7,25 @@
         public int CurrentPage { get; set; } = 1;
         public int TotalPages { get; set; }
         public int PageSize { get; set; } = 12;
-
-        // Filters
         public string SearchTerm { get; set; } = string.Empty;
         public string CategoryFilter { get; set; } = "All";
-        public string StatusFilter { get; set; } = "All";
-        public string DifficultyFilter { get; set; } = "All";
+
     }
 
     public class TestViewModel
     {
         public int Id { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string Category { get; set; } = string.Empty;
-        public string Status { get; set; } = "Draft"; // Active, Draft, Archived
-        public string Difficulty { get; set; } = "Medium"; // Easy, Medium, Hard
-        public int QuestionCount { get; set; }
-        public int Duration { get; set; } // Minutes
-        public int TotalAttempts { get; set; }
-        public decimal CompletionRate { get; set; } // 0-100
+        public string TestName { get; set; } = string.Empty; 
+        public string? Description { get; set; }
+        public string CategoryName { get; set; } = string.Empty; 
+        public int CategoryId { get; set; }
+        public bool IsActive { get; set; }
+        public int TotalQuestions { get; set; }
+        public int? DurationMinutes { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
-        public string CreatedBy { get; set; } = string.Empty;
-        public string? Instructions { get; set; } // Thêm property này
+        public string? Instructions { get; set; }
+        public int TotalAttempts { get; set; } 
+        public decimal CompletionRate { get; set; } // ✅ GIỮ - tính toán
     }
 }

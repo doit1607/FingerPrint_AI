@@ -4,26 +4,23 @@ namespace FinAI.ViewModels
 {
     public class CreateTestViewModel
     {
-        [Required(ErrorMessage = "Tiêu đề không được để trống")]
-        [StringLength(200, MinimumLength = 5, ErrorMessage = "Tiêu đề phải có độ dài từ 5-200 ký tự")]
-        public string Title { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Tên bài test không được để trống")]
+        [StringLength(200, MinimumLength = 5, ErrorMessage = "Tên bài test phải có độ dài từ 5-200 ký tự")]
+        public string TestName { get; set; } = string.Empty; // ✅ Sửa từ "Title"
 
-        [Required(ErrorMessage = "Mô tả không được để trống")]
-        [StringLength(1000, MinimumLength = 10, ErrorMessage = "Mô tả phải có độ dài từ 10-1000 ký tự")]
-        public string Description { get; set; } = string.Empty;
+        [StringLength(1000, ErrorMessage = "Mô tả không được vượt quá 1000 ký tự")]
+        public string? Description { get; set; } // ✅ Đã đúng
 
         [Required(ErrorMessage = "Danh mục không được để trống")]
-        public string Category { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Độ khó không được để trống")]
-        public string Difficulty { get; set; } = "Medium";
-
-        [Required(ErrorMessage = "Trạng thái không được để trống")]
-        public string Status { get; set; } = "Draft";
+        public int CategoryId { get; set; } // ✅ Sửa từ "Category" (string)
 
         [Range(1, 1440, ErrorMessage = "Thời gian làm bài phải từ 1-1440 phút")]
-        public int Duration { get; set; }
+        public int? DurationMinutes { get; set; } // ✅ Sửa từ "Duration"
 
-        public string? Instructions { get; set; }
+        public string? Instructions { get; set; } // ✅ Đã đúng
+
+        public bool IsActive { get; set; } = true; // ✅ THÊM trường này
+
+        // ❌ BỎ: Difficulty, Status
     }
 }

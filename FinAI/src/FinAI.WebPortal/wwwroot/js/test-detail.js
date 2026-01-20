@@ -435,7 +435,7 @@ async function openEditQuestionModal(questionId) {
         document.getElementById('questionId').value = question.questionId;
         document.getElementById('questionText').value = question.questionText;
         document.getElementById('questionOrder').value = question.displayOrder;
-        document.getElementById('questionIsActive').checked = question.isActive;
+        document.getElementById('questionActive').checked = question.isActive;
         
         // Set test type/category
         const categorySelect = document.getElementById('questionCategory');
@@ -508,56 +508,86 @@ function populateAnswerOptionsFromData(options) {
 // =============================================
 async function handleQuestionSubmit(e) {
     e.preventDefault();
-    
+
     const testId = getCurrentTestId();
     const questionId = document.getElementById('questionId').value;
     const isEdit = !!questionId;
-    
+
     // Collect answers
     const answers = collectAnswerOptionsWithGroups();
-    
+
     if (answers.length < 2) {
         showNotification('error', 'Cần có ít nhất 2 đáp án!');
         return;
     }
-    
+
     // Get category based on test type
     let category = '';
     const testType = document.getElementById('questionCategory')?.value || 'CUSTOM';
-    
+
     if (testType === 'MBTI') {
         category = document.getElementById('questionDimension')?.value || 'E/I';
     } else {
         category = testType;
     }
-    
+
+    // Determine displayOrder: when user leaves the "Thứ Tự" empty,
+    // fetch current questions and use (max displayOrder) + 1
+    let displayOrderInput = (document.getElementById('questionOrder')?.value || '').toString().trim();
+    let computedDisplayOrder = 1;
+    if (displayOrderInput === '') {
+        try {
+            // fetch existing questions for this test to compute max order
+            const resp = await fetch(`/Admin/Tests/GetQuestions/${testId}`, { credentials: 'same-origin' });
+            if (resp.ok) {
+                const json = await resp.json();
+                if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+                    const orders = json.data.map(q => Number(q.displayOrder ?? q.DisplayOrder ?? 0)).filter(n => !isNaN(n) && isFinite(n));
+                    const maxOrder = orders.length ? Math.max(...orders) : 0;
+                    computedDisplayOrder = maxOrder + 1;
+                } else {
+                    computedDisplayOrder = 1;
+                }
+            } else {
+                // fallback to 1 if fetch fails
+                computedDisplayOrder = 1;
+            }
+        } catch (err) {
+            console.error('Error fetching questions to compute order:', err);
+            computedDisplayOrder = 1;
+        }
+    } else {
+        computedDisplayOrder = parseInt(displayOrderInput) || 1;
+    }
+
     const data = {
         testId: parseInt(testId),
         questionText: document.getElementById('questionText').value.trim(),
         questionType: 'SingleChoice',
         questionCategory: category,
-        displayOrder: parseInt(document.getElementById('questionOrder').value) || 1,
+        displayOrder: computedDisplayOrder,
         isRequired: true,
-        isActive: document.getElementById('questionIsActive').checked,
+        isActive: document.getElementById('questionActive').checked,
         answerOptions: answers
     };
-    
+
     if (isEdit) {
         data.questionId = parseInt(questionId);
     }
-    
+
     try {
         const url = isEdit ? `/Admin/Questions/Update/${questionId}` : '/Admin/Questions/Create';
         const method = isEdit ? 'PUT' : 'POST';
-        
+
         const response = await fetch(url, {
             method: method,
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
+            body: JSON.stringify(data),
+            credentials: 'same-origin'
         });
-        
+
         const result = await response.json();
-        
+
         if (result.success) {
             showNotification('success', result.message || (isEdit ? 'Cập nhật thành công!' : 'Thêm câu hỏi thành công!'));
             closeQuestionModal();

@@ -19,12 +19,10 @@ namespace FinAI.Services
         }
 
         public async Task<TestManagementViewModel> GetTestsAsync(
-            int page,
-            int pageSize,
-            string searchTerm,
-            string categoryFilter,
-            string statusFilter,
-            string difficultyFilter)
+    int page,
+    int pageSize,
+    string searchTerm,
+    string categoryFilter)
         {
             try
             {
@@ -35,33 +33,20 @@ namespace FinAI.Services
                 // Apply filters
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    searchTerm = searchTerm.ToLower();
+                    var lowered = searchTerm.ToLower();
                     query = query.Where(t =>
-                        t.TestName.ToLower().Contains(searchTerm) ||
-                        (t.Description != null && t.Description.ToLower().Contains(searchTerm)));
+                        t.TestName.ToLower().Contains(lowered) ||
+                        (t.Description != null && t.Description.ToLower().Contains(lowered)));
                 }
 
-                if (categoryFilter != "All")
+                if (!string.IsNullOrEmpty(categoryFilter) && categoryFilter != "All")
                 {
                     query = query.Where(t => t.Category.CategoryName == categoryFilter);
-                }
-
-                if (statusFilter != "All")
-                {
-                    if (statusFilter == "Active")
-                    {
-                        query = query.Where(t => t.IsActive);
-                    }
-                    else if (statusFilter == "Draft")
-                    {
-                        query = query.Where(t => !t.IsActive);
-                    }
                 }
 
                 var totalTests = await query.CountAsync();
                 var totalPages = (int)Math.Ceiling(totalTests / (double)pageSize);
 
-                // Lấy dữ liệu test trước
                 var testData = await query
                     .OrderByDescending(t => t.UpdatedAt)
                     .Skip((page - 1) * pageSize)
@@ -80,7 +65,6 @@ namespace FinAI.Services
                     })
                     .ToListAsync();
 
-                // Lấy thống kê sessions một lần cho tất cả tests
                 var testIds = testData.Select(t => t.TestId).ToList();
                 var sessionStats = await _context.TestSessions
                     .Where(ts => testIds.Contains(ts.TestId))
@@ -93,7 +77,6 @@ namespace FinAI.Services
                     })
                     .ToListAsync();
 
-                // Map sang TestViewModel và tính toán completion rate
                 var tests = testData.Select(t =>
                 {
                     var stats = sessionStats.FirstOrDefault(s => s.TestId == t.TestId);
@@ -106,18 +89,16 @@ namespace FinAI.Services
                     return new TestViewModel
                     {
                         Id = t.TestId,
-                        Title = t.TestName,
+                        TestName = t.TestName,
                         Description = t.Description,
-                        Category = t.CategoryName,
-                        Status = t.IsActive ? "Active" : "Draft",
-                        Difficulty = "Medium",
-                        QuestionCount = t.TotalQuestions,
-                        Duration = t.DurationMinutes,
+                        CategoryName = t.CategoryName,
+                        IsActive = t.IsActive,
+                        TotalQuestions = t.TotalQuestions,
+                        DurationMinutes = t.DurationMinutes,
                         TotalAttempts = totalSessions,
                         CompletionRate = completionRate,
                         CreatedAt = t.CreatedAt,
-                        UpdatedAt = t.UpdatedAt,
-                        CreatedBy = "Admin"
+                        UpdatedAt = t.UpdatedAt
                     };
                 }).ToList();
 
@@ -129,9 +110,7 @@ namespace FinAI.Services
                     TotalPages = totalPages,
                     PageSize = pageSize,
                     SearchTerm = searchTerm ?? "",
-                    CategoryFilter = categoryFilter,
-                    StatusFilter = statusFilter,
-                    DifficultyFilter = difficultyFilter
+                    CategoryFilter = categoryFilter
                 };
             }
             catch (Exception ex)
@@ -160,19 +139,17 @@ namespace FinAI.Services
                 return new TestViewModel
                 {
                     Id = test.TestId,
-                    Title = test.TestName,
+                    TestName = test.TestName,
                     Description = test.Description ?? "",
-                    Category = test.Category.CategoryName,
-                    Status = test.IsActive ? "Active" : "Draft",
-                    Difficulty = "Medium",
-                    QuestionCount = test.TotalQuestions,
-                    Duration = test.DurationMinutes ?? 0,
+                    CategoryName = test.Category.CategoryName,
+                    IsActive = test.IsActive,
+                    TotalQuestions = test.TotalQuestions,
+                    DurationMinutes = test.DurationMinutes ?? 0,
+                    Instructions = test.Instructions,
                     TotalAttempts = totalSessions,
                     CompletionRate = completionRate,
                     CreatedAt = test.CreatedAt,
                     UpdatedAt = test.UpdatedAt,
-                    CreatedBy = "Admin",
-                    Instructions = test.Instructions // Thêm dòng này
                 };
             }
             catch (Exception ex)
@@ -187,25 +164,25 @@ namespace FinAI.Services
             try
             {
                 var category = await _context.TestCategories
-                    .FirstOrDefaultAsync(c => c.CategoryName == model.Category);
+                    .FirstOrDefaultAsync(c => c.CategoryId == model.CategoryId);
 
                 if (category == null)
                 {
-                    _logger.LogWarning("Category not found: {Category}", model.Category);
+                    _logger.LogWarning("Category not found: {Category}", model.CategoryId);
                     return false;
                 }
 
                 var test = new Test
                 {
                     CategoryId = category.CategoryId,
-                    TestName = model.Title,
-                    TestSlug = GenerateSlug(model.Title),
+                    TestName = model.TestName,
+                    TestSlug = GenerateSlug(model.TestName),
                     Description = model.Description,
                     Instructions = model.Instructions,
-                    DurationMinutes = model.Duration,
-                    TotalQuestions = 0, // ✅ Mặc định là 0, sẽ tự động cập nhật khi thêm câu hỏi
+                    DurationMinutes = model.DurationMinutes,
+                    TotalQuestions = 0,
                     PassingScore = null,
-                    IsActive = model.Status == "Active",
+                    IsActive = model.IsActive,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };
@@ -213,7 +190,7 @@ namespace FinAI.Services
                 _context.Tests.Add(test);
                 await _context.SaveChangesAsync();
 
-                _logger.LogInformation("Created new test: {Title} with ID: {TestId}", model.Title, test.TestId);
+                _logger.LogInformation("Created new test: {Title} with ID: {TestId}", model.TestName, test.TestId);
                 return true;
             }
             catch (Exception ex)
@@ -231,34 +208,32 @@ namespace FinAI.Services
                 if (test == null) return false;
 
 
-                // ✅ ĐÚNG - Mapping theo entity Test thực tế:
-                test.TestName = model.Title;  // Test.TestName thay vì Title
+                test.TestName = model.TestName;
                 test.Description = model.Description;
                 test.Instructions = model.Instructions;
-                test.DurationMinutes = model.Duration;  // Test.DurationMinutes thay vì Duration
-                test.IsActive = model.Status == "Active";  // Test.IsActive thay vì Status
+                test.DurationMinutes = model.DurationMinutes; 
+                test.IsActive = model.IsActive;
                 test.UpdatedAt = DateTime.UtcNow;
 
                 // Cập nhật Category nếu thay đổi
-                if (!string.IsNullOrEmpty(model.Category))
+                if (model.CategoryId > 0)
                 {
                     var category = await _context.TestCategories
-                        .FirstOrDefaultAsync(c => c.CategoryName == model.Category);
+                        .FirstOrDefaultAsync(c => c.CategoryId == model.CategoryId);
 
                     if (category != null)
                     {
-                        test.CategoryId = category.CategoryId;
+                        test.CategoryId = model.CategoryId;
                     }
                 }
 
-                // ✅ TỰ ĐỘNG CẬP NHẬT TotalQuestions - Sửa tên DbSet
-                test.TotalQuestions = await _context.Questions  // Đổi từ TestQuestions → Questions
+                test.TotalQuestions = await _context.Questions
                     .Where(q => q.TestId == model.Id && q.IsActive)
                     .CountAsync();
 
                 await _context.SaveChangesAsync();
 
-                _logger.LogInformation("Updated test: {Id} - {Title}", model.Id, model.Title);
+                _logger.LogInformation("Updated test: {Id} - {Title}", model.Id, model.TestName);
                 return true;
             }
             catch (Exception ex)
@@ -455,7 +430,6 @@ namespace FinAI.Services
                         CategoryName = c.CategoryName,
                         CategoryCode = c.CategoryCode,
                         Description = c.Description,
-                        Icon = c.Icon,
                         IsActive = c.IsActive
                     })
                     .ToListAsync();
@@ -746,7 +720,7 @@ namespace FinAI.Services
             try
             {
                 var questions = await _context.Questions
-                    .Where(q => q.TestId == testId && q.IsActive) // ✅ Giữ filter IsActive
+                    .Where(q => q.TestId == testId && q.IsActive)
                     .Include(q => q.AnswerOptions.Where(a => a.DisplayOrder > 0).OrderBy(a => a.DisplayOrder))
                     .OrderBy(q => q.DisplayOrder)
                     .Select(q => new QuestionDetailViewModel
@@ -791,7 +765,6 @@ namespace FinAI.Services
             }
         }
 
-        // ✅ THÊM method mới cho ADMIN - Lấy tất cả questions
         public async Task<List<QuestionDetailViewModel>> GetAllQuestionsByTestIdAsync(int testId, bool includeInactive = true)
         {
             try
@@ -889,7 +862,6 @@ namespace FinAI.Services
                         Weaknesses = p.Weaknesses,
                         CareerPaths = p.CareerPaths,
                         FamousPersons = p.FamousPersons,
-                        IconClass = p.IconClass,
                         ColorCode = p.ColorCode,
                         ImageUrl = p.ImageUrl,
                         CreatedAt = p.CreatedAt,
@@ -943,7 +915,6 @@ namespace FinAI.Services
                         Weaknesses = p.Weaknesses,
                         CareerPaths = p.CareerPaths,
                         FamousPersons = p.FamousPersons,
-                        IconClass = p.IconClass,
                         ColorCode = p.ColorCode,
                         ImageUrl = p.ImageUrl,
                         CreatedAt = p.CreatedAt,
@@ -962,7 +933,6 @@ namespace FinAI.Services
         {
             try
             {
-                // Check if TypeCode already exists
                 var exists = await _context.PersonalityTypes
                     .AnyAsync(p => p.TypeCode == model.TypeCode);
 
@@ -983,7 +953,6 @@ namespace FinAI.Services
                     Weaknesses = ConvertTextToJsonArray(model.WeaknessesText),
                     CareerPaths = ConvertTextToJsonArray(model.CareerPathsText),
                     FamousPersons = ConvertTextToJsonArray(model.FamousPersonsText),
-                    IconClass = model.IconClass,
                     ColorCode = model.ColorCode,
                     ImageUrl = model.ImageUrl,
                     CreatedAt = DateTime.UtcNow,
@@ -1035,7 +1004,6 @@ namespace FinAI.Services
                 personalityType.Weaknesses = ConvertTextToJsonArray(model.WeaknessesText);
                 personalityType.CareerPaths = ConvertTextToJsonArray(model.CareerPathsText);
                 personalityType.FamousPersons = ConvertTextToJsonArray(model.FamousPersonsText);
-                personalityType.IconClass = model.IconClass;
                 personalityType.ColorCode = model.ColorCode;
                 personalityType.ImageUrl = model.ImageUrl;
                 personalityType.UpdatedAt = DateTime.UtcNow;
@@ -1453,7 +1421,6 @@ namespace FinAI.Services
                 CareerPaths = ParseJsonArray(personalityTypeEntity.CareerPaths),
                 FamousPersons = ParseJsonArray(personalityTypeEntity.FamousPersons),
                 ColorCode = personalityTypeEntity.ColorCode,
-                IconClass = personalityTypeEntity.IconClass
             };
         }
 

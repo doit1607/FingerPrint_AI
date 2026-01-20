@@ -12,15 +12,12 @@ namespace FinAI.WebPortal.Controllers
 
         public TestController(
             ITestService testManagementService,
-            ILogger<TestController> logger) 
+            ILogger<TestController> logger)
         {
             _testManagementService = testManagementService;
-            _logger = logger; 
+            _logger = logger;
         }
 
-        /// <summary>
-        /// Hiển thị danh sách tất cả bài test (Tests.cshtml)
-        /// </summary>
         [HttpGet]
         public async Task<IActionResult> Tests()
         {
@@ -28,9 +25,6 @@ namespace FinAI.WebPortal.Controllers
             return View();
         }
 
-        /// <summary>
-        /// API lấy danh sách tests với filter
-        /// </summary>
         [HttpGet]
         [Route("Test/GetTests")]
         public async Task<IActionResult> GetTests(
@@ -41,13 +35,13 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogInformation("GetTests API called with category: {Category}", category);
 
+                // ✅ SỬA: Chỉ truyền 4 tham số
                 var testsResult = await _testManagementService.GetTestsAsync(
                     page: 1,
                     pageSize: 100,
                     searchTerm: "",
-                    categoryFilter: category ?? "All",
-                    statusFilter: includeInactive == true ? "All" : "Active",
-                    difficultyFilter: "All"
+                    categoryFilter: category ?? "All"
+                // ❌ BỎ: statusFilter, difficultyFilter
                 );
 
                 if (testsResult == null || !testsResult.Tests.Any())
@@ -60,17 +54,22 @@ namespace FinAI.WebPortal.Controllers
                     });
                 }
 
-                var tests = testsResult.Tests.Select(t => new
+                // ✅ SỬA: Filter IsActive ở đây nếu cần
+                var filteredTests = includeInactive == true
+                    ? testsResult.Tests
+                    : testsResult.Tests.Where(t => t.IsActive);
+
+                var tests = filteredTests.Select(t => new
                 {
                     id = t.Id,
-                    title = t.Title,
+                    title = t.TestName, // ✅ Sửa từ Title
                     description = t.Description,
-                    category = MapCategoryToCode(t.Category),
-                    categoryName = t.Category,
-                    icon = GetCategoryIcon(t.Category),
-                    duration = t.Duration.ToString(),
-                    questions = t.QuestionCount.ToString(),
-                    difficulty = t.Difficulty,
+                    category = MapCategoryToCode(t.CategoryName),
+                    categoryName = t.CategoryName,
+                    icon = GetCategoryIcon(t.CategoryName),
+                    duration = (t.DurationMinutes ?? 0).ToString(), // ✅ Sửa từ Duration
+                    questions = t.TotalQuestions.ToString(), // ✅ Sửa từ QuestionCount
+                    isActive = t.IsActive, // ✅ THÊM
                     completed = false,
                     progress = 0,
                     featured = t.CompletionRate > 50
@@ -139,8 +138,8 @@ namespace FinAI.WebPortal.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(int? testId)
         {
-            _logger.LogInformation("Index called with testId: {TestId}", testId); 
-            
+            _logger.LogInformation("Index called with testId: {TestId}", testId);
+
             if (!testId.HasValue || testId.Value <= 0)
             {
                 _logger.LogWarning("Invalid or missing testId in Index");
@@ -157,11 +156,11 @@ namespace FinAI.WebPortal.Controllers
             }
 
             var questions = await _testManagementService.GetQuestionsByTestIdAsync(testId.Value);
-            
+
             ViewBag.TestId = testId;
-            ViewBag.TestTitle = testExists.Title;
+            ViewBag.TestTitle = testExists.TestName; // ✅ Sửa từ Title
             ViewBag.TotalQuestions = questions?.Count ?? 0;
-            
+
             if (questions == null || !questions.Any())
             {
                 _logger.LogWarning("No questions found for test {TestId}", testId);
@@ -179,25 +178,27 @@ namespace FinAI.WebPortal.Controllers
         public async Task<IActionResult> GetQuestions([FromQuery] int testId)
         {
             _logger.LogInformation("GetQuestions API called with testId: {TestId}", testId);
-            
+
             if (testId <= 0)
             {
                 _logger.LogWarning("Invalid testId received: {TestId}", testId);
-                return Json(new { 
-                    success = false, 
+                return Json(new
+                {
+                    success = false,
                     message = "TestId không hợp lệ",
                     data = new List<object>()
                 });
             }
 
             var questions = await _testManagementService.GetQuestionsByTestIdAsync(testId);
-            
+
             _logger.LogInformation("Found {Count} questions for testId {TestId}", questions?.Count ?? 0, testId);
-            
+
             if (questions == null || !questions.Any())
             {
-                return Json(new { 
-                    success = false, 
+                return Json(new
+                {
+                    success = false,
                     message = $"Không tìm thấy câu hỏi cho test ID: {testId}",
                     data = new List<object>()
                 });
@@ -223,8 +224,9 @@ namespace FinAI.WebPortal.Controllers
                 }).OrderBy(a => a.displayOrder).ToList()
             }).OrderBy(q => q.displayOrder).ToList();
 
-            return Json(new { 
-                success = true, 
+            return Json(new
+            {
+                success = true,
                 message = "Success",
                 totalQuestions = result.Count,
                 data = result
@@ -238,9 +240,9 @@ namespace FinAI.WebPortal.Controllers
         [Route("Test/SubmitTest")]
         public async Task<IActionResult> SubmitTest([FromBody] SubmitTestRequest request)
         {
-            _logger.LogInformation("SubmitTest called for testId: {TestId}, userId: {UserId}", 
+            _logger.LogInformation("SubmitTest called for testId: {TestId}, userId: {UserId}",
                 request.TestId, request.UserId);
-            
+
             try
             {
                 if (request.TestId <= 0)
@@ -291,17 +293,14 @@ namespace FinAI.WebPortal.Controllers
                         score = result.TotalScore,
                         answeredQuestions = result.AnsweredQuestions,
                         totalQuestions = result.TotalQuestions,
-                        completionRate = result.TotalQuestions > 0 
-                            ? Math.Round((decimal)result.AnsweredQuestions / result.TotalQuestions * 100, 0) 
+                        completionRate = result.TotalQuestions > 0
+                            ? Math.Round((decimal)result.AnsweredQuestions / result.TotalQuestions * 100, 0)
                             : 0,
                         timeSpent = result.TimeSpent,
                         resultTypeCode = result.ResultTypeCode,
-                        
-                        // ✅ ADD: CategoryCode and ResultSummary
                         categoryCode = result.CategoryCode,
                         resultSummary = result.ResultSummary,
-                        
-                        // ✅ Personality Type (for MBTI only)
+
                         personalityType = result.PersonalityType != null ? new
                         {
                             typeId = result.PersonalityType.TypeId,
@@ -316,10 +315,8 @@ namespace FinAI.WebPortal.Controllers
                             colorCode = result.PersonalityType.ColorCode,
                             iconClass = result.PersonalityType.IconClass
                         } : null,
-                        
-                        // ✅ Dimension Scores (for all test types)
+
                         dimensionScores = result.DimensionScores,
-                        
                         completedAt = result.CompletedAt
                     }
                 });
@@ -354,14 +351,13 @@ namespace FinAI.WebPortal.Controllers
             try
             {
                 var session = await _testManagementService.GetTestSessionAsync(sessionId);
-                
+
                 if (session == null)
                 {
                     TempData["ErrorMessage"] = "Không tìm thấy kết quả test";
                     return RedirectToAction("Tests");
                 }
 
-                // TODO: Get full result details and pass to view
                 return View(session);
             }
             catch (Exception ex)
@@ -423,64 +419,6 @@ namespace FinAI.WebPortal.Controllers
                 });
             }
         }
-
-        /// <summary>
-        /// API lấy VARK style by code
-        /// </summary>
-        //[HttpGet]
-        //[Route("Test/GetVARKStyle")]
-        //public async Task<IActionResult> GetVARKStyle([FromQuery] string styleCode)
-        //{
-        //    try
-        //    {
-        //        if (string.IsNullOrEmpty(styleCode))
-        //        {
-        //            return Json(new
-        //            {
-        //                success = false,
-        //                message = "Style code is required",
-        //                data = (object?)null
-        //            });
-        //        }
-
-        //        var varkStyle = await _testManagementService.GetVARKStyleByCodeAsync(styleCode);
-
-        //        if (varkStyle == null)
-        //        {
-        //            return Json(new
-        //            {
-        //                success = false,
-        //                message = "VARK style not found",
-        //                data = (object?)null
-        //            });
-        //        }
-
-        //        return Json(new
-        //        {
-        //            success = true,
-        //            data = new
-        //            {
-        //                styleCode = varkStyle.StyleCode,
-        //                styleName = varkStyle.StyleName,
-        //                description = varkStyle.Description,
-        //                learningTips = varkStyle.LearningTips,
-        //                weaknesses = varkStyle.Weaknesses,
-        //                tools = varkStyle.Tools,
-        //                advice = varkStyle.Advice
-        //            }
-        //        });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Error getting VARK style");
-        //        return Json(new
-        //        {
-        //            success = false,
-        //            message = "Error loading VARK style",
-        //            data = (object?)null
-        //        });
-        //    }
-        //}
 
         /// <summary>
         /// API lấy tất cả VARK styles
