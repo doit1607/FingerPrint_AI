@@ -52,7 +52,12 @@ namespace FinAI.WebPortal.Controllers
             user.LastName = names.Length > 1 ? string.Join(" ", names.Skip(1)) : user.LastName;
 
             user.PhoneNumber = model.Profile.PhoneNumber;
-            user.DateOfBirth = model.Profile.DateOfBirth;
+            
+            // ✅ FIX: Convert DateTime? → DateOnly?
+            user.DateOfBirth = model.Profile.DateOfBirth.HasValue 
+                ? DateOnly.FromDateTime(model.Profile.DateOfBirth.Value) 
+                : null;
+            
             user.Gender = model.Profile.Gender;
             user.UpdatedAt = DateTime.UtcNow;
 
@@ -127,7 +132,10 @@ namespace FinAI.WebPortal.Controllers
                     FullName = $"{user.FirstName} {user.LastName}",
                     Email = user.Email,
                     PhoneNumber = user.PhoneNumber,
-                    DateOfBirth = user.DateOfBirth,
+                    // ✅ FIX: Convert DateOnly? → DateTime?
+                    DateOfBirth = user.DateOfBirth.HasValue 
+                        ? user.DateOfBirth.Value.ToDateTime(TimeOnly.MinValue) 
+                        : null,
                     Gender = user.Gender
                 },
                 ChangePassword = new ChangePasswordViewModel()
@@ -146,7 +154,10 @@ namespace FinAI.WebPortal.Controllers
                 FullName = $"{user.FirstName} {user.LastName}",
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
-                DateOfBirth = user.DateOfBirth,
+                // ✅ FIX: Convert DateOnly? → DateTime?
+                DateOfBirth = user.DateOfBirth.HasValue 
+                    ? user.DateOfBirth.Value.ToDateTime(TimeOnly.MinValue) 
+                    : null,
                 Gender = user.Gender
             };
         }

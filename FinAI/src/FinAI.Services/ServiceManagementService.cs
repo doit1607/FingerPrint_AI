@@ -14,16 +14,36 @@ namespace FinAI.Services
             _context = context;
         }
 
-        public async Task<ServiceManagementViewModel> GetServicesAsync(int page, int pageSize, string searchTerm, string categoryFilter, string statusFilter)
+        /// <summary>
+        /// ✅ SỬA: Map đúng với Model Service và ServiceDto
+        /// </summary>
+        public async Task<ServiceManagementViewModel> GetServicesAsync(
+            int page, 
+            int pageSize, 
+            string searchTerm, 
+            string categoryFilter, 
+            string statusFilter)
         {
-            var query = _context.Services.AsQueryable();
+            var query = _context.Services
+                .Include(s => s.UserSubscriptions) // ✅ Load subscriptions để tính TotalSubscribers
+                .AsQueryable();
 
+            // Search filter
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
-                query = query.Where(s => s.ServiceName.Contains(searchTerm) ||
-                                        (s.Description != null && s.Description.Contains(searchTerm)));
+                query = query.Where(s => 
+                    s.ServiceName.Contains(searchTerm) ||
+                    (s.Description != null && s.Description.Contains(searchTerm)));
             }
 
+            // ❌ BỎ: categoryFilter (Model Service không có Category)
+            // Có thể filter theo ServiceType nếu cần
+            // if (!string.IsNullOrWhiteSpace(categoryFilter) && categoryFilter != "All")
+            // {
+            //     query = query.Where(s => s.ServiceType == categoryFilter);
+            // }
+
+            // Status filter - Dùng IsActive
             if (statusFilter == "Active")
             {
                 query = query.Where(s => s.IsActive);
@@ -44,18 +64,21 @@ namespace FinAI.Services
                 .Select(s => new ServiceDto
                 {
                     Id = s.ServiceId,
-                    Name = s.ServiceName,
+                    ServiceName = s.ServiceName, // ✅ Đúng với Model
                     Description = s.Description ?? "",
-                    Category = "Service", // Default category
                     Price = s.Price,
-                    PricingModel = s.Currency ?? "VNĐ",
-                    Status = s.IsActive ? "Active" : "Inactive",
-                    IconClass = s.IconClass ?? "bi-star",
+                    Currency = s.Currency, // ✅ Đúng với Model
+                    ServiceType = s.ServiceType, // ✅ THÊM
+                    DurationDay = s.DurationDay, // ✅ THÊM
+                    IsActive = s.IsActive, // ✅ Đúng với Model (bool)
+                    IsPopular = s.IsPopular, // ✅ THÊM
+                    DisplayOrder = s.DisplayOrder, // ✅ THÊM
                     Features = ParseFeatures(s.Features),
-                    TotalSubscribers = 0, // TODO: Implement subscription tracking
+                    TotalSubscribers = s.UserSubscriptions.Count(us => us.Status == "Active"), // ✅ Tính từ UserSubscriptions
                     CreatedAt = s.CreatedAt,
                     UpdatedAt = s.UpdatedAt,
-                    FormattedPrice = FormatPrice(s.Price, s.Currency ?? "VNĐ")
+                    FormattedPrice = FormatPrice(s.Price, s.Currency)
+                    // ❌ BỎ: Name, Status (string), IconClass, Category, PricingModel
                 })
                 .ToListAsync();
 
@@ -72,9 +95,13 @@ namespace FinAI.Services
             };
         }
 
+        /// <summary>
+        /// ✅ SỬA: Map đúng với ServiceDto
+        /// </summary>
         public async Task<ServiceDto?> GetServiceByIdAsync(int id)
         {
             var service = await _context.Services
+                .Include(s => s.UserSubscriptions)
                 .FirstOrDefaultAsync(s => s.ServiceId == id);
 
             if (service == null) return null;
@@ -82,51 +109,64 @@ namespace FinAI.Services
             return new ServiceDto
             {
                 Id = service.ServiceId,
-                Name = service.ServiceName,
+                ServiceName = service.ServiceName, // ✅ Đúng
                 Description = service.Description ?? "",
-                Category = "Service",
                 Price = service.Price,
-                PricingModel = service.Currency ?? "VNĐ",
-                Status = service.IsActive ? "Active" : "Inactive",
-                IconClass = service.IconClass ?? "bi-star",
+                Currency = service.Currency, // ✅ Đúng
+                ServiceType = service.ServiceType, // ✅ THÊM
+                DurationDay = service.DurationDay, // ✅ THÊM
+                IsActive = service.IsActive, // ✅ Đúng
+                IsPopular = service.IsPopular, // ✅ THÊM
+                DisplayOrder = service.DisplayOrder, // ✅ THÊM
                 Features = ParseFeatures(service.Features),
-                TotalSubscribers = 0,
+                TotalSubscribers = service.UserSubscriptions.Count(us => us.Status == "Active"),
                 CreatedAt = service.CreatedAt,
                 UpdatedAt = service.UpdatedAt,
-                FormattedPrice = FormatPrice(service.Price, service.Currency ?? "VNĐ")
+                FormattedPrice = FormatPrice(service.Price, service.Currency)
+                // ❌ BỎ: Name, Status, IconClass, Category, PricingModel
             };
         }
 
+        /// <summary>
+        /// ✅ SỬA: Map đúng với Model Service
+        /// </summary>
         public async Task<bool> CreateServiceAsync(CreateServiceViewModel model)
         {
             try
             {
                 var service = new FinAI.Infrastructure.Models.Service
                 {
-                    ServiceName = model.Name,
-                    ServiceSlug = GenerateSlug(model.Name),
+                    ServiceName = model.ServiceName, // ✅ Sửa từ Name
+                    ServiceSlug = GenerateSlug(model.ServiceName),
                     Description = model.Description,
-                    IconClass = model.IconClass,
                     Price = model.Price,
-                    Currency = model.PricingModel,
+                    Currency = model.Currency ?? "VND", // ✅ Sửa từ PricingModel
+                    ServiceType = model.ServiceType, // ✅ THÊM
+                    DurationDay = model.DurationDay, // ✅ THÊM
                     Features = ConvertFeaturesToJson(model.Features),
-                    IsPopular = false,
-                    IsActive = model.Status == "Active",
-                    DisplayOrder = 0,
-                    CreatedAt = DateTime.Now,
-                    UpdatedAt = DateTime.Now
+                    IsPopular = model.IsPopular, // ✅ THÊM
+                    IsActive = model.IsActive, // ✅ Sửa từ Status == "Active"
+                    DisplayOrder = model.DisplayOrder, // ✅ THÊM
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                    // ❌ BỎ: IconClass
                 };
 
                 _context.Services.Add(service);
                 await _context.SaveChangesAsync();
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                // Log exception nếu có
+                Console.WriteLine($"Error creating service: {ex.Message}");
                 return false;
             }
         }
 
+        /// <summary>
+        /// ✅ SỬA: Map đúng với Model Service
+        /// </summary>
         public async Task<bool> UpdateServiceAsync(EditServiceViewModel model)
         {
             try
@@ -134,21 +174,26 @@ namespace FinAI.Services
                 var service = await _context.Services.FindAsync(model.Id);
                 if (service == null) return false;
 
-                service.ServiceName = model.Name;
-                service.ServiceSlug = GenerateSlug(model.Name);
+                service.ServiceName = model.ServiceName; // ✅ Sửa từ Name
+                service.ServiceSlug = GenerateSlug(model.ServiceName);
                 service.Description = model.Description;
-                service.IconClass = model.IconClass;
                 service.Price = model.Price;
-                service.Currency = model.PricingModel;
+                service.Currency = model.Currency ?? service.Currency; // ✅ Sửa từ PricingModel
+                service.ServiceType = model.ServiceType; // ✅ THÊM
+                service.DurationDay = model.DurationDay; // ✅ THÊM
                 service.Features = ConvertFeaturesToJson(model.Features);
-                service.IsActive = model.Status == "Active";
-                service.UpdatedAt = DateTime.Now;
+                service.IsPopular = model.IsPopular; // ✅ THÊM
+                service.IsActive = model.IsActive; // ✅ Sửa từ Status == "Active"
+                service.DisplayOrder = model.DisplayOrder; // ✅ THÊM
+                service.UpdatedAt = DateTime.UtcNow;
+                // ❌ BỎ: IconClass
 
                 await _context.SaveChangesAsync();
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"Error updating service: {ex.Message}");
                 return false;
             }
         }
@@ -164,8 +209,9 @@ namespace FinAI.Services
                 await _context.SaveChangesAsync();
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"Error deleting service: {ex.Message}");
                 return false;
             }
         }
@@ -178,17 +224,22 @@ namespace FinAI.Services
                 if (service == null) return false;
 
                 service.IsActive = !service.IsActive;
-                service.UpdatedAt = DateTime.Now;
+                service.UpdatedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
                 return true;
             }
-            catch
+            catch (Exception ex)
             {
+                Console.WriteLine($"Error toggling service status: {ex.Message}");
                 return false;
             }
         }
 
-        // Helper methods - CHANGED TO STATIC
+        #region Helper Methods
+
+        /// <summary>
+        /// Parse Features từ JSON string thành List<string>
+        /// </summary>
         private static List<string> ParseFeatures(string? featuresJson)
         {
             if (string.IsNullOrWhiteSpace(featuresJson))
@@ -196,12 +247,14 @@ namespace FinAI.Services
 
             try
             {
+                // Nếu là JSON array
                 if (featuresJson.TrimStart().StartsWith("["))
                 {
                     var features = JsonSerializer.Deserialize<List<string>>(featuresJson);
                     return features ?? new List<string>();
                 }
 
+                // Nếu là string với delimiter
                 return featuresJson.Split(new[] { ';', ',' }, StringSplitOptions.RemoveEmptyEntries)
                     .Select(f => f.Trim())
                     .Where(f => !string.IsNullOrWhiteSpace(f))
@@ -213,6 +266,9 @@ namespace FinAI.Services
             }
         }
 
+        /// <summary>
+        /// Convert List<string> thành JSON string
+        /// </summary>
         private static string ConvertFeaturesToJson(List<string> features)
         {
             if (features == null || !features.Any())
@@ -221,31 +277,50 @@ namespace FinAI.Services
             return JsonSerializer.Serialize(features);
         }
 
+        /// <summary>
+        /// Generate URL-friendly slug từ tên service
+        /// </summary>
         private static string GenerateSlug(string text)
         {
             text = text.ToLower().Trim();
+            
+            // Remove Vietnamese accents
+            text = System.Text.RegularExpressions.Regex.Replace(text, "[áàảãạăắằẳẵặâấầẩẫậ]", "a");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "[éèẻẽẹêếềểễệ]", "e");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "[íìỉĩị]", "i");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "[óòỏõọôốồổỗộơớờởỡợ]", "o");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "[úùủũụưứừửữự]", "u");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "[ýỳỷỹỵ]", "y");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "đ", "d");
+            
+            // Replace spaces with hyphens
             text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", "-");
+            
+            // Remove non-alphanumeric characters except hyphens
             text = System.Text.RegularExpressions.Regex.Replace(text, @"[^a-z0-9\-]", "");
-            return text;
+            
+            // Remove duplicate hyphens
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"-+", "-");
+            
+            return text.Trim('-');
         }
 
-        private static string FormatPrice(decimal price, string currency)
+        /// <summary>
+        /// Format giá theo currency
+        /// </summary>
+        private static string FormatPrice(decimal price, string? currency)
         {
-            if (currency.ToUpper() == "VNĐ" || currency.ToUpper() == "VND")
+            var currencyUpper = (currency ?? "VND").ToUpper();
+
+            return currencyUpper switch
             {
-                // Format Vietnamese currency: 2.500.000 VNĐ
-                return $"{price:N0}".Replace(",", ".") + " VNĐ";
-            }
-            else if (currency.ToUpper() == "USD" || currency == "$")
-            {
-                // Format USD: $2,500.00
-                return $"${price:N2}";
-            }
-            else
-            {
-                // Default format with currency code
-                return $"{price:N2} {currency}";
-            }
+                "VND" or "VNĐ" => $"{price:N0}".Replace(",", ".") + " VNĐ",
+                "USD" or "$" => $"${price:N2}",
+                "EUR" or "€" => $"€{price:N2}",
+                _ => $"{price:N2} {currency}"
+            };
         }
+
+        #endregion
     }
 }

@@ -26,6 +26,7 @@
 					</a>
 				</li>
 			} *@
+
 		</ul>
 
 		@{
@@ -52,6 +53,11 @@
 
 					<div class="user-dropdown" id="userDropdown">
 						<a asp-controller="Profile" asp-action="Index">👤 Trang cá nhân</a>
+						@if (User.IsInRole("Admin"))
+						{
+							<a asp-controller="Admin" asp-action="Dashboard">👤 Admin</a>
+						}
+
 						<a asp-controller="Profile"
 						   asp-action="Index"
 						   asp-route-tab="history">
@@ -112,22 +118,22 @@
 
 	@if (isAuthenticated)
 	{
-					<text>
-					document.addEventListener('DOMContentLoaded', () => {
-						const userProfile = document.querySelector('.user-profile');
-						const userDropdown = document.getElementById('userDropdown');
+						<text>
+						document.addEventListener('DOMContentLoaded', () => {
+							const userProfile = document.querySelector('.user-profile');
+							const userDropdown = document.getElementById('userDropdown');
 
-						if (userProfile && userDropdown) {
-							userProfile.addEventListener('click', (e) => {
-								e.stopPropagation();
-								userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
-							});
+							if (userProfile && userDropdown) {
+								userProfile.addEventListener('click', (e) => {
+									e.stopPropagation();
+									userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
+								});
 
-							document.addEventListener('click', () => {
-								userDropdown.style.display = 'none';
-							});
-						}
-					});
-					</text>
+								document.addEventListener('click', () => {
+									userDropdown.style.display = 'none';
+								});
+							}
+						});
+						</text>
 	}
 </script>

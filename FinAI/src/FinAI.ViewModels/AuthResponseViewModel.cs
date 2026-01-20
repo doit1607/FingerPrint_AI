@@ -8,6 +8,8 @@ namespace FinAI.ViewModels
         public string? RefreshToken { get; set; }
         public DateTime? ExpiresAt { get; set; }
         public UserInfoViewModel? User { get; set; }
+        public int RoleId { get; set; }
+
     }
 
     public class UserInfoViewModel
@@ -18,5 +20,7 @@ namespace FinAI.ViewModels
         public string LastName { get; set; } = string.Empty;
         public string FullName => $"{FirstName} {LastName}";
         public string Role { get; set; } = string.Empty;
+        public int RoleId { get; set; }
+
     }
 }

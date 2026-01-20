@@ -50,7 +50,7 @@ function initializeEventListeners() {
 
             const modalTitle = document.getElementById('modalTitle');
             if (modalTitle) {
-                modalTitle.textContent = '➕ Thêm Dịch Vụ Mới';
+                modalTitle.textContent = 'Thêm Dịch Vụ Mới';
             }
 
             openModal();
@@ -269,7 +269,6 @@ async function editService(id) {
         if (result.success) {
             const service = result.data;
 
-            // ✅ SỬA: Dùng getElementById thay vì form.property
             const serviceIdInput = document.getElementById('serviceId');
             const serviceNameInput = document.getElementById('serviceName');
             const serviceDescInput = document.getElementById('serviceDescription');
@@ -279,6 +278,7 @@ async function editService(id) {
             const displayOrderInput = document.getElementById('displayOrder');
             const isPopularInput = document.getElementById('isPopular');
             const serviceFeaturesInput = document.getElementById('serviceFeatures');
+            const serviceStatusInput = document.getElementById('serviceStatus');
 
             // Populate form với null check
             if (serviceIdInput) serviceIdInput.value = service.serviceId || '';
@@ -289,7 +289,9 @@ async function editService(id) {
             if (serviceCurrencyInput) serviceCurrencyInput.value = service.currency || 'VNĐ';
             if (displayOrderInput) displayOrderInput.value = service.displayOrder || 0;
             if (isPopularInput) isPopularInput.checked = service.isPopular || false;
-
+            if (serviceStatusInput) {
+                serviceStatusInput.value = service.isActive ? 'Active' : 'Inactive';
+            }
             // Features
             if (serviceFeaturesInput) {
                 const features = service.features || [];
@@ -299,7 +301,7 @@ async function editService(id) {
             // Update modal title
             const modalTitle = document.getElementById('modalTitle');
             if (modalTitle) {
-                modalTitle.textContent = '✏️ Chỉnh Sửa Dịch Vụ';
+                modalTitle.textContent = 'Chỉnh Sửa Dịch Vụ';
             }
 
             // Open modal

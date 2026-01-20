@@ -95,7 +95,7 @@ async function loadCategories() {
                 
                 result.data.forEach(category => {
                     const option = document.createElement('option');
-                    option.value = category.categoryName;
+                    option.value = category.categoryId;
                     option.textContent = category.categoryName;
                     categorySelect.appendChild(option);
                 });
@@ -169,11 +169,6 @@ function openEditTestModal(testId) {
 async function loadTestQuestions(testId) {
     try {
         const response = await fetch(`/Admin/Tests/Details/${testId}?page=1&pageSize=100`);
-        // This returns HTML, so we need a separate API endpoint
-        // For now, we'll use the existing data from GetTestDetail
-        // You may need to create a separate API endpoint for questions only
-        
-        // Reset temp questions for edit mode
         tempQuestions = [];
         renderQuestions();
     } catch (error) {
@@ -198,23 +193,45 @@ function addNewQuestion() {
     editingQuestionIndex = -1;
     document.getElementById('questionModalTitle').textContent = 'Thêm Câu Hỏi';
     document.getElementById('questionSubmitBtnText').textContent = 'Thêm Câu Hỏi';
-    
+
+    // --- SỬA ĐOẠN TÍNH TOÁN NÀY ---
+    let nextOrder = 1;
+    if (tempQuestions && tempQuestions.length > 0) {
+        // Lấy danh sách các số Order hiện có
+        const orders = tempQuestions.map(q => {
+            // Kiểm tra cả 2 trường hợp: displayOrder (JS tạo) hoặc DisplayOrder (API trả về)
+            // Ép kiểu về số nguyên để tránh lỗi cộng chuỗi
+            return parseInt(q.displayOrder || q.DisplayOrder || 0);
+        });
+
+        // Tìm số lớn nhất và cộng 1
+        // Dùng Math.max với spread operator
+        const maxOrder = Math.max(...orders);
+
+        // Đảm bảo không bị lỗi nếu maxOrder ra -Infinity hoặc NaN
+        nextOrder = (maxOrder > 0 ? maxOrder : 0) + 1;
+    }
+    // -------------------------------
+
     // Reset form
-    document.getElementById('editQuestionId').value = '';
+    document.getElementById('questionId').value = '';
     document.getElementById('editQuestionIndex').value = '';
     document.getElementById('questionText').value = '';
     document.getElementById('questionType').value = 'SingleChoice';
     document.getElementById('questionCategory').value = '';
-    document.getElementById('questionOrder').value = tempQuestions.length + 1;
+
+    // Gán giá trị đã tính toán vào ô input
+    document.getElementById('questionOrder').value = nextOrder;
+
     document.getElementById('questionRequired').checked = true;
     document.getElementById('questionActive').checked = true;
-    
-    // Reset answer options with 2 default options
+
+    // Reset answer options
     renderAnswerOptions([
         { optionText: '', optionValue: '', pointValue: 0, scoreDimension: '', displayOrder: 1 },
         { optionText: '', optionValue: '', pointValue: 0, scoreDimension: '', displayOrder: 2 }
     ]);
-    
+
     openQuestionModal();
 }
 
@@ -225,7 +242,7 @@ function editQuestion(index) {
     document.getElementById('questionModalTitle').textContent = 'Chỉnh Sửa Câu Hỏi';
     document.getElementById('questionSubmitBtnText').textContent = 'Cập Nhật';
     
-    document.getElementById('editQuestionId').value = question.questionId || '';
+    document.getElementById('questionId').value = question.questionId || '';
     document.getElementById('editQuestionIndex').value = index;
     document.getElementById('questionText').value = question.questionText;
     document.getElementById('questionType').value = question.questionType;
@@ -251,30 +268,52 @@ function deleteQuestion(index) {
 
 function saveQuestion() {
     const questionText = document.getElementById('questionText').value.trim();
-    
+
     if (!questionText) {
         showNotification('error', 'Vui lòng nhập nội dung câu hỏi!');
         return;
     }
-    
+
     const answerOptions = getAnswerOptionsFromForm();
-    
+
     if (answerOptions.length < 2) {
         showNotification('error', 'Câu hỏi cần có ít nhất 2 đáp án!');
         return;
     }
-    
+
+    // --- LOGIC MỚI BẮT ĐẦU TỪ ĐÂY ---
+    let orderInput = document.getElementById('questionOrder').value;
+    let finalOrder;
+
+    // Nếu người dùng KHÔNG nhập gì hoặc nhập khoảng trắng
+    if (orderInput === '' || orderInput === null) {
+        if (tempQuestions.length === 0) {
+            finalOrder = 1; // Chưa có câu nào thì là 1
+        } else {
+            // Tìm số lớn nhất trong danh sách hiện tại (kể cả khi đang edit hay add)
+            // Dùng Math.max với spread operator (...) để tìm max trong mảng
+            const maxOrder = Math.max(...tempQuestions.map(q => q.displayOrder || 0));
+
+            // Nếu editingQuestionIndex >= 0 (đang sửa), ta cần cẩn thận:
+            // Nếu người dùng xóa order của câu đang sửa, họ có muốn nó nhảy xuống cuối không?
+            // Theo logic yêu cầu: Không nhập -> Max + 1 (nhảy xuống cuối)
+            finalOrder = maxOrder + 1;
+        }
+    } else {
+        finalOrder = parseInt(orderInput);
+    }
+
     const question = {
-        questionId: document.getElementById('editQuestionId').value || null,
+        questionId: document.getElementById('questionId').value || null,
         questionText: questionText,
         questionType: document.getElementById('questionType').value,
         questionCategory: document.getElementById('questionCategory').value || null,
-        displayOrder: parseInt(document.getElementById('questionOrder').value) || tempQuestions.length + 1,
+        displayOrder: finalOrder, // Sử dụng biến đã tính toán
         isRequired: document.getElementById('questionRequired').checked,
         isActive: document.getElementById('questionActive').checked,
         answerOptions: answerOptions
     };
-    
+
     if (editingQuestionIndex >= 0) {
         // Update existing question
         tempQuestions[editingQuestionIndex] = question;
@@ -284,7 +323,7 @@ function saveQuestion() {
         tempQuestions.push(question);
         showNotification('success', 'Đã thêm câu hỏi!');
     }
-    
+
     renderQuestions();
     closeQuestionModal();
 }
@@ -495,22 +534,20 @@ async function handleFormSubmit(e) {
     const formData = new FormData(testForm);
     
     const testData = {
-        title: formData.get('title'),
+        testName: formData.get('title'),
         description: formData.get('description'),
-        category: formData.get('category'),
-        difficulty: formData.get('difficulty'),
-        status: formData.get('status'),
-        duration: parseInt(formData.get('duration')) || 0,
+        categoryId: formData.get('categoryId'),
+        durationMinutes: parseInt(formData.get('duration')) || 0,
+        isActive: formData.get('status') === 'true',
         instructions: formData.get('instructions') || ''
-        // ❌ BỎ dòng này: questionCount: ...
     };
 
-    if (!testData.title || !testData.description || !testData.category) {
+    if (!testData.testName || !testData.description || !testData.categoryId) {
         showNotification('error', 'Vui lòng điền đầy đủ thông tin bắt buộc!');
         return;
     }
 
-    if (testData.duration <= 0) {
+    if (testData.durationMinutes <= 0) {
         showNotification('error', 'Thời gian làm bài phải lớn hơn 0!');
         return;
     }
@@ -543,12 +580,11 @@ async function handleFormSubmit(e) {
 
 function populateForm(data) {
     document.getElementById('testId').value = data.id;
-    document.getElementById('testTitle').value = data.title;
+    document.getElementById('testTitle').value = data.testName;
     document.getElementById('testDescription').value = data.description;
-    document.getElementById('testCategory').value = data.category;
-    document.getElementById('testDifficulty').value = data.difficulty;
-    document.getElementById('testDuration').value = data.duration;
-    document.getElementById('testStatus').value = data.status;
+    document.getElementById('testCategory').value = data.categoryId;
+    document.getElementById('testDuration').value = data.durationMinutes;
+    document.getElementById('testStatus').value = data.isActive ? 'true' : 'false';
     document.getElementById('testInstructions').value = data.instructions || '';
 }
 

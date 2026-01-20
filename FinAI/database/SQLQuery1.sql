@@ -71,7 +71,6 @@ CREATE TABLE BlogCategories (
     CategoryName NVARCHAR(100) NOT NULL UNIQUE,
     CategorySlug NVARCHAR(100) NOT NULL UNIQUE,
     Description NVARCHAR(500),
-    IconClass NVARCHAR(50),
     DisplayOrder INT NOT NULL DEFAULT 0,
     IsActive BIT NOT NULL DEFAULT 1,
     CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
@@ -122,8 +121,9 @@ CREATE TABLE Services (
     ServiceName NVARCHAR(200) NOT NULL,
     ServiceSlug NVARCHAR(200) NOT NULL UNIQUE,
     Description NVARCHAR(1000),
-    IconClass NVARCHAR(50),
     Price DECIMAL(18,2) NOT NULL,
+	DurationDay INT NULL,
+	ServiceType NVARCHAR(50) NULL,
     Currency NVARCHAR(10) NOT NULL DEFAULT 'VND',
     Features NVARCHAR(MAX),
     IsPopular BIT NOT NULL DEFAULT 0,
@@ -131,6 +131,61 @@ CREATE TABLE Services (
     DisplayOrder INT NOT NULL DEFAULT 0,
     CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
     UpdatedAt DATETIME2 NOT NULL DEFAULT GETDATE()
+);
+GO
+
+CREATE TABLE UserSubscriptions (
+    SubscriptionId INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT NOT NULL,
+    ServiceId INT NOT NULL,
+    Status NVARCHAR(50) NOT NULL DEFAULT 'Pending',
+    SubscribedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+    ExpiresAt DATETIME2 NULL,
+    CancelledAt DATETIME2 NULL,
+    PaidAmount DECIMAL(18,2) NOT NULL,
+    PaymentMethod NVARCHAR(50) NULL,
+    PaymentTransactionId NVARCHAR(200) NULL,
+    AutoRenew BIT NOT NULL DEFAULT 0,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+    UpdatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_UserSubscriptions_Users FOREIGN KEY (UserId) REFERENCES Users(UserId),
+    CONSTRAINT FK_UserSubscriptions_Services FOREIGN KEY (ServiceId) REFERENCES Services(ServiceId),
+    CONSTRAINT CK_UserSubscriptions_Status CHECK (Status IN ('Pending', 'Active', 'Expired', 'Cancelled'))
+);
+GO
+
+CREATE TABLE Payments (
+    PaymentId INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT NOT NULL,
+    SubscriptionId INT NULL,
+    Amount DECIMAL(18,2) NOT NULL,
+    Currency NVARCHAR(10) NOT NULL DEFAULT 'VND',
+    PaymentMethod NVARCHAR(50) NOT NULL,
+    Status NVARCHAR(50) NOT NULL DEFAULT 'Pending',
+    TransactionId NVARCHAR(200) NULL,
+    PaymentGateway NVARCHAR(50) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+    CompletedAt DATETIME2 NULL,
+    FailureReason NVARCHAR(500) NULL,
+    Notes NVARCHAR(MAX) NULL,
+    CONSTRAINT FK_Payments_Users FOREIGN KEY (UserId) REFERENCES Users(UserId),
+    CONSTRAINT FK_Payments_Subscriptions FOREIGN KEY (SubscriptionId) REFERENCES UserSubscriptions(SubscriptionId),
+    CONSTRAINT CK_Payments_Status CHECK (Status IN ('Pending', 'Completed', 'Failed', 'Refunded'))
+);
+GO
+
+CREATE TABLE SubscriptionHistories (
+    HistoryId INT IDENTITY(1,1) PRIMARY KEY,
+    SubscriptionId INT NOT NULL,
+    Action NVARCHAR(50) NOT NULL,
+    OldStatus NVARCHAR(50) NULL,
+    NewStatus NVARCHAR(50) NULL,
+    Reason NVARCHAR(500) NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
+    PerformedByUserId INT NULL,
+    CONSTRAINT FK_SubscriptionHistory_Subscriptions FOREIGN KEY (SubscriptionId) REFERENCES UserSubscriptions(SubscriptionId),
+    CONSTRAINT FK_SubscriptionHistory_Users FOREIGN KEY (PerformedByUserId) REFERENCES Users(UserId),
+    CONSTRAINT CK_SubscriptionHistory_Action CHECK (Action IN ('Created', 'Renewed', 'Cancelled', 'Expired', 'Upgraded', 'Downgraded'))
 );
 GO
 
@@ -157,7 +212,6 @@ CREATE TABLE TestCategories (
     CategoryName NVARCHAR(100) NOT NULL UNIQUE,
     CategoryCode NVARCHAR(50) NOT NULL UNIQUE, -- mbti, brain, eq, iq, learning, career
     Description NVARCHAR(1000),
-    Icon NVARCHAR(50),
     BannerImageUrl NVARCHAR(500),
     IsActive BIT NOT NULL DEFAULT 1,
     DisplayOrder INT NOT NULL DEFAULT 0,
@@ -191,7 +245,6 @@ CREATE TABLE Questions (
     QuestionText NVARCHAR(1000) NOT NULL,
     QuestionType NVARCHAR(50) NOT NULL DEFAULT 'SingleChoice', -- SingleChoice, MultipleChoice, Scale, TrueFalse
     QuestionCategory NVARCHAR(100), -- E/I, S/N, Left/Right, v.v.
-    ImageUrl NVARCHAR(500),
     DisplayOrder INT NOT NULL DEFAULT 0,
     IsRequired BIT NOT NULL DEFAULT 1,
     IsActive BIT NOT NULL DEFAULT 1,
@@ -253,7 +306,7 @@ GO
 CREATE TABLE PersonalityTypes (
     TypeId INT IDENTITY(1,1) PRIMARY KEY,
     CategoryId INT NOT NULL,
-    TypeCode NVARCHAR(50) NOT NULL, -- INTJ, LeftBrain, HighEQ, v.v.
+    TypeCode NVARCHAR(50) NOT NULL,
     TypeName NVARCHAR(200) NOT NULL,
     TypeNickname NVARCHAR(200),
     Description NVARCHAR(MAX),
@@ -261,7 +314,6 @@ CREATE TABLE PersonalityTypes (
     Weaknesses NVARCHAR(MAX),
     CareerPaths NVARCHAR(MAX),
     FamousPersons NVARCHAR(500),
-    IconClass NVARCHAR(50),
     ColorCode NVARCHAR(20),
     ImageUrl NVARCHAR(500),
     CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
@@ -316,15 +368,15 @@ INSERT INTO Roles (RoleName, RoleDescription) VALUES
 GO
 
 -- Insert Test Categories
-INSERT INTO TestCategories (CategoryName, CategoryCode, Description, Icon, DisplayOrder) VALUES
-(N'MBTI - Phân Tích Tính Cách', 'mbti', N'Trắc nghiệm tính cách MBTI 16 nhóm dựa trên lý thuyết của Carl Jung', '', 1),
-(N'Não Trái - Não Phải', 'brain', N'Phân tích xu hướng tư duy và xử lý thông tin của bộ não', '', 2),
-(N'EQ - Trí Tuệ Cảm Xúc', 'eq', N'Đánh giá khả năng nhận biết, quản lý và sử dụng cảm xúc', '❤', 3),
-(N'IQ - Chỉ Số Thông Minh', 'iq', N'Đo lường khả năng tư duy logic và giải quyết vấn đề', '', 4),
-(N'Phong Cách Học Tập', 'learning', N'Xác định phương pháp học tập hiệu quả nhất cho bạn', '', 5),
-(N'Định Hướng Nghề Nghiệp', 'career', N'Khám phá nghề nghiệp phù hợp với năng lực và đam mê', '', 6),
-(N'Trí Thông Minh Đa Dạng', 'multiple', N'Phân tích 8 loại trí thông minh theo Howard Gardner', '', 7),
-(N'VARK', 'vark', N'VARK', '', 8);
+INSERT INTO TestCategories (CategoryName, CategoryCode, Description, DisplayOrder) VALUES
+(N'MBTI - Phân Tích Tính Cách', 'mbti', N'Trắc nghiệm tính cách MBTI 16 nhóm dựa trên lý thuyết của Carl Jung', 1),
+(N'Não Trái - Não Phải', 'brain', N'Phân tích xu hướng tư duy và xử lý thông tin của bộ não', 2),
+(N'EQ - Trí Tuệ Cảm Xúc', 'eq', N'Đánh giá khả năng nhận biết, quản lý và sử dụng cảm xúc',  3),
+(N'IQ - Chỉ Số Thông Minh', 'iq', N'Đo lường khả năng tư duy logic và giải quyết vấn đề',  4),
+(N'Phong Cách Học Tập', 'learning', N'Xác định phương pháp học tập hiệu quả nhất cho bạn',  5),
+(N'Định Hướng Nghề Nghiệp', 'career', N'Khám phá nghề nghiệp phù hợp với năng lực và đam mê',  6),
+(N'Trí Thông Minh Đa Dạng', 'multiple', N'Phân tích 8 loại trí thông minh theo Howard Gardner', 7),
+(N'VARK', 'vark', N'VARK', 8);
 
 GO
 
@@ -344,12 +396,12 @@ GO
 -- ============================================= 
 DECLARE @MBTICatId INT = (SELECT CategoryId FROM TestCategories WHERE CategoryCode = 'mbti');
 
-INSERT INTO PersonalityTypes (CategoryId, TypeCode, TypeName, TypeNickname, Description, Strengths, Weaknesses, CareerPaths, FamousPersons, IconClass, ColorCode) VALUES
+INSERT INTO PersonalityTypes (CategoryId, TypeCode, TypeName, TypeNickname, Description, Strengths, Weaknesses, CareerPaths, FamousPersons) VALUES
 -- Analysts
-(@MBTICatId, 'INTJ', N'Kiến Trúc Sư', N'The Architect', N'Người có tầm nhìn chiến lược, sáng tạo và độc lập. Luôn tìm kiếm sự hoàn hảo trong mọi việc.', N'Tư duy logic mạnh mẽ, Khả năng lập kế hoạch xuất sắc, Độc lập và quyết đoán, Sáng tạo trong giải quyết vấn đề', N'Có thể quá phê phán, Khó khăn trong giao tiếp cảm xúc, Cầu toàn đến mức khắt khe, Thường bỏ qua chi tiết nhỏ', N'Kỹ sư, Nhà khoa học, Chuyên gia phân tích, Kiến trúc sư, Lập trình viên, Nhà tư vấn chiến lược', N'Elon Musk, Mark Zuckerberg, Isaac Newton', '🏛️', '#8B5CF6'),
-(@MBTICatId, 'INTP', N'Nhà Tư Duy', N'The Thinker', N'Người tư duy logic, sáng tạo và tò mò. Thích khám phá ý tưởng và lý thuyết mới.', N'Tư duy phân tích xuất sắc, Sáng tạo và đổi mới, Linh hoạt trong tư duy, Khách quan và logic', N'Thiếu tính thực tế, Khó khăn trong việc hoàn thành công việc, Tránh né xung đột, Có thể quá lý thuyết', N'Nhà nghiên cứu, Nhà phát minh, Lập trình viên, Nhà triết học, Nhà toán học, Nhà phân tích dữ liệu', N'Albert Einstein, Bill Gates, Ada Lovelace', '🧠', '#6366F1'),
-(@MBTICatId, 'ENTJ', N'Người Chỉ Huy', N'The Commander', N'Lãnh đạo tự nhiên, quyết đoán và tham vọng. Giỏi tổ chức và điều phối mọi người.', N'Khả năng lãnh đạo mạnh mẽ, Tư duy chiến lược, Quyết đoán và tự tin, Hiệu quả trong tổ chức', N'Có thể quá độc đoán, Thiếu kiên nhẫn, Khó chấp nhận cảm xúc, Có thể quá khắt khe', N'Giám đốc điều hành, Doanh nhân, Luật sư, Quản lý dự án, Nhà tư vấn, Chuyên gia chiến lược', N'Steve Jobs, Margaret Thatcher, Napoleon Bonaparte', '⚡', '#EC4899'),
-(@MBTICatId, 'ENTP', N'Người Tranh Luận', N'The Debater', N'Người đổi mới sáng tạo, thích thách thức và tranh luận. Luôn tìm kiếm cơ hội mới.', N'Sáng tạo và đổi mới, Khả năng giao tiếp xuất sắc, Linh hoạt và thích nghi, Tư duy nhanh nhạy', N'Thiếu tính kiên trì, Có thể gây tranh cãi, Khó tập trung lâu dài, Thiếu tính thực tế', N'Doanh nhân, Nhà sáng tạo nội dung, Marketing, Nhà tư vấn, Luật sư, Nhà phát minh', N'Mark Twain, Thomas Edison, Leonardo da Vinci', '💡', '#F59E0B');
+(@MBTICatId, 'INTJ', N'Kiến Trúc Sư', N'The Architect', N'Người có tầm nhìn chiến lược, sáng tạo và độc lập. Luôn tìm kiếm sự hoàn hảo trong mọi việc.', N'Tư duy logic mạnh mẽ, Khả năng lập kế hoạch xuất sắc, Độc lập và quyết đoán, Sáng tạo trong giải quyết vấn đề', N'Có thể quá phê phán, Khó khăn trong giao tiếp cảm xúc, Cầu toàn đến mức khắt khe, Thường bỏ qua chi tiết nhỏ', N'Kỹ sư, Nhà khoa học, Chuyên gia phân tích, Kiến trúc sư, Lập trình viên, Nhà tư vấn chiến lược', N'Elon Musk, Mark Zuckerberg, Isaac Newton'),
+(@MBTICatId, 'INTP', N'Nhà Tư Duy', N'The Thinker', N'Người tư duy logic, sáng tạo và tò mò. Thích khám phá ý tưởng và lý thuyết mới.', N'Tư duy phân tích xuất sắc, Sáng tạo và đổi mới, Linh hoạt trong tư duy, Khách quan và logic', N'Thiếu tính thực tế, Khó khăn trong việc hoàn thành công việc, Tránh né xung đột, Có thể quá lý thuyết', N'Nhà nghiên cứu, Nhà phát minh, Lập trình viên, Nhà triết học, Nhà toán học, Nhà phân tích dữ liệu', N'Albert Einstein, Bill Gates, Ada Lovelace'),
+(@MBTICatId, 'ENTJ', N'Người Chỉ Huy', N'The Commander', N'Lãnh đạo tự nhiên, quyết đoán và tham vọng. Giỏi tổ chức và điều phối mọi người.', N'Khả năng lãnh đạo mạnh mẽ, Tư duy chiến lược, Quyết đoán và tự tin, Hiệu quả trong tổ chức', N'Có thể quá độc đoán, Thiếu kiên nhẫn, Khó chấp nhận cảm xúc, Có thể quá khắt khe', N'Giám đốc điều hành, Doanh nhân, Luật sư, Quản lý dự án, Nhà tư vấn, Chuyên gia chiến lược', N'Steve Jobs, Margaret Thatcher, Napoleon Bonaparte'),
+(@MBTICatId, 'ENTP', N'Người Tranh Luận', N'The Debater', N'Người đổi mới sáng tạo, thích thách thức và tranh luận. Luôn tìm kiếm cơ hội mới.', N'Sáng tạo và đổi mới, Khả năng giao tiếp xuất sắc, Linh hoạt và thích nghi, Tư duy nhanh nhạy', N'Thiếu tính kiên trì, Có thể gây tranh cãi, Khó tập trung lâu dài, Thiếu tính thực tế', N'Doanh nhân, Nhà sáng tạo nội dung, Marketing, Nhà tư vấn, Luật sư, Nhà phát minh', N'Mark Twain, Thomas Edison, Leonardo da Vinci');
 -- ... (Thêm 12 type còn lại tương tự)
 GO
 
@@ -358,20 +410,19 @@ GO
 -- ============================================= 
 DECLARE @BrainCatId INT = (SELECT CategoryId FROM TestCategories WHERE CategoryCode = 'brain');
 
-INSERT INTO PersonalityTypes (CategoryId, TypeCode, TypeName, TypeNickname, Description, Strengths, Weaknesses, CareerPaths, IconClass, ColorCode) VALUES
-(@BrainCatId, 'LEFT', N'Não Trái Dominant', N'The Analyst', N'Bạn có xu hướng sử dụng não trái nhiều hơn, tư duy logic, có hệ thống và phân tích.', N'Tư duy logic mạnh mẽ, Phân tích chi tiết, Lập kế hoạch tốt, Giải quyết vấn đề hiệu quả', N'Thiếu tính sáng tạo, Cứng nhắc với quy tắc, Khó thích nghi linh hoạt', N'Kỹ sư, Kế toán, Luật sư, Nhà khoa học, Lập trình viên', '📊', '#3B82F6'),
-(@BrainCatId, 'RIGHT', N'Não Phải Dominant', N'The Creative', N'Bạn có xu hướng sử dụng não phải nhiều hơn, sáng tạo, trực quan và giàu cảm xúc.', N'Sáng tạo xuất sắc, Trực giác nhạy bén, Nghệ thuật và thẩm mỹ, Tư duy tổng thể', N'Thiếu tính logic, Khó tổ chức hệ thống, Dễ bị phân tâm', N'Nghệ sĩ, Nhà thiết kế, Nhạc sĩ, Nhà văn, Marketing sáng tạo', '🎨', '#EC4899'),
-(@BrainCatId, 'BALANCED', N'Cân Bằng Hai Bán Cầu', N'The Integrator', N'Bạn sử dụng cân bằng cả hai bán cầu não, kết hợp logic và sáng tạo.', N'Linh hoạt trong tư duy, Cân bằng logic và sáng tạo, Thích nghi tốt, Đa năng', N'Có thể thiếu chuyên sâu, Đôi khi phân vân giữa hai hướng', N'Quản lý dự án, Giáo dục, Tư vấn, Kinh doanh, R&D', '⚖️', '#10B981');
+INSERT INTO PersonalityTypes (CategoryId, TypeCode, TypeName, TypeNickname, Description, Strengths, Weaknesses, CareerPaths) VALUES
+(@BrainCatId, 'LEFT', N'Não Trái Dominant', N'The Analyst', N'Bạn có xu hướng sử dụng não trái nhiều hơn, tư duy logic, có hệ thống và phân tích.', N'Tư duy logic mạnh mẽ, Phân tích chi tiết, Lập kế hoạch tốt, Giải quyết vấn đề hiệu quả', N'Thiếu tính sáng tạo, Cứng nhắc với quy tắc, Khó thích nghi linh hoạt', N'Kỹ sư, Kế toán, Luật sư, Nhà khoa học, Lập trình viên'),
+(@BrainCatId, 'RIGHT', N'Não Phải Dominant', N'The Creative', N'Bạn có xu hướng sử dụng não phải nhiều hơn, sáng tạo, trực quan và giàu cảm xúc.', N'Sáng tạo xuất sắc, Trực giác nhạy bén, Nghệ thuật và thẩm mỹ, Tư duy tổng thể', N'Thiếu tính logic, Khó tổ chức hệ thống, Dễ bị phân tâm', N'Nghệ sĩ, Nhà thiết kế, Nhạc sĩ, Nhà văn, Marketing sáng tạo'),
+(@BrainCatId, 'BALANCED', N'Cân Bằng Hai Bán Cầu', N'The Integrator', N'Bạn sử dụng cân bằng cả hai bán cầu não, kết hợp logic và sáng tạo.', N'Linh hoạt trong tư duy, Cân bằng logic và sáng tạo, Thích nghi tốt, Đa năng', N'Có thể thiếu chuyên sâu, Đôi khi phân vân giữa hai hướng', N'Quản lý dự án, Giáo dục, Tư vấn, Kinh doanh, R&D');
 GO
 
 INSERT INTO Services 
-(ServiceName, ServiceSlug, Description, IconClass, Price, Currency, Features, IsPopular, IsActive, DisplayOrder)
+(ServiceName, ServiceSlug, Description, Price, Currency, Features, IsPopular, IsActive, DisplayOrder)
 VALUES
 (
     N'Gói Phân Tích Cơ Bản',
     N'goi-phan-tich-co-ban',
     N'Phân tích vân tay cơ bản, cung cấp thông tin tính cách và xu hướng nghề nghiệp.',
-    N'fa-solid fa-fingerprint',
     299000,
     N'VND',
     N'Phân tích tính cách;Xu hướng nghề nghiệp;Báo cáo PDF',
@@ -383,7 +434,6 @@ VALUES
     N'Gói Phân Tích Nâng Cao',
     N'goi-phan-tich-nang-cao',
     N'Phân tích chuyên sâu vân tay bằng AI, bao gồm tính cách, nghề nghiệp và kỹ năng nổi trội.',
-    N'fa-solid fa-brain',
     599000,
     N'VND',
     N'Phân tích chuyên sâu;Gợi ý nghề nghiệp;Phân tích kỹ năng;Báo cáo chi tiết',
@@ -395,7 +445,6 @@ VALUES
     N'Gói Phân Tích Chuyên Gia',
     N'goi-phan-tich-chuyen-gia',
     N'Tư vấn 1-1 với chuyên gia kết hợp báo cáo AI chi tiết.',
-    N'fa-solid fa-user-tie',
     1299000,
     N'VND',
     N'Phân tích toàn diện;Tư vấn 1-1;Định hướng phát triển dài hạn;Báo cáo cao cấp',
@@ -436,367 +485,8 @@ GETUTCDATE(), GETUTCDATE()),
 GETUTCDATE(), GETUTCDATE());
 GO
 
--- ============================================= 
--- STORED PROCEDURES
--- ============================================= 
-
--- 1. Create Test Session
-CREATE PROCEDURE sp_CreateTestSession
-    @UserId INT,
-    @TestId INT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    INSERT INTO TestSessions (UserId, TestId, StartedAt, IsCompleted)
-    VALUES (@UserId, @TestId, GETDATE(), 0);
-    
-    SELECT SCOPE_IDENTITY() AS SessionId;
-END
-GO
-
--- 2. Save User Answer
-CREATE PROCEDURE sp_SaveUserAnswer
-    @SessionId INT,
-    @QuestionId INT,
-    @SelectedOptionId INT = NULL,
-    @AnswerValue INT = NULL,
-    @AnswerText NVARCHAR(MAX) = NULL
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    -- Delete existing answer if any
-    DELETE FROM UserAnswers 
-    WHERE SessionId = @SessionId AND QuestionId = @QuestionId;
-    
-    -- Insert new answer
-    INSERT INTO UserAnswers (SessionId, QuestionId, SelectedOptionId, AnswerValue, AnswerText)
-    VALUES (@SessionId, @QuestionId, @SelectedOptionId, @AnswerValue, @AnswerText);
-    
-    SELECT 'Success' AS Result;
-END
-GO
-
--- 3. Calculate Test Result (Generic)
-CREATE PROCEDURE sp_CalculateTestResult
-    @SessionId INT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    DECLARE @TestId INT;
-    DECLARE @CategoryCode NVARCHAR(50);
-    DECLARE @ResultTypeCode NVARCHAR(50);
-    DECLARE @ResultJson NVARCHAR(MAX);
-    
-    -- Get test info
-    SELECT @TestId = ts.TestId, @CategoryCode = tc.CategoryCode
-    FROM TestSessions ts
-    INNER JOIN Tests t ON ts.TestId = t.TestId
-    INNER JOIN TestCategories tc ON t.CategoryId = tc.CategoryId
-    WHERE ts.SessionId = @SessionId;
-    
-    -- Calculate based on category
-    IF @CategoryCode = 'mbti'
-    BEGIN
-        EXEC sp_CalculateMBTIResult @SessionId, @ResultTypeCode OUTPUT, @ResultJson OUTPUT;
-    END
-    ELSE IF @CategoryCode = 'brain'
-    BEGIN
-        EXEC sp_CalculateBrainDominanceResult @SessionId, @ResultTypeCode OUTPUT, @ResultJson OUTPUT;
-    END
-    ELSE IF @CategoryCode = 'eq'
-    BEGIN
-        EXEC sp_CalculateEQResult @SessionId, @ResultTypeCode OUTPUT, @ResultJson OUTPUT;
-    END
-    
-    -- Update session
-    UPDATE TestSessions
-    SET 
-        CompletedAt = GETDATE(),
-        IsCompleted = 1,
-        ResultTypeCode = @ResultTypeCode,
-        ResultJson = @ResultJson
-    WHERE SessionId = @SessionId;
-    
-    -- Return result
-    SELECT 
-        ts.*,
-        pt.TypeName,
-        pt.TypeNickname,
-        pt.Description,
-        pt.Strengths,
-        pt.Weaknesses,
-        pt.CareerPaths,
-        pt.FamousPersons,
-        pt.IconClass,
-        pt.ColorCode
-    FROM TestSessions ts
-    LEFT JOIN PersonalityTypes pt ON ts.ResultTypeCode = pt.TypeCode
-    WHERE ts.SessionId = @SessionId;
-END
-GO
-
--- 4. Calculate MBTI Result
-CREATE PROCEDURE sp_CalculateMBTIResult
-    @SessionId INT,
-    @ResultTypeCode NVARCHAR(50) OUTPUT,
-    @ResultJson NVARCHAR(MAX) OUTPUT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    DECLARE @ScoreE INT = 0, @ScoreI INT = 0;
-    DECLARE @ScoreS INT = 0, @ScoreN INT = 0;
-    DECLARE @ScoreT INT = 0, @ScoreF INT = 0;
-    DECLARE @ScoreJ INT = 0, @ScoreP INT = 0;
-    
-    -- Calculate scores for each dimension
-    SELECT 
-        @ScoreE = SUM(CASE WHEN ao.ScoreDimension = 'E' THEN ao.PointValue ELSE 0 END),
-        @ScoreI = SUM(CASE WHEN ao.ScoreDimension = 'I' THEN ao.PointValue ELSE 0 END)
-    FROM UserAnswers ua
-    INNER JOIN AnswerOptions ao ON ua.SelectedOptionId = ao.OptionId
-    INNER JOIN Questions q ON ua.QuestionId = q.QuestionId
-    WHERE ua.SessionId = @SessionId AND q.QuestionCategory = 'E/I';
-    
-    SELECT 
-        @ScoreS = SUM(CASE WHEN ao.ScoreDimension = 'S' THEN ao.PointValue ELSE 0 END),
-        @ScoreN = SUM(CASE WHEN ao.ScoreDimension = 'N' THEN ao.PointValue ELSE 0 END)
-    FROM UserAnswers ua
-    INNER JOIN AnswerOptions ao ON ua.SelectedOptionId = ao.OptionId
-    INNER JOIN Questions q ON ua.QuestionId = q.QuestionId
-    WHERE ua.SessionId = @SessionId AND q.QuestionCategory = 'S/N';
-    
-    SELECT 
-        @ScoreT = SUM(CASE WHEN ao.ScoreDimension = 'T' THEN ao.PointValue ELSE 0 END),
-        @ScoreF = SUM(CASE WHEN ao.ScoreDimension = 'F' THEN ao.PointValue ELSE 0 END)
-    FROM UserAnswers ua
-    INNER JOIN AnswerOptions ao ON ua.SelectedOptionId = ao.OptionId
-    INNER JOIN Questions q ON ua.QuestionId = q.QuestionId
-    WHERE ua.SessionId = @SessionId AND q.QuestionCategory = 'T/F';
-    
-    SELECT 
-        @ScoreJ = SUM(CASE WHEN ao.ScoreDimension = 'J' THEN ao.PointValue ELSE 0 END),
-        @ScoreP = SUM(CASE WHEN ao.ScoreDimension = 'P' THEN ao.PointValue ELSE 0 END)
-    FROM UserAnswers ua
-    INNER JOIN AnswerOptions ao ON ua.SelectedOptionId = ao.OptionId
-    INNER JOIN Questions q ON ua.QuestionId = q.QuestionId
-    WHERE ua.SessionId = @SessionId AND q.QuestionCategory = 'J/P';
-    
-    -- Determine MBTI type
-    SET @ResultTypeCode = 
-        (CASE WHEN @ScoreE > @ScoreI THEN 'E' ELSE 'I' END) +
-        (CASE WHEN @ScoreS > @ScoreN THEN 'S' ELSE 'N' END) +
-        (CASE WHEN @ScoreT > @ScoreF THEN 'T' ELSE 'F' END) +
-        (CASE WHEN @ScoreJ > @ScoreP THEN 'J' ELSE 'P' END);
-    
-    -- Build JSON result
-    SET @ResultJson = (
-        SELECT 
-            @ScoreE AS ScoreE,
-            @ScoreI AS ScoreI,
-            @ScoreS AS ScoreS,
-            @ScoreN AS ScoreN,
-            @ScoreT AS ScoreT,
-            @ScoreF AS ScoreF,
-            @ScoreJ AS ScoreJ,
-            @ScoreP AS ScoreP
-        FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
-    );
-END
-GO
-
--- 5. Calculate Brain Dominance Result
-CREATE PROCEDURE sp_CalculateBrainDominanceResult
-    @SessionId INT,
-    @ResultTypeCode NVARCHAR(50) OUTPUT,
-    @ResultJson NVARCHAR(MAX) OUTPUT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    DECLARE @ScoreLeft INT = 0;
-    DECLARE @ScoreRight INT = 0;
-    
-    SELECT 
-        @ScoreLeft = SUM(CASE WHEN ao.ScoreDimension = 'Left' THEN ao.PointValue ELSE 0 END),
-        @ScoreRight = SUM(CASE WHEN ao.ScoreDimension = 'Right' THEN ao.PointValue ELSE 0 END)
-    FROM UserAnswers ua
-    INNER JOIN AnswerOptions ao ON ua.SelectedOptionId = ao.OptionId
-    WHERE ua.SessionId = @SessionId;
-    
-    DECLARE @Total INT = @ScoreLeft + @ScoreRight;
-    DECLARE @LeftPercentage DECIMAL(5,2) = CASE WHEN @Total > 0 THEN (@ScoreLeft * 100.0) / @Total ELSE 0 END;
-    DECLARE @RightPercentage DECIMAL(5,2) = CASE WHEN @Total > 0 THEN (@ScoreRight * 100.0) / @Total ELSE 0 END;
-    
-    -- Determine dominance
-    IF ABS(@LeftPercentage - @RightPercentage) < 10
-        SET @ResultTypeCode = 'BALANCED';
-    ELSE IF @ScoreLeft > @ScoreRight
-        SET @ResultTypeCode = 'LEFT';
-    ELSE
-        SET @ResultTypeCode = 'RIGHT';
-    
-    SET @ResultJson = (
-        SELECT 
-            @ScoreLeft AS ScoreLeft,
-            @ScoreRight AS ScoreRight,
-            @LeftPercentage AS LeftPercentage,
-            @RightPercentage AS RightPercentage
-        FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
-    );
-END
-GO
-
--- 6. Calculate EQ Result (Placeholder)
-CREATE PROCEDURE sp_CalculateEQResult
-    @SessionId INT,
-    @ResultTypeCode NVARCHAR(50) OUTPUT,
-    @ResultJson NVARCHAR(MAX) OUTPUT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    DECLARE @TotalScore INT = 0;
-    
-    SELECT @TotalScore = SUM(ao.PointValue)
-    FROM UserAnswers ua
-    INNER JOIN AnswerOptions ao ON ua.SelectedOptionId = ao.OptionId
-    WHERE ua.SessionId = @SessionId;
-    
-    IF @TotalScore >= 80
-        SET @ResultTypeCode = 'HIGH_EQ';
-    ELSE IF @TotalScore >= 50
-        SET @ResultTypeCode = 'MEDIUM_EQ';
-    ELSE
-        SET @ResultTypeCode = 'LOW_EQ';
-    
-    SET @ResultJson = (
-        SELECT @TotalScore AS TotalScore
-        FOR JSON PATH, WITHOUT_ARRAY_WRAPPER
-    );
-END
-GO
-
--- 7. Get Test Questions
-CREATE PROCEDURE sp_GetTestQuestions
-    @TestId INT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    SELECT 
-        q.QuestionId,
-        q.QuestionText,
-        q.QuestionType,
-        q.QuestionCategory,
-        q.DisplayOrder,
-        (
-            SELECT 
-                ao.OptionId,
-                ao.OptionText,
-                ao.DisplayOrder
-            FROM AnswerOptions ao
-            WHERE ao.QuestionId = q.QuestionId
-            ORDER BY ao.DisplayOrder
-            FOR JSON PATH
-        ) AS AnswerOptions
-    FROM Questions q
-    WHERE q.TestId = @TestId AND q.IsActive = 1
-    ORDER BY q.DisplayOrder;
-END
-GO
-
--- 8. Get User Test History
-CREATE PROCEDURE sp_GetUserTestHistory
-    @UserId INT
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    SELECT 
-        ts.SessionId,
-        ts.StartedAt,
-        ts.CompletedAt,
-        ts.IsCompleted,
-        ts.ResultTypeCode,
-        ts.ResultJson,
-        t.TestName,
-        tc.CategoryName,
-        tc.Icon,
-        pt.TypeName,
-        pt.TypeNickname,
-        pt.IconClass,
-        pt.ColorCode
-    FROM TestSessions ts
-    INNER JOIN Tests t ON ts.TestId = t.TestId
-    INNER JOIN TestCategories tc ON t.CategoryId = tc.CategoryId
-    LEFT JOIN PersonalityTypes pt ON ts.ResultTypeCode = pt.TypeCode
-    WHERE ts.UserId = @UserId
-    ORDER BY ts.StartedAt DESC;
-END
-GO
-
--- 9. Get All Test Categories
-CREATE PROCEDURE sp_GetAllTestCategories
-AS
-BEGIN
-    SET NOCOUNT ON;
-    
-    SELECT 
-        tc.*,
-        COUNT(DISTINCT t.TestId) AS TotalTests
-    FROM TestCategories tc
-    LEFT JOIN Tests t ON tc.CategoryId = t.CategoryId AND t.IsActive = 1
-    WHERE tc.IsActive = 1
-    GROUP BY tc.CategoryId, tc.CategoryName, tc.CategoryCode, tc.Description, 
-             tc.Icon, tc.BannerImageUrl, tc.IsActive, tc.DisplayOrder, 
-             tc.CreatedAt, tc.UpdatedAt
-    ORDER BY tc.DisplayOrder;
-END
-GO
-
--- ============================================= 
--- TRIGGERS
--- ============================================= 
-CREATE TRIGGER tr_TestCategories_UpdateTimestamp
-ON TestCategories AFTER UPDATE AS
-BEGIN
-    UPDATE TestCategories SET UpdatedAt = GETDATE()
-    WHERE CategoryId IN (SELECT CategoryId FROM inserted);
-END
-GO
-
-CREATE TRIGGER tr_Tests_UpdateTimestamp
-ON Tests AFTER UPDATE AS
-BEGIN
-    UPDATE Tests SET UpdatedAt = GETDATE()
-    WHERE TestId IN (SELECT TestId FROM inserted);
-END
-GO
-
-CREATE TRIGGER tr_Questions_UpdateTimestamp
-ON Questions AFTER UPDATE AS
-BEGIN
-    UPDATE Questions SET UpdatedAt = GETDATE()
-    WHERE QuestionId IN (SELECT QuestionId FROM inserted);
-END
-GO
-
-CREATE TRIGGER tr_Users_UpdateTimestamp
-ON Users AFTER UPDATE AS
-BEGIN
-    UPDATE Users SET UpdatedAt = GETDATE()
-    WHERE UserId IN (SELECT UserId FROM inserted);
-END
-GO
-
 PRINT '================================================';
 PRINT 'FinAI Multi-Test System Database Created!';
 PRINT '================================================';
-PRINT 'Test Categories: MBTI, Brain Dominance, EQ, IQ, Learning Style, Career, Multiple Intelligences';
-PRINT 'Flexible schema supports unlimited test types';
-PRINT '================================================';
+
 GO

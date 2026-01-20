@@ -25,8 +25,6 @@ public partial class PersonalityType
 
     public string? FamousPersons { get; set; }
 
-    public string? IconClass { get; set; }
-
     public string? ColorCode { get; set; }
 
     public string? ImageUrl { get; set; }
