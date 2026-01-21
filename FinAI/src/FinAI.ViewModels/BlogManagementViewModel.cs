@@ -15,50 +15,55 @@ namespace FinAI.ViewModels
 
     public class BlogPostDto
     {
-        public int Id { get; set; }
+        public int PostId { get; set; }
+        public int CategoryId { get; set; }
+        public int AuthorId { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Slug { get; set; } = string.Empty;
-        public string Excerpt { get; set; } = string.Empty;
+        public string? Excerpt { get; set; }
         public string Content { get; set; } = string.Empty;
-        public string FeaturedImage { get; set; } = "/images/blog-placeholder.jpg";
-        public string Category { get; set; } = string.Empty;
-        public List<string> Tags { get; set; } = new();
-        public string AuthorName { get; set; } = string.Empty;
-        public string AuthorAvatar { get; set; } = "/images/default-avatar.png";
-        public string Status { get; set; } = "Draft"; // Draft, Published, Scheduled
-        public int Views { get; set; }
-        public int Likes { get; set; }
-        public int Comments { get; set; }
-        public DateTime CreatedAt { get; set; }
-        public DateTime? PublishedAt { get; set; }
-        public DateTime? UpdatedAt { get; set; }
+        public string? FeaturedImageUrl { get; set; }
+        public string? ReadTime { get; set; }
+        public string CategoryName { get; set; } = string.Empty;
+        public string AuthorName { get; set; } = string.Empty; 
+        public string Status { get; set; } = "Draft";
+        public int ViewCount { get; set; }
+        public int LikeCount { get; set; }
+        public int CommentCount { get; set; }
         public bool IsFeatured { get; set; }
+        public DateTime? PublishedAt { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public DateTime UpdatedAt { get; set; }
     }
 
     public class CreateBlogPostViewModel
     {
+        public int CategoryId { get; set; }
+        public int AuthorId { get; set; }
         public string Title { get; set; } = string.Empty;
-        public string Excerpt { get; set; } = string.Empty;
+        public string Slug { get; set; } = string.Empty;
+        public string? Excerpt { get; set; }
         public string Content { get; set; } = string.Empty;
-        public string FeaturedImage { get; set; } = string.Empty;
-        public string Category { get; set; } = "Finance";
-        public List<string> Tags { get; set; } = new();
+        public string? FeaturedImageUrl { get; set; }
+        public string? ReadTime { get; set; }
         public string Status { get; set; } = "Draft";
         public bool IsFeatured { get; set; }
-        public DateTime? SchedulePublishDate { get; set; }
+        public DateTime? PublishedAt { get; set; }
     }
 
     public class EditBlogPostViewModel
     {
-        public int Id { get; set; }
+        public int PostId { get; set; }
+        public int CategoryId { get; set; }
+        public int AuthorId { get; set; }
         public string Title { get; set; } = string.Empty;
-        public string Excerpt { get; set; } = string.Empty;
+        public string Slug { get; set; } = string.Empty;
+        public string? Excerpt { get; set; }
         public string Content { get; set; } = string.Empty;
-        public string FeaturedImage { get; set; } = string.Empty;
-        public string Category { get; set; } = string.Empty;
-        public List<string> Tags { get; set; } = new();
+        public string? FeaturedImageUrl { get; set; }
+        public string? ReadTime { get; set; }
         public string Status { get; set; } = string.Empty;
         public bool IsFeatured { get; set; }
-        public DateTime? SchedulePublishDate { get; set; }
+        public DateTime? PublishedAt { get; set; }
     }
 }

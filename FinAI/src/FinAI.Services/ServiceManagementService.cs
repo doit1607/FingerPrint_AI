@@ -14,9 +14,6 @@ namespace FinAI.Services
             _context = context;
         }
 
-        /// <summary>
-        /// ✅ SỬA: Map đúng với Model Service và ServiceDto
-        /// </summary>
         public async Task<ServiceManagementViewModel> GetServicesAsync(
             int page, 
             int pageSize, 
@@ -25,25 +22,15 @@ namespace FinAI.Services
             string statusFilter)
         {
             var query = _context.Services
-                .Include(s => s.UserSubscriptions) // ✅ Load subscriptions để tính TotalSubscribers
+                .Include(s => s.UserSubscriptions)
                 .AsQueryable();
 
-            // Search filter
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 query = query.Where(s => 
                     s.ServiceName.Contains(searchTerm) ||
                     (s.Description != null && s.Description.Contains(searchTerm)));
             }
-
-            // ❌ BỎ: categoryFilter (Model Service không có Category)
-            // Có thể filter theo ServiceType nếu cần
-            // if (!string.IsNullOrWhiteSpace(categoryFilter) && categoryFilter != "All")
-            // {
-            //     query = query.Where(s => s.ServiceType == categoryFilter);
-            // }
-
-            // Status filter - Dùng IsActive
             if (statusFilter == "Active")
             {
                 query = query.Where(s => s.IsActive);
@@ -64,21 +51,20 @@ namespace FinAI.Services
                 .Select(s => new ServiceDto
                 {
                     Id = s.ServiceId,
-                    ServiceName = s.ServiceName, // ✅ Đúng với Model
+                    ServiceName = s.ServiceName,
                     Description = s.Description ?? "",
                     Price = s.Price,
-                    Currency = s.Currency, // ✅ Đúng với Model
-                    ServiceType = s.ServiceType, // ✅ THÊM
-                    DurationDay = s.DurationDay, // ✅ THÊM
-                    IsActive = s.IsActive, // ✅ Đúng với Model (bool)
-                    IsPopular = s.IsPopular, // ✅ THÊM
-                    DisplayOrder = s.DisplayOrder, // ✅ THÊM
+                    Currency = s.Currency, 
+                    ServiceType = s.ServiceType,
+                    DurationDay = s.DurationDay,
+                    IsActive = s.IsActive,
+                    IsPopular = s.IsPopular,
+                    DisplayOrder = s.DisplayOrder,
                     Features = ParseFeatures(s.Features),
                     TotalSubscribers = s.UserSubscriptions.Count(us => us.Status == "Active"), // ✅ Tính từ UserSubscriptions
                     CreatedAt = s.CreatedAt,
                     UpdatedAt = s.UpdatedAt,
                     FormattedPrice = FormatPrice(s.Price, s.Currency)
-                    // ❌ BỎ: Name, Status (string), IconClass, Category, PricingModel
                 })
                 .ToListAsync();
 
@@ -95,9 +81,6 @@ namespace FinAI.Services
             };
         }
 
-        /// <summary>
-        /// ✅ SỬA: Map đúng với ServiceDto
-        /// </summary>
         public async Task<ServiceDto?> GetServiceByIdAsync(int id)
         {
             var service = await _context.Services

@@ -37,7 +37,6 @@ namespace FinAI.WebPortal.Controllers
         }
 
         #region View Actions
-
         public IActionResult Dashboard()
         {
             return View();
@@ -61,18 +60,7 @@ namespace FinAI.WebPortal.Controllers
             return View(model);
         }
 
-        public IActionResult Transactions()
-        {
-            return View();
-        }
-
-        public async Task<IActionResult> Blogs(
-    int page = 1,
-    string searchTerm = "",
-    string categoryFilter = "All",
-    string statusFilter = "All",
-    string sortBy = "Newest"
-)
+        public async Task<IActionResult> Blogs(int page = 1,string searchTerm = "",string categoryFilter = "All",string statusFilter = "All",string sortBy = "Newest)
         {
             var model = await _blogManagementService.GetBlogPostsAsync(
                 page: page,
@@ -82,7 +70,6 @@ namespace FinAI.WebPortal.Controllers
                 statusFilter: statusFilter,
                 sortBy: sortBy
             );
-
             return View(model);
         }
 
@@ -104,7 +91,6 @@ namespace FinAI.WebPortal.Controllers
         #endregion
 
         #region User Management API
-
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Admin/CreateUser")]
