@@ -1,7 +1,5 @@
-﻿// ===== SERVICES DATA =====
-let services = [];
+﻿let services = [];
 
-// ===== LOAD SERVICES FROM API =====
 async function loadServicesFromAPI() {
     try {
         const response = await fetch('/Service/GetServices');
@@ -12,9 +10,7 @@ async function loadServicesFromAPI() {
         
         console.log('✅ Services loaded from API:', data);
         
-        // Transform API data to match UI format
         services = data.map(service => {
-            // Features is now already an array from API
             const features = Array.isArray(service.features) 
                 ? service.features 
                 : [];

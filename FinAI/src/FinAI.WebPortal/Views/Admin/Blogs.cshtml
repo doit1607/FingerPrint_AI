@@ -1,4 +1,4 @@
-@model FinAI.ViewModels.BlogManagementViewModel
+﻿@model FinAI.ViewModels.BlogManagementViewModel
 @{
     ViewData["Title"] = "Blog Management";
     ViewData["PageTitle"] = "Blog Management";
@@ -78,12 +78,7 @@
             <div class="filter-group">
                 <select id="categoryFilter" class="filter-select">
                     <option value="All" selected="@(Model.CategoryFilter == "All")">All Categories</option>
-                    <option value="AI & Technology" selected="@(Model.CategoryFilter == "AI & Technology")">AI & Technology</option>
-                    <option value="Investment" selected="@(Model.CategoryFilter == "Investment")">Investment</option>
-                    <option value="Cryptocurrency" selected="@(Model.CategoryFilter == "Cryptocurrency")">Cryptocurrency</option>
-                    <option value="Tax & Legal" selected="@(Model.CategoryFilter == "Tax & Legal")">Tax & Legal</option>
-                    <option value="Personal Finance" selected="@(Model.CategoryFilter == "Personal Finance")">Personal Finance</option>
-                </select>
+\                </select>
                 <select id="statusFilter" class="filter-select">
                     <option value="All" selected="@(Model.StatusFilter == "All")">All Status</option>
                     <option value="Published" selected="@(Model.StatusFilter == "Published")">Published</option>
@@ -92,9 +87,8 @@
                 </select>
                 <select id="sortBy" class="filter-select">
                     <option value="Latest" selected="@(Model.SortBy == "Latest")">Latest First</option>
-                    <option value="Oldest" selected="@(Model.SortBy == "Oldest")">Oldest First</option>
-                    <option value="MostViewed" selected="@(Model.SortBy == "MostViewed")">Most Viewed</option>
-                    <option value="MostLiked" selected="@(Model.SortBy == "MostLiked")">Most Liked</option>
+                    <option value="Popular" selected="@(Model.SortBy == "Popular")">Most Viewed</option>
+                    <option value="Featured" selected="@(Model.SortBy == "Featured")">Featured</option>
                 </select>
             </div>
         </div>
@@ -105,7 +99,7 @@
 <div class="blog-posts-grid">
     @foreach (var post in Model.Posts)
     {
-        <div class="blog-post-card" data-post-id="@post.Id">
+        <div class="blog-post-card" data-post-id="@post.PostId">
             @if (post.IsFeatured)
             {
                 <div class="featured-badge">
@@ -115,22 +109,22 @@
             }
             
             <div class="post-image">
-                <img src="@post.FeaturedImage" alt="@post.Title">
+                <img src="@post.FeaturedImageUrl" alt="@post.Title">
                 <div class="post-overlay">
                     <div class="post-actions">
-                        <button class="action-btn btn-edit" data-id="@post.Id" title="Edit">
+                        <button class="action-btn btn-edit" data-id="@post.PostId" title="Edit">
                             <i class="bi bi-pencil-fill"></i>
                         </button>
-                        <button class="action-btn btn-feature" data-id="@post.Id" title="Toggle Featured">
+                        <button class="action-btn btn-feature" data-id="@post.PostId" title="Toggle Featured">
                             <i class="bi bi-star"></i>
                         </button>
                         @if (post.Status == "Draft")
                         {
-                            <button class="action-btn btn-publish" data-id="@post.Id" title="Publish">
+                            <button class="action-btn btn-publish" data-id="@post.PostId" title="Publish">
                                 <i class="bi bi-send"></i>
                             </button>
                         }
-                        <button class="action-btn btn-delete" data-id="@post.Id" title="Delete">
+                        <button class="action-btn btn-delete" data-id="@post.PostId" title="Delete">
                             <i class="bi bi-trash"></i>
                         </button>
                     </div>
@@ -151,36 +145,28 @@
                     {
                         <span class="status-badge status-scheduled">Scheduled</span>
                     }
-                    <span class="category-badge">@post.Category</span>
+                    <span class="category-badge">@post.CategoryName</span>
                 </div>
                 
                 <h3 class="post-title">@post.Title</h3>
                 <p class="post-excerpt">@post.Excerpt</p>
                 
-                <div class="post-tags">
-                    @foreach (var tag in post.Tags.Take(3))
-                    {
-                        <span class="tag">#@tag</span>
-                    }
-                </div>
-                
                 <div class="post-footer">
                     <div class="post-author">
-                        <img src="@post.AuthorAvatar" alt="@post.AuthorName">
                         <span>@post.AuthorName</span>
                     </div>
                     <div class="post-stats">
                         <span title="Views">
                             <i class="bi bi-eye"></i>
-                            @post.Views
+                            @post.ViewCount
                         </span>
                         <span title="Likes">
                             <i class="bi bi-heart"></i>
-                            @post.Likes
+                            @post.LikeCount
                         </span>
                         <span title="Comments">
                             <i class="bi bi-chat"></i>
-                            @post.Comments
+                            @post.CommentCount
                         </span>
                     </div>
                 </div>

@@ -1,146 +1,57 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using FinAI.Infrastructure.Data;
 using FinAI.Services;
 using FinAI.ViewModels;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinAI.WebPortal.Controllers
 {
     public class BlogController : Controller
     {
+        private readonly FinAIDbContext _context;
         private readonly IBlogManagementService _blogService;
 
-        public BlogController(IBlogManagementService blogService)
+        public BlogController(FinAIDbContext context, IBlogManagementService blogService)
         {
+            _context = context;
             _blogService = blogService;
         }
+        public IActionResult Index()
+        {
+            return View();
+        }
 
-        // ===============================
-        // BLOG MANAGEMENT LIST
-        // ===============================
-        public async Task<IActionResult> Blogs(
+        [HttpGet]
+        public async Task<IActionResult> GetPosts(
             int page = 1,
+            int pageSize = 10,
             string searchTerm = "",
             string categoryFilter = "All",
             string statusFilter = "All",
-            string sortBy = "Newest"
-        )
+            string sortBy = "Latest")
         {
-            var model = await _blogService.GetBlogPostsAsync(
-                page,
-                pageSize: 10,
-                searchTerm,
-                categoryFilter,
-                statusFilter,
-                sortBy
-            );
-
-            return View(model);
+            var result = await _blogService.GetBlogPostsAsync(page, pageSize, searchTerm, categoryFilter, statusFilter, sortBy);
+            return Ok(result.Posts);
         }
 
-        // ===============================
-        // CREATE BLOG - GET
-        // ===============================
         [HttpGet]
-        public IActionResult CreateBlog()
+        public async Task<IActionResult> GetFeaturedPost()
         {
-            return View(new CreateBlogPostViewModel());
-        }
-
-        // ===============================
-        // CREATE BLOG - POST
-        // ===============================
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CreateBlog(CreateBlogPostViewModel model)
-        {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            var success = await _blogService.CreateBlogPostAsync(model);
-
-            if (!success)
-            {
-                ModelState.AddModelError("", "Không thể tạo bài viết");
-                return View(model);
-            }
-
-            return RedirectToAction(nameof(Blogs));
-        }
-
-        // ===============================
-        // EDIT BLOG - GET
-        // ===============================
-        [HttpGet]
-        public async Task<IActionResult> EditBlog(int id)
-        {
-            var post = await _blogService.GetBlogPostByIdAsync(id);
+            var post = await _context.BlogPosts.Include(x => x.Author).Include(x => x.Category).Where(x => x.IsFeatured).OrderByDescending(x => x.PublishedAt ?? x.CreatedAt)
+                .Select(x => new
+                {
+                    title = x.Title,
+                    excerpt = x.Excerpt,
+                    image = x.FeaturedImageUrl,
+                    slug = x.Slug,
+                    author = x.Author.FirstName + " " + x.Author.LastName,
+                    publishedAt = x.PublishedAt,
+                    category = x.Category.CategoryName
+                }).FirstOrDefaultAsync();
             if (post == null)
                 return NotFound();
 
-            var model = new EditBlogPostViewModel
-            {
-                Id = post.Id,
-                Title = post.Title,
-                Excerpt = post.Excerpt,
-                Content = post.Content,
-                FeaturedImage = post.FeaturedImage,
-                Category = post.Category,
-                Tags = post.Tags,
-                Status = post.Status,
-                IsFeatured = post.IsFeatured
-            };
-
-            return View(model);
-        }
-
-        // ===============================
-        // EDIT BLOG - POST
-        // ===============================
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EditBlog(EditBlogPostViewModel model)
-        {
-            if (!ModelState.IsValid)
-                return View(model);
-
-            var success = await _blogService.UpdateBlogPostAsync(model);
-
-            if (!success)
-            {
-                ModelState.AddModelError("", "Cập nhật bài viết thất bại");
-                return View(model);
-            }
-
-            return RedirectToAction(nameof(Blogs));
-        }
-
-        // ===============================
-        // DELETE BLOG
-        // ===============================
-        [HttpPost]
-        public async Task<IActionResult> DeleteBlog(int id)
-        {
-            await _blogService.DeleteBlogPostAsync(id);
-            return RedirectToAction(nameof(Blogs));
-        }
-
-        // ===============================
-        // TOGGLE FEATURED
-        // ===============================
-        [HttpPost]
-        public async Task<IActionResult> ToggleFeaturedAsync(int id)
-        {
-            await _blogService.ToggleFeaturedAsync(id);
-            return RedirectToAction(nameof(Blogs));
-        }
-
-        // ===============================
-        // PUBLISH BLOG
-        // ===============================
-        [HttpPost]
-        public async Task<IActionResult> PublishBlog(int id)
-        {
-            await _blogService.PublishBlogPostAsync(id);
-            return RedirectToAction(nameof(Blogs));
+            return Json(post);
         }
     }
 }

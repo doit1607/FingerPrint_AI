@@ -23,6 +23,9 @@ namespace FinAI.WebPortal
             builder.Services.AddDbContext<FinAIDbContext>(opt =>
                 opt.UseSqlServer(builder.Configuration.GetConnectionString("MyCnn")));
 
+            Console.WriteLine(
+    builder.Configuration.GetConnectionString("MyCnn")
+);
             // Configure JWT Settings
             builder.Services.Configure<JwtSettings>(
                 builder.Configuration.GetSection("JwtSettings"));
@@ -56,7 +59,7 @@ namespace FinAI.WebPortal
                     {
                         // Try to get token from cookie first
                         context.Token = context.Request.Cookies["AccessToken"];
-                        
+
                         // If not in cookie, try Authorization header
                         if (string.IsNullOrEmpty(context.Token))
                         {
@@ -66,7 +69,7 @@ namespace FinAI.WebPortal
                                 context.Token = authorization.Substring("Bearer ".Length).Trim();
                             }
                         }
-                        
+
                         return Task.CompletedTask;
                     }
                 };
@@ -109,6 +112,7 @@ namespace FinAI.WebPortal
                     await next();
                 });
             }
+            
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();

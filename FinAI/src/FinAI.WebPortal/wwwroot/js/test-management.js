@@ -20,7 +20,7 @@ let editingQuestionIndex = -1;
 document.addEventListener('DOMContentLoaded', function () {
     initializeEventListeners();
     initializeTabs();
-    loadCategories();
+    loadTestCategories();
 });
 
 function initializeEventListeners() {
@@ -82,10 +82,9 @@ function initializeTabs() {
     });
 }
 
-// Load Categories from API
-async function loadCategories() {
+async function loadTestCategories() {
     try {
-        const response = await fetch('/Admin/Tests/GetCategories');
+        const response = await fetch('/Admin/Tests/GetTestCategories');
         const result = await response.json();
 
         if (result.success && result.data) {
@@ -139,7 +138,7 @@ function openAddTestModal() {
         }
         
         if (!categoriesLoaded) {
-            loadCategories();
+            loadTestCategories();
         }
     }, 0);
 }

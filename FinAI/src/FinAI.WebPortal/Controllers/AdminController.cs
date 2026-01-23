@@ -1,12 +1,14 @@
-﻿using System.Text.Json;
+﻿using System.Text;
+using System.Text.Json;
 using FinAI.Infrastructure.Data;
+using FinAI.Infrastructure.Models;
+using FinAI.Services;
 using FinAI.ViewModels;
+using FinAI.WebPortal.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using FinAI.Services;
-using FinAI.Infrastructure.Models;
 
 namespace FinAI.WebPortal.Controllers
 {
@@ -60,7 +62,7 @@ namespace FinAI.WebPortal.Controllers
             return View(model);
         }
 
-        public async Task<IActionResult> Blogs(int page = 1,string searchTerm = "",string categoryFilter = "All",string statusFilter = "All",string sortBy = "Newest)
+        public async Task<IActionResult> Blogs(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string sortBy = "Newest")
         {
             var model = await _blogManagementService.GetBlogPostsAsync(
                 page: page,
@@ -70,22 +72,11 @@ namespace FinAI.WebPortal.Controllers
                 statusFilter: statusFilter,
                 sortBy: sortBy
             );
+            var categories = await _context.BlogCategories.Where(c => c.IsActive).OrderBy(c => c.DisplayOrder)
+        .Select(c => new { c.CategoryId, c.CategoryName })
+        .ToListAsync();
+            ViewBag.Categories = categories;
             return View(model);
-        }
-
-        public IActionResult AIChat()
-        {
-            return View();
-        }
-
-        public IActionResult Settings()
-        {
-            return View();
-        }
-
-        public IActionResult Reports()
-        {
-            return View();
         }
 
         #endregion
@@ -212,13 +203,13 @@ namespace FinAI.WebPortal.Controllers
                     Currency = s.Currency,
                     ServiceType = s.ServiceType,
                     DurationDay = s.DurationDay,
-                    Features = ParseFeaturesFromJson(s.Features),
+                    Features = Helper.ParseFeaturesFromJson(s.Features),
                     IsPopular = s.IsPopular,
                     IsActive = s.IsActive,
                     DisplayOrder = s.DisplayOrder,
                     CreatedAt = s.CreatedAt,
                     UpdatedAt = s.UpdatedAt,
-                    FormattedPrice = FormatPrice(s.Price, s.Currency),
+                    FormattedPrice = Helper.FormatPrice(s.Price, s.Currency),
                     TotalSubscribers = s.UserSubscriptions.Count(us => us.Status == "Active")
                 }).ToList();
 
@@ -260,7 +251,7 @@ namespace FinAI.WebPortal.Controllers
                     Currency = service.Currency,
                     ServiceType = service.ServiceType,
                     DurationDay = service.DurationDay,
-                    Features = ParseFeaturesFromJson(service.Features),
+                    Features = Helper.ParseFeaturesFromJson(service.Features),
                     FeaturesRaw = service.Features ?? "[]",
                     IsPopular = service.IsPopular,
                     IsActive = service.IsActive,
@@ -299,7 +290,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = string.Join(", ", errors) });
                 }
 
-                var slug = GenerateSlug(model.ServiceName);
+                var slug = Helper.GenerateSlug(model.ServiceName);
 
                 var service = new Service
                 {
@@ -310,7 +301,7 @@ namespace FinAI.WebPortal.Controllers
                     Currency = model.Currency ?? "VND",
                     ServiceType = model.ServiceType,
                     DurationDay = model.DurationDay,
-                    Features = ConvertFeaturesToJson(model.Features),
+                    Features = Helper.ConvertFeaturesToJson(model.Features),
                     IsPopular = model.IsPopular,
                     IsActive = true,
                     DisplayOrder = model.DisplayOrder,
@@ -353,14 +344,14 @@ namespace FinAI.WebPortal.Controllers
                 }
 
                 service.ServiceName = model.ServiceName;
-                service.ServiceSlug = GenerateSlug(model.ServiceName);
+                service.ServiceSlug = Helper.GenerateSlug(model.ServiceName);
                 service.Description = model.Description;
                 service.Price = model.Price;
                 service.Currency = model.Currency ?? service.Currency;
                 service.ServiceType = model.ServiceType;
                 service.DurationDay = model.DurationDay;
                 service.IsActive = model.IsActive;
-                service.Features = ConvertFeaturesToJson(model.Features);
+                service.Features = Helper.ConvertFeaturesToJson(model.Features);
                 service.IsPopular = model.IsPopular;
                 service.DisplayOrder = model.DisplayOrder;
                 service.UpdatedAt = DateTime.UtcNow;
@@ -478,12 +469,41 @@ namespace FinAI.WebPortal.Controllers
 
         #region Blog Management
 
+        [HttpGet]
+        [Route("Admin/GetBlogPostCategories")]
+        public async Task<IActionResult> GetBlogPostCategories()
+        {
+            try
+            {
+                var categories = await _blogManagementService.GetBlogPostCategoriesAsync();
+                return Json(new { success = true, data = categories });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting categories");
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
         [HttpPost]
         [Route("Admin/CreateBlogPost")]
         public async Task<IActionResult> CreateBlogPost([FromBody] CreateBlogPostViewModel model)
         {
             if (!ModelState.IsValid)
                 return Json(new { success = false, message = "Invalid data" });
+
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (userIdClaim == null)
+                return Json(new { success = false, message = "Không xác định được người dùng đăng nhập" });
+
+            if (int.TryParse(userIdClaim.Value, out int authorId))
+            {
+                model.AuthorId = authorId;
+            }
+            else
+            {
+                return Json(new { success = false, message = "UserId không hợp lệ" });
+            }
 
             var result = await _blogManagementService.CreateBlogPostAsync(model);
             return Json(new
@@ -504,8 +524,9 @@ namespace FinAI.WebPortal.Controllers
             return Json(new
             {
                 success = result,
-                message = result ? "Blog post updated successfully" : "Failed to update blog post"
+                message = result ? "Post updated successfully" : "Failed to update blog post"
             });
+
         }
 
         [HttpPost]
@@ -693,12 +714,12 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
-        [Route("Admin/Tests/GetCategories")]
+        [Route("Admin/Tests/GetTestCategories")]
         public async Task<IActionResult> GetTestCategories()
         {
             try
             {
-                var categories = await _testService.GetCategoriesAsync();
+                var categories = await _testService.GetTestCategoriesAsync();
                 return Json(new { success = true, data = categories });
             }
             catch (Exception ex)
@@ -855,6 +876,122 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
+        [HttpGet]
+        [Route("Admin/Tests/DownloadCsvTemplate")]
+        public IActionResult DownloadCsvTemplate()
+        {
+            var csv =
+                "QuestionText,QuestionType,IsRequired,QuestionCategory,OptionA,OptionB,OptionC,OptionD,OptionValueA,OptionValueB,OptionValueC,OptionValueD,PointValueA,PointValueB,PointValueC,PointValueD,ScoreDimensionA,ScoreDimensionB,ScoreDimensionC,ScoreDimensionD\r\n" +
+                "Bạn là người Thanh Hóa?,SingleChoice,true,VARK,A,B,C,D,V,A,R,K,1,1,1,1,V,A,R,K\r\n" +
+                "Nói rằng mình là người Thanh Hóa?,SingleChoice,true,VARK,A,B,C,D,V,A,R,K,1,1,1,1,V,A,R,K";
+
+            var bytes = Encoding.UTF8.GetPreamble()
+                .Concat(Encoding.UTF8.GetBytes(csv))
+                .ToArray();
+
+            return File(bytes, "text/csv", "template_import_questions.csv");
+        }
+
+
+        [HttpPost]
+        [Route("Admin/Tests/Questions/ImportQuestions")]
+        public async Task<IActionResult> ImportQuestions(int testId)
+        {
+            try
+            {
+                var file = Request.Form.Files.FirstOrDefault();
+                if (file == null || file.Length == 0)
+                    return Json(new { success = false, message = "Vui lòng chọn file hợp lệ." });
+
+                // 1. XÓA TOÀN BỘ CÂU HỎI CŨ VÀ ĐÁP ÁN CỦA TEST
+                var oldQuestions = await _context.Questions
+                    .Where(q => q.TestId == testId)
+                    .Include(q => q.AnswerOptions)
+                    .ToListAsync();
+
+                if (oldQuestions.Any())
+                {
+                    var oldOptions = oldQuestions.SelectMany(q => q.AnswerOptions).ToList();
+                    _context.AnswerOptions.RemoveRange(oldOptions);
+                    _context.Questions.RemoveRange(oldQuestions);
+                    await _context.SaveChangesAsync();
+                }
+
+                // 2. ĐỌC FILE IMPORT VÀ THÊM CÂU HỎI MỚI (giữ nguyên code import hiện tại)
+                var questions = new List<CreateQuestionViewModel>();
+                int displayOrder = 1;
+                using (var stream = new MemoryStream())
+                {
+                    await file.CopyToAsync(stream);
+                    stream.Position = 0;
+                    using (var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true))
+                    {
+                        _ = await reader.ReadLineAsync(); // bỏ dòng header
+                        while (!reader.EndOfStream)
+                        {
+                            var line = await reader.ReadLineAsync();
+                            if (string.IsNullOrWhiteSpace(line)) continue;
+                            var parts = line.Split(',');
+                            if (parts.Length < 7) continue;
+                            var answerOptions = new List<CreateAnswerOptionViewModel>();
+                            for (int i = 0; i < 4; i++)
+                            {
+                                int optionIndex = 4 + i;
+                                int valueIndex = 8 + i;
+                                int pointIndex = 12 + i;
+                                int scoreIndex = 16 + i;
+                                if (parts.Length > optionIndex && !string.IsNullOrWhiteSpace(parts[optionIndex]))
+                                {
+                                    answerOptions.Add(new CreateAnswerOptionViewModel
+                                    {
+                                        OptionText = parts[optionIndex].Trim(),
+                                        OptionValue = (parts.Length > valueIndex) ? parts[valueIndex].Trim() : null,
+                                        PointValue = (parts.Length > pointIndex && int.TryParse(parts[pointIndex], out var pv)) ? pv : 0,
+                                        ScoreDimension = (parts.Length > scoreIndex) ? parts[scoreIndex].Trim() : null,
+                                        DisplayOrder = i + 1
+                                    });
+                                }
+                            }
+                            if (!answerOptions.Any())
+                                continue;
+                            questions.Add(new CreateQuestionViewModel
+                            {
+                                TestId = testId,
+                                QuestionText = parts[0].Trim(),
+                                QuestionType = parts[1].Trim(),
+                                IsRequired = parts[2].Trim().ToLower() == "true",
+                                QuestionCategory = parts[3].Trim(),
+                                AnswerOptions = answerOptions,
+                                DisplayOrder = displayOrder
+                            });
+                            displayOrder++;
+                        }
+                    }
+                }
+
+                foreach (var q in questions)
+                {
+                    await _testService.CreateQuestionAsync(q);
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    message = $"Đã import {questions.Count} câu hỏi thành công!"
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Import questions failed");
+                return Json(new
+                {
+                    success = false,
+                    message = "Lỗi import: " + ex.Message
+                });
+            }
+        }
+
+
         #endregion
 
         #region Messages
@@ -953,7 +1090,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var categories = await _testService.GetCategoriesAsync();
+                var categories = await _testService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
                 return View(new CreatePersonalityTypeViewModel());
             }
@@ -973,7 +1110,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    var categories = await _testService.GetCategoriesAsync();
+                    var categories = await _testService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
@@ -988,7 +1125,7 @@ namespace FinAI.WebPortal.Controllers
                 else
                 {
                     ModelState.AddModelError("", "Mã loại tính cách đã tồn tại hoặc có lỗi xảy ra");
-                    var categories = await _testService.GetCategoriesAsync();
+                    var categories = await _testService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
@@ -997,7 +1134,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogError(ex, "Error creating personality type");
                 ModelState.AddModelError("", "Có lỗi xảy ra khi tạo loại tính cách");
-                var categories = await _testService.GetCategoriesAsync();
+                var categories = await _testService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
                 return View(model);
             }
@@ -1054,16 +1191,16 @@ namespace FinAI.WebPortal.Controllers
                     TypeName = personalityType.TypeName,
                     TypeNickname = personalityType.TypeNickname,
                     Description = personalityType.Description,
-                    StrengthsText = ConvertJsonArrayToText(personalityType.Strengths),
-                    WeaknessesText = ConvertJsonArrayToText(personalityType.Weaknesses),
-                    CareerPathsText = ConvertJsonArrayToText(personalityType.CareerPaths),
-                    FamousPersonsText = ConvertJsonArrayToText(personalityType.FamousPersons),
+                    StrengthsText = Helper.ConvertJsonArrayToText(personalityType.Strengths),
+                    WeaknessesText = Helper.ConvertJsonArrayToText(personalityType.Weaknesses),
+                    CareerPathsText = Helper.ConvertJsonArrayToText(personalityType.CareerPaths),
+                    FamousPersonsText = Helper.ConvertJsonArrayToText(personalityType.FamousPersons),
                     IconClass = personalityType.IconClass,
                     ColorCode = personalityType.ColorCode,
                     ImageUrl = personalityType.ImageUrl
                 };
 
-                var categories = await _testService.GetCategoriesAsync();
+                var categories = await _testService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
 
                 return View(model);
@@ -1084,7 +1221,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    var categories = await _testService.GetCategoriesAsync();
+                    var categories = await _testService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
@@ -1099,7 +1236,7 @@ namespace FinAI.WebPortal.Controllers
                 else
                 {
                     ModelState.AddModelError("", "Không tìm thấy loại tính cách hoặc có lỗi xảy ra");
-                    var categories = await _testService.GetCategoriesAsync();
+                    var categories = await _testService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
@@ -1108,7 +1245,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogError(ex, "Error updating personality type: {Id}", model.TypeId);
                 ModelState.AddModelError("", "Có lỗi xảy ra khi cập nhật");
-                var categories = await _testService.GetCategoriesAsync();
+                var categories = await _testService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
                 return View(model);
             }
@@ -1253,82 +1390,6 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogError(ex, "Error deleting VARK style");
                 return Json(new { success = false, message = "Error deleting VARK style" });
-            }
-        }
-
-        #endregion
-
-        #region Helper Methods
-
-        private string ConvertFeaturesToJson(List<string> features)
-        {
-            if (features == null || !features.Any())
-                return "[]";
-
-            return JsonSerializer.Serialize(features);
-        }
-
-        private List<string> ParseFeaturesFromJson(string? json)
-        {
-            if (string.IsNullOrWhiteSpace(json))
-                return new List<string>();
-
-            try
-            {
-                return JsonSerializer.Deserialize<List<string>>(json) ?? new List<string>();
-            }
-            catch
-            {
-                return new List<string>();
-            }
-        }
-
-        private string GenerateSlug(string text)
-        {
-            text = text.ToLower().Trim();
-
-            // Remove Vietnamese accents
-            text = System.Text.RegularExpressions.Regex.Replace(text, "[áàảãạăắằẳẵặâấầẩẫậ]", "a");
-            text = System.Text.RegularExpressions.Regex.Replace(text, "[éèẻẽẹêếềểễệ]", "e");
-            text = System.Text.RegularExpressions.Regex.Replace(text, "[íìỉĩị]", "i");
-            text = System.Text.RegularExpressions.Regex.Replace(text, "[óòỏõọôốồổỗộơớờởỡợ]", "o");
-            text = System.Text.RegularExpressions.Regex.Replace(text, "[úùủũụưứừửữự]", "u");
-            text = System.Text.RegularExpressions.Regex.Replace(text, "[ýỳỷỹỵ]", "y");
-            text = System.Text.RegularExpressions.Regex.Replace(text, "đ", "d");
-
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", "-");
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"[^a-z0-9\-]", "");
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"-+", "-");
-
-            return text.Trim('-');
-        }
-
-        private string FormatPrice(decimal price, string? currency)
-        {
-            var currencyUpper = (currency ?? "VND").ToUpper();
-
-            return currencyUpper switch
-            {
-                "VND" or "VNĐ" => $"{price:N0}".Replace(",", ".") + " VNĐ",
-                "USD" or "$" => $"${price:N2}",
-                "EUR" or "€" => $"€{price:N2}",
-                _ => $"{price:N2} {currency}"
-            };
-        }
-
-        private string ConvertJsonArrayToText(string? json)
-        {
-            if (string.IsNullOrWhiteSpace(json))
-                return string.Empty;
-
-            try
-            {
-                var array = JsonSerializer.Deserialize<List<string>>(json);
-                return array != null ? string.Join(Environment.NewLine, array) : string.Empty;
-            }
-            catch
-            {
-                return json;
             }
         }
 
