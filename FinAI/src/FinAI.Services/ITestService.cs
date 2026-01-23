@@ -23,7 +23,7 @@ namespace FinAI.Services
             string searchTerm,
             string categoryFilter);
 
-        Task<List<TestCategoryViewModel>> GetCategoriesAsync();
+        Task<List<TestCategoryViewModel>> GetTestCategoriesAsync();
 
         #region Question Management
 

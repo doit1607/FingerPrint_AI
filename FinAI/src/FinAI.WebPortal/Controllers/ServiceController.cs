@@ -29,7 +29,6 @@ namespace FinAI.WebPortal.Controllers
                     .OrderBy(s => s.DisplayOrder)
                     .ToListAsync();
 
-                // Transform data and parse Features
                 var result = services.Select(s => new
                 {
                     s.ServiceId,
@@ -56,7 +55,6 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        // Helper method to parse Features - hỗ trợ cả JSON array và dấu phẩy/chấm phẩy
         private List<string> ParseFeatures(string? featuresJson)
         {
             if (string.IsNullOrWhiteSpace(featuresJson))
@@ -66,14 +64,12 @@ namespace FinAI.WebPortal.Controllers
 
             try
             {
-                // Try to parse as JSON array first
                 if (featuresJson.TrimStart().StartsWith("["))
                 {
                     var features = JsonSerializer.Deserialize<List<string>>(featuresJson);
                     return features ?? new List<string>();
                 }
                 
-                // If not JSON, split by semicolon or comma
                 var separators = new[] { ';', ',' };
                 return featuresJson
                     .Split(separators, StringSplitOptions.RemoveEmptyEntries)
@@ -83,23 +79,8 @@ namespace FinAI.WebPortal.Controllers
             }
             catch (Exception ex)
             {
-                // If all parsing fails, return as single item
                 return new List<string> { featuresJson };
             }
-        }
-
-        // Route: /Service/Details/{id} - Trang chi tiết dịch vụ
-        public async Task<IActionResult> Details(int id)
-        {
-            var service = await _context.Services
-                .FirstOrDefaultAsync(s => s.ServiceId == id && s.IsActive);
-
-            if (service == null)
-            {
-                return NotFound();
-            }
-
-            return View(service);
         }
     }
 }

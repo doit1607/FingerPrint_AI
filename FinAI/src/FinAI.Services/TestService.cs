@@ -417,7 +417,7 @@ namespace FinAI.Services
 
         // Thêm method này vào class TestManagementService
 
-        public async Task<List<TestCategoryViewModel>> GetCategoriesAsync()
+        public async Task<List<TestCategoryViewModel>> GetTestCategoriesAsync()
         {
             try
             {
@@ -488,7 +488,7 @@ namespace FinAI.Services
         {
             try
             {
-                // Kiểm tra test tồn tại
+                // 1️⃣ Kiểm tra test tồn tại
                 var test = await _context.Tests.FindAsync(model.TestId);
                 if (test == null)
                 {
@@ -496,7 +496,7 @@ namespace FinAI.Services
                     return 0;
                 }
 
-                // Lấy display order cao nhất
+                // 2️⃣ Tính display order tự động nếu chưa truyền
                 var maxOrder = await _context.Questions
                     .Where(q => q.TestId == model.TestId)
                     .MaxAsync(q => (int?)q.DisplayOrder) ?? 0;
@@ -504,7 +504,7 @@ namespace FinAI.Services
                 var question = new Question
                 {
                     TestId = model.TestId,
-                    QuestionText = model.QuestionText,
+                    QuestionText = model.QuestionText.Trim(),
                     QuestionType = model.QuestionType,
                     QuestionCategory = model.QuestionCategory,
                     ImageUrl = model.ImageUrl,
@@ -516,33 +516,43 @@ namespace FinAI.Services
                 };
 
                 _context.Questions.Add(question);
-                await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync(); // cần để có QuestionId
 
-                // Thêm answer options
-                if (model.AnswerOptions.Any())
+                // 3️⃣ Thêm AnswerOptions (mapping từ ViewModel → Entity)
+                if (model.AnswerOptions != null && model.AnswerOptions.Any())
                 {
-                    var answerOptions = model.AnswerOptions.Select((opt, index) => new AnswerOption
-                    {
-                        QuestionId = question.QuestionId,
-                        OptionText = opt.OptionText,
-                        OptionValue = opt.OptionValue,
-                        PointValue = opt.PointValue,
-                        ScoreDimension = opt.ScoreDimension,
-                        ImageUrl = opt.ImageUrl,
-                        DisplayOrder = opt.DisplayOrder > 0 ? opt.DisplayOrder : index + 1,
-                        CreatedAt = DateTime.UtcNow
-                    }).ToList();
+                    var answerOptions = model.AnswerOptions
+                        .Where(o => !string.IsNullOrWhiteSpace(o.OptionText))
+                        .Select((opt, index) => new AnswerOption
+                        {
+                            QuestionId = question.QuestionId,
+                            OptionText = opt.OptionText.Trim(),
+                            OptionValue = opt.OptionValue,
+                            PointValue = opt.PointValue,
+                            ScoreDimension = opt.ScoreDimension,
+                            ImageUrl = opt.ImageUrl,
+                            DisplayOrder = opt.DisplayOrder > 0 ? opt.DisplayOrder : index + 1,
+                            CreatedAt = DateTime.UtcNow
+                        })
+                        .ToList();
 
                     _context.AnswerOptions.AddRange(answerOptions);
                     await _context.SaveChangesAsync();
                 }
 
-                // Cập nhật TotalQuestions của Test
-                test.TotalQuestions = await _context.Questions.CountAsync(q => q.TestId == model.TestId && q.IsActive);
+                // 4️⃣ Cập nhật tổng số câu hỏi của Test
+                test.TotalQuestions = await _context.Questions
+                    .CountAsync(q => q.TestId == model.TestId && q.IsActive);
+
                 test.UpdatedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
 
-                _logger.LogInformation("Created question {QuestionId} for test {TestId}", question.QuestionId, model.TestId);
+                _logger.LogInformation(
+                    "Created question {QuestionId} for test {TestId}",
+                    question.QuestionId,
+                    model.TestId
+                );
+
                 return question.QuestionId;
             }
             catch (Exception ex)
@@ -551,6 +561,7 @@ namespace FinAI.Services
                 return 0;
             }
         }
+
 
         public async Task<bool> UpdateQuestionAsync(UpdateQuestionViewModel model)
         {

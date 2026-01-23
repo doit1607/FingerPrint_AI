@@ -95,6 +95,58 @@
     box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
 }
 
+/* Import Questions Button */
+.btn-import-questions {
+    background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+    color: white;
+    border: none;
+    padding: 0.875rem 1.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 190, 148, 0.2);
+}
+
+.btn-import-questions:hover {
+    background: linear-gradient(135deg, #00cec9 0%, #00b894 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 190, 148, 0.3);
+}
+
+/* Download Template Button */
+.btn-download-template {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    color: #0d6efd;
+    border: 1px solid #0d6efd;
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-weight: 500;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border 0.2s;
+    margin-left: 8px;
+}
+
+.btn-download-template i {
+    font-size: 1.1em;
+}
+
+.btn-download-template:hover,
+.btn-download-template:focus {
+    background: #0d6efd;
+    color: #fff;
+    border-color: #0d6efd;
+    text-decoration: none;
+}
+
 /* Stats Grid for Test Detail */
 .test-detail-stats .stat-card.stat-info .stat-icon {
     background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);

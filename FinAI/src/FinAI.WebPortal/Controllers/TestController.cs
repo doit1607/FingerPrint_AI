@@ -35,13 +35,11 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogInformation("GetTests API called with category: {Category}", category);
 
-                // ✅ SỬA: Chỉ truyền 4 tham số
                 var testsResult = await _testManagementService.GetTestsAsync(
                     page: 1,
                     pageSize: 100,
                     searchTerm: "",
                     categoryFilter: category ?? "All"
-                // ❌ BỎ: statusFilter, difficultyFilter
                 );
 
                 if (testsResult == null || !testsResult.Tests.Any())
@@ -54,7 +52,6 @@ namespace FinAI.WebPortal.Controllers
                     });
                 }
 
-                // ✅ SỬA: Filter IsActive ở đây nếu cần
                 var filteredTests = includeInactive == true
                     ? testsResult.Tests
                     : testsResult.Tests.Where(t => t.IsActive);
@@ -104,13 +101,12 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var categories = await _testManagementService.GetCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
 
                 var result = categories.Select(c => new
                 {
                     code = c.CategoryCode,
                     name = c.CategoryName,
-                    icon = c.Icon ?? "📝",
                     count = 0
                 }).ToList();
 
@@ -132,9 +128,6 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        /// <summary>
-        /// Trang làm bài test
-        /// </summary>
         [HttpGet]
         public async Task<IActionResult> Index(int? testId)
         {
@@ -158,7 +151,7 @@ namespace FinAI.WebPortal.Controllers
             var questions = await _testManagementService.GetQuestionsByTestIdAsync(testId.Value);
 
             ViewBag.TestId = testId;
-            ViewBag.TestTitle = testExists.TestName; // ✅ Sửa từ Title
+            ViewBag.TestTitle = testExists.TestName;
             ViewBag.TotalQuestions = questions?.Count ?? 0;
 
             if (questions == null || !questions.Any())
@@ -170,9 +163,6 @@ namespace FinAI.WebPortal.Controllers
             return View(questions ?? new List<QuestionDetailViewModel>());
         }
 
-        /// <summary>
-        /// API lấy questions của test
-        /// </summary>
         [HttpGet]
         [Route("Test/GetQuestions")]
         public async Task<IActionResult> GetQuestions([FromQuery] int testId)
@@ -233,9 +223,6 @@ namespace FinAI.WebPortal.Controllers
             });
         }
 
-        /// <summary>
-        /// API submit kết quả test
-        /// </summary>
         [HttpPost]
         [Route("Test/SubmitTest")]
         public async Task<IActionResult> SubmitTest([FromBody] SubmitTestRequest request)
@@ -341,9 +328,6 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        /// <summary>
-        /// Xem kết quả test
-        /// </summary>
         [HttpGet]
         [Route("Test/Result/{sessionId}")]
         public async Task<IActionResult> Result(int sessionId)
@@ -368,9 +352,6 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        /// <summary>
-        /// API lấy lịch sử test của user
-        /// </summary>
         [HttpGet]
         [Route("Test/GetUserHistory")]
         public async Task<IActionResult> GetUserHistory([FromQuery] int userId, [FromQuery] int? testId = null)
@@ -420,9 +401,6 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        /// <summary>
-        /// API lấy tất cả VARK styles
-        /// </summary>
         [HttpGet]
         [Route("Test/GetVARKStyles")]
         public async Task<IActionResult> GetVARKStyles()

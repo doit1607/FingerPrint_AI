@@ -1,77 +1,5 @@
-﻿// Blog data
-const blogPosts = [
-    {
-        id: 1,
-        category: 'sinh-trac',
-        categoryName: 'Sinh Trắc Học',
-        title: '10 Điều Bạn Chưa Biết Về Vân Tay',
-        excerpt: 'Những sự thật thú vị về vân tay mà có thể bạn chưa từng nghe. Từ khoa học cho đến ứng dụng thực tế trong cuộc sống.',
-        author: 'TS. Nguyễn Mai',
-        date: '15/01/2025',
-        readTime: '5 phút đọc',
-        image: 'https://images.unsplash.com/photo-1530497610245-94d3c16cda28?w=800&h=600&fit=crop'
-    },
-    {
-        id: 2,
-        category: 'nghe-nghiep',
-        categoryName: 'Nghề Nghiệp',
-        title: 'Chọn Nghề Phù Hợp: Bí Quyết Từ Sinh Trắc Học',
-        excerpt: 'Làm thế nào để tìm được con đường sự nghiệp phù hợp với năng lực bẩm sinh? Khám phá phương pháp khoa học giúp bạn đưa ra quyết định đúng đắn.',
-        author: 'ThS. Hoàng Anh',
-        date: '12/01/2025',
-        readTime: '7 phút đọc',
-        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&h=600&fit=crop'
-    },
-    {
-        id: 3,
-        category: 'giao-duc',
-        categoryName: 'Giáo Dục',
-        title: 'Hiểu Con Qua Vân Tay: Phương Pháp Giáo Dục Hiệu Quả',
-        excerpt: 'Mỗi đứa trẻ đều có những đặc điểm riêng. Tìm hiểu cách giáo dục phù hợp với từng tính cách để con phát triển tối ưu nhất.',
-        author: 'PGS. Trần Linh',
-        date: '10/01/2025',
-        readTime: '6 phút đọc',
-        image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&h=600&fit=crop'
-    },
-    {
-        id: 4,
-        category: 'phat-trien',
-        categoryName: 'Phát Triển',
-        title: 'Khai Phá Tiềm Năng Ẩn: Hành Trình Tự Khám Phá',
-        excerpt: 'Bạn có biết mình giỏi gì? Khám phá những tài năng ẩn giấu và cách phát triển chúng một cách hiệu quả nhất.',
-        author: 'TS. Lê Quang',
-        date: '08/01/2025',
-        readTime: '8 phút đọc',
-        image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&h=600&fit=crop'
-    },
-    {
-        id: 5,
-        category: 'kien-thuc',
-        categoryName: 'Khoa Học',
-        title: 'Khoa Học Đằng Sau Sinh Trắc Học Vân Tay',
-        excerpt: 'Tìm hiểu cơ sở khoa học, nghiên cứu và bằng chứng về mối liên hệ giữa vân tay và não bộ từ các chuyên gia hàng đầu.',
-        author: 'GS. Phạm Tuấn',
-        date: '05/01/2025',
-        readTime: '10 phút đọc',
-        image: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=800&h=600&fit=crop'
-    },
-    {
-        id: 6,
-        category: 'sinh-trac',
-        categoryName: 'Sinh Trắc Học',
-        title: 'Vân Tay Và Tính Cách: Có Liên Hệ Không?',
-        excerpt: 'Phân tích mối quan hệ giữa các loại vân tay và đặc điểm tính cách, dựa trên nghiên cứu khoa học và thống kê thực tế.',
-        author: 'ThS. Bùi Lan',
-        date: '03/01/2025',
-        readTime: '6 phút đọc',     
-        image: 'https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=800&h=600&fit=crop'
-    }
-];
-
-// Render blog posts
-function renderBlogPosts(posts) {
+﻿function renderBlogPosts(posts) {
     const blogGrid = document.getElementById('blogGrid');
-    if (!blogGrid) return;
 
     blogGrid.innerHTML = posts.map(post => `
         <div class="blog-card" data-category="${post.category}" onclick="goToBlogDetail(${post.id})">
@@ -82,7 +10,6 @@ function renderBlogPosts(posts) {
                 <p class="blog-excerpt">${post.excerpt}</p>
                 <div class="blog-meta">
                     <div class="blog-author">
-                        <div class="author-avatar">${post.author.charAt(0)}</div>
                         <div class="author-info">
                             <span class="author-name">${post.author}</span>
                             <span class="blog-date">${post.date}</span>
@@ -93,9 +20,30 @@ function renderBlogPosts(posts) {
             </div>
         </div>
     `).join('');
-
     // Trigger animations
     setTimeout(() => animateBlogCards(), 100);
+}
+
+async function loadFeaturedPost() {
+    try {
+        const response = await fetch('/Blog/GetFeaturedPost');
+        if (!response.ok) return; // Không có bài nổi bật
+        const post = await response.json();
+        const featuredCard = document.getElementById('featuredCard');
+        if (!featuredCard) return;
+
+        featuredCard.innerHTML = `
+            <img src="${post.image || '/images/blog-placeholder.jpg'}" alt="${post.title}" class="featured-image">
+            <div class="featured-content">
+                <span class="featured-badge">🔥 BÀI VIẾT NỔI BẬT</span>
+                <h2 class="featured-title">${post.title}</h2>
+                <p class="featured-excerpt">${post.excerpt}</p>
+                <button class="read-more-btn" onclick="window.location.href='/Blog/Detail?slug=${post.slug}'">Đọc Tiếp →</button>
+            </div>
+        `;
+    } catch (err) {
+        // Có thể log lỗi nếu cần
+    }
 }
 
 // Navigate to blog detail
@@ -103,22 +51,30 @@ function goToBlogDetail(id) {
     window.location.href = `/Blog/Detail?id=${id}`;
 }
 
-// Initial render
-renderBlogPosts(blogPosts);
+// Fetch blog posts from API
+async function fetchBlogPosts() {
+    const response = await fetch('/Blog/GetPosts');
+    const posts = await response.json();
+    renderBlogPosts(posts);
+}
 
-// Filter functionality
+// Initial render
+fetchBlogPosts();
+
+// Filter functionality (gọi lại API nếu muốn filter phía server)
 document.querySelectorAll('.filter-tab').forEach(tab => {
-    tab.addEventListener('click', function () {
+    tab.addEventListener('click', async function () {
         document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
         this.classList.add('active');
 
         const category = this.dataset.category;
-        if (category === 'all') {
-            renderBlogPosts(blogPosts);
-        } else {
-            const filtered = blogPosts.filter(post => post.category === category);
-            renderBlogPosts(filtered);
+        let url = '/Blog/GetPosts';
+        if (category !== 'all') {
+            url += `?categoryFilter=${encodeURIComponent(category)}`;
         }
+        const response = await fetch(url);
+        const posts = await response.json();
+        renderBlogPosts(posts);
     });
 });
 
@@ -262,4 +218,9 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     });
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+    loadFeaturedPost();
+    fetchBlogPosts();
 });

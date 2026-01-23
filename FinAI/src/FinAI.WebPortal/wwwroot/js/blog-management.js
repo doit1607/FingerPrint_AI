@@ -220,6 +220,33 @@ function resetEditor() {
 // MODAL MANAGEMENT
 // =====================================================
 
+
+async function loadBlogPostCategories(selectedCategoryId = null) {
+    try {
+        const response = await fetch('/Admin/GetBlogPostCategories');
+        const text = await response.text();
+        const result = JSON.parse(text);
+
+        if (result.success && result.data) {
+            const categorySelect = document.getElementById('postCategory');
+            if (categorySelect) {
+                categorySelect.innerHTML = '<option value="">Chọn danh mục</option>';
+                result.data.forEach(category => {
+                    const option = document.createElement('option');
+                    option.value = category.categoryId;
+                    option.textContent = category.categoryName;
+                    categorySelect.appendChild(option);
+                });
+                if (selectedCategoryId) {
+                    categorySelect.value = selectedCategoryId;
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Error loading categories:', error);
+    }
+}
+
 // Open modal for adding post
 addPostBtn.addEventListener('click', () => {
     currentEditingPostId = null;
@@ -228,7 +255,7 @@ addPostBtn.addEventListener('click', () => {
     document.getElementById('postId').value = '';
     scheduleGroup.style.display = 'none';
     modal.classList.add('active');
-    
+    loadBlogPostCategories();
     // Initialize CKEditor if not already done
     if (!editorInstance) {
         initCKEditor();
@@ -279,9 +306,7 @@ document.querySelectorAll('.btn-edit').forEach(btn => {
         try {
             console.log('🔍 Fetching blog post ID:', postId);
             
-            // ✅ SỬA URL TỪ /Blog/GetBlogPost → /Admin/GetBlogPost
-            const response = await fetch(`/Admin/GetBlogPost?id=${postId}`);
-            
+            const response = await fetch(`/Admin/GetBlogPost/${postId}`);            
             console.log('📡 Response status:', response.status);
             
             if (!response.ok) {
@@ -296,29 +321,16 @@ document.querySelectorAll('.btn-edit').forEach(btn => {
                 
                 // Fill form fields
                 modalTitle.textContent = 'Chỉnh Sửa Blog Post';
-                document.getElementById('postId').value = post.id;
+                document.getElementById('postId').value = post.postId;
                 document.getElementById('postTitle').value = post.title || '';
                 document.getElementById('postExcerpt').value = post.excerpt || '';
                 document.getElementById('postCategory').value = post.category || '';
                 document.getElementById('postStatus').value = post.status || 'Draft';
-                document.getElementById('postFeaturedImage').value = post.featuredImage || '';
-                
-                // Handle tags - check if it's array or string
-                const tagsValue = Array.isArray(post.tags) 
-                    ? post.tags.join(', ') 
-                    : (post.tags || '');
-                document.getElementById('postTags').value = tagsValue;
-                
+                document.getElementById('postFeaturedImage').value = post.featuredImageUrl || '';
                 document.getElementById('postIsFeatured').checked = post.isFeatured || false;
-                
-                // Handle schedule date
-                if (post.status === 'Scheduled' && post.publishedAt) {
-                    scheduleGroup.style.display = 'block';
-                    document.getElementById('scheduleDate').value = post.publishedAt;
-                } else {
-                    scheduleGroup.style.display = 'none';
-                }
-                
+
+                await loadBlogPostCategories(post.categoryId);
+
                 // Show modal
                 modal.classList.add('active');
                 
@@ -356,9 +368,6 @@ blogPostForm.addEventListener('submit', async (e) => {
     const postId = document.getElementById('postId').value;
     const isEdit = postId !== '';
     
-    const tagsText = document.getElementById('postTags').value;
-    const tags = tagsText.split(',').map(tag => tag.trim()).filter(tag => tag !== '');
-    
     const content = getEditorContent();
     
     // Validation
@@ -367,15 +376,15 @@ blogPostForm.addEventListener('submit', async (e) => {
     }
     
     const data = {
+        categoryId: parseInt(document.getElementById('postCategory').value, 10),
         title: document.getElementById('postTitle').value,
         excerpt: document.getElementById('postExcerpt').value,
-        content: content,
-        featuredImage: document.getElementById('postFeaturedImage').value,
-        category: document.getElementById('postCategory').value,
+        content: getEditorContent(),
+        featuredImageUrl: document.getElementById('postFeaturedImage').value,
+        readTime: null,
         status: document.getElementById('postStatus').value,
-        tags: tags,
         isFeatured: document.getElementById('postIsFeatured').checked,
-        schedulePublishDate: null
+        publishedAt: null
     };
     
     if (data.status === 'Scheduled') {
@@ -386,10 +395,9 @@ blogPostForm.addEventListener('submit', async (e) => {
     }
     
     if (isEdit) {
-        data.id = parseInt(postId);
+        data.postId = parseInt(postId);
     }
     
-    // ✅ SỬA URL
     const url = isEdit ? '/Admin/UpdateBlogPost' : '/Admin/CreateBlogPost';
     
     try {
@@ -633,8 +641,5 @@ window.addEventListener('beforeunload', function() {
     destroyCKEditor();
 });
 
-// =====================================================
-// GLOBAL FUNCTIONS
-// =====================================================
 
 window.showNotification = showNotification;
