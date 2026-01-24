@@ -89,9 +89,6 @@ namespace FinAI.Services
             }
         }
 
-        /// <summary>
-        /// ✅ FIX: Convert DateTime → DateOnly cho DateOfBirth
-        /// </summary>
         public async Task<AuthResponseViewModel> RegisterAsync(RegisterViewModel model)
         {
             try
@@ -125,10 +122,9 @@ namespace FinAI.Services
                     Email = model.Email,
                     PhoneNumber = model.PhoneNumber,
                     Gender = model.Gender,
-                    // ✅ FIX: Convert DateTime → DateOnly (không nullable)
                     DateOfBirth = DateOnly.FromDateTime(model.DateOfBirth),
                     PasswordHash = HashPassword(model.Password),
-                    RoleId = 2, // Default to Customer role
+                    RoleId = 2,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow,
                     IsActive = true,
@@ -144,7 +140,6 @@ namespace FinAI.Services
                 _logger.LogInformation("Loading role for user");
                 await _context.Entry(newUser).Reference(u => u.Role).LoadAsync();
 
-                // Generate tokens for auto-login
                 var accessToken = _jwtService.GenerateAccessToken(newUser);
                 var refreshToken = _jwtService.GenerateRefreshToken();
                 await _jwtService.SaveRefreshTokenAsync(newUser.UserId, refreshToken);
@@ -202,11 +197,9 @@ namespace FinAI.Services
                     };
                 }
 
-                // Generate new tokens
                 var newAccessToken = _jwtService.GenerateAccessToken(storedToken.User);
                 var newRefreshToken = _jwtService.GenerateRefreshToken();
 
-                // Revoke old token and save new one
                 await _jwtService.RevokeRefreshTokenAsync(refreshToken);
                 await _jwtService.SaveRefreshTokenAsync(storedToken.UserId, newRefreshToken);
 

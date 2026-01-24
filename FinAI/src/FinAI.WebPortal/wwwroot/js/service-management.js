@@ -318,9 +318,8 @@ async function editService(id) {
 // ===== FORM SUBMIT HANDLER (FIXED) =====
 async function handleFormSubmit(e) {
     e.preventDefault();
-    console.log('💾 Form submitted');
+    console.log('Form submitted');
 
-    // ✅ SỬA: Dùng getElementById
     const serviceId = document.getElementById('serviceId')?.value || '';
     const serviceName = document.getElementById('serviceName')?.value.trim() || '';
     const serviceDesc = document.getElementById('serviceDescription')?.value.trim() || '';
@@ -330,7 +329,8 @@ async function handleFormSubmit(e) {
     const displayOrder = parseInt(document.getElementById('displayOrder')?.value) || 0;
     const isPopular = document.getElementById('isPopular')?.checked || false;
     const featuresText = document.getElementById('serviceFeatures')?.value || '';
-
+    const serviceStatus = document.getElementById('serviceStatus')?.value || 'Active';
+    const isActive = serviceStatus === 'Active';
     const isEdit = serviceId !== '';
     const features = featuresText.split('\n').filter(f => f.trim() !== '');
 
@@ -347,7 +347,8 @@ async function handleFormSubmit(e) {
         Currency: serviceCurrency,
         Features: features,
         IsPopular: isPopular,
-        DisplayOrder: displayOrder
+        DisplayOrder: displayOrder,
+        IsActive : isActive
     };
 
     if (!data.ServiceName) {

@@ -1,4 +1,4 @@
-namespace FinAI.ViewModels
+﻿namespace FinAI.ViewModels
 {
     public class MessageViewModel
     {
@@ -16,19 +16,23 @@ namespace FinAI.ViewModels
         public string LastMessage { get; set; } = string.Empty;
         public DateTime LastMessageTime { get; set; }
         public int UnreadCount { get; set; }
-        public bool IsOnline { get; set; }
         public List<MessageDto> Messages { get; set; } = new();
     }
 
     public class MessageDto
     {
-        public int Id { get; set; }
+        public int Id { get; set; } // Map từ MessageId
         public int SenderId { get; set; }
-        public string SenderName { get; set; } = string.Empty;
-        public string SenderAvatar { get; set; } = "/images/default-avatar.png";
+        public int? ReceiverId { get; set; }
         public string Content { get; set; } = string.Empty;
-        public DateTime SentAt { get; set; }
+        public string? AttachmentUrl { get; set; }
         public bool IsRead { get; set; }
-        public bool IsSentByAdmin { get; set; }
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class SendMessageViewModel
+    {
+        public long ConversationId { get; set; }
+        public string Content { get; set; } = string.Empty;
     }
 }

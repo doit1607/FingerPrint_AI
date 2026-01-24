@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using FinAI.Services;
 using System.Text;
+using FinAI.WebPortal.Hubs;
 
 namespace FinAI.WebPortal
 {
@@ -93,6 +94,9 @@ namespace FinAI.WebPortal
             // Add HttpContextAccessor
             builder.Services.AddHttpContextAccessor();
 
+            // Add SignalR
+            builder.Services.AddSignalR();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -119,18 +123,17 @@ namespace FinAI.WebPortal
 
             app.UseRouting();
 
-            // Add JWT Refresh Middleware (before Authentication)
             app.UseJwtRefresh();
 
-            // Add Authentication & Authorization middleware
             app.UseAuthentication();
             app.UseAuthorization();
+            app.MapControllers();
 
 
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
-            app.MapControllers();
+            app.MapHub<ChatHub>("/chathub");
 
             app.Run();
         }

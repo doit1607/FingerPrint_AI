@@ -1,4 +1,108 @@
-// Messages Page JavaScript
+﻿const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/chathub")
+    .build();
+
+connection.on("ReceiveMessage", (senderId, senderName, message) => {
+    // Xử lý render tin nhắn với senderId
+});
+
+connection.start().then(() => {
+    const activeConversationId = document.querySelector('.conversation-item.active')?.dataset.conversationId;
+    if (activeConversationId) {
+        connection.invoke("JoinConversation", parseInt(activeConversationId));
+    }
+});
+
+// Gửi tin nhắn
+async function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    if (message === '') return;
+
+    const activeConversationId = document.querySelector('.conversation-item.active')?.dataset.conversationId;
+    if (!activeConversationId) return;
+
+    // Gửi qua SignalR (real-time)
+    // Ví dụ cho admin gửi
+    connection.invoke("SendMessage", parseInt(activeConversationId), 0, "Admin", message);
+
+    // Gửi API để lưu DB
+    await fetch('/Admin/SendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            ConversationId: parseInt(activeConversationId),
+            Content: message
+        })
+    });
+
+    // Hiển thị tin nhắn của mình ngay
+    addMessageToChat({
+        senderId: 0,
+        senderName: "Admin",
+        senderAvatar: "/images/default-avatar.png",
+        content: message,
+        sentAt: new Date().toISOString(),
+        isSentByAdmin: true
+    });
+
+    input.value = '';
+    input.style.height = 'auto';
+    scrollToBottom();
+}
+
+// Hàm render tin nhắn ra UI
+function addMessageToChat(msg) {
+    const chatMessages = document.getElementById('chatMessages');
+    const messageWrapper = document.createElement('div');
+    messageWrapper.className = 'message-wrapper ' + (msg.isSentByAdmin ? 'sent' : 'received');
+
+    let avatarHtml = '';
+    if (!msg.isSentByAdmin) {
+        avatarHtml = `<div class="message-avatar"><img src="${msg.senderAvatar}" alt="${msg.senderName}"></div>`;
+    }
+
+    messageWrapper.innerHTML = `
+        ${avatarHtml}
+        <div class="message-content">
+            <div class="message-bubble">
+                <p>${escapeHtml(msg.content)}</p>
+            </div>
+            <div class="message-info">
+                <span class="message-time">${formatTime(msg.sentAt)}</span>
+                ${msg.isSentByAdmin ? '<i class="bi bi-check-all"></i>' : ''}
+            </div>
+        </div>
+    `;
+    chatMessages.appendChild(messageWrapper);
+}
+
+// Helper
+function formatTime(isoString) {
+    const d = new Date(isoString);
+    return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+}
+function escapeHtml(text) {
+    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+    return text.replace(/[&<>"']/g, m => map[m]);
+}
+function scrollToBottom() {
+    const chatMessages = document.getElementById('chatMessages');
+    if (chatMessages) chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Gửi tin nhắn khi nhấn Enter
+const messageInput = document.getElementById('messageInput');
+if (messageInput) {
+    messageInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+}
+const sendBtn = document.getElementById('sendBtn');
+if (sendBtn) sendBtn.addEventListener('click', sendMessage);
 
 // Auto-resize textarea
 const messageInput = document.getElementById('messageInput');
@@ -126,14 +230,6 @@ function addReceivedMessage(message) {
     
     chatMessages.appendChild(messageWrapper);
     scrollToBottom();
-}
-
-// Scroll to bottom of chat
-function scrollToBottom() {
-    const chatMessages = document.getElementById('chatMessages');
-    if (chatMessages) {
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
 }
 
 // Escape HTML to prevent XSS

@@ -1,5 +1,7 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 using System.Text.Json;
+using CsvHelper;
 using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using FinAI.Services;
@@ -892,7 +894,6 @@ namespace FinAI.WebPortal.Controllers
             return File(bytes, "text/csv", "template_import_questions.csv");
         }
 
-
         [HttpPost]
         [Route("Admin/Tests/Questions/ImportQuestions")]
         public async Task<IActionResult> ImportQuestions(int testId)
@@ -903,7 +904,7 @@ namespace FinAI.WebPortal.Controllers
                 if (file == null || file.Length == 0)
                     return Json(new { success = false, message = "Vui lòng chọn file hợp lệ." });
 
-                // 1. XÓA TOÀN BỘ CÂU HỎI CŨ VÀ ĐÁP ÁN CỦA TEST
+                // Xóa toàn bộ câu hỏi cũ
                 var oldQuestions = await _context.Questions
                     .Where(q => q.TestId == testId)
                     .Include(q => q.AnswerOptions)
@@ -917,7 +918,7 @@ namespace FinAI.WebPortal.Controllers
                     await _context.SaveChangesAsync();
                 }
 
-                // 2. ĐỌC FILE IMPORT VÀ THÊM CÂU HỎI MỚI (giữ nguyên code import hiện tại)
+                // Đọc file CSV bằng CsvHelper
                 var questions = new List<CreateQuestionViewModel>();
                 int displayOrder = 1;
                 using (var stream = new MemoryStream())
@@ -925,42 +926,38 @@ namespace FinAI.WebPortal.Controllers
                     await file.CopyToAsync(stream);
                     stream.Position = 0;
                     using (var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true))
+                    using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
                     {
-                        _ = await reader.ReadLineAsync(); // bỏ dòng header
-                        while (!reader.EndOfStream)
+                        csv.Read();
+                        csv.ReadHeader();
+                        while (csv.Read())
                         {
-                            var line = await reader.ReadLineAsync();
-                            if (string.IsNullOrWhiteSpace(line)) continue;
-                            var parts = line.Split(',');
-                            if (parts.Length < 7) continue;
                             var answerOptions = new List<CreateAnswerOptionViewModel>();
                             for (int i = 0; i < 4; i++)
                             {
-                                int optionIndex = 4 + i;
-                                int valueIndex = 8 + i;
-                                int pointIndex = 12 + i;
-                                int scoreIndex = 16 + i;
-                                if (parts.Length > optionIndex && !string.IsNullOrWhiteSpace(parts[optionIndex]))
+                                var optionText = csv.GetField($"Option{(char)('A' + i)}");
+                                if (!string.IsNullOrWhiteSpace(optionText))
                                 {
                                     answerOptions.Add(new CreateAnswerOptionViewModel
                                     {
-                                        OptionText = parts[optionIndex].Trim(),
-                                        OptionValue = (parts.Length > valueIndex) ? parts[valueIndex].Trim() : null,
-                                        PointValue = (parts.Length > pointIndex && int.TryParse(parts[pointIndex], out var pv)) ? pv : 0,
-                                        ScoreDimension = (parts.Length > scoreIndex) ? parts[scoreIndex].Trim() : null,
+                                        OptionText = optionText.Trim(),
+                                        OptionValue = csv.GetField($"OptionValue{(char)('A' + i)}")?.Trim(),
+                                        PointValue = int.TryParse(csv.GetField($"PointValue{(char)('A' + i)}"), out var pv) ? pv : 0,
+                                        ScoreDimension = csv.GetField($"ScoreDimension{(char)('A' + i)}")?.Trim(),
                                         DisplayOrder = i + 1
                                     });
                                 }
                             }
                             if (!answerOptions.Any())
                                 continue;
+
                             questions.Add(new CreateQuestionViewModel
                             {
                                 TestId = testId,
-                                QuestionText = parts[0].Trim(),
-                                QuestionType = parts[1].Trim(),
-                                IsRequired = parts[2].Trim().ToLower() == "true",
-                                QuestionCategory = parts[3].Trim(),
+                                QuestionText = csv.GetField("QuestionText")?.Trim(),
+                                QuestionType = csv.GetField("QuestionType")?.Trim(),
+                                IsRequired = csv.GetField("IsRequired")?.Trim().ToLower() == "true",
+                                QuestionCategory = csv.GetField("QuestionCategory")?.Trim(),
                                 AnswerOptions = answerOptions,
                                 DisplayOrder = displayOrder
                             });
@@ -991,67 +988,64 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-
         #endregion
 
         #region Messages
 
         [HttpGet]
-        public IActionResult Messages()
+        public async Task<IActionResult> Messages(int? userId = null)
         {
+            // Lấy tất cả user đã từng nhắn cho admin
+            var userConversations = await _context.Messages
+                .Where(m => m.ReceiverId == 1 || m.SenderId == 1) // 1 là adminId, thay bằng id thực tế
+                .GroupBy(m => m.SenderId == 1 ? m.ReceiverId : m.SenderId)
+                .Select(g => g.Key)
+                .ToListAsync();
+
+            var conversations = new List<ConversationDto>();
+            foreach (var uid in userConversations)
+            {
+                if (uid == null) continue;
+                var user = await _context.Users.FindAsync(uid);
+                if (user == null) continue;
+
+                var messages = await _context.Messages
+                    .Where(m => (m.SenderId == 1 && m.ReceiverId == uid) || (m.SenderId == uid && m.ReceiverId == 1))
+                    .OrderBy(m => m.CreatedAt)
+                    .ToListAsync();
+
+                conversations.Add(new ConversationDto
+                {
+                    Id = user.UserId,
+                    UserId = user.UserId,
+                    UserName = user.FirstName + " " + user.LastName,
+                    UserAvatar = user.AvatarUrl ?? "/images/default-avatar.png",
+                    LastMessage = messages.LastOrDefault()?.Content ?? "",
+                    LastMessageTime = messages.LastOrDefault()?.CreatedAt ?? DateTime.MinValue,
+                    UnreadCount = messages.Count(m => !m.IsRead && m.ReceiverId == 1),
+                    Messages = messages.Select(m => new MessageDto
+                    {
+                        Id = m.MessageId,
+                        SenderId = m.SenderId,
+                        ReceiverId = m.ReceiverId,
+                        Content = m.Content,
+                        AttachmentUrl = m.AttachmentUrl,
+                        IsRead = m.IsRead,
+                        CreatedAt = m.CreatedAt
+                    }).ToList()
+                });
+            }
+
+            // Chọn hội thoại đang active (theo userId truyền vào, hoặc mặc định là hội thoại đầu tiên)
+            var activeConversation = conversations.FirstOrDefault(c => c.UserId == userId) ?? conversations.FirstOrDefault();
+
             var model = new MessageViewModel
             {
-                Conversations = new List<ConversationDto>
-                {
-                    new ConversationDto
-                    {
-                        Id = 1,
-                        UserId = 101,
-                        UserName = "Nguyễn Văn A",
-                        UserAvatar = "https://via.placeholder.com/50",
-                        LastMessage = "Chào admin, tôi cần hỗ trợ về dịch vụ AI Advisor",
-                        LastMessageTime = DateTime.Now.AddMinutes(-5),
-                        UnreadCount = 2,
-                        IsOnline = true,
-                        Messages = new List<MessageDto>
-                        {
-                            new MessageDto
-                            {
-                                Id = 1,
-                                SenderId = 101,
-                                SenderName = "Nguyễn Văn A",
-                                Content = "Xin chào admin!",
-                                SentAt = DateTime.Now.AddHours(-2),
-                                IsRead = true,
-                                IsSentByAdmin = false
-                            },
-                            new MessageDto
-                            {
-                                Id = 2,
-                                SenderId = 1,
-                                SenderName = "Admin",
-                                Content = "Chào bạn! Tôi có thể giúp gì cho bạn?",
-                                SentAt = DateTime.Now.AddHours(-2).AddMinutes(2),
-                                IsRead = true,
-                                IsSentByAdmin = true
-                            },
-                            new MessageDto
-                            {
-                                Id = 3,
-                                SenderId = 101,
-                                SenderName = "Nguyễn Văn A",
-                                Content = "Tôi cần hỗ trợ về dịch vụ AI Advisor",
-                                SentAt = DateTime.Now.AddMinutes(-5),
-                                IsRead = false,
-                                IsSentByAdmin = false
-                            }
-                        }
-                    }
-                },
-                UnreadCount = 3
+                Conversations = conversations,
+                ActiveConversation = activeConversation,
+                UnreadCount = conversations.Sum(c => c.UnreadCount)
             };
 
-            model.ActiveConversation = model.Conversations.FirstOrDefault();
             return View(model);
         }
 

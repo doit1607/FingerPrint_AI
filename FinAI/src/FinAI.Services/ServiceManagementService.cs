@@ -110,29 +110,26 @@ namespace FinAI.Services
             };
         }
 
-        /// <summary>
-        /// ✅ SỬA: Map đúng với Model Service
-        /// </summary>
+    
         public async Task<bool> CreateServiceAsync(CreateServiceViewModel model)
         {
             try
             {
                 var service = new FinAI.Infrastructure.Models.Service
                 {
-                    ServiceName = model.ServiceName, // ✅ Sửa từ Name
+                    ServiceName = model.ServiceName, 
                     ServiceSlug = GenerateSlug(model.ServiceName),
                     Description = model.Description,
                     Price = model.Price,
-                    Currency = model.Currency ?? "VND", // ✅ Sửa từ PricingModel
-                    ServiceType = model.ServiceType, // ✅ THÊM
-                    DurationDay = model.DurationDay, // ✅ THÊM
+                    Currency = model.Currency ?? "VND",
+                    ServiceType = model.ServiceType, 
+                    DurationDay = model.DurationDay, 
                     Features = ConvertFeaturesToJson(model.Features),
-                    IsPopular = model.IsPopular, // ✅ THÊM
-                    IsActive = model.IsActive, // ✅ Sửa từ Status == "Active"
-                    DisplayOrder = model.DisplayOrder, // ✅ THÊM
+                    IsPopular = model.IsPopular,
+                    IsActive = model.IsActive,
+                    DisplayOrder = model.DisplayOrder,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
-                    // ❌ BỎ: IconClass
                 };
 
                 _context.Services.Add(service);
@@ -147,9 +144,7 @@ namespace FinAI.Services
             }
         }
 
-        /// <summary>
-        /// ✅ SỬA: Map đúng với Model Service
-        /// </summary>
+    
         public async Task<bool> UpdateServiceAsync(EditServiceViewModel model)
         {
             try
@@ -161,15 +156,14 @@ namespace FinAI.Services
                 service.ServiceSlug = GenerateSlug(model.ServiceName);
                 service.Description = model.Description;
                 service.Price = model.Price;
-                service.Currency = model.Currency ?? service.Currency; // ✅ Sửa từ PricingModel
-                service.ServiceType = model.ServiceType; // ✅ THÊM
-                service.DurationDay = model.DurationDay; // ✅ THÊM
+                service.Currency = model.Currency ?? service.Currency;
+                service.ServiceType = model.ServiceType; 
+                service.DurationDay = model.DurationDay; 
                 service.Features = ConvertFeaturesToJson(model.Features);
-                service.IsPopular = model.IsPopular; // ✅ THÊM
-                service.IsActive = model.IsActive; // ✅ Sửa từ Status == "Active"
-                service.DisplayOrder = model.DisplayOrder; // ✅ THÊM
+                service.IsPopular = model.IsPopular; 
+                service.IsActive = model.IsActive; 
+                service.DisplayOrder = model.DisplayOrder; 
                 service.UpdatedAt = DateTime.UtcNow;
-                // ❌ BỎ: IconClass
 
                 await _context.SaveChangesAsync();
                 return true;
@@ -220,9 +214,6 @@ namespace FinAI.Services
 
         #region Helper Methods
 
-        /// <summary>
-        /// Parse Features từ JSON string thành List<string>
-        /// </summary>
         private static List<string> ParseFeatures(string? featuresJson)
         {
             if (string.IsNullOrWhiteSpace(featuresJson))

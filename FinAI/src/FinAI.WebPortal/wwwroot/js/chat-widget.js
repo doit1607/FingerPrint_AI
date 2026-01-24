@@ -13,18 +13,35 @@ function toggleChat() {
     }
 }
 
-function sendMessage() {
+async function sendMessage() {
     const input = document.getElementById('chatInput');
     const message = input.value.trim();
 
     if (message) {
+        const conversationId = Number(window.currentUserId || 0);
+        const senderId = Number(window.currentUserId || 0);
+        const senderName = window.currentUserName || "Khách";
+
         addMessage(message, 'sent');
         input.value = '';
+        scrollToBottom();
 
-        // Simulate response after 1-2 seconds
-        setTimeout(() => {
-            autoReply(message);
-        }, 1000 + Math.random() * 1000);
+        // Gửi qua SignalR (real-time)
+        const userId = Number(window.currentUserId || 0);
+        chatWidgetConnection.invoke("SendMessage", userId, senderId, senderName, message);
+
+        // Gọi API để lưu vào database
+        try {
+            await fetch('/Chat/SendMessage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ConversationId: conversationId,
+                    Content: message
+                })
+            });
+        } catch (err) {
+        }
     }
 }
 
@@ -44,44 +61,65 @@ function addMessage(text, type = 'received') {
 
     messageDiv.innerHTML = `
     <div class="message-content">
-        <p>${text}</p>
+        <p>${escapeHtml(text)}</p>
         <span class="message-time">${timeStr}</span>
     </div>
     `;
 
     messagesContainer.appendChild(messageDiv);
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    scrollToBottom();
 }
 
-function sendQuickReply(text) {
-    addMessage(text, 'sent');
-
-    setTimeout(() => {
-        autoReply(text);
-    }, 1000);
-}
-
-function autoReply(userMessage) {
-    const lowerMessage = userMessage.toLowerCase();
-    let reply = '';
-
-    if (lowerMessage.includes('dịch vụ') || lowerMessage.includes('phân tích')) {
-        reply = 'Chúng tôi cung cấp dịch vụ phân tích sinh trắc học vân tay với độ chính xác 98%. Bạn sẽ nhận được:\n\n✅ Báo cáo 50+ trang\n✅ Tư vấn trực tiếp với chuyên gia\n✅ Lộ trình phát triển cá nhân\n\nBạn muốn biết thêm chi tiết nào?';
-    } else if (lowerMessage.includes('giá') || lowerMessage.includes('phí')) {
-        reply = '💰 Bảng giá dịch vụ:\n\n📌 Gói Cơ Bản: 1.500.000đ\n📌 Gói Nâng Cao: 2.500.000đ\n📌 Gói VIP: 3.500.000đ\n\n🎁 Giảm 20% cho nhóm từ 3 người!\n\nBạn có muốn đăng ký tư vấn miễn phí không?';
-    } else if (lowerMessage.includes('đặt lịch') || lowerMessage.includes('hẹn')) {
-        reply = '📅 Tuyệt vời! Để đặt lịch hẹn, vui lòng:\n\n1️⃣ Gọi hotline: 0123-456-789\n2️⃣ Hoặc để lại thông tin:\n   - Họ tên\n   - Số điện thoại\n   - Thời gian mong muốn\n\nChúng tôi sẽ liên hệ lại trong 24h!';
-    } else if (lowerMessage.includes('hotline') || lowerMessage.includes('liên hệ') || lowerMessage.includes('điện thoại')) {
-        reply = '📞 Thông tin liên hệ:\n\n☎️ Hotline: 0123-456-789\n📧 Email: contact@sinhtracvantay.com\n📍 Địa chỉ: 123 Đường ABC, Hà Nội\n⏰ Giờ làm việc: 8:00 - 20:00 (Hàng ngày)';
-    } else {
-        reply = 'Cảm ơn bạn đã liên hệ! Tôi đã ghi nhận câu hỏi của bạn. Đội ngũ tư vấn sẽ phản hồi chi tiết trong vài phút. Hoặc bạn có thể gọi hotline: 0123-456-789 để được hỗ trợ ngay! 😊';
+function scrollToBottom() {
+    const messagesContainer = document.getElementById('chatMessages');
+    if (messagesContainer) {
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
+}
 
-    addMessage(reply, 'received');
+// Escape HTML để tránh XSS
+function escapeHtml(text) {
+    if (!text) return '';
+    return text.replace(/[&<>"']/g, function (c) {
+        return ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;'
+        })[c];
+    });
 }
 
 // Show notification badge on page load
 window.addEventListener('load', () => {
     const chatBadge = document.getElementById('chatBadge');
     chatBadge.style.display = 'flex';
+});
+
+// Kết nối SignalR (dùng tên biến riêng để tránh trùng với các trang khác)
+const chatWidgetConnection = new signalR.HubConnectionBuilder()
+    .withUrl("/chathub")
+    .build();
+
+// Đảm bảo luôn có currentUserId
+if (!window.currentUserId) {
+    window.currentUserId = localStorage.getItem('chatGuestId');
+    if (!window.currentUserId) {
+        window.currentUserId = Date.now();
+        localStorage.setItem('chatGuestId', window.currentUserId);
+    }
+    window.currentUserName = "Khách";
+}
+
+// Khi nhận tin nhắn qua SignalR
+chatWidgetConnection.on("ReceiveMessage", (senderId, senderName, message) => {
+    if (String(senderId) === String(window.currentUserId)) return;
+    addMessage(`${senderName}: ${message}`, 'received');
+    scrollToBottom();
+});
+
+chatWidgetConnection.start().then(() => {
+    // Tham gia group hội thoại
+    const userId = Number(window.currentUserId || 0);
+    chatWidgetConnection.invoke("JoinUserGroup", userId);
 });
