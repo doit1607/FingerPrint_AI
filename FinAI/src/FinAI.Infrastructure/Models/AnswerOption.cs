@@ -17,8 +17,6 @@ public partial class AnswerOption
 
     public string? ScoreDimension { get; set; }
 
-    public string? ImageUrl { get; set; }
-
     public int DisplayOrder { get; set; }
 
     public DateTime CreatedAt { get; set; }

@@ -142,6 +142,7 @@ namespace FinAI.Services
                     TestName = test.TestName,
                     Description = test.Description ?? "",
                     CategoryName = test.Category.CategoryName,
+                    CategoryId = test.CategoryId,
                     IsActive = test.IsActive,
                     TotalQuestions = test.TotalQuestions,
                     DurationMinutes = test.DurationMinutes ?? 0,
@@ -362,7 +363,6 @@ namespace FinAI.Services
                         QuestionText = q.QuestionText,
                         QuestionType = q.QuestionType,
                         QuestionCategory = q.QuestionCategory,
-                        ImageUrl = q.ImageUrl,
                         DisplayOrder = q.DisplayOrder,
                         IsRequired = q.IsRequired,
                         IsActive = q.IsActive,
@@ -374,7 +374,6 @@ namespace FinAI.Services
                             OptionValue = a.OptionValue,
                             PointValue = a.PointValue,
                             ScoreDimension = a.ScoreDimension,
-                            ImageUrl = a.ImageUrl,
                             DisplayOrder = a.DisplayOrder
                         }).ToList()
                     })
@@ -414,8 +413,6 @@ namespace FinAI.Services
                 return null;
             }
         }
-
-        // Thêm method này vào class TestManagementService
 
         public async Task<List<TestCategoryViewModel>> GetTestCategoriesAsync()
         {
@@ -460,7 +457,6 @@ namespace FinAI.Services
                     QuestionText = question.QuestionText,
                     QuestionType = question.QuestionType,
                     QuestionCategory = question.QuestionCategory,
-                    ImageUrl = question.ImageUrl,
                     DisplayOrder = question.DisplayOrder,
                     IsRequired = question.IsRequired,
                     IsActive = question.IsActive,
@@ -472,7 +468,6 @@ namespace FinAI.Services
                         OptionValue = a.OptionValue,
                         PointValue = a.PointValue,
                         ScoreDimension = a.ScoreDimension,
-                        ImageUrl = a.ImageUrl,
                         DisplayOrder = a.DisplayOrder
                     }).ToList()
                 };
@@ -507,7 +502,6 @@ namespace FinAI.Services
                     QuestionText = model.QuestionText.Trim(),
                     QuestionType = model.QuestionType,
                     QuestionCategory = model.QuestionCategory,
-                    ImageUrl = model.ImageUrl,
                     DisplayOrder = model.DisplayOrder > 0 ? model.DisplayOrder : maxOrder + 1,
                     IsRequired = model.IsRequired,
                     IsActive = model.IsActive,
@@ -530,7 +524,6 @@ namespace FinAI.Services
                             OptionValue = opt.OptionValue,
                             PointValue = opt.PointValue,
                             ScoreDimension = opt.ScoreDimension,
-                            ImageUrl = opt.ImageUrl,
                             DisplayOrder = opt.DisplayOrder > 0 ? opt.DisplayOrder : index + 1,
                             CreatedAt = DateTime.UtcNow
                         })
@@ -581,7 +574,6 @@ namespace FinAI.Services
                 question.QuestionText = model.QuestionText;
                 question.QuestionType = model.QuestionType;
                 question.QuestionCategory = model.QuestionCategory;
-                question.ImageUrl = model.ImageUrl;
                 question.DisplayOrder = model.DisplayOrder;
                 question.IsRequired = model.IsRequired;
                 question.IsActive = model.IsActive;
@@ -606,7 +598,6 @@ namespace FinAI.Services
                         existingOption.OptionValue = optModel.OptionValue;
                         existingOption.PointValue = optModel.PointValue;
                         existingOption.ScoreDimension = optModel.ScoreDimension;
-                        existingOption.ImageUrl = optModel.ImageUrl;
                         existingOption.DisplayOrder = optModel.DisplayOrder;
                     }
                     else
@@ -619,7 +610,6 @@ namespace FinAI.Services
                             OptionValue = optModel.OptionValue,
                             PointValue = optModel.PointValue,
                             ScoreDimension = optModel.ScoreDimension,
-                            ImageUrl = optModel.ImageUrl,
                             DisplayOrder = optModel.DisplayOrder,
                             CreatedAt = DateTime.UtcNow
                         };
@@ -740,7 +730,6 @@ namespace FinAI.Services
                         QuestionText = q.QuestionText,
                         QuestionType = q.QuestionType,
                         QuestionCategory = q.QuestionCategory,
-                        ImageUrl = q.ImageUrl,
                         DisplayOrder = q.DisplayOrder,
                         IsRequired = q.IsRequired,
                         IsActive = q.IsActive,
@@ -752,7 +741,6 @@ namespace FinAI.Services
                             OptionValue = a.OptionValue,
                             PointValue = a.PointValue,
                             ScoreDimension = a.ScoreDimension,
-                            ImageUrl = a.ImageUrl,
                             DisplayOrder = a.DisplayOrder
                         }).ToList()
                     })
@@ -796,7 +784,6 @@ namespace FinAI.Services
                         QuestionText = q.QuestionText,
                         QuestionType = q.QuestionType,
                         QuestionCategory = q.QuestionCategory,
-                        ImageUrl = q.ImageUrl,
                         DisplayOrder = q.DisplayOrder,
                         IsRequired = q.IsRequired,
                         IsActive = q.IsActive,
@@ -808,7 +795,6 @@ namespace FinAI.Services
                             OptionValue = a.OptionValue,
                             PointValue = a.PointValue,
                             ScoreDimension = a.ScoreDimension,
-                            ImageUrl = a.ImageUrl,
                             DisplayOrder = a.DisplayOrder
                         }).ToList()
                     })

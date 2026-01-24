@@ -90,15 +90,25 @@ async function loadTestCategories() {
         if (result.success && result.data) {
             const categorySelect = document.getElementById('testCategory');
             if (categorySelect) {
+                // Lưu lại giá trị cũ nếu đang có (phòng trường hợp render lại làm mất selection)
+                const currentValue = categorySelect.value;
+
                 categorySelect.innerHTML = '<option value="">Chọn danh mục</option>';
-                
+
                 result.data.forEach(category => {
                     const option = document.createElement('option');
-                    option.value = category.categoryId;
-                    option.textContent = category.categoryName;
+                    // SỬA Ở ĐÂY: Kiểm tra cả 2 kiểu viết hoa/thường
+                    const id = category.categoryId || category.CategoryId;
+                    const name = category.categoryName || category.CategoryName;
+
+                    option.value = String(id);
+                    option.textContent = name;
                     categorySelect.appendChild(option);
                 });
-                
+
+                // Khôi phục giá trị cũ nếu khớp
+                if (currentValue) categorySelect.value = currentValue;
+
                 categoriesLoaded = true;
             }
         }
@@ -146,17 +156,19 @@ function openAddTestModal() {
 function openEditTestModal(testId) {
     const modalTitle = document.getElementById('modalTitle');
     const submitBtnText = document.getElementById('submitBtnText');
-    
+
     if (!modalTitle || !submitBtnText) {
         console.error('Required modal elements not found');
         return;
     }
-    
+
     modalTitle.textContent = 'Chỉnh Sửa Bài Test';
     submitBtnText.textContent = 'Cập Nhật';
 
-    fetchTestData(testId).then(data => {
+    fetchTestData(testId).then(async data => {
         if (data) {
+            // Luôn load lại danh mục, rồi mới populate form
+            await loadTestCategories();
             populateForm(data);
             // Load questions for this test
             loadTestQuestions(testId);
@@ -578,13 +590,44 @@ async function handleFormSubmit(e) {
 }
 
 function populateForm(data) {
-    document.getElementById('testId').value = data.id;
-    document.getElementById('testTitle').value = data.testName;
-    document.getElementById('testDescription').value = data.description;
-    document.getElementById('testCategory').value = data.categoryId;
-    document.getElementById('testDuration').value = data.durationMinutes;
-    document.getElementById('testStatus').value = data.isActive ? 'true' : 'false';
-    document.getElementById('testInstructions').value = data.instructions || '';
+    document.getElementById('testId').value = data.id || data.Id || data.testId || data.TestId; // Check kỹ ID
+    document.getElementById('testTitle').value = data.testName || data.TestName;
+    document.getElementById('testDescription').value = data.description || data.Description;
+
+    const categorySelect = document.getElementById('testCategory');
+
+    // SỬA Ở ĐÂY: Lấy ID từ data API, check cả hoa/thường
+    // Lưu ý: data này đến từ API GetTest/{id}, cần kiểm tra xem API đó trả về property tên gì
+    const dataCategoryId = data.categoryId || data.CategoryId;
+    const categoryIdStr = String(dataCategoryId);
+
+    // Debug để xem giá trị thực tế là gì
+    console.log("Category Options:", [...categorySelect.options].map(o => o.value));
+    console.log("Test Category ID:", categoryIdStr);
+
+    if ([...categorySelect.options].some(opt => opt.value === categoryIdStr)) {
+        categorySelect.value = categoryIdStr;
+    } else {
+        // Nếu không tìm thấy, có thể do danh mục này đã bị ẩn (IsActive = false) 
+        // nhưng bài test cũ vẫn đang dùng nó.
+        console.warn(`Category ID ${categoryIdStr} not found in options`);
+
+        // Option: Thêm tạm option này vào để hiển thị được (nếu muốn)
+        // const option = document.createElement('option');
+        // option.value = categoryIdStr;
+        // option.textContent = "Danh mục cũ (đã ẩn)";
+        // categorySelect.appendChild(option);
+        // categorySelect.value = categoryIdStr;
+
+        categorySelect.value = '';
+    }
+
+    document.getElementById('testDuration').value = data.durationMinutes || data.DurationMinutes;
+    // Cẩn thận với boolean, nếu là false thì data.isActive || ... sẽ sai nếu không check kỹ
+    const isActive = data.isActive !== undefined ? data.isActive : data.IsActive;
+    document.getElementById('testStatus').value = isActive ? 'true' : 'false';
+
+    document.getElementById('testInstructions').value = data.instructions || data.Instructions || '';
 }
 
 // Action Handlers

@@ -2,6 +2,7 @@
 using System.Text;
 using System.Text.Json;
 using CsvHelper;
+using CsvHelper.Configuration;
 using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using FinAI.Services;

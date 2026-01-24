@@ -178,12 +178,6 @@
 						</div>
 
 						<div class="question-content">
-							@if (!string.IsNullOrEmpty(question.ImageUrl))
-							{
-								<div class="question-image">
-									<img src="@question.ImageUrl" alt="Question Image" />
-								</div>
-							}
 							<div class="question-text">
 								@question.QuestionText
 							</div>
@@ -197,10 +191,6 @@
 									<div class="option-item">
 										<div class="option-header">
 											<span class="option-label">@((char)('A' + option.DisplayOrder - 1))</span>
-											@if (!string.IsNullOrEmpty(option.ImageUrl))
-											{
-												<img src="@option.ImageUrl" alt="Option Image" class="option-image-thumb" />
-											}
 										</div>
 										<div class="option-content">
 											<div class="option-text">@option.OptionText</div>

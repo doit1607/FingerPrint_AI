@@ -1,4 +1,5 @@
-﻿CREATE TABLE Roles (
+﻿
+CREATE TABLE Roles (
     RoleId INT IDENTITY(1,1) PRIMARY KEY,
     RoleName NVARCHAR(50) NOT NULL UNIQUE,
     RoleDescription NVARCHAR(500),
@@ -242,7 +243,6 @@ CREATE TABLE AnswerOptions (
     OptionValue NVARCHAR(50), -- E, I, Left, Right, v.v.
     PointValue INT NOT NULL DEFAULT 0,
     ScoreDimension NVARCHAR(50), -- E/I, Left/Right, Empathy, Logic, v.v.
-    ImageUrl NVARCHAR(500),
     DisplayOrder INT NOT NULL DEFAULT 0,
     CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
     CONSTRAINT FK_AnswerOptions_Questions FOREIGN KEY (QuestionId) REFERENCES Questions(QuestionId) ON DELETE CASCADE
