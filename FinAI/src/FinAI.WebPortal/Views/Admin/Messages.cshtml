@@ -1,14 +1,14 @@
 ﻿@model FinAI.ViewModels.MessageViewModel
 @{
-    ViewData["Title"] = "Messages";
-    ViewData["PageTitle"] = "Messages";
-    Layout = "_AdminLayout";
-    // Giả sử bạn có biến adminId để so sánh (có thể lấy từ ViewBag hoặc User)
-    var adminId = 1; // Thay bằng id thực tế của admin đăng nhập
+	ViewData["Title"] = "Messages";
+	ViewData["PageTitle"] = "Messages";
+	Layout = "_AdminLayout";
+	// Giả sử bạn có biến adminId để so sánh (có thể lấy từ ViewBag hoặc User)
+	var adminId = 1; // Thay bằng id thực tế của admin đăng nhập
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/messages.css" />
+	<link rel="stylesheet" href="~/css/messages.css" />
 }
 
 <div class="messages-container">
@@ -30,13 +30,41 @@
 		<div class="conversations-list">
 			@foreach (var conversation in Model.Conversations)
 			{
-				<div class="conversation-item @(conversation.Id == Model.ActiveConversation?.Id ? "active" : "")"
-					 data-conversation-id="@conversation.Id">
+				// 1. Xác định loại (User hay Guest) và ID để gán vào data-attribute
+				var type = conversation.IsGuest ? "guest" : "user";
+				var id = conversation.IsGuest ? conversation.GuestSessionId : conversation.UserId.ToString();
+
+				// 2. Logic kiểm tra xem hội thoại này có đang Active không
+				// So sánh UserId hoặc GuestSessionId với ActiveConversation hiện tại
+				var isActive = false;
+				if (Model.ActiveConversation != null)
+				{
+					if (conversation.IsGuest && conversation.GuestSessionId == Model.ActiveConversation.GuestSessionId)
+					{
+						isActive = true;
+					}
+					else if (!conversation.IsGuest && conversation.UserId == Model.ActiveConversation.UserId)
+					{
+						isActive = true;
+					}
+				}
+
+				// 3. Render HTML item (Đoạn bạn hỏi nằm ở đây)
+				// Lưu ý: data-type và data-id rất quan trọng để JS biết gửi tin nhắn cho ai
+				<div class="conversation-item @(isActive ? "active" : "")"
+					 onclick="selectConversation(this)"
+					 data-type="@type"
+					 data-id="@id">
+
 					<div class="conversation-avatar">
 						<img src="@conversation.UserAvatar" alt="@conversation.UserName">
-						<span class="online-indicator"></span>
-
+						@if (conversation.IsGuest)
+						{
+							<span class="guest-badge" style="position:absolute; bottom:0; right:0; background:#f0ad4e; color:white; font-size:10px; padding:2px 4px; border-radius:4px;">G</span>
+						}
+						@* <span class="online-indicator"></span> *@
 					</div>
+
 					<div class="conversation-details">
 						<div class="conversation-header-row">
 							<h4>@conversation.UserName</h4>
@@ -64,9 +92,9 @@
 				<div class="chat-user-info">
 					<div class="chat-avatar">
 						<img src="@Model.ActiveConversation.UserAvatar" alt="@Model.ActiveConversation.UserName">
-						
-							<span class="online-indicator"></span>
-						
+
+						<span class="online-indicator"></span>
+
 					</div>
 					<div class="chat-user-details">
 						<h3>@Model.ActiveConversation.UserName</h3>
@@ -90,29 +118,29 @@
 			<!-- Chat Messages -->
 			<div class="chat-messages" id="chatMessages">
 				@foreach (var message in Model.ActiveConversation.Messages)
-{
-    var isSentByAdmin = message.SenderId == adminId;
-    <div class="message-wrapper @(isSentByAdmin ? "sent" : "received")">
-        <div class="message-content">
-            <div class="message-bubble">
-                <p>@message.Content</p>
-                @if (!string.IsNullOrEmpty(message.AttachmentUrl))
-                {
-                    <div>
-                        <a href="@message.AttachmentUrl" target="_blank">Tệp đính kèm</a>
-                    </div>
-                }
-            </div>
-            <div class="message-info">
-                <span class="message-time">@message.CreatedAt.ToString("HH:mm")</span>
-                @if (isSentByAdmin)
-                {
-                    <i class="bi bi-check-all @(message.IsRead ? "read" : "")"></i>
-                }
-            </div>
-        </div>
-    </div>
-}
+				{
+					var isSentByAdmin = message.SenderId == adminId;
+					<div class="message-wrapper @(isSentByAdmin ? "sent" : "received")">
+						<div class="message-content">
+							<div class="message-bubble">
+								<p>@message.Content</p>
+								@if (!string.IsNullOrEmpty(message.AttachmentUrl))
+								{
+									<div>
+										<a href="@message.AttachmentUrl" target="_blank">Tệp đính kèm</a>
+									</div>
+								}
+							</div>
+							<div class="message-info">
+								<span class="message-time">@message.CreatedAt.ToString("HH:mm")</span>
+								@if (isSentByAdmin)
+								{
+									<i class="bi bi-check-all @(message.IsRead ? "read" : "")"></i>
+								}
+							</div>
+						</div>
+					</div>
+				}
 
 				<!-- Typing Indicator (hidden by default) -->
 				<div class="typing-indicator" id="typingIndicator" style="display: none;">
@@ -208,40 +236,8 @@
 }
 
 @section Scripts {
-	<script src="~/js/messages.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
-	<script>
-		const connection = new signalR.HubConnectionBuilder()
-			.withUrl("/chathub")
-			.build();
 
-		connection.on("ReceiveMessage", (senderName, message) => {
-			addReceivedMessage(`${senderName}: ${message}`);
-			scrollToBottom();
-		});
+	<script src="~/js/messages.js" asp-append-version="true"></script>
 
-		connection.start().then(() => {
-			const activeConversationId = '@Model.ActiveConversation?.Id';
-			if (activeConversationId) {
-				connection.invoke("JoinConversation", parseInt(activeConversationId));
-			}
-		});
-
-		// Khi gửi tin nhắn
-		function sendMessage() {
-			const input = document.getElementById('messageInput');
-			const message = input.value.trim();
-			if (message === '') return;
-
-			// Gửi lên server qua SignalR
-			const activeConversationId = '@Model.ActiveConversation?.Id';
-			connection.invoke("SendMessage", parseInt(activeConversationId), "Admin", message);
-
-			// Hiển thị tin nhắn của mình
-			addSentMessage(message);
-			input.value = '';
-			input.style.height = 'auto';
-			scrollToBottom();
-		}
-	</script>
 }

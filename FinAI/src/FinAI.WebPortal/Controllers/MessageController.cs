@@ -1,56 +1,60 @@
-﻿using FinAI.Infrastructure.Data;
-using FinAI.Infrastructure.Models;
+﻿using System.Security.Claims;
+using FinAI.Services;
 using FinAI.ViewModels;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using static FinAI.WebPortal.Controllers.AdminController;
 
 namespace FinAI.WebPortal.Controllers
 {
     public class MessageController : Controller
     {
-        private readonly FinAIDbContext _context;
+        private readonly IMessageService _messageService;
 
-        public MessageController(FinAIDbContext context)
+        public MessageController(IMessageService messageService)
         {
-            _context = context;
+            _messageService = messageService;
+        }
+
+        [HttpGet]
+        [Route("Chat/GetHistory")]
+        // Nhận thêm guestSessionId từ URL (Query String)
+        public async Task<IActionResult> GetChatHistory([FromQuery] string? guestSessionId)
+        {
+            int currentUserId = GetCurrentUserId();
+            int adminId = 1;
+
+            // Truyền guestSessionId vào service
+            var messages = await _messageService.GetConversationHistoryAsync(currentUserId, adminId, guestSessionId);
+
+            return Json(new { success = true, data = messages });
         }
 
         [HttpPost]
         [Route("Chat/SendMessage")]
         public async Task<IActionResult> SendMessageFromUser([FromBody] SendMessageViewModel model)
         {
-            if (model == null)
-                return BadRequest(new { success = false, message = "Dữ liệu gửi lên không hợp lệ (model null)" });
+            int currentUserId = GetCurrentUserId();
+            int? dbSenderId = currentUserId > 0 ? currentUserId : null;
+            string dbSenderName = currentUserId > 0 ? (User.Identity?.Name ?? "User") : (model.GuestName ?? "Khách");
 
-            int senderId = 0;
-            string senderName = "Khách";
+            // Nếu là khách, bắt buộc phải có SessionId. Nếu Client không gửi thì gán tạm.
+            string? dbSessionId = currentUserId > 0 ? null : model.GuestSessionId;
+
+            var result = await _messageService.SendMessageAsync(dbSenderId, 1, model.Content, dbSenderName, dbSessionId);
+
+            return result ? Json(new { success = true }) : StatusCode(500);
+        }
+
+        private int GetCurrentUserId()
+        {
             if (User != null && User.Identity != null && User.Identity.IsAuthenticated)
             {
-                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+                var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
                 if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int uid))
                 {
-                    senderId = uid;
-                    senderName = User.Identity.Name ?? "User";
+                    return uid;
                 }
             }
-
-            var receiverId = 1; // Replace with actual receiver ID logic
-
-            var message = new Message
-            {
-                SenderId = senderId, // id của người gửi (user hoặc admin)
-                ReceiverId = receiverId, // id của người nhận (admin hoặc user)
-                Content = model.Content,
-                IsRead = false,
-                CreatedAt = DateTime.UtcNow,
-                // Nếu có trường ConversationId trong bảng Message thì lưu luôn
-                // ConversationId = model.ConversationId
-            };
-            _context.Messages.Add(message);
-            await _context.SaveChangesAsync();
-
-            return Json(new { success = true });
+            return 0;
         }
     }
 }

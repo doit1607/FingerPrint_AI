@@ -1,4 +1,10 @@
-﻿
+﻿CREATE DATABASE FinAI_DB;
+GO
+
+USE FinAI_DB;
+GO
+
+
 CREATE TABLE Roles (
     RoleId INT IDENTITY(1,1) PRIMARY KEY,
     RoleName NVARCHAR(50) NOT NULL UNIQUE,
@@ -171,7 +177,9 @@ GO
 
 CREATE TABLE Messages (
     MessageId INT IDENTITY(1,1) PRIMARY KEY,
-    SenderId INT NOT NULL,
+    SenderId INT NULL,
+	SenderName nvarchar(100) NULL,
+	GuestSessionId VARCHAR(100) NULL,
     ReceiverId INT,
     Content NVARCHAR(MAX) NOT NULL,
     AttachmentUrl NVARCHAR(500),

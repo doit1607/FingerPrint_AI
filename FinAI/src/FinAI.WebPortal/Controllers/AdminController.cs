@@ -994,51 +994,97 @@ namespace FinAI.WebPortal.Controllers
         #region Messages
 
         [HttpGet]
-        public async Task<IActionResult> Messages(int? userId = null)
+        public async Task<IActionResult> Messages(string? activeId = null) // activeId có thể là "u_5" (User 5) hoặc "g_xyz" (Guest xyz)
         {
-            // Lấy tất cả user đã từng nhắn cho admin
-            var userConversations = await _context.Messages
-                .Where(m => m.ReceiverId == 1 || m.SenderId == 1) // 1 là adminId, thay bằng id thực tế
-                .GroupBy(m => m.SenderId == 1 ? m.ReceiverId : m.SenderId)
-                .Select(g => g.Key)
+            int adminId = 1;
+
+            // 1. Lấy tất cả tin nhắn liên quan đến Admin
+            var allMessages = await _context.Messages
+                .Where(m => m.ReceiverId == adminId || m.SenderId == adminId)
+                .OrderByDescending(m => m.CreatedAt) // Mới nhất lên đầu
                 .ToListAsync();
 
             var conversations = new List<ConversationDto>();
-            foreach (var uid in userConversations)
+
+            // 2. GOM NHÓM TIN NHẮN THEO HỘI THOẠI
+
+            // Nhóm A: Hội thoại với User đã đăng nhập
+            var userGroups = allMessages
+                .Where(m => m.SenderId != null && m.ReceiverId != null) // Tin nhắn User <-> Admin
+                .GroupBy(m => m.SenderId == adminId ? m.ReceiverId : m.SenderId)
+                .ToList();
+
+            foreach (var group in userGroups)
             {
-                if (uid == null) continue;
-                var user = await _context.Users.FindAsync(uid);
+                var userId = group.Key;
+                var user = await _context.Users.FindAsync(userId);
                 if (user == null) continue;
 
-                var messages = await _context.Messages
-                    .Where(m => (m.SenderId == 1 && m.ReceiverId == uid) || (m.SenderId == uid && m.ReceiverId == 1))
-                    .OrderBy(m => m.CreatedAt)
-                    .ToListAsync();
-
+                var lastMsg = group.First(); // Do đã sort ở trên
                 conversations.Add(new ConversationDto
                 {
-                    Id = user.UserId,
-                    UserId = user.UserId,
-                    UserName = user.FirstName + " " + user.LastName,
-                    UserAvatar = user.AvatarUrl ?? "/images/default-avatar.png",
-                    LastMessage = messages.LastOrDefault()?.Content ?? "",
-                    LastMessageTime = messages.LastOrDefault()?.CreatedAt ?? DateTime.MinValue,
-                    UnreadCount = messages.Count(m => !m.IsRead && m.ReceiverId == 1),
-                    Messages = messages.Select(m => new MessageDto
-                    {
-                        Id = m.MessageId,
-                        SenderId = m.SenderId,
-                        ReceiverId = m.ReceiverId,
-                        Content = m.Content,
-                        AttachmentUrl = m.AttachmentUrl,
-                        IsRead = m.IsRead,
-                        CreatedAt = m.CreatedAt
-                    }).ToList()
+                    Id = (int)userId, // ID số
+                    GuestSessionId = null, // Không phải khách
+                    UserId = (int)userId,
+                    UserName = $"{user.FirstName} {user.LastName}",
+                    UserAvatar = user.AvatarUrl ?? "/assets/img/default-user.jpg",
+                    LastMessage = lastMsg.Content,
+                    LastMessageTime = lastMsg.CreatedAt,
+                    UnreadCount = group.Count(m => !m.IsRead && m.ReceiverId == adminId),
+                    Messages = group.OrderBy(m => m.CreatedAt).Select(MapToDto).ToList()
                 });
             }
 
-            // Chọn hội thoại đang active (theo userId truyền vào, hoặc mặc định là hội thoại đầu tiên)
-            var activeConversation = conversations.FirstOrDefault(c => c.UserId == userId) ?? conversations.FirstOrDefault();
+            // Nhóm B: Hội thoại với Khách (SenderId = null)
+            var guestGroups = allMessages
+                .Where(m => m.GuestSessionId != null) // Tin nhắn Khách <-> Admin
+                .GroupBy(m => m.GuestSessionId)
+                .ToList();
+
+            foreach (var group in guestGroups)
+            {
+                var sessionId = group.Key;
+                var lastMsg = group.First();
+
+                // Tên hiển thị: Lấy SenderName của tin nhắn đầu tiên khách gửi (hoặc tin nhắn mới nhất)
+                // Nếu Admin gửi tin thì SenderName là "Admin", nên phải tìm tin nào SenderId=null để lấy tên khách
+                var guestName = group.FirstOrDefault(m => m.SenderId == null)?.SenderName ?? "Khách vãng lai";
+
+                conversations.Add(new ConversationDto
+                {
+                    Id = 0, // Khách không có User ID
+                    GuestSessionId = sessionId, // Dùng cái này để định danh
+                    UserId = 0,
+                    UserName = guestName,
+                    UserAvatar = "/assets/img/default-user.jpg",
+                    LastMessage = lastMsg.Content,
+                    LastMessageTime = lastMsg.CreatedAt,
+                    UnreadCount = group.Count(m => !m.IsRead && m.ReceiverId == adminId),
+                    Messages = group.OrderBy(m => m.CreatedAt).Select(MapToDto).ToList()
+                });
+            }
+
+            // 3. Sắp xếp lại list hội thoại theo tin nhắn mới nhất
+            conversations = conversations.OrderByDescending(c => c.LastMessageTime).ToList();
+
+            // 4. Chọn hội thoại active
+            ConversationDto activeConversation = null;
+            if (!string.IsNullOrEmpty(activeId))
+            {
+                if (activeId.StartsWith("u_")) // User
+                {
+                    int uid = int.Parse(activeId.Substring(2));
+                    activeConversation = conversations.FirstOrDefault(c => c.UserId == uid);
+                }
+                else if (activeId.StartsWith("g_")) // Guest
+                {
+                    string sid = activeId.Substring(2);
+                    activeConversation = conversations.FirstOrDefault(c => c.GuestSessionId == sid);
+                }
+            }
+
+            // Nếu không tìm thấy hoặc không chọn, lấy cái đầu tiên
+            activeConversation ??= conversations.FirstOrDefault();
 
             var model = new MessageViewModel
             {
@@ -1048,6 +1094,58 @@ namespace FinAI.WebPortal.Controllers
             };
 
             return View(model);
+        }
+
+        [HttpPost]
+        [Route("Admin/ReplyMessage")]
+        // [Authorize(Roles = "Admin")] // Bật cái này lên nếu đã cấu hình Role
+        public async Task<IActionResult> ReplyMessage([FromBody] ReplyViewModel model)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            try
+            {
+                var msg = new Message
+                {
+                    SenderId = 1, // ID Cứng của Admin (hoặc lấy từ User.Identity)
+                    SenderName = "Admin Support", // Tên hiển thị phía Client
+                    Content = model.Content,
+                    CreatedAt = DateTime.UtcNow,
+                    IsRead = false,
+
+                    // QUAN TRỌNG: Xác định người nhận
+                    ReceiverId = model.ReceiverUserId,      // Nếu chat với User
+                    GuestSessionId = model.GuestSessionId   // Nếu chat với Khách
+                };
+
+                _context.Messages.Add(msg);
+                await _context.SaveChangesAsync();
+
+                // TODO: Gọi SignalR ở đây để push tin nhắn realtime về cho User/Khách
+                // await _hubContext.Clients.Group(...).SendAsync(...)
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        private MessageDto MapToDto(Message m)
+        {
+            return new MessageDto
+            {
+                Id = m.MessageId,
+                SenderId = m.SenderId,
+                ReceiverId = m.ReceiverId,
+                Content = m.Content,
+                AttachmentUrl = m.AttachmentUrl,
+                IsRead = m.IsRead,
+                CreatedAt = m.CreatedAt,
+                SenderName = m.SenderName,
+                GuestSessionId = m.GuestSessionId
+            };
         }
 
         #endregion

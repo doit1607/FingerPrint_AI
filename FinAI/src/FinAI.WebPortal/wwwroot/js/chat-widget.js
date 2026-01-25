@@ -1,5 +1,17 @@
-﻿// Chat Functions
-function toggleChat() {
+﻿// Biến cờ để kiểm tra đã load tin nhắn chưa
+let isMessageLoaded = false;
+
+// Hàm lấy Session ID (Duy nhất cho mỗi trình duyệt khách)
+function getChatSessionId() {
+    let sessionId = localStorage.getItem('chatSessionId');
+    if (!sessionId) {
+        sessionId = 'guest_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('chatSessionId', sessionId);
+    }
+    return sessionId;
+}
+
+async function toggleChat() {
     const chatBox = document.getElementById('chatBox');
     const chatToggle = document.getElementById('chatToggle');
     const chatBadge = document.getElementById('chatBadge');
@@ -10,7 +22,86 @@ function toggleChat() {
     if (chatBox.classList.contains('active')) {
         chatBadge.style.display = 'none';
         document.getElementById('chatInput').focus();
+
+        if (!isMessageLoaded) {
+            await loadMessages();
+            isMessageLoaded = true;
+        }
+        scrollToBottom();
     }
+}
+
+async function loadMessages() {
+    try {
+        const sessionId = getChatSessionId();
+        const response = await fetch(`/Chat/GetHistory?guestSessionId=${sessionId}`);
+
+        if (!response.ok) return;
+
+        const text = await response.text();
+        if (!text) return;
+
+        const result = JSON.parse(text);
+
+        // ... bên trong hàm loadMessages ...
+
+        if (result.success && result.data) {
+            const currentUserId = window.currentUserId; // ID từ server (nếu đã login)
+            const currentSessionId = getChatSessionId(); // ID khách
+
+            result.data.forEach(msg => {
+                let type = 'received'; // Mặc định là tin nhận (bên trái - Admin gửi)
+
+                // ======================================================
+                // LOGIC PHÂN BIỆT TRÁI/PHẢI (ĐÃ SỬA)
+                // ======================================================
+
+                // TRƯỜNG HỢP 1: ĐANG LÀ USER ĐĂNG NHẬP
+                if (currentUserId) {
+                    // Nếu SenderId trùng với ID mình -> Bên phải
+                    if (msg.senderId == currentUserId) {
+                        type = 'sent';
+                    }
+                }
+                // TRƯỜNG HỢP 2: ĐANG LÀ KHÁCH VÃNG LAI
+                else {
+                    // Kiểm tra xem tin nhắn có thuộc Session của mình không
+                    if (msg.guestSessionId === currentSessionId) {
+                        // QUAN TRỌNG:
+                        // - Nếu senderId là NULL -> Là Khách gửi -> Bên phải ('sent')
+                        // - Nếu senderId CÓ SỐ (VD: 1) -> Là Admin gửi vào Session này -> Bên trái ('received')
+                        if (msg.senderId === null) {
+                            type = 'sent';
+                        }
+                    }
+                }
+
+                // Format thời gian
+                const date = new Date(msg.createdAt);
+                const timeStr = date.getHours() + ':' + (date.getMinutes() < 10 ? '0' : '') + date.getMinutes();
+
+                appendMessageToUI(msg.content, type, timeStr);
+            });
+
+            scrollToBottom();
+        }
+    } catch (error) {
+        console.error("Lỗi tải tin nhắn:", error);
+    }
+}
+
+function appendMessageToUI(text, type, timeStr) {
+    const messagesContainer = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${type}`;
+
+    messageDiv.innerHTML = `
+    <div class="message-content">
+        <p>${escapeHtml(text)}</p>
+        <span class="message-time">${timeStr}</span>
+    </div>
+    `;
+    messagesContainer.appendChild(messageDiv);
 }
 
 async function sendMessage() {
@@ -18,30 +109,28 @@ async function sendMessage() {
     const message = input.value.trim();
 
     if (message) {
-        const conversationId = Number(window.currentUserId || 0);
-        const senderId = Number(window.currentUserId || 0);
+        const sessionId = getChatSessionId();
         const senderName = window.currentUserName || "Khách";
 
+        // Hiển thị ngay lên UI
         addMessage(message, 'sent');
         input.value = '';
         scrollToBottom();
 
-        // Gửi qua SignalR (real-time)
-        const userId = Number(window.currentUserId || 0);
-        chatWidgetConnection.invoke("SendMessage", userId, senderId, senderName, message);
-
-        // Gọi API để lưu vào database
         try {
             await fetch('/Chat/SendMessage', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    ConversationId: conversationId,
-                    Content: message
+                    Content: message,
+                    GuestName: senderName,
+                    GuestSessionId: sessionId // Gửi ID này đi
                 })
             });
-        } catch (err) {
-        }
+
+            // Gửi SignalR (Optional - Cần Backend Hub hỗ trợ join group string)
+            // chatWidgetConnection.invoke(...) 
+        } catch (err) { console.error(err); }
     }
 }
 
@@ -52,21 +141,9 @@ function handleChatKeyPress(event) {
 }
 
 function addMessage(text, type = 'received') {
-    const messagesContainer = document.getElementById('chatMessages');
-    const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${type}`;
-
     const now = new Date();
     const timeStr = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
-
-    messageDiv.innerHTML = `
-    <div class="message-content">
-        <p>${escapeHtml(text)}</p>
-        <span class="message-time">${timeStr}</span>
-    </div>
-    `;
-
-    messagesContainer.appendChild(messageDiv);
+    appendMessageToUI(text, type, timeStr);
     scrollToBottom();
 }
 
@@ -77,49 +154,54 @@ function scrollToBottom() {
     }
 }
 
-// Escape HTML để tránh XSS
 function escapeHtml(text) {
     if (!text) return '';
     return text.replace(/[&<>"']/g, function (c) {
-        return ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;'
-        })[c];
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
     });
 }
 
-// Show notification badge on page load
+// --- SETUP KHỞI CHẠY ---
+
 window.addEventListener('load', () => {
     const chatBadge = document.getElementById('chatBadge');
-    chatBadge.style.display = 'flex';
+    if (chatBadge) chatBadge.style.display = 'flex';
 });
 
-// Kết nối SignalR (dùng tên biến riêng để tránh trùng với các trang khác)
+// SignalR Setup
 const chatWidgetConnection = new signalR.HubConnectionBuilder()
     .withUrl("/chathub")
     .build();
 
-// Đảm bảo luôn có currentUserId
-if (!window.currentUserId) {
-    window.currentUserId = localStorage.getItem('chatGuestId');
-    if (!window.currentUserId) {
-        window.currentUserId = Date.now();
-        localStorage.setItem('chatGuestId', window.currentUserId);
-    }
-    window.currentUserName = "Khách";
-}
-
-// Khi nhận tin nhắn qua SignalR
 chatWidgetConnection.on("ReceiveMessage", (senderId, senderName, message) => {
-    if (String(senderId) === String(window.currentUserId)) return;
+    // Logic chặn tin nhắn của chính mình để tránh duplicate
+    const currentId = window.currentUserId;
+    if (currentId && String(senderId) === String(currentId)) return;
+
+    // Nếu là khách thì logic duplicate đã được xử lý bằng cách addMessage('sent') trước khi gọi API
+    // Nên ở đây chỉ cần nhận tin từ Admin (người khác)
+
     addMessage(`${senderName}: ${message}`, 'received');
     scrollToBottom();
 });
 
+// ...
 chatWidgetConnection.start().then(() => {
-    // Tham gia group hội thoại
-    const userId = Number(window.currentUserId || 0);
-    chatWidgetConnection.invoke("JoinUserGroup", userId);
-});
+    // Logic xác định Group ID
+    let groupId = "";
+
+    if (window.currentUserId) {
+        // Nếu là User đã đăng nhập (VD: User ID = 5)
+        groupId = `u_${window.currentUserId}`;
+    } else {
+        // Nếu là Khách (Lấy Session ID từ hàm getChatSessionId() đã viết ở bước trước)
+        const sessionId = getChatSessionId();
+        groupId = `g_${sessionId}`;
+    }
+
+    // Gọi hàm JoinConversation mới (truyền string)
+    console.log("Joining SignalR Group:", groupId);
+    chatWidgetConnection.invoke("JoinConversation", groupId)
+        .catch(err => console.error("Lỗi Join Group:", err));
+
+}).catch(err => console.error("SignalR Error:", err));

@@ -5,6 +5,7 @@
 @section Styles {
 	<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true">
 	<link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
+	
 }
 
 @section Header {
@@ -370,13 +371,6 @@
 		</div>
 	</div>
 </div>
-@section Footer {
-	@await Html.PartialAsync("_Footer")
-}
-
-@section ChatWidget {
-	@await Html.PartialAsync("_ChatWidget")
-}
 
 @section Scripts {
 	<script src="~/js/profile.js" asp-append-version="true"></script>

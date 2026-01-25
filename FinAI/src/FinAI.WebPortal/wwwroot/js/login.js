@@ -11,7 +11,6 @@ function showToast(type, title, message, duration = 3000) {
     else if (type === 'info') icon = 'ℹ️';
 
     toast.innerHTML = `
-        <div class="toast-icon">${icon}</div>
         <div class="toast-content">
             <div class="toast-title">${title}</div>
             <div class="toast-message">${message}</div>

@@ -2,216 +2,225 @@
 @model List<QuestionDetailViewModel>
 
 @{
-    ViewData["Title"] = "Test";
-    var testId = ViewBag.TestId ?? 1;
+	ViewData["Title"] = "Test";
+	var testId = ViewBag.TestId ?? 1;
 }
 
 @section Styles {
-    <link rel="stylesheet" href="~/css/user-test-detail.css" asp-append-version="true">
-    <link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
+	<link rel="stylesheet" href="~/css/user-test-detail.css" asp-append-version="true">
+	<link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
+	<style>
+		footer {
+			display: none !important;
+		}
+
+		.chat-widget{
+			display: none !important;
+		}
+	</style>
 }
 
 <!-- Test Section -->
 <section class="test-section" id="test">
-    <div class="section-header">
-        <span class="section-badge">📝 Bắt đầu làm bài test</span>
-        <h2 class="section-title">Trả Lời @Model.Count Câu Hỏi</h2>
-        <p class="section-subtitle">
-            Hãy chọn câu trả lời phù hợp nhất với bạn. Không có câu trả lời đúng hay sai!
-        </p>
-    </div>
+	<div class="section-header">
+		<span class="section-badge">📝 Bắt đầu làm bài test</span>
+		<h2 class="section-title">Trả Lời @Model.Count Câu Hỏi</h2>
+		<p class="section-subtitle">
+			Hãy chọn câu trả lời phù hợp nhất với bạn. Không có câu trả lời đúng hay sai!
+		</p>
+	</div>
 
-    <div class="test-wrapper">
-        <!-- Left Side - Question Area -->
-        <div class="test-container">
-            <!-- Progress Bar -->
-            <div class="progress-container">
-                <div class="progress-bar" id="progressBar">
-                    <div class="progress-fill" id="progressFill"></div>
-                </div>
-                <div class="progress-text" id="progressText">Câu 1 / @Model.Count</div>
-            </div>
+	<div class="test-wrapper">
+		<!-- Left Side - Question Area -->
+		<div class="test-container">
+			<!-- Progress Bar -->
+			<div class="progress-container">
+				<div class="progress-bar" id="progressBar">
+					<div class="progress-fill" id="progressFill"></div>
+				</div>
+				<div class="progress-text" id="progressText">Câu 1 / @Model.Count</div>
+			</div>
 
-            <!-- Question Card -->
-            <div class="question-card" id="questionCard">
-                <div class="question-number" id="questionNumber">Câu hỏi 1</div>
-                <div class="question-text" id="questionText">
-                    @if (Model.Any())
-                    {
-                        @Model.First().QuestionText
-                    }
-                    else
-                    {
-                        <text>Không có câu hỏi nào.</text>
-                    }
-                </div>
-                
-                <div class="answers-container" id="answersContainer">
-                    @if (Model.Any() && Model.First().AnswerOptions.Any())
-                    {
-                        foreach (var option in Model.First().AnswerOptions)
-                        {
-                            <div class="answer-option" data-value="@option.OptionValue">
-                                <span class="answer-text">@option.OptionText</span>
-                            </div>
-                        }
-                    }
-                </div>
-            </div>
+			<!-- Question Card -->
+			<div class="question-card" id="questionCard">
+				<div class="question-number" id="questionNumber">Câu hỏi 1</div>
+				<div class="question-text" id="questionText">
+					@if (Model.Any())
+					{
+						@Model.First().QuestionText
+					}
+					else
+					{
+						<text>Không có câu hỏi nào.</text>
+					}
+				</div>
 
-            <!-- Navigation Buttons -->
-            <div class="test-navigation">
-                <button class="btn-nav btn-prev" id="btnPrev" onclick="previousQuestion()" disabled>
-                    <i class="bi bi-arrow-left"></i> Câu trước
-                </button>
-                <button class="btn-nav btn-next" id="btnNext" onclick="nextQuestion()">
-                    Câu tiếp <i class="bi bi-arrow-right"></i>
-                </button>
-            </div>
-        </div>
+				<div class="answers-container" id="answersContainer">
+					@if (Model.Any() && Model.First().AnswerOptions.Any())
+					{
+						foreach (var option in Model.First().AnswerOptions)
+						{
+							<div class="answer-option" data-value="@option.OptionValue">
+								<span class="answer-text">@option.OptionText</span>
+							</div>
+						}
+					}
+				</div>
+			</div>
 
-        <!-- Right Side - Sidebar -->
-        <div class="test-sidebar">
-            <!-- Stats -->
-            <div class="sidebar-stats">
-                <div class="stat-item">
-                    <div class="stat-value" id="answeredCount">0</div>
-                    <div class="stat-label">Đã trả lời</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="remainingCount">@Model.Count</div>
-                    <div class="stat-label">Còn lại</div>
-                </div>
-            </div>
+			<!-- Navigation Buttons -->
+			<div class="test-navigation">
+				<button class="btn-nav btn-prev" id="btnPrev" onclick="previousQuestion()" disabled>
+					<i class="bi bi-arrow-left"></i> Câu trước
+				</button>
+				<button class="btn-nav btn-next" id="btnNext" onclick="nextQuestion()">
+					Câu tiếp <i class="bi bi-arrow-right"></i>
+				</button>
+			</div>
+		</div>
 
-            <!-- Timer -->
-            <div class="timer-display">
-                <div class="timer-label">⏱️ Thời gian</div>
-                <div class="timer-value" id="timerValue">00:00</div>
-            </div>
+		<!-- Right Side - Sidebar -->
+		<div class="test-sidebar">
+			<!-- Stats -->
+			<div class="sidebar-stats">
+				<div class="stat-item">
+					<div class="stat-value" id="answeredCount">0</div>
+					<div class="stat-label">Đã trả lời</div>
+				</div>
+				<div class="stat-item">
+					<div class="stat-value" id="remainingCount">@Model.Count</div>
+					<div class="stat-label">Còn lại</div>
+				</div>
+			</div>
 
-            <!-- Submit Button -->
-            <button class="btn-submit-sidebar" id="btnSubmit" onclick="submitTest()">
-                <i class="bi bi-check-circle"></i> Xem kết quả
-            </button>
+			<!-- Timer -->
+			<div class="timer-display">
+				<div class="timer-label">⏱️ Thời gian</div>
+				<div class="timer-value" id="timerValue">00:00</div>
+			</div>
 
-            <!-- Questions Grid Section -->
-            <div class="sidebar-section-title">
-                Tất cả câu hỏi
-            </div>
+			<!-- Submit Button -->
+			<button class="btn-submit-sidebar" id="btnSubmit" onclick="submitTest()">
+				<i class="bi bi-check-circle"></i> Xem kết quả
+			</button>
 
-            <!-- Questions Grid -->
-            <div class="questions-grid" id="questionsGrid">
-                @for (int i = 0; i < Model.Count; i++)
-                {
-                    <div class="question-dot @(i == 0 ? "current" : "")" onclick="goToQuestion(@i)" data-question="@i">
-                        @(i + 1)
-                    </div>
-                }
-            </div>
+			<!-- Questions Grid Section -->
+			<div class="sidebar-section-title">
+				Tất cả câu hỏi
+			</div>
 
-            <!-- Legend -->
-            <div class="questions-legend">
-                <div class="legend-item">
-                    <div class="legend-box unanswered"></div>
-                    <span>Chưa trả lời</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-box answered"></div>
-                    <span>Đã trả lời</span>
-                </div>
-                <div class="legend-item">
-                    <div class="legend-box current"></div>
-                    <span>Câu hiện tại</span>
-                </div>
-            </div>
-        </div>
-    </div>
+			<!-- Questions Grid -->
+			<div class="questions-grid" id="questionsGrid">
+				@for (int i = 0; i < Model.Count; i++)
+				{
+					<div class="question-dot @(i == 0 ? "current" : "")" onclick="goToQuestion(@i)" data-question="@i">
+						@(i + 1)
+					</div>
+				}
+			</div>
+
+			<!-- Legend -->
+			<div class="questions-legend">
+				<div class="legend-item">
+					<div class="legend-box unanswered"></div>
+					<span>Chưa trả lời</span>
+				</div>
+				<div class="legend-item">
+					<div class="legend-box answered"></div>
+					<span>Đã trả lời</span>
+				</div>
+				<div class="legend-item">
+					<div class="legend-box current"></div>
+					<span>Câu hiện tại</span>
+				</div>
+			</div>
+		</div>
+	</div>
 </section>
 
 <!-- Result Section -->
 <section class="result-section" id="resultSection" style="display: none;">
-    <div class="section-header">
-        <span class="section-badge">🎉 Kết quả của bạn</span>
-        <h2 class="section-title" id="resultType">INTJ - The Architect</h2>
-        <p class="section-subtitle" id="resultDescription">
-            Bạn là một người chiến lược, sáng tạo và có tư duy phân tích sắc bén
-        </p>
-    </div>
+	<div class="section-header">
+		<span class="section-badge">🎉 Kết quả của bạn</span>
+		<h2 class="section-title" id="resultType">INTJ - The Architect</h2>
+		<p class="section-subtitle" id="resultDescription">
+			Bạn là một người chiến lược, sáng tạo và có tư duy phân tích sắc bén
+		</p>
+	</div>
 
-    <!-- Result Stats -->
-    <div class="result-stats" id="resultStats" style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 3rem;">
-        <!-- Stats will be populated by JavaScript -->
-    </div>
+	<!-- Result Stats -->
+	<div class="result-stats" id="resultStats" style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 3rem;">
+		<!-- Stats will be populated by JavaScript -->
+	</div>
 
-    <!-- ✅ ADD: Chart Container -->
-    <div class="chart-container" id="chartContainer" style="max-width: 800px; margin: 0 auto 3rem; display: none;">
-        <canvas id="resultChart"></canvas>
-    </div>
+	<!-- ✅ ADD: Chart Container -->
+	<div class="chart-container" id="chartContainer" style="max-width: 800px; margin: 0 auto 3rem; display: none;">
+		<canvas id="resultChart"></canvas>
+	</div>
 
-    <div class="result-container">
-        <div class="result-grid">
-            <div class="result-card">
-                <div class="result-icon">💪</div>
-                <h3 id="resultCard1Title">Điểm Mạnh</h3>
-                <ul id="strengths"></ul>
-            </div>
-            <div class="result-card">
-                <div class="result-icon">⚠️</div>
-                <h3 id="resultCard2Title">Điểm Yếu</h3>
-                <ul id="weaknesses"></ul>
-            </div>
-            <div class="result-card">
-                <div class="result-icon">💼</div>
-                <h3 id="resultCard3Title">Nghề Nghiệp Phù Hợp</h3>
-                <ul id="careers"></ul>
-            </div>
-            <div class="result-card">
-                <div class="result-icon">🌟</div>
-                <h3 id="resultCard4Title">Người Nổi Tiếng Cùng Nhóm</h3>
-                <ul id="workStyle"></ul>
-            </div>
-        </div>
+	<div class="result-container">
+		<div class="result-grid">
+			<div class="result-card">
+				<div class="result-icon">💪</div>
+				<h3 id="resultCard1Title">Điểm Mạnh</h3>
+				<ul id="strengths"></ul>
+			</div>
+			<div class="result-card">
+				<div class="result-icon">⚠️</div>
+				<h3 id="resultCard2Title">Điểm Yếu</h3>
+				<ul id="weaknesses"></ul>
+			</div>
+			<div class="result-card">
+				<div class="result-icon">💼</div>
+				<h3 id="resultCard3Title">Nghề Nghiệp Phù Hợp</h3>
+				<ul id="careers"></ul>
+			</div>
+			<div class="result-card">
+				<div class="result-icon">🌟</div>
+				<h3 id="resultCard4Title">Người Nổi Tiếng Cùng Nhóm</h3>
+				<ul id="workStyle"></ul>
+			</div>
+		</div>
 
-        <div class="result-actions">
-            <button class="cta-button" onclick="downloadResult()">
-                <i class="bi bi-download"></i> Tải xuống kết quả
-            </button>
-            <button class="cta-button cta-secondary" onclick="retakeTest()">
-                <i class="bi bi-arrow-clockwise"></i> Làm lại test
-            </button>
-            <button class="cta-button cta-secondary" onclick="shareResult()">
-                <i class="bi bi-share"></i> Chia sẻ kết quả
-            </button>
-        </div>
-    </div>
+		<div class="result-actions">
+			<button class="cta-button" onclick="downloadResult()">
+				<i class="bi bi-download"></i> Tải xuống kết quả
+			</button>
+			<button class="cta-button cta-secondary" onclick="retakeTest()">
+				<i class="bi bi-arrow-clockwise"></i> Làm lại test
+			</button>
+			<button class="cta-button cta-secondary" onclick="shareResult()">
+				<i class="bi bi-share"></i> Chia sẻ kết quả
+			</button>
+		</div>
+	</div>
 </section>
 
 <!-- CTA Section -->
 <section class="cta-section" id="contact">
-    <div class="cta-box">
-        @* <h2>Muốn Tìm Hiểu Sâu Hơn?</h2>
+	<div class="cta-box">
+		@* <h2>Muốn Tìm Hiểu Sâu Hơn?</h2>
         <p>Đăng ký tư vấn chuyên sâu về tính cách và định hướng nghề nghiệp với chuyên gia của chúng tôi!</p> *@
-        <div class="hero-buttons">
-            @* <button class="cta-button"
+		<div class="hero-buttons">
+			@* <button class="cta-button"
                     onclick="alert('📞 Hotline: 0123-456-789\n📧 Email: contact@sinhtracvantay.com')">
                 <i class="bi bi-telephone"></i> Đăng Ký Tư Vấn
             </button> *@
-            <button class="cta-button cta-secondary" onclick="window.location.href='/'">
-                <i class="bi bi-house"></i> Về Trang Chủ
-            </button>
-        </div>
-    </div>
+			<button class="cta-button cta-secondary" onclick="window.location.href='/'">
+				<i class="bi bi-house"></i> Về Trang Chủ
+			</button>
+		</div>
+	</div>
 </section>
 
 @section Scripts {
-    <script>
-        // Pass server-side data to JavaScript
-        window.testData = {
-            testId: @testId,
-            questions: @Html.Raw(Json.Serialize(Model)),
-            totalQuestions: @Model.Count
-        };
-    </script>
-    <script src="~/js/test.js" asp-append-version="true"></script>
+	<script>
+		// Pass server-side data to JavaScript
+		window.testData = {
+			testId: @testId,
+			questions: @Html.Raw(Json.Serialize(Model)),
+			totalQuestions: @Model.Count
+		};
+	</script>
+	<script src="~/js/test.js" asp-append-version="true"></script>
 }
