@@ -4,6 +4,8 @@
 
 @section Styles {
 	<link rel="stylesheet" href="~/css/user-tests.css" asp-append-version="true">
+	<link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
+
 }
 
 @section Header {
@@ -45,11 +47,9 @@
 	</div>
 </section>
 
-@section Footer {
-	@await Html.PartialAsync("_Footer")
-}
-
 @section Scripts {
+	<script src="~/js/chat-widget.js" asp-append-version="true"></script>
+
 	<script>
 		let allTests = [];
 		let currentCategory = 'all';
