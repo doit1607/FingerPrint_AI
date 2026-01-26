@@ -1,9 +1,27 @@
 ﻿@using System.Security.Claims
+<style>
+	/* Reset underline cho logo */
+	#header .logo a {
+		text-decoration: none;
+		border-bottom: none;
+		color: inherit;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+		/* Đảm bảo hover/focus cũng không bị */
+		#header .logo a:hover,
+		#header .logo a:focus {
+			text-decoration: none;
+			border-bottom: none;
+		}
+</style>
 <header id="header">
 	<nav>
 		<div class="logo">
 			<a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">
-				<img id="logoImg" src="/assets/img/logo_chutrang.png" alt="" style="height: 50px; width: 50px;">
+				<img id="logoImg" src="/assets/img/logo_chutrang.png" style="height: 50px; width: 50px;">
 				Hi!Five
 			</a>
 		</div>
