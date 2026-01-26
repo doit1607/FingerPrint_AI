@@ -1,11 +1,14 @@
-﻿using FinAI.Infrastructure.Data;
+﻿using System.Security.Claims;
+using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using FinAI.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FinAI.WebPortal.Controllers
 {
+    [Authorize]
     public class ProfileController : Controller
     {
         private readonly FinAIDbContext _context;
@@ -15,12 +18,17 @@ namespace FinAI.WebPortal.Controllers
             _context = context;
         }
 
-        // ===================== GET =====================
         [HttpGet]
         public IActionResult Index()
         {
-            int userId = 1;
+            var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
+            if (string.IsNullOrEmpty(userIdString) || !int.TryParse(userIdString, out int userId))
+            {
+                return RedirectToAction("Login", "Authentication");
+            }
+
+            // 2. Query DB theo ID lấy được
             var user = _context.Users.FirstOrDefault(u => u.UserId == userId);
             if (user == null) return NotFound();
 
@@ -32,18 +40,21 @@ namespace FinAI.WebPortal.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Index(ProfilePageViewModel model)
         {
-            // Ignore ChangePassword validation when updating profile form
             ModelState.Remove("ChangePassword.CurrentPassword");
             ModelState.Remove("ChangePassword.NewPassword");
             ModelState.Remove("ChangePassword.ConfirmPassword");
 
             if (!ModelState.IsValid)
             {
-                ReloadProfile(model);
+                ReloadProfile(model); // Hàm này cũng cần sửa (xem dưới)
                 return View(model);
             }
 
-            var user = _context.Users.FirstOrDefault(u => u.UserId == model.Profile.UserId);
+            // Lấy ID từ User đang đăng nhập để đảm bảo bảo mật (không tin tưởng model.UserId từ form gửi lên hoàn toàn)
+            var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdString, out int currentUserId)) return Unauthorized();
+
+            var user = _context.Users.FirstOrDefault(u => u.UserId == currentUserId);
             if (user == null) return NotFound();
 
             var names = (model.Profile.FullName ?? string.Empty)
@@ -53,7 +64,6 @@ namespace FinAI.WebPortal.Controllers
 
             user.PhoneNumber = model.Profile.PhoneNumber;
             
-            // ✅ FIX: Convert DateTime? → DateOnly?
             user.DateOfBirth = model.Profile.DateOfBirth.HasValue 
                 ? DateOnly.FromDateTime(model.Profile.DateOfBirth.Value) 
                 : null;
@@ -121,7 +131,6 @@ namespace FinAI.WebPortal.Controllers
             return RedirectToAction("Index", new { tab = "settings" });
         }
 
-        // ===================== HELPERS =====================
         private ProfilePageViewModel BuildProfilePageViewModel(User user)
         {
             return new ProfilePageViewModel
@@ -132,11 +141,12 @@ namespace FinAI.WebPortal.Controllers
                     FullName = $"{user.FirstName} {user.LastName}",
                     Email = user.Email,
                     PhoneNumber = user.PhoneNumber,
-                    // ✅ FIX: Convert DateOnly? → DateTime?
-                    DateOfBirth = user.DateOfBirth.HasValue 
-                        ? user.DateOfBirth.Value.ToDateTime(TimeOnly.MinValue) 
+                    DateOfBirth = user.DateOfBirth.HasValue
+                        ? user.DateOfBirth.Value.ToDateTime(TimeOnly.MinValue)
                         : null,
-                    Gender = user.Gender
+                    Gender = user.Gender,
+                    AvatarUrl = user.AvatarUrl,
+                    CreatedAt = user.CreatedAt == default ? DateTime.Now : user.CreatedAt
                 },
                 ChangePassword = new ChangePasswordViewModel()
             };
@@ -144,7 +154,9 @@ namespace FinAI.WebPortal.Controllers
 
         private void ReloadProfile(ProfilePageViewModel model)
         {
-            int userId = 1;
+            var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdString) || !int.TryParse(userIdString, out int userId)) return;
+
             var user = _context.Users.FirstOrDefault(u => u.UserId == userId);
             if (user == null) return;
 
@@ -154,11 +166,12 @@ namespace FinAI.WebPortal.Controllers
                 FullName = $"{user.FirstName} {user.LastName}",
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
-                // ✅ FIX: Convert DateOnly? → DateTime?
-                DateOfBirth = user.DateOfBirth.HasValue 
-                    ? user.DateOfBirth.Value.ToDateTime(TimeOnly.MinValue) 
+                DateOfBirth = user.DateOfBirth.HasValue
+                    ? user.DateOfBirth.Value.ToDateTime(TimeOnly.MinValue)
                     : null,
-                Gender = user.Gender
+                Gender = user.Gender,
+                AvatarUrl = user.AvatarUrl,
+                CreatedAt = user.CreatedAt == default ? DateTime.Now : user.CreatedAt
             };
         }
     }

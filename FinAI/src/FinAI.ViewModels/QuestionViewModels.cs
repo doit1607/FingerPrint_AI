@@ -14,8 +14,6 @@ namespace FinAI.ViewModels
 
         public string? QuestionCategory { get; set; }
 
-        public string? ImageUrl { get; set; }
-
         public int DisplayOrder { get; set; } = 1;
 
         public bool IsRequired { get; set; } = true;
@@ -38,8 +36,6 @@ namespace FinAI.ViewModels
 
         public string? QuestionCategory { get; set; }
 
-        public string? ImageUrl { get; set; }
-
         public int DisplayOrder { get; set; }
 
         public bool IsRequired { get; set; } = true;
@@ -55,7 +51,6 @@ namespace FinAI.ViewModels
         public string? OptionValue { get; set; }
         public int PointValue { get; set; } = 0;
         public string? ScoreDimension { get; set; }
-        public string? ImageUrl { get; set; }
         public int DisplayOrder { get; set; } = 1;
     }
 
@@ -66,7 +61,6 @@ namespace FinAI.ViewModels
         public string? OptionValue { get; set; }
         public int PointValue { get; set; } = 0;
         public string? ScoreDimension { get; set; }
-        public string? ImageUrl { get; set; }
         public int DisplayOrder { get; set; } = 1;
     }
 
@@ -76,7 +70,6 @@ namespace FinAI.ViewModels
         public string QuestionText { get; set; } = string.Empty;
         public string QuestionType { get; set; } = string.Empty;
         public string? QuestionCategory { get; set; }
-        public string? ImageUrl { get; set; }
         public int DisplayOrder { get; set; }
         public bool IsRequired { get; set; }
         public bool IsActive { get; set; }
@@ -91,7 +84,6 @@ namespace FinAI.ViewModels
         public string? OptionValue { get; set; }
         public int PointValue { get; set; }
         public string? ScoreDimension { get; set; }
-        public string? ImageUrl { get; set; }
         public int DisplayOrder { get; set; }
     }
 }

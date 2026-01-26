@@ -1,5 +1,8 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 using System.Text.Json;
+using CsvHelper;
+using CsvHelper.Configuration;
 using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using FinAI.Services;
@@ -8,7 +11,6 @@ using FinAI.WebPortal.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace FinAI.WebPortal.Controllers
 {
@@ -18,7 +20,11 @@ namespace FinAI.WebPortal.Controllers
         private readonly IUserManagementService _userManagementService;
         private readonly IServiceManagementService _serviceManagementService;
         private readonly IBlogManagementService _blogManagementService;
-        private readonly ITestService _testService;
+        private readonly ITestManagementService _testManagementService;
+        private readonly IQuestionManagementService _questionManagementService;
+        private readonly IVarkStyleService _varkStyleService;
+        private readonly IPersonalityTypeService _personalityTypeService;
+
         private readonly ILogger<AdminController> _logger;
         private readonly FinAIDbContext _context;
 
@@ -26,14 +32,20 @@ namespace FinAI.WebPortal.Controllers
             IUserManagementService userManagementService,
             IServiceManagementService serviceManagementService,
             IBlogManagementService blogManagementService,
-            ITestService testManagementService,
+            ITestManagementService testManagementService,
+            IQuestionManagementService questionManagementService,
+            IVarkStyleService varkStyleService,
+            IPersonalityTypeService personalityTypeService,
             ILogger<AdminController> logger,
             FinAIDbContext context)
         {
             _userManagementService = userManagementService;
             _serviceManagementService = serviceManagementService;
             _blogManagementService = blogManagementService;
-            _testService = testManagementService;
+            _testManagementService = testManagementService;
+            _questionManagementService = questionManagementService;
+            _varkStyleService = varkStyleService;
+            _personalityTypeService = personalityTypeService;
             _context = context;
             _logger = logger;
         }
@@ -180,7 +192,7 @@ namespace FinAI.WebPortal.Controllers
 
         #endregion
 
-        #region Service Management API
+        #region Service Management
 
         [HttpGet]
         public async Task<IActionResult> GetAllServices()
@@ -583,7 +595,7 @@ namespace FinAI.WebPortal.Controllers
         [HttpGet]
         public async Task<IActionResult> Tests(int page = 1, string searchTerm = "", string categoryFilter = "All")
         {
-            var model = await _testService.GetTestsAsync(page, 12, searchTerm, categoryFilter);
+            var model = await _testManagementService.GetTestsAsync(page, 12, searchTerm, categoryFilter);
             return View(model);
         }
 
@@ -591,7 +603,7 @@ namespace FinAI.WebPortal.Controllers
         [Route("Admin/GetAllTests")]
         public async Task<IActionResult> GetAllTests(int page = 1, string searchTerm = "", string categoryFilter = "All")
         {
-            var model = await _testService.GetTestsAsync(page, 12, searchTerm, categoryFilter);
+            var model = await _testManagementService.GetTestsAsync(page, 12, searchTerm, categoryFilter);
             return Json(new { success = true, data = model });
         }
 
@@ -610,7 +622,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = "Dữ liệu không hợp lệ: " + string.Join(", ", errors) });
                 }
 
-                var result = await _testService.CreateTestAsync(model);
+                var result = await _testManagementService.CreateTestAsync(model);
                 return Json(new
                 {
                     success = result,
@@ -640,7 +652,7 @@ namespace FinAI.WebPortal.Controllers
                 }
 
                 model.Id = id;
-                var result = await _testService.UpdateTestAsync(model);
+                var result = await _testManagementService.UpdateTestAsync(model);
                 return Json(new
                 {
                     success = result,
@@ -660,7 +672,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testService.DeleteTestAsync(id);
+                var result = await _testManagementService.DeleteTestAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -680,7 +692,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testService.ToggleTestStatusAsync(id);
+                var result = await _testManagementService.ToggleTestStatusAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -700,7 +712,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var test = await _testService.GetTestByIdAsync(id);
+                var test = await _testManagementService.GetTestByIdAsync(id);
                 if (test == null)
                     return Json(new { success = false, message = "Không tìm thấy bài test" });
 
@@ -719,7 +731,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 return Json(new { success = true, data = categories });
             }
             catch (Exception ex)
@@ -735,7 +747,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var model = await _testService.GetTestDetailAsync(id, page, 20, searchTerm, categoryFilter);
+                var model = await _testManagementService.GetTestDetailAsync(id, page, 20, searchTerm, categoryFilter);
                 if (model == null)
                     return NotFound();
 
@@ -758,7 +770,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var question = await _testService.GetQuestionByIdAsync(id);
+                var question = await _questionManagementService.GetQuestionByIdAsync(id);
                 if (question == null)
                     return Json(new { success = false, message = "Không tìm thấy câu hỏi" });
 
@@ -783,7 +795,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = string.Join(", ", errors) });
                 }
 
-                var questionId = await _testService.CreateQuestionAsync(model);
+                var questionId = await _questionManagementService.CreateQuestionAsync(model);
                 return Json(new
                 {
                     success = questionId > 0,
@@ -805,7 +817,7 @@ namespace FinAI.WebPortal.Controllers
             try
             {
                 model.QuestionId = id;
-                var result = await _testService.UpdateQuestionAsync(model);
+                var result = await _questionManagementService.UpdateQuestionAsync(model);
                 return Json(new
                 {
                     success = result,
@@ -825,7 +837,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testService.DeleteQuestionAsync(id);
+                var result = await _questionManagementService.DeleteQuestionAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -845,7 +857,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testService.ToggleQuestionStatusAsync(id);
+                var result = await _questionManagementService.ToggleQuestionStatusAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -866,7 +878,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var questions = await _testService.GetQuestionsByTestIdAsync(id);
+                var questions = await _questionManagementService.GetQuestionsByTestIdAsync(id);
                 return Json(new { success = true, data = questions });
             }
             catch (Exception ex)
@@ -892,7 +904,6 @@ namespace FinAI.WebPortal.Controllers
             return File(bytes, "text/csv", "template_import_questions.csv");
         }
 
-
         [HttpPost]
         [Route("Admin/Tests/Questions/ImportQuestions")]
         public async Task<IActionResult> ImportQuestions(int testId)
@@ -903,7 +914,7 @@ namespace FinAI.WebPortal.Controllers
                 if (file == null || file.Length == 0)
                     return Json(new { success = false, message = "Vui lòng chọn file hợp lệ." });
 
-                // 1. XÓA TOÀN BỘ CÂU HỎI CŨ VÀ ĐÁP ÁN CỦA TEST
+                // Xóa toàn bộ câu hỏi cũ
                 var oldQuestions = await _context.Questions
                     .Where(q => q.TestId == testId)
                     .Include(q => q.AnswerOptions)
@@ -917,7 +928,7 @@ namespace FinAI.WebPortal.Controllers
                     await _context.SaveChangesAsync();
                 }
 
-                // 2. ĐỌC FILE IMPORT VÀ THÊM CÂU HỎI MỚI (giữ nguyên code import hiện tại)
+                // Đọc file CSV bằng CsvHelper
                 var questions = new List<CreateQuestionViewModel>();
                 int displayOrder = 1;
                 using (var stream = new MemoryStream())
@@ -925,42 +936,38 @@ namespace FinAI.WebPortal.Controllers
                     await file.CopyToAsync(stream);
                     stream.Position = 0;
                     using (var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true))
+                    using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
                     {
-                        _ = await reader.ReadLineAsync(); // bỏ dòng header
-                        while (!reader.EndOfStream)
+                        csv.Read();
+                        csv.ReadHeader();
+                        while (csv.Read())
                         {
-                            var line = await reader.ReadLineAsync();
-                            if (string.IsNullOrWhiteSpace(line)) continue;
-                            var parts = line.Split(',');
-                            if (parts.Length < 7) continue;
                             var answerOptions = new List<CreateAnswerOptionViewModel>();
                             for (int i = 0; i < 4; i++)
                             {
-                                int optionIndex = 4 + i;
-                                int valueIndex = 8 + i;
-                                int pointIndex = 12 + i;
-                                int scoreIndex = 16 + i;
-                                if (parts.Length > optionIndex && !string.IsNullOrWhiteSpace(parts[optionIndex]))
+                                var optionText = csv.GetField($"Option{(char)('A' + i)}");
+                                if (!string.IsNullOrWhiteSpace(optionText))
                                 {
                                     answerOptions.Add(new CreateAnswerOptionViewModel
                                     {
-                                        OptionText = parts[optionIndex].Trim(),
-                                        OptionValue = (parts.Length > valueIndex) ? parts[valueIndex].Trim() : null,
-                                        PointValue = (parts.Length > pointIndex && int.TryParse(parts[pointIndex], out var pv)) ? pv : 0,
-                                        ScoreDimension = (parts.Length > scoreIndex) ? parts[scoreIndex].Trim() : null,
+                                        OptionText = optionText.Trim(),
+                                        OptionValue = csv.GetField($"OptionValue{(char)('A' + i)}")?.Trim(),
+                                        PointValue = int.TryParse(csv.GetField($"PointValue{(char)('A' + i)}"), out var pv) ? pv : 0,
+                                        ScoreDimension = csv.GetField($"ScoreDimension{(char)('A' + i)}")?.Trim(),
                                         DisplayOrder = i + 1
                                     });
                                 }
                             }
                             if (!answerOptions.Any())
                                 continue;
+
                             questions.Add(new CreateQuestionViewModel
                             {
                                 TestId = testId,
-                                QuestionText = parts[0].Trim(),
-                                QuestionType = parts[1].Trim(),
-                                IsRequired = parts[2].Trim().ToLower() == "true",
-                                QuestionCategory = parts[3].Trim(),
+                                QuestionText = csv.GetField("QuestionText")?.Trim(),
+                                QuestionType = csv.GetField("QuestionType")?.Trim(),
+                                IsRequired = csv.GetField("IsRequired")?.Trim().ToLower() == "true",
+                                QuestionCategory = csv.GetField("QuestionCategory")?.Trim(),
                                 AnswerOptions = answerOptions,
                                 DisplayOrder = displayOrder
                             });
@@ -971,7 +978,7 @@ namespace FinAI.WebPortal.Controllers
 
                 foreach (var q in questions)
                 {
-                    await _testService.CreateQuestionAsync(q);
+                    await _questionManagementService.CreateQuestionAsync(q);
                 }
 
                 return Json(new
@@ -991,68 +998,163 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-
         #endregion
 
         #region Messages
 
         [HttpGet]
-        public IActionResult Messages()
+        public async Task<IActionResult> Messages(string? activeId = null) // activeId có thể là "u_5" (User 5) hoặc "g_xyz" (Guest xyz)
         {
+            int adminId = 1;
+
+            // 1. Lấy tất cả tin nhắn liên quan đến Admin
+            var allMessages = await _context.Messages
+                .Where(m => m.ReceiverId == adminId || m.SenderId == adminId)
+                .OrderByDescending(m => m.CreatedAt) // Mới nhất lên đầu
+                .ToListAsync();
+
+            var conversations = new List<ConversationDto>();
+
+            // 2. GOM NHÓM TIN NHẮN THEO HỘI THOẠI
+
+            // Nhóm A: Hội thoại với User đã đăng nhập
+            var userGroups = allMessages
+                .Where(m => m.SenderId != null && m.ReceiverId != null) // Tin nhắn User <-> Admin
+                .GroupBy(m => m.SenderId == adminId ? m.ReceiverId : m.SenderId)
+                .ToList();
+
+            foreach (var group in userGroups)
+            {
+                var userId = group.Key;
+                var user = await _context.Users.FindAsync(userId);
+                if (user == null) continue;
+
+                var lastMsg = group.First(); // Do đã sort ở trên
+                conversations.Add(new ConversationDto
+                {
+                    Id = (int)userId, // ID số
+                    GuestSessionId = null, // Không phải khách
+                    UserId = (int)userId,
+                    UserName = $"{user.FirstName} {user.LastName}",
+                    UserAvatar = user.AvatarUrl ?? "/assets/img/default-user.jpg",
+                    LastMessage = lastMsg.Content,
+                    LastMessageTime = lastMsg.CreatedAt,
+                    UnreadCount = group.Count(m => !m.IsRead && m.ReceiverId == adminId),
+                    Messages = group.OrderBy(m => m.CreatedAt).Select(MapToDto).ToList()
+                });
+            }
+
+            // Nhóm B: Hội thoại với Khách (SenderId = null)
+            var guestGroups = allMessages
+                .Where(m => m.GuestSessionId != null) // Tin nhắn Khách <-> Admin
+                .GroupBy(m => m.GuestSessionId)
+                .ToList();
+
+            foreach (var group in guestGroups)
+            {
+                var sessionId = group.Key;
+                var lastMsg = group.First();
+
+                // Tên hiển thị: Lấy SenderName của tin nhắn đầu tiên khách gửi (hoặc tin nhắn mới nhất)
+                // Nếu Admin gửi tin thì SenderName là "Admin", nên phải tìm tin nào SenderId=null để lấy tên khách
+                var guestName = group.FirstOrDefault(m => m.SenderId == null)?.SenderName ?? "Khách vãng lai";
+
+                conversations.Add(new ConversationDto
+                {
+                    Id = 0, // Khách không có User ID
+                    GuestSessionId = sessionId, // Dùng cái này để định danh
+                    UserId = 0,
+                    UserName = guestName,
+                    UserAvatar = "/assets/img/default-user.jpg",
+                    LastMessage = lastMsg.Content,
+                    LastMessageTime = lastMsg.CreatedAt,
+                    UnreadCount = group.Count(m => !m.IsRead && m.ReceiverId == adminId),
+                    Messages = group.OrderBy(m => m.CreatedAt).Select(MapToDto).ToList()
+                });
+            }
+
+            // 3. Sắp xếp lại list hội thoại theo tin nhắn mới nhất
+            conversations = conversations.OrderByDescending(c => c.LastMessageTime).ToList();
+
+            // 4. Chọn hội thoại active
+            ConversationDto activeConversation = null;
+            if (!string.IsNullOrEmpty(activeId))
+            {
+                if (activeId.StartsWith("u_")) // User
+                {
+                    int uid = int.Parse(activeId.Substring(2));
+                    activeConversation = conversations.FirstOrDefault(c => c.UserId == uid);
+                }
+                else if (activeId.StartsWith("g_")) // Guest
+                {
+                    string sid = activeId.Substring(2);
+                    activeConversation = conversations.FirstOrDefault(c => c.GuestSessionId == sid);
+                }
+            }
+
+            // Nếu không tìm thấy hoặc không chọn, lấy cái đầu tiên
+            activeConversation ??= conversations.FirstOrDefault();
+
             var model = new MessageViewModel
             {
-                Conversations = new List<ConversationDto>
-                {
-                    new ConversationDto
-                    {
-                        Id = 1,
-                        UserId = 101,
-                        UserName = "Nguyễn Văn A",
-                        UserAvatar = "https://via.placeholder.com/50",
-                        LastMessage = "Chào admin, tôi cần hỗ trợ về dịch vụ AI Advisor",
-                        LastMessageTime = DateTime.Now.AddMinutes(-5),
-                        UnreadCount = 2,
-                        IsOnline = true,
-                        Messages = new List<MessageDto>
-                        {
-                            new MessageDto
-                            {
-                                Id = 1,
-                                SenderId = 101,
-                                SenderName = "Nguyễn Văn A",
-                                Content = "Xin chào admin!",
-                                SentAt = DateTime.Now.AddHours(-2),
-                                IsRead = true,
-                                IsSentByAdmin = false
-                            },
-                            new MessageDto
-                            {
-                                Id = 2,
-                                SenderId = 1,
-                                SenderName = "Admin",
-                                Content = "Chào bạn! Tôi có thể giúp gì cho bạn?",
-                                SentAt = DateTime.Now.AddHours(-2).AddMinutes(2),
-                                IsRead = true,
-                                IsSentByAdmin = true
-                            },
-                            new MessageDto
-                            {
-                                Id = 3,
-                                SenderId = 101,
-                                SenderName = "Nguyễn Văn A",
-                                Content = "Tôi cần hỗ trợ về dịch vụ AI Advisor",
-                                SentAt = DateTime.Now.AddMinutes(-5),
-                                IsRead = false,
-                                IsSentByAdmin = false
-                            }
-                        }
-                    }
-                },
-                UnreadCount = 3
+                Conversations = conversations,
+                ActiveConversation = activeConversation,
+                UnreadCount = conversations.Sum(c => c.UnreadCount)
             };
 
-            model.ActiveConversation = model.Conversations.FirstOrDefault();
             return View(model);
+        }
+
+        [HttpPost]
+        [Route("Admin/ReplyMessage")]
+        // [Authorize(Roles = "Admin")] // Bật cái này lên nếu đã cấu hình Role
+        public async Task<IActionResult> ReplyMessage([FromBody] ReplyViewModel model)
+        {
+            if (!ModelState.IsValid) return BadRequest(ModelState);
+
+            try
+            {
+                var msg = new Message
+                {
+                    SenderId = 1, // ID Cứng của Admin (hoặc lấy từ User.Identity)
+                    SenderName = "Admin Support", // Tên hiển thị phía Client
+                    Content = model.Content,
+                    CreatedAt = DateTime.UtcNow,
+                    IsRead = false,
+
+                    // QUAN TRỌNG: Xác định người nhận
+                    ReceiverId = model.ReceiverUserId,      // Nếu chat với User
+                    GuestSessionId = model.GuestSessionId   // Nếu chat với Khách
+                };
+
+                _context.Messages.Add(msg);
+                await _context.SaveChangesAsync();
+
+                // TODO: Gọi SignalR ở đây để push tin nhắn realtime về cho User/Khách
+                // await _hubContext.Clients.Group(...).SendAsync(...)
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
+        }
+
+        private MessageDto MapToDto(Message m)
+        {
+            return new MessageDto
+            {
+                Id = m.MessageId,
+                SenderId = m.SenderId,
+                ReceiverId = m.ReceiverId,
+                Content = m.Content,
+                AttachmentUrl = m.AttachmentUrl,
+                IsRead = m.IsRead,
+                CreatedAt = m.CreatedAt,
+                SenderName = m.SenderName,
+                GuestSessionId = m.GuestSessionId
+            };
         }
 
         #endregion
@@ -1069,7 +1171,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var viewModel = await _testService.GetPersonalityTypesAsync(
+                var viewModel = await _personalityTypeService.GetPersonalityTypesAsync(
                     page,
                     pageSize,
                     searchTerm,
@@ -1090,7 +1192,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
                 return View(new CreatePersonalityTypeViewModel());
             }
@@ -1110,12 +1212,12 @@ namespace FinAI.WebPortal.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    var categories = await _testService.GetTestCategoriesAsync();
+                    var categories = await _testManagementService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
 
-                var success = await _testService.CreatePersonalityTypeAsync(model);
+                var success = await _personalityTypeService.CreatePersonalityTypeAsync(model);
 
                 if (success)
                 {
@@ -1125,7 +1227,7 @@ namespace FinAI.WebPortal.Controllers
                 else
                 {
                     ModelState.AddModelError("", "Mã loại tính cách đã tồn tại hoặc có lỗi xảy ra");
-                    var categories = await _testService.GetTestCategoriesAsync();
+                    var categories = await _testManagementService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
@@ -1134,7 +1236,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogError(ex, "Error creating personality type");
                 ModelState.AddModelError("", "Có lỗi xảy ra khi tạo loại tính cách");
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
                 return View(model);
             }
@@ -1148,7 +1250,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogInformation("Getting personality type with ID: {Id}", id);
 
-                var personalityType = await _testService.GetPersonalityTypeByIdAsync(id);
+                var personalityType = await _personalityTypeService.GetPersonalityTypeByIdAsync(id);
 
                 if (personalityType == null)
                 {
@@ -1175,7 +1277,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var personalityType = await _testService.GetPersonalityTypeByIdAsync(id);
+                var personalityType = await _personalityTypeService.GetPersonalityTypeByIdAsync(id);
 
                 if (personalityType == null)
                 {
@@ -1200,7 +1302,7 @@ namespace FinAI.WebPortal.Controllers
                     ImageUrl = personalityType.ImageUrl
                 };
 
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
 
                 return View(model);
@@ -1221,12 +1323,12 @@ namespace FinAI.WebPortal.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    var categories = await _testService.GetTestCategoriesAsync();
+                    var categories = await _testManagementService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
 
-                var success = await _testService.UpdatePersonalityTypeAsync(model);
+                var success = await _personalityTypeService.UpdatePersonalityTypeAsync(model);
 
                 if (success)
                 {
@@ -1236,7 +1338,7 @@ namespace FinAI.WebPortal.Controllers
                 else
                 {
                     ModelState.AddModelError("", "Không tìm thấy loại tính cách hoặc có lỗi xảy ra");
-                    var categories = await _testService.GetTestCategoriesAsync();
+                    var categories = await _testManagementService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
@@ -1245,7 +1347,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogError(ex, "Error updating personality type: {Id}", model.TypeId);
                 ModelState.AddModelError("", "Có lỗi xảy ra khi cập nhật");
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
                 return View(model);
             }
@@ -1257,7 +1359,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var success = await _testService.DeletePersonalityTypeAsync(id);
+                var success = await _personalityTypeService.DeletePersonalityTypeAsync(id);
 
                 if (success)
                 {
@@ -1287,7 +1389,7 @@ namespace FinAI.WebPortal.Controllers
             try
             {
                 var pageSize = 10;
-                var model = await _testService.GetVARKStylesAsync(page, pageSize, searchTerm);
+                var model = await _varkStyleService.GetVARKStylesAsync(page, pageSize, searchTerm);
 
                 return View(model);
             }
@@ -1304,7 +1406,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var varkStyle = await _testService.GetVARKStyleByIdAsync(id);
+                var varkStyle = await _varkStyleService.GetVARKStyleByIdAsync(id);
 
                 if (varkStyle == null)
                 {
@@ -1330,7 +1432,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = "Invalid data" });
                 }
 
-                var success = await _testService.CreateVARKStyleAsync(model);
+                var success = await _varkStyleService.CreateVARKStyleAsync(model);
 
                 if (success)
                 {
@@ -1356,7 +1458,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = "Invalid data" });
                 }
 
-                var success = await _testService.UpdateVARKStyleAsync(model);
+                var success = await _varkStyleService.UpdateVARKStyleAsync(model);
 
                 if (success)
                 {
@@ -1377,7 +1479,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var success = await _testService.DeleteVARKStyleAsync(id);
+                var success = await _varkStyleService.DeleteVARKStyleAsync(id);
 
                 if (success)
                 {

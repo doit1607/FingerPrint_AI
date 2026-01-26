@@ -1,0 +1,251 @@
+﻿@{
+	ViewData["Title"] = "Thanh Toán";
+}
+@section Styles {
+	<link rel="stylesheet" href="~/css/payment.css" asp-append-version="true">
+	<link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
+}
+@section Header {
+	@await Html.PartialAsync("_Header")
+}
+
+<!-- Payment Section -->
+<section class="payment-container reveal">
+	<div class="payment-wrapper">
+		<!-- Order Summary -->
+		<div class="order-summary-card">
+			<div class="card-header">
+				<h2><i class="bi bi-cart-check"></i> Chi Tiết Đơn Hàng</h2>
+			</div>
+
+			<div class="selected-service" id="selectedService">
+				<div class="service-info">
+					<div class="service-details">
+						<h3>Gói Phân Tích Cơ Bản</h3>
+						<p>Phân tích 10 dấu vân tay cơ bản</p>
+					</div>
+				</div>
+				<div class="service-price-display">
+					<span class="price-value">500.000</span>
+					<span class="price-currency">đ</span>
+				</div>
+			</div>
+
+			<div class="pricing-breakdown">
+				<div class="pricing-row">
+					<span>Giá dịch vụ</span>
+					<span id="basePrice">500.000đ</span>
+				</div>
+				<div class="pricing-row">
+					<span>Phí xử lý</span>
+					<span id="processingFee">0đ</span>
+				</div>
+				<div class="pricing-row discount-row">
+					<span>
+						<i class="bi bi-tag"></i> Giảm giá
+					</span>
+					<span id="discount" class="discount-amount">0đ</span>
+				</div>
+				<hr>
+				<div class="pricing-row total-row">
+					<span>Tổng cộng</span>
+					<span id="totalPrice" class="total-amount">500.000đ</span>
+				</div>
+			</div>
+
+			<!-- Promo Code -->
+			<div class="promo-section">
+				<div class="promo-input-group">
+					<input type="text" id="promoCode" placeholder="Nhập mã giảm giá">
+					<button class="promo-btn" onclick="applyPromo()">
+						<i class="bi bi-check-circle"></i> Áp dụng
+					</button>
+				</div>
+				<p class="promo-message" id="promoMessage"></p>
+			</div>
+		</div>
+
+		<!-- Payment Form -->
+		<div class="payment-form-card">
+			<div class="card-header">
+				<h2><i class="bi bi-credit-card"></i> Thông Tin Thanh Toán</h2>
+			</div>
+
+			<div class="payment-form">
+				<!-- Customer Info -->
+				<div class="form-section">
+					<h3><i class="bi bi-person"></i> Thông Tin Khách Hàng</h3>
+					<div class="form-row">
+						<div class="form-group">
+							<label>Họ và tên *</label>
+							<input type="text" id="fullName" placeholder="Nguyễn Văn A" required>
+						</div>
+						<div class="form-group">
+							<label>Số điện thoại *</label>
+							<input type="tel" id="phone" placeholder="0358682635" required>
+						</div>
+					</div>
+					<div class="form-group">
+						<label>Email *</label>
+						<input type="email" id="email" placeholder="example@gmail.com" required>
+					</div>
+				</div>
+
+				<!-- Appointment -->
+				@* <div class="form-section">
+					<h3><i class="bi bi-calendar-check"></i> Lịch Hẹn</h3>
+					<div class="form-row">
+						<div class="form-group">
+							<label>Ngày hẹn *</label>
+							<input type="date" id="appointmentDate" required>
+						</div>
+						<div class="form-group">
+							<label>Giờ hẹn *</label>
+							<select id="appointmentTime" required>
+								<option value="">Chọn giờ</option>
+								<option value="08:00">08:00</option>
+								<option value="09:00">09:00</option>
+								<option value="10:00">10:00</option>
+								<option value="11:00">11:00</option>
+								<option value="13:00">13:00</option>
+								<option value="14:00">14:00</option>
+								<option value="15:00">15:00</option>
+								<option value="16:00">16:00</option>
+								<option value="17:00">17:00</option>
+							</select>
+						</div>
+					</div>
+				</div> *@
+
+				<!-- Payment Method -->
+				<div class="form-section">
+					<h3><i class="bi bi-wallet2"></i> Phương Thức Thanh Toán</h3>
+					<div class="payment-methods">
+						<label class="payment-method">
+							<input type="radio" name="paymentMethod" value="bank" checked>
+							<div class="method-card">
+								<i class="bi bi-bank"></i>
+								<span>Ngân hàng</span>
+							</div>
+						</label>
+						<label class="payment-method">
+							<input type="radio" name="paymentMethod" value="momo">
+							<div class="method-card">
+								<i class="bi bi-credit-card"></i>
+								<span>Ví MoMo</span>
+							</div>
+						</label>
+						<label class="payment-method">
+							<input type="radio" name="paymentMethod" value="cash">
+							<div class="method-card">
+								<i class="bi bi-cash-coin"></i>
+								<span>Tiền mặt tại cơ sở</span>
+							</div>
+						</label>
+					</div>
+				</div>
+
+				<!-- Bank Transfer Info (shows when bank is selected) -->
+				<div class="bank-info" id="bankInfo">
+					<div class="bank-details">
+						<h4><i class="bi bi-info-circle"></i> Thông Tin Chuyển Khoản</h4>
+						<div class="bank-item">
+							<span class="bank-label">Ngân hàng:</span>
+							<span class="bank-value">Vietcombank</span>
+						</div>
+						<div class="bank-item">
+							<span class="bank-label">Số tài khoản:</span>
+							<span class="bank-value">1234567890</span>
+						</div>
+						<div class="bank-item">
+							<span class="bank-label">Chủ tài khoản:</span>
+							<span class="bank-value">CÔNG TY HI!FIVE</span>
+						</div>
+						<div class="bank-item">
+							<span class="bank-label">Nội dung CK:</span>
+							<span class="bank-value highlight">HIFIVE [SỐ ĐIỆN THOẠI]</span>
+						</div>
+					</div>
+
+					<!-- QR Code -->
+					<div class="qr-code-section">
+						<h4><i class="bi bi-qr-code"></i> Quét Mã QR Để Thanh Toán</h4>
+						<div class="qr-code-container">
+							<img src="~/assets/img/qr.png" alt="QR Code Chuyển Khoản" id="qrBankImage"
+								 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+							<div class="qr-placeholder">
+								<i class="bi bi-qr-code-scan"></i>
+								<p>Đặt ảnh QR tại:<br><code>/assets/img/qr-bank.png</code></p>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- MoMo Info (shows when momo is selected) -->
+				<div class="bank-info" id="momoInfo">
+					<div class="bank-details">
+						<h4><i class="bi bi-info-circle"></i> Thông Tin Ví MoMo</h4>
+						<div class="bank-item">
+							<span class="bank-label">Số điện thoại:</span>
+							<span class="bank-value">0358682635</span>
+						</div>
+						<div class="bank-item">
+							<span class="bank-label">Tên tài khoản:</span>
+							<span class="bank-value">CÔNG TY HI!FIVE</span>
+						</div>
+						<div class="bank-item">
+							<span class="bank-label">Nội dung:</span>
+							<span class="bank-value highlight">HIFIVE [SỐ ĐIỆN THOẠI]</span>
+						</div>
+					</div>
+
+					<!-- QR Code -->
+					<div class="qr-code-section">
+						<h4><i class="bi bi-qr-code"></i> Quét Mã QR MoMo</h4>
+						<div class="qr-code-container">
+							<img src="~/assets/img/qr.png" alt="QR Code MoMo" id="qrMomoImage"
+								 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+							<div class="qr-placeholder">
+								<i class="bi bi-qr-code-scan"></i>
+								<p>Đặt ảnh QR tại:<br><code>/assets/img/qr-momo.png</code></p>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Notes -->
+				@* <div class="form-section">
+					<h3><i class="bi bi-pencil-square"></i> Ghi Chú (Tùy chọn)</h3>
+					<div class="form-group">
+						<textarea id="notes" rows="3" placeholder="Thêm ghi chú cho đơn hàng..."></textarea>
+					</div>
+				</div> *@
+
+				<!-- Terms -->
+				@* <div class="form-section">
+					<label class="checkbox-label">
+						<input type="checkbox" id="agreeTerms" required>
+						<span>Tôi đã đọc và đồng ý với <a href="#" class="link-highlight">Điều khoản dịch vụ</a> và <a href="#" class="link-highlight">Chính sách bảo mật</a></span>
+					</label>
+				</div> *@
+
+				<!-- Submit Button -->
+				<button class="submit-payment-btn" onclick="handlePayment()">
+					<i class="bi bi-check-circle"></i>
+					<span>Xác Nhận Thanh Toán</span>
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Security Badge -->
+	<div class="security-badge">
+		<i class="bi bi-shield-check"></i>
+		<span>Giao dịch được bảo mật và mã hóa</span>
+	</div>
+</section>
+
+@section Scripts {
+	<script src="~/js/payment.js" asp-append-version="true"></script>
+	<script src="~/js/chat-widget.js" asp-append-version="true"></script>
+}

@@ -63,32 +63,6 @@ window.addEventListener('DOMContentLoaded', () => {
         if (logoImg) logoImg.src = '/assets/img/logo_chutrang.png';
     }
 
-    // Load user data
-    const userData = localStorage.getItem('userData');
-    if (userData) {
-        const user = JSON.parse(userData);
-        const displayName = user.name || 'Nguyễn Văn A';
-
-        document.getElementById('profileName').textContent = displayName;
-        document.getElementById('fullName').value = displayName;
-        document.getElementById('userName').textContent = displayName;
-        document.getElementById('avatarPlaceholder').textContent = displayName.charAt(0).toUpperCase();
-        document.getElementById('avatarPlaceholderNav').textContent = displayName.charAt(0).toUpperCase();
-
-        if (user.avatarUrl) {
-            document.getElementById('profileImage').src = user.avatarUrl;
-            document.getElementById('profileImage').style.display = 'block';
-            document.getElementById('avatarPlaceholder').style.display = 'none';
-
-            document.getElementById('avatarImg').src = user.avatarUrl;
-            document.getElementById('avatarImg').style.display = 'block';
-            document.getElementById('avatarPlaceholderNav').style.display = 'none';
-        }
-
-        document.getElementById('userProfile').style.display = 'flex';
-        document.getElementById('loginBtn').style.display = 'none';
-    }
-
     // Header scroll effect
     window.addEventListener('scroll', () => {
         const header = document.getElementById('header');
@@ -108,19 +82,16 @@ function uploadAvatar(event) {
         reader.onload = function (e) {
             const avatarUrl = e.target.result;
 
-            document.getElementById('profileImage').src = avatarUrl;
-            document.getElementById('profileImage').style.display = 'block';
-            document.getElementById('avatarPlaceholder').style.display = 'none';
+            // Update UI ngay lập tức
+            const img = document.getElementById('profileImage');
+            const placeholder = document.getElementById('avatarPlaceholder');
 
-            document.getElementById('avatarImg').src = avatarUrl;
-            document.getElementById('avatarImg').style.display = 'block';
-            document.getElementById('avatarPlaceholderNav').style.display = 'none';
+            img.src = avatarUrl;
+            img.style.display = 'block';
+            placeholder.style.display = 'none';
 
-            const userData = JSON.parse(localStorage.getItem('userData') || '{ }');
-            userData.avatarUrl = avatarUrl;
-            localStorage.setItem('userData', JSON.stringify(userData));
-
-            alert('✅ Ảnh đại diện đã được cập nhật thành công!');
+            // TODO: Ở đây bạn nên gọi AJAX để upload ảnh lên Server ngay lập tức
+            // Hoặc gửi kèm form khi bấm "Lưu thay đổi" (cần xử lý IFormFile ở Controller)
         };
         reader.readAsDataURL(file);
     }

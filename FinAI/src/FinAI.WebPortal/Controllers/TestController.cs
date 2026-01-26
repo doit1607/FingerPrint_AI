@@ -7,29 +7,35 @@ namespace FinAI.WebPortal.Controllers
 {
     public class TestController : Controller
     {
-        private readonly ITestService _testManagementService;
+        private readonly ITestManagementService _testManagementService;
+        private readonly IQuestionManagementService _questionManagementService;
+        private readonly ITestService _testService;
+        private readonly IVarkStyleService _varkStyleService;
         private readonly ILogger<TestController> _logger;
 
         public TestController(
-            ITestService testManagementService,
+            ITestManagementService testManagementService,
+            IQuestionManagementService questionManagementService,
+            ITestService testService,
+            IVarkStyleService varkStyleService,
             ILogger<TestController> logger)
         {
             _testManagementService = testManagementService;
+            _questionManagementService = questionManagementService;
+            _testService = testService;
+            _varkStyleService = varkStyleService;
             _logger = logger;
         }
 
         [HttpGet]
         public async Task<IActionResult> Tests()
         {
-            _logger.LogInformation("Tests listing page accessed");
             return View();
         }
 
         [HttpGet]
         [Route("Test/GetTests")]
-        public async Task<IActionResult> GetTests(
-            [FromQuery] string? category = null,
-            [FromQuery] bool? includeInactive = false)
+        public async Task<IActionResult> GetTests( [FromQuery] string? category = null, [FromQuery] bool? includeInactive = false)
         {
             try
             {
@@ -59,14 +65,14 @@ namespace FinAI.WebPortal.Controllers
                 var tests = filteredTests.Select(t => new
                 {
                     id = t.Id,
-                    title = t.TestName, // ✅ Sửa từ Title
+                    title = t.TestName,
                     description = t.Description,
                     category = MapCategoryToCode(t.CategoryName),
                     categoryName = t.CategoryName,
                     icon = GetCategoryIcon(t.CategoryName),
-                    duration = (t.DurationMinutes ?? 0).ToString(), // ✅ Sửa từ Duration
-                    questions = t.TotalQuestions.ToString(), // ✅ Sửa từ QuestionCount
-                    isActive = t.IsActive, // ✅ THÊM
+                    duration = (t.DurationMinutes ?? 0).ToString(),
+                    questions = t.TotalQuestions.ToString(),
+                    isActive = t.IsActive,
                     completed = false,
                     progress = 0,
                     featured = t.CompletionRate > 50
@@ -92,9 +98,6 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        /// <summary>
-        /// API lấy test categories
-        /// </summary>
         [HttpGet]
         [Route("Test/GetCategories")]
         public async Task<IActionResult> GetCategories()
@@ -131,11 +134,8 @@ namespace FinAI.WebPortal.Controllers
         [HttpGet]
         public async Task<IActionResult> Index(int? testId)
         {
-            _logger.LogInformation("Index called with testId: {TestId}", testId);
-
             if (!testId.HasValue || testId.Value <= 0)
             {
-                _logger.LogWarning("Invalid or missing testId in Index");
                 TempData["ErrorMessage"] = "Test ID không hợp lệ. Vui lòng chọn test từ danh sách.";
                 return RedirectToAction("Tests");
             }
@@ -148,7 +148,7 @@ namespace FinAI.WebPortal.Controllers
                 return RedirectToAction("Tests");
             }
 
-            var questions = await _testManagementService.GetQuestionsByTestIdAsync(testId.Value);
+            var questions = await _questionManagementService.GetQuestionsByTestIdAsync(testId.Value);
 
             ViewBag.TestId = testId;
             ViewBag.TestTitle = testExists.TestName;
@@ -180,7 +180,7 @@ namespace FinAI.WebPortal.Controllers
                 });
             }
 
-            var questions = await _testManagementService.GetQuestionsByTestIdAsync(testId);
+            var questions = await _questionManagementService.GetQuestionsByTestIdAsync(testId);
 
             _logger.LogInformation("Found {Count} questions for testId {TestId}", questions?.Count ?? 0, testId);
 
@@ -259,7 +259,7 @@ namespace FinAI.WebPortal.Controllers
                     });
                 }
 
-                var result = await _testManagementService.SubmitTestAsync(request);
+                var result = await _testService.SubmitTestAsync(request);
 
                 _logger.LogInformation(
                     "Test submitted successfully. SessionId: {SessionId}, Score: {Score}, Type: {Type}",
@@ -334,7 +334,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var session = await _testManagementService.GetTestSessionAsync(sessionId);
+                var session = await _testService.GetTestSessionAsync(sessionId);
 
                 if (session == null)
                 {
@@ -368,7 +368,7 @@ namespace FinAI.WebPortal.Controllers
                     });
                 }
 
-                var history = await _testManagementService.GetUserTestHistoryAsync(userId, testId);
+                var history = await _testService.GetUserTestHistoryAsync(userId, testId);
 
                 return Json(new
                 {
@@ -407,7 +407,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var varkStyles = await _testManagementService.GetAllVARKStylesAsync();
+                var varkStyles = await _varkStyleService.GetAllVARKStylesAsync();
 
                 if (varkStyles == null || !varkStyles.Any())
                 {

@@ -318,7 +318,7 @@ body.light-theme .shape:nth-child(3) {
 /* Process Timeline */
 .process {
     background: linear-gradient(180deg, rgba(22, 33, 62, 0.3) 0%, transparent 100%);
-    padding: 120px 3rem;
+    padding: 120px 3rem 20px 3rem;
     position: relative;
 }
 

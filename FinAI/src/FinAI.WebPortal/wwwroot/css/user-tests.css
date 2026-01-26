@@ -1,5 +1,4 @@
-﻿/* ==================== TESTS PAGE SPECIFIC STYLES ==================== */
-@import 'common.css';
+﻿@import 'common.css';
 .hero-content h1 {
     font-size: 4rem;
     font-weight: 900;

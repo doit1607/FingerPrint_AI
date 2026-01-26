@@ -15,8 +15,6 @@ public partial class Question
 
     public string? QuestionCategory { get; set; }
 
-    public string? ImageUrl { get; set; }
-
     public int DisplayOrder { get; set; }
 
     public bool IsRequired { get; set; }

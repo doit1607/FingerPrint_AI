@@ -25,6 +25,9 @@ public class TestResultViewModel
     public bool IsCompleted { get; set; }
     public string CategoryCode { get; set; } = string.Empty;
     public string ResultSummary { get; set; } = string.Empty;
+
+    public bool IsLocked { get; set; }
+    public string? UpgradeUrl { get; set; }
 }
 
 public class PersonalityTypeResultDto
@@ -63,12 +66,13 @@ public class TestSessionViewModel
     public int? TotalScore { get; set; }
     public string? ResultTypeCode { get; set; }
     public int TimeSpent { get; set; }
+    public bool IsLocked { get; set; }
 }
 
 public class SubmitTestRequest
 {
     public int TestId { get; set; }
     public int UserId { get; set; }
-    public Dictionary<int, int> Answers { get; set; } = new(); // QuestionId -> OptionId
-    public int TimeSpent { get; set; } // in seconds
+    public Dictionary<int, int> Answers { get; set; } = new(); 
+    public int TimeSpent { get; set; }
 }

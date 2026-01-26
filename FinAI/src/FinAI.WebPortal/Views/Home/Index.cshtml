@@ -5,7 +5,6 @@
 @section Styles {
 	<link rel="stylesheet" href="~/css/home.css" asp-append-version="true">
 	<link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
-
 }
 
 @section Header {
@@ -15,7 +14,7 @@
 <section class="hero" id="home">
 	<div class="particles" id="particles"></div>
 	<div class="hero-content">
-		<span class="hero-badge">🚀 Công nghệ sinh trắc học hiện đại nhất</span>
+		@* <span class="hero-badge">🚀 Công nghệ sinh trắc học hiện đại nhất</span> *@
 		<h1>Khám Phá Tiềm Năng<br>Vượt Trội Của Bạn</h1>
 		<p>
 			Phân tích sinh trắc học vân tay khoa học - Định hướng nghề nghiệp chính xác - Phát triển tài năng bẩm
@@ -389,15 +388,10 @@
 	</div>
 </section> *@
 
-@section Footer {
-	@await Html.PartialAsync("_Footer")
-}
 
-@section ChatWidget {
-	@await Html.PartialAsync("_ChatWidget")
-}
+
+
 
 @section Scripts {
 	<script src="~/js/home.js" asp-append-version="true"></script>
-	<script src="~/js/chat-widget.js" asp-append-version="true"></script>
 }
