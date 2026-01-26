@@ -276,7 +276,7 @@ async function editService(id) {
             const servicePriceInput = document.getElementById('servicePrice');
             const serviceCurrencyInput = document.getElementById('serviceCurrency');
             const displayOrderInput = document.getElementById('displayOrder');
-            const isPopularInput = document.getElementById('isPopular');
+            const isPopularInput = document.getElementById('serviceIsFeatured');
             const serviceFeaturesInput = document.getElementById('serviceFeatures');
             const serviceStatusInput = document.getElementById('serviceStatus');
 
@@ -327,7 +327,7 @@ async function handleFormSubmit(e) {
     const servicePrice = parseFloat(document.getElementById('servicePrice')?.value) || 0;
     const serviceCurrency = document.getElementById('serviceCurrency')?.value.trim() || 'VNĐ';
     const displayOrder = parseInt(document.getElementById('displayOrder')?.value) || 0;
-    const isPopular = document.getElementById('isPopular')?.checked || false;
+    const isPopular = document.getElementById('serviceIsFeatured')?.checked || false;
     const featuresText = document.getElementById('serviceFeatures')?.value || '';
     const serviceStatus = document.getElementById('serviceStatus')?.value || 'Active';
     const isActive = serviceStatus === 'Active';

@@ -24,6 +24,25 @@ main[role="main"] {
     z-index: 10;
 }
 
+/* Remove reveal animation issues */
+.payment-container.reveal {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* Ensure cards are aligned from start */
+.order-summary-card,
+.payment-form-card {
+    opacity: 1 !important;
+    transform: none !important;
+    margin-top: 0 !important;
+}
+
+/* Align grid items to top */
+.payment-wrapper > * {
+    vertical-align: top;
+}
+
 /* Card Base Styles */
 .order-summary-card,
 .payment-form-card {
@@ -38,10 +57,20 @@ main[role="main"] {
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
 }
 
+/* Ensure sticky positioning works correctly */
+.order-summary-card {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+}
+
 .card-header {
     background: linear-gradient(135deg, rgba(167, 139, 250, 0.15), rgba(236, 72, 153, 0.15));
     padding: 2rem;
     border-bottom: 1px solid rgba(167, 139, 250, 0.2);
+    height: 90px;
+    display: flex;
+    align-items: center;
 }
 
     .card-header h2 {
@@ -64,7 +93,8 @@ main[role="main"] {
 /* Order Summary */
 .order-summary-card {
     position: sticky;
-    top: 100px;
+    top: 120px;
+    align-self: start;
 }
 
 .selected-service {
@@ -75,6 +105,7 @@ main[role="main"] {
 .service-info {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 1.5rem;
     margin-bottom: 1.5rem;
 }
@@ -381,18 +412,22 @@ main[role="main"] {
         animation: fadeInUp 0.5s ease;
     }
 
-.bank-details h4 {
-    color: white;
-    font-size: 1.2rem;
-    margin-bottom: 1.5rem;
-    display: flex;
-    align-items: center;
-    gap: 0.8rem;
+.bank-details {
+    margin-bottom: 2rem;
 }
 
-    .bank-details h4 i {
-        color: #a78bfa;
+    .bank-details h4 {
+        color: white;
+        font-size: 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
     }
+
+        .bank-details h4 i {
+            color: #a78bfa;
+        }
 
 .bank-item {
     display: flex;
@@ -421,6 +456,77 @@ main[role="main"] {
         background: rgba(251, 191, 36, 0.1);
         padding: 0.3rem 0.8rem;
         border-radius: 10px;
+    }
+
+/* QR Code Section */
+.qr-code-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(167, 139, 250, 0.2);
+}
+
+    .qr-code-section h4 {
+        color: white;
+        font-size: 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        justify-content: center;
+    }
+
+        .qr-code-section h4 i {
+            color: #a78bfa;
+            font-size: 1.4rem;
+        }
+
+.qr-code-container {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+    .qr-code-container img {
+        max-width: 100%;
+        max-height: 350px;
+        width: auto;
+        height: auto;
+        border-radius: 10px;
+        display: block;
+    }
+
+.qr-placeholder {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    color: #718096;
+    text-align: center;
+}
+
+    .qr-placeholder i {
+        font-size: 4rem;
+        color: #cbd5e0;
+    }
+
+    .qr-placeholder p {
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    .qr-placeholder code {
+        background: #f7fafc;
+        padding: 0.3rem 0.6rem;
+        border-radius: 5px;
+        font-size: 0.85rem;
+        color: #4a5568;
+        font-family: 'Courier New', monospace;
     }
 
 /* Checkbox */
@@ -543,6 +649,19 @@ body.light-theme .method-card span {
     color: #4a5568;
 }
 
+body.light-theme .qr-code-section h4,
+body.light-theme .bank-details h4 {
+    color: #1a1a2e;
+}
+
+body.light-theme .bank-label {
+    color: #718096;
+}
+
+body.light-theme .bank-value {
+    color: #1a1a2e;
+}
+
 /* Responsive */
 @media (max-width: 1024px) {
     .payment-wrapper {
@@ -574,9 +693,13 @@ body.light-theme .method-card span {
         grid-template-columns: 1fr;
     }
 
-    .card-header h2 {
-        font-size: 1.5rem;
+    .card-header {
+        min-height: auto;
     }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+        }
 
     .form-section h3 {
         font-size: 1.2rem;
@@ -611,5 +734,18 @@ body.light-theme .method-card span {
 
     .submit-payment-btn {
         font-size: 1.1rem;
+    }
+
+    .qr-code-container {
+        min-height: 250px;
+        padding: 1rem;
+    }
+
+        .qr-code-container img {
+            max-height: 250px;
+        }
+
+    .qr-placeholder i {
+        font-size: 3rem;
     }
 }

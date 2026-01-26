@@ -1,11 +1,13 @@
-﻿@{
+﻿@model FinAI.ViewModels.ProfilePageViewModel
+@{
 	ViewData["Title"] = "Profile";
+	var avatarUrl = Model.Profile.AvatarUrl;
+	var hasAvatar = !string.IsNullOrEmpty(avatarUrl);
+	var firstChar = Model.Profile.FullName?.FirstOrDefault().ToString().ToUpper() ?? "U";
 }
 
 @section Styles {
 	<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true">
-	<link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
-	
 }
 
 @section Header {
@@ -26,18 +28,18 @@
 						<input type="file" hidden accept="image/*" onchange="uploadAvatar(event)">
 					</label>
 				</div>
-				<h1 class="profile-name" id="profileName">Nguyễn Văn A</h1>
-				<p class="profile-role">Khách hàng VIP</p>
+				<h1 class="profile-name" id="profileName">@Model.Profile.FullName</h1>
+				<p class="profile-role">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
 				<div class="profile-badges">
 					<span class="badge-custom"><i class="bi bi-shield-check"></i> Đã xác thực</span>
-					<span class="badge-custom"><i class="bi bi-star-fill"></i> Thành viên từ 2023</span>
+					<span class="badge-custom"><i class="bi bi-star-fill"></i> Thành viên từ @Model.Profile.CreatedAt.Year</span>
 					<span class="badge-custom"><i class="bi bi-trophy"></i> 5 buổi tư vấn</span>
 				</div>
 			</div>
 		</div>
 
 		<!-- Stats -->
-		<div class="stats-row">
+		@* <div class="stats-row">
 			<div class="col-md-3 col-sm-6">
 				<div class="glass-card stat-card">
 					<span class="stat-icon">📊</span>
@@ -66,7 +68,7 @@
 					<div class="stat-label">Tháng tham gia</div>
 				</div>
 			</div>
-		</div>
+		</div> *@
 
 		<!-- Tabs -->
 		<div class="glass-card">
@@ -74,6 +76,11 @@
 				<li class="nav-item">
 					<button class="nav-link active" data-tab="info" onclick="switchTab('info', this)">
 						<i class="bi bi-person-circle"></i> Thông tin cá nhân
+					</button>
+				</li>
+				<li class="nav-item">
+					<button class="nav-link" data-tab="test-results" onclick="switchTab('test-results', this)">
+						<i class="bi bi-clipboard-data"></i> Kết quả bài test
 					</button>
 				</li>
 				<li class="nav-item">
@@ -94,62 +101,194 @@
 					<i class="bi bi-person-badge"></i>
 					Thông tin cá nhân
 				</h3>
-				<form id="profileForm">
+				<form asp-action="Index" method="post" id="profileForm">
+					<input type="hidden" asp-for="Profile.UserId" />
+					<input type="hidden" asp-for="Profile.Email" />
 					<div class="row">
 						<div class="col-md-6">
-							<label class="form-label">Họ và tên</label>
-							<input type="text" class="form-control" value="Nguyễn Văn A" id="fullName">
+							<div class="mb-3">
+								<label class="form-label">Họ và tên</label>
+								<input type="text" class="form-control" asp-for="Profile.FullName">
+								<span asp-validation-for="Profile.FullName" class="text-danger"></span>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Số điện thoại</label>
+								<input type="tel" class="form-control" asp-for="Profile.PhoneNumber">
+								<span asp-validation-for="Profile.PhoneNumber" class="text-danger"></span>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Giới tính</label>
+								<select class="form-select" asp-for="Profile.Gender">
+									<option value="Male">Nam</option>
+									<option value="Female">Nữ</option>
+									<option value="Other">Khác</option>
+								</select>
+							</div>
 						</div>
 						<div class="col-md-6">
-							<label class="form-label">Email</label>
-							<input type="email" class="form-control" value="nguyenvana@email.com">
+							<div class="mb-3">
+								<label class="form-label">Email</label>
+								<input type="email" class="form-control" value="@Model.Profile.Email" disabled readonly>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Ngày sinh</label>
+								<input type="date" class="form-control" asp-for="Profile.DateOfBirth">
+							</div>
 						</div>
 					</div>
-					<div class="row mt-3">
-						<div class="col-md-6">
-							<label class="form-label">Số điện thoại</label>
-							<input type="tel" class="form-control" value="0123-456-789">
-						</div>
-						<div class="col-md-6">
-							<label class="form-label">Ngày sinh</label>
-							<input type="date" class="form-control" value="1990-01-01">
-						</div>
-					</div>
-					<div class="row mt-3">
-						<div class="col-md-6">
-							<label class="form-label">Giới tính</label>
-							<select class="form-select">
-								<option>Nam</option>
-								<option>Nữ</option>
-								<option>Khác</option>
-							</select>
-						</div>
-						<div class="col-md-6">
-							<label class="form-label">Nghề nghiệp</label>
-							<input type="text" class="form-control" value="Kỹ sư phần mềm">
-						</div>
-					</div>
-					<div class="row mt-3">
-						<div class="col-12">
-							<label class="form-label">Địa chỉ</label>
-							<textarea class="form-control" rows="2">123 Đường ABC, Quận Đống Đa, Hà Nội</textarea>
-						</div>
-					</div>
-					<div class="row mt-3">
-						<div class="col-12">
-							<label class="form-label">Giới thiệu</label>
-							<textarea class="form-control" rows="3">Tôi là một người đam mê công nghệ và luôn muốn khám phá bản thân...</textarea>
-						</div>
-					</div>
+
 					<div class="mt-4">
 						<button type="submit" class="btn btn-gradient me-2">
 							<i class="bi bi-save"></i> Lưu thay đổi
 						</button>
-						<button type="button" class="btn btn-outline-custom">
-							<i class="bi bi-x-circle"></i> Hủy
-						</button>
 					</div>
 				</form>
+			</div>
+
+			<!-- Test Results Tab -->
+			<div id="test-results" class="tab-content">
+				<h3 class="section-title">
+					<i class="bi bi-clipboard-data"></i>
+					Kết quả bài test
+				</h3>
+
+				<!-- Test Results List -->
+				<div class="test-results-grid">
+					<!-- Test Result Card 1 -->
+					<div class="test-result-card">
+						<div class="test-result-header">
+							<div class="test-icon">🧠</div>
+							<div>
+								<h4 class="test-title">Phân tích vân tay DMIT</h4>
+								<p class="test-date">
+									<i class="bi bi-calendar3"></i> 15/10/2024
+								</p>
+							</div>
+						</div>
+						<div class="test-result-body">
+							<div class="test-score-section">
+								<div class="test-score-label">Điểm tổng quan</div>
+								<div class="test-score-value">92/100</div>
+							</div>
+							<div class="test-metrics">
+								<div class="metric-item">
+									<span class="metric-label">Tư duy logic</span>
+									<div class="metric-bar">
+										<div class="metric-fill" style="width: 85%"></div>
+									</div>
+									<span class="metric-value">85%</span>
+								</div>
+								<div class="metric-item">
+									<span class="metric-label">Sáng tạo</span>
+									<div class="metric-bar">
+										<div class="metric-fill" style="width: 90%"></div>
+									</div>
+									<span class="metric-value">90%</span>
+								</div>
+								<div class="metric-item">
+									<span class="metric-label">Giao tiếp</span>
+									<div class="metric-bar">
+										<div class="metric-fill" style="width: 78%"></div>
+									</div>
+									<span class="metric-value">78%</span>
+								</div>
+							</div>
+						</div>
+						<div class="test-result-footer">
+							<button class="btn btn-sm btn-outline-custom">
+								<i class="bi bi-eye"></i> Xem chi tiết
+							</button>
+							<button class="btn btn-sm btn-gradient">
+								<i class="bi bi-download"></i> Tải báo cáo
+							</button>
+						</div>
+					</div>
+
+					<!-- Test Result Card 2 -->
+					<div class="test-result-card">
+						<div class="test-result-header">
+							<div class="test-icon">🎯</div>
+							<div>
+								<h4 class="test-title">Test định hướng nghề nghiệp</h4>
+								<p class="test-date">
+									<i class="bi bi-calendar3"></i> 20/11/2024
+								</p>
+							</div>
+						</div>
+						<div class="test-result-body">
+							<div class="test-score-section">
+								<div class="test-score-label">Điểm phù hợp</div>
+								<div class="test-score-value">88/100</div>
+							</div>
+							<div class="career-recommendations">
+								<h5 class="recommendations-title">Nghề nghiệp phù hợp:</h5>
+								<div class="recommendation-tags">
+									<span class="career-tag">Lập trình viên</span>
+									<span class="career-tag">Phân tích dữ liệu</span>
+									<span class="career-tag">Quản lý dự án</span>
+								</div>
+							</div>
+						</div>
+						<div class="test-result-footer">
+							<button class="btn btn-sm btn-outline-custom">
+								<i class="bi bi-eye"></i> Xem chi tiết
+							</button>
+							<button class="btn btn-sm btn-gradient">
+								<i class="bi bi-download"></i> Tải báo cáo
+							</button>
+						</div>
+					</div>
+
+					<!-- Test Result Card 3 -->
+					<div class="test-result-card">
+						<div class="test-result-header">
+							<div class="test-icon">💡</div>
+							<div>
+								<h4 class="test-title">Test IQ & EQ</h4>
+								<p class="test-date">
+									<i class="bi bi-calendar3"></i> 05/12/2024
+								</p>
+							</div>
+						</div>
+						<div class="test-result-body">
+							<div class="iq-eq-scores">
+								<div class="score-box">
+									<div class="score-label">IQ</div>
+									<div class="score-number">128</div>
+									<div class="score-desc">Trên trung bình</div>
+								</div>
+								<div class="score-divider"></div>
+								<div class="score-box">
+									<div class="score-label">EQ</div>
+									<div class="score-number">115</div>
+									<div class="score-desc">Tốt</div>
+								</div>
+							</div>
+						</div>
+						<div class="test-result-footer">
+							<button class="btn btn-sm btn-outline-custom">
+								<i class="bi bi-eye"></i> Xem chi tiết
+							</button>
+							<button class="btn btn-sm btn-gradient">
+								<i class="bi bi-download"></i> Tải báo cáo
+							</button>
+						</div>
+					</div>
+
+					<!-- Add New Test Card -->
+					<div class="test-result-card add-test-card">
+						<div class="add-test-content">
+							<div class="add-test-icon">
+								<i class="bi bi-plus-circle"></i>
+							</div>
+							<h4 class="add-test-title">Làm bài test mới</h4>
+							<p class="add-test-desc">Khám phá thêm về bản thân với các bài test chuyên sâu</p>
+							<button class="btn btn-gradient">
+								<i class="bi bi-clipboard-check"></i> Bắt đầu test
+							</button>
+						</div>
+					</div>
+				</div>
 			</div>
 
 			<!-- History Tab -->
@@ -206,27 +345,27 @@
 			</div>
 
 			<!-- Settings Tab -->
-			<div id="settings" class="tab-content">
-				<h3 class="section-title">
-					<i class="bi bi-shield-lock"></i>
-					Bảo mật
-				</h3>
-				<form class="mb-4">
+			<div id="settings" class="tab-content @(ViewData["ActiveTab"] as string == "settings" ? "active" : "")">
+				<h3 class="section-title"><i class="bi bi-shield-lock"></i> Bảo mật</h3>
+
+				<form asp-action="ChangePassword" method="post" class="mb-4">
 					<div class="row">
 						<div class="col-md-6">
 							<label class="form-label">Mật khẩu hiện tại</label>
-							<input type="password" class="form-control" placeholder="••••••••">
+							<input type="password" class="form-control" asp-for="ChangePassword.CurrentPassword">
+							<span asp-validation-for="ChangePassword.CurrentPassword" class="text-danger"></span>
 						</div>
-						<div class="col-md-6"></div>
 					</div>
 					<div class="row mt-3">
 						<div class="col-md-6">
 							<label class="form-label">Mật khẩu mới</label>
-							<input type="password" class="form-control" placeholder="••••••••">
+							<input type="password" class="form-control" asp-for="ChangePassword.NewPassword">
+							<span asp-validation-for="ChangePassword.NewPassword" class="text-danger"></span>
 						</div>
 						<div class="col-md-6">
 							<label class="form-label">Xác nhận mật khẩu mới</label>
-							<input type="password" class="form-control" placeholder="••••••••">
+							<input type="password" class="form-control" asp-for="ChangePassword.ConfirmPassword">
+							<span asp-validation-for="ChangePassword.ConfirmPassword" class="text-danger"></span>
 						</div>
 					</div>
 					<div class="mt-3">
@@ -235,78 +374,11 @@
 						</button>
 					</div>
 				</form>
-
-				<hr>
-
-				<h3 class="section-title">
-					<i class="bi bi-bell"></i>
-					Thông báo
-				</h3>
-				<div class="mb-4">
-					<div class="form-check">
-						<input class="form-check-input" type="checkbox" checked id="emailNoti">
-						<label class="form-check-label" for="emailNoti">
-							Nhận thông báo qua Email
-						</label>
-					</div>
-					<div class="form-check">
-						<input class="form-check-input" type="checkbox" checked id="smsNoti">
-						<label class="form-check-label" for="smsNoti">
-							Nhận thông báo qua SMS
-						</label>
-					</div>
-					<div class="form-check">
-						<input class="form-check-input" type="checkbox" id="promotionNoti">
-						<label class="form-check-label" for="promotionNoti">
-							Nhận thông tin khuyến mãi
-						</label>
-					</div>
-					<div class="form-check">
-						<input class="form-check-input" type="checkbox" checked id="appointmentNoti">
-						<label class="form-check-label" for="appointmentNoti">
-							Nhắc nhở lịch hẹn
-						</label>
-					</div>
-				</div>
-
-				<hr>
-
-				<h3 class="section-title">
-					<i class="bi bi-eye"></i>
-					Quyền riêng tư
-				</h3>
-				<div class="mb-4">
-					<div class="form-check">
-						<input class="form-check-input" type="checkbox" checked id="profilePublic">
-						<label class="form-check-label" for="profilePublic">
-							Hiển thị hồ sơ công khai
-						</label>
-					</div>
-					<div class="form-check">
-						<input class="form-check-input" type="checkbox" id="showActivity">
-						<label class="form-check-label" for="showActivity">
-							Hiển thị hoạt động gần đây
-						</label>
-					</div>
-				</div>
-
-				<hr>
-
-				<h3 class="section-title text-danger">
-					<i class="bi bi-exclamation-triangle"></i>
-					Vùng nguy hiểm
-				</h3>
-				<div class="alert alert-danger">
-					<strong>Xóa tài khoản:</strong> Hành động này không thể hoàn tác. Tất cả dữ liệu của bạn sẽ bị xóa vĩnh viễn.
-				</div>
-				<button class="btn btn-outline-danger" onclick="deleteAccount()">
-					<i class="bi bi-trash"></i> Xóa tài khoản
-				</button>
 			</div>
 		</div>
 
 		<!-- Progress Section -->
-		<div class="row">
+		@* <div class="row">
 			<div class="col-md-6">
 				<div class="glass-card">
 					<h3 class="section-title">
@@ -368,13 +440,12 @@
 					</div>
 				</div>
 			</div>
-		</div>
+		</div> *@
 	</div>
 </div>
 
 @section Scripts {
 	<script src="~/js/profile.js" asp-append-version="true"></script>
-	<script src="~/js/chat-widget.js" asp-append-version="true"></script>
 }
 
 <script>

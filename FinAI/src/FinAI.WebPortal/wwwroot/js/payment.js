@@ -12,16 +12,23 @@ let basePrice = 500000;
 
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', function () {
-    initializePage();
-    setupEventListeners();
-    setMinDate();
-
-    // Force show all content (remove any animation delays)
+    // Force remove all animations immediately
     document.querySelectorAll('.reveal, .reveal-scale').forEach(el => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+        el.style.transition = 'none';
         el.classList.add('active');
+    });
+
+    // Force cards to be visible and aligned
+    document.querySelectorAll('.order-summary-card, .payment-form-card').forEach(el => {
         el.style.opacity = '1';
         el.style.transform = 'none';
     });
+
+    initializePage();
+    setupEventListeners();
+    setMinDate();
 });
 
 function initializePage() {
@@ -72,19 +79,16 @@ function loadServiceData(serviceId) {
             name: 'Gói Phân Tích Cơ Bản',
             description: 'Phân tích 10 dấu vân tay cơ bản',
             price: 500000,
-            icon: '🧬'
         },
         'standard': {
             name: 'Gói Phân Tích Tiêu Chuẩn',
             description: 'Phân tích chi tiết và tư vấn',
             price: 800000,
-            icon: '🔬'
         },
         'premium': {
             name: 'Gói Phân Tích Nâng Cao',
             description: 'Phân tích chuyên sâu với báo cáo đầy đủ',
             price: 1200000,
-            icon: '⭐'
         }
     };
 
@@ -107,12 +111,19 @@ function updateServiceDisplay(service) {
 
 function handlePaymentMethodChange(e) {
     const bankInfo = document.getElementById('bankInfo');
+    const momoInfo = document.getElementById('momoInfo');
 
+    // Hide all payment info
+    bankInfo.classList.remove('active');
+    if (momoInfo) momoInfo.classList.remove('active');
+
+    // Show selected payment info
     if (e.target.value === 'bank') {
         bankInfo.classList.add('active');
-    } else {
-        bankInfo.classList.remove('active');
+    } else if (e.target.value === 'momo') {
+        if (momoInfo) momoInfo.classList.add('active');
     }
+    // Cash payment doesn't need additional info
 }
 
 function applyPromo() {

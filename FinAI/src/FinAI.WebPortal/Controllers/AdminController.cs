@@ -11,7 +11,6 @@ using FinAI.WebPortal.Utils;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 
 namespace FinAI.WebPortal.Controllers
 {
@@ -21,7 +20,11 @@ namespace FinAI.WebPortal.Controllers
         private readonly IUserManagementService _userManagementService;
         private readonly IServiceManagementService _serviceManagementService;
         private readonly IBlogManagementService _blogManagementService;
-        private readonly ITestService _testService;
+        private readonly ITestManagementService _testManagementService;
+        private readonly IQuestionManagementService _questionManagementService;
+        private readonly IVarkStyleService _varkStyleService;
+        private readonly IPersonalityTypeService _personalityTypeService;
+
         private readonly ILogger<AdminController> _logger;
         private readonly FinAIDbContext _context;
 
@@ -29,14 +32,20 @@ namespace FinAI.WebPortal.Controllers
             IUserManagementService userManagementService,
             IServiceManagementService serviceManagementService,
             IBlogManagementService blogManagementService,
-            ITestService testManagementService,
+            ITestManagementService testManagementService,
+            IQuestionManagementService questionManagementService,
+            IVarkStyleService varkStyleService,
+            IPersonalityTypeService personalityTypeService,
             ILogger<AdminController> logger,
             FinAIDbContext context)
         {
             _userManagementService = userManagementService;
             _serviceManagementService = serviceManagementService;
             _blogManagementService = blogManagementService;
-            _testService = testManagementService;
+            _testManagementService = testManagementService;
+            _questionManagementService = questionManagementService;
+            _varkStyleService = varkStyleService;
+            _personalityTypeService = personalityTypeService;
             _context = context;
             _logger = logger;
         }
@@ -183,7 +192,7 @@ namespace FinAI.WebPortal.Controllers
 
         #endregion
 
-        #region Service Management API
+        #region Service Management
 
         [HttpGet]
         public async Task<IActionResult> GetAllServices()
@@ -586,7 +595,7 @@ namespace FinAI.WebPortal.Controllers
         [HttpGet]
         public async Task<IActionResult> Tests(int page = 1, string searchTerm = "", string categoryFilter = "All")
         {
-            var model = await _testService.GetTestsAsync(page, 12, searchTerm, categoryFilter);
+            var model = await _testManagementService.GetTestsAsync(page, 12, searchTerm, categoryFilter);
             return View(model);
         }
 
@@ -594,7 +603,7 @@ namespace FinAI.WebPortal.Controllers
         [Route("Admin/GetAllTests")]
         public async Task<IActionResult> GetAllTests(int page = 1, string searchTerm = "", string categoryFilter = "All")
         {
-            var model = await _testService.GetTestsAsync(page, 12, searchTerm, categoryFilter);
+            var model = await _testManagementService.GetTestsAsync(page, 12, searchTerm, categoryFilter);
             return Json(new { success = true, data = model });
         }
 
@@ -613,7 +622,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = "Dữ liệu không hợp lệ: " + string.Join(", ", errors) });
                 }
 
-                var result = await _testService.CreateTestAsync(model);
+                var result = await _testManagementService.CreateTestAsync(model);
                 return Json(new
                 {
                     success = result,
@@ -643,7 +652,7 @@ namespace FinAI.WebPortal.Controllers
                 }
 
                 model.Id = id;
-                var result = await _testService.UpdateTestAsync(model);
+                var result = await _testManagementService.UpdateTestAsync(model);
                 return Json(new
                 {
                     success = result,
@@ -663,7 +672,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testService.DeleteTestAsync(id);
+                var result = await _testManagementService.DeleteTestAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -683,7 +692,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testService.ToggleTestStatusAsync(id);
+                var result = await _testManagementService.ToggleTestStatusAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -703,7 +712,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var test = await _testService.GetTestByIdAsync(id);
+                var test = await _testManagementService.GetTestByIdAsync(id);
                 if (test == null)
                     return Json(new { success = false, message = "Không tìm thấy bài test" });
 
@@ -722,7 +731,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 return Json(new { success = true, data = categories });
             }
             catch (Exception ex)
@@ -738,7 +747,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var model = await _testService.GetTestDetailAsync(id, page, 20, searchTerm, categoryFilter);
+                var model = await _testManagementService.GetTestDetailAsync(id, page, 20, searchTerm, categoryFilter);
                 if (model == null)
                     return NotFound();
 
@@ -761,7 +770,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var question = await _testService.GetQuestionByIdAsync(id);
+                var question = await _questionManagementService.GetQuestionByIdAsync(id);
                 if (question == null)
                     return Json(new { success = false, message = "Không tìm thấy câu hỏi" });
 
@@ -786,7 +795,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = string.Join(", ", errors) });
                 }
 
-                var questionId = await _testService.CreateQuestionAsync(model);
+                var questionId = await _questionManagementService.CreateQuestionAsync(model);
                 return Json(new
                 {
                     success = questionId > 0,
@@ -808,7 +817,7 @@ namespace FinAI.WebPortal.Controllers
             try
             {
                 model.QuestionId = id;
-                var result = await _testService.UpdateQuestionAsync(model);
+                var result = await _questionManagementService.UpdateQuestionAsync(model);
                 return Json(new
                 {
                     success = result,
@@ -828,7 +837,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testService.DeleteQuestionAsync(id);
+                var result = await _questionManagementService.DeleteQuestionAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -848,7 +857,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var result = await _testService.ToggleQuestionStatusAsync(id);
+                var result = await _questionManagementService.ToggleQuestionStatusAsync(id);
                 return Json(new
                 {
                     success = result,
@@ -869,7 +878,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var questions = await _testService.GetQuestionsByTestIdAsync(id);
+                var questions = await _questionManagementService.GetQuestionsByTestIdAsync(id);
                 return Json(new { success = true, data = questions });
             }
             catch (Exception ex)
@@ -969,7 +978,7 @@ namespace FinAI.WebPortal.Controllers
 
                 foreach (var q in questions)
                 {
-                    await _testService.CreateQuestionAsync(q);
+                    await _questionManagementService.CreateQuestionAsync(q);
                 }
 
                 return Json(new
@@ -1162,7 +1171,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var viewModel = await _testService.GetPersonalityTypesAsync(
+                var viewModel = await _personalityTypeService.GetPersonalityTypesAsync(
                     page,
                     pageSize,
                     searchTerm,
@@ -1183,7 +1192,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
                 return View(new CreatePersonalityTypeViewModel());
             }
@@ -1203,12 +1212,12 @@ namespace FinAI.WebPortal.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    var categories = await _testService.GetTestCategoriesAsync();
+                    var categories = await _testManagementService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
 
-                var success = await _testService.CreatePersonalityTypeAsync(model);
+                var success = await _personalityTypeService.CreatePersonalityTypeAsync(model);
 
                 if (success)
                 {
@@ -1218,7 +1227,7 @@ namespace FinAI.WebPortal.Controllers
                 else
                 {
                     ModelState.AddModelError("", "Mã loại tính cách đã tồn tại hoặc có lỗi xảy ra");
-                    var categories = await _testService.GetTestCategoriesAsync();
+                    var categories = await _testManagementService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
@@ -1227,7 +1236,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogError(ex, "Error creating personality type");
                 ModelState.AddModelError("", "Có lỗi xảy ra khi tạo loại tính cách");
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
                 return View(model);
             }
@@ -1241,7 +1250,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogInformation("Getting personality type with ID: {Id}", id);
 
-                var personalityType = await _testService.GetPersonalityTypeByIdAsync(id);
+                var personalityType = await _personalityTypeService.GetPersonalityTypeByIdAsync(id);
 
                 if (personalityType == null)
                 {
@@ -1268,7 +1277,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var personalityType = await _testService.GetPersonalityTypeByIdAsync(id);
+                var personalityType = await _personalityTypeService.GetPersonalityTypeByIdAsync(id);
 
                 if (personalityType == null)
                 {
@@ -1293,7 +1302,7 @@ namespace FinAI.WebPortal.Controllers
                     ImageUrl = personalityType.ImageUrl
                 };
 
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
 
                 return View(model);
@@ -1314,12 +1323,12 @@ namespace FinAI.WebPortal.Controllers
             {
                 if (!ModelState.IsValid)
                 {
-                    var categories = await _testService.GetTestCategoriesAsync();
+                    var categories = await _testManagementService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
 
-                var success = await _testService.UpdatePersonalityTypeAsync(model);
+                var success = await _personalityTypeService.UpdatePersonalityTypeAsync(model);
 
                 if (success)
                 {
@@ -1329,7 +1338,7 @@ namespace FinAI.WebPortal.Controllers
                 else
                 {
                     ModelState.AddModelError("", "Không tìm thấy loại tính cách hoặc có lỗi xảy ra");
-                    var categories = await _testService.GetTestCategoriesAsync();
+                    var categories = await _testManagementService.GetTestCategoriesAsync();
                     ViewBag.Categories = categories;
                     return View(model);
                 }
@@ -1338,7 +1347,7 @@ namespace FinAI.WebPortal.Controllers
             {
                 _logger.LogError(ex, "Error updating personality type: {Id}", model.TypeId);
                 ModelState.AddModelError("", "Có lỗi xảy ra khi cập nhật");
-                var categories = await _testService.GetTestCategoriesAsync();
+                var categories = await _testManagementService.GetTestCategoriesAsync();
                 ViewBag.Categories = categories;
                 return View(model);
             }
@@ -1350,7 +1359,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var success = await _testService.DeletePersonalityTypeAsync(id);
+                var success = await _personalityTypeService.DeletePersonalityTypeAsync(id);
 
                 if (success)
                 {
@@ -1380,7 +1389,7 @@ namespace FinAI.WebPortal.Controllers
             try
             {
                 var pageSize = 10;
-                var model = await _testService.GetVARKStylesAsync(page, pageSize, searchTerm);
+                var model = await _varkStyleService.GetVARKStylesAsync(page, pageSize, searchTerm);
 
                 return View(model);
             }
@@ -1397,7 +1406,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var varkStyle = await _testService.GetVARKStyleByIdAsync(id);
+                var varkStyle = await _varkStyleService.GetVARKStyleByIdAsync(id);
 
                 if (varkStyle == null)
                 {
@@ -1423,7 +1432,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = "Invalid data" });
                 }
 
-                var success = await _testService.CreateVARKStyleAsync(model);
+                var success = await _varkStyleService.CreateVARKStyleAsync(model);
 
                 if (success)
                 {
@@ -1449,7 +1458,7 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = "Invalid data" });
                 }
 
-                var success = await _testService.UpdateVARKStyleAsync(model);
+                var success = await _varkStyleService.UpdateVARKStyleAsync(model);
 
                 if (success)
                 {
@@ -1470,7 +1479,7 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var success = await _testService.DeleteVARKStyleAsync(id);
+                var success = await _varkStyleService.DeleteVARKStyleAsync(id);
 
                 if (success)
                 {
