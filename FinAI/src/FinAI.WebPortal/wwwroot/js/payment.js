@@ -1,4 +1,44 @@
-﻿// ==================== PAYMENT PAGE JAVASCRIPT ====================
+﻿// ==================== CONFIGURATIONS ====================
+// Lấy dữ liệu từ Server (được gán ở View)
+// Nếu chưa có (đề phòng lỗi), gán giá trị mặc định
+
+function showToast(type, title, message, duration = 3000) {
+    const container = document.getElementById('toastContainer');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+
+    let icon = '✅';
+    if (type === 'error') icon = '❌';
+    else if (type === 'info') icon = 'ℹ️';
+
+    toast.innerHTML = `
+        <div class="toast-content">
+            <div class="toast-title">${title}</div>
+            <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" onclick="closeToast(this)">×</button>
+    `;
+
+    container.appendChild(toast);
+
+    setTimeout(() => {
+        closeToast(toast.querySelector('.toast-close'));
+    }, duration);
+}
+
+function closeToast(btn) {
+    const toast = btn.closest('.toast');
+    if (!toast) return;
+    toast.classList.add('hiding');
+    setTimeout(() => toast.remove(), 300);
+}
+
+if (typeof serverConfig === 'undefined') {
+    var serverConfig = { paymentId: 0, transactionCode: "ERROR", amount: 0 };
+}
+
 const promoCodes = {
     'HIFIVE10': { discount: 0.10, description: 'Giảm 10%' },
     'FIRST50': { discount: 50000, description: 'Giảm 50.000đ cho khách hàng mới' },
@@ -6,9 +46,9 @@ const promoCodes = {
 };
 
 const bankingConfig = {
-    bankId: "VCB",
-    bankName: "Vietcombank",
-    accountNo: "9948447312",
+    bankId: "970423",
+    bankName: "TPBank",
+    accountNo: "15050240504",
     accountName: "Pham Viet Hoang",
     template: "compact2"
 };
@@ -16,15 +56,14 @@ const bankingConfig = {
 const momoConfig = {
     phone: "0358682635",
     name: "Phạm Shrek",
-    qrImage: "/assets/img/slides/image2.jpg" // Đường dẫn ảnh QR tĩnh của bạn
+    qrImage: "/assets/img/slides/image2.jpg"
 };
 
 let currentDiscount = 0;
 let basePrice = 0;
+let checkInterval;
 
-// Sinh mã giao dịch ngẫu nhiên (Ví dụ: HF123456)
-let currentTransactionCode = "HF" + Math.floor(100000 + Math.random() * 900000);
-
+// ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', function () {
     // 1. Animation
     document.querySelectorAll('.reveal, .reveal-scale').forEach(el => {
@@ -33,84 +72,25 @@ document.addEventListener('DOMContentLoaded', function () {
         el.classList.add('active');
     });
 
-    // 2. Lấy giá tiền gốc từ HTML
+    // 2. Khởi tạo
     initializePage();
-
-    // 3. Gán sự kiện
     setupEventListeners();
 
-    // 4. Vẽ QR Code lần đầu
+    // 3. Vẽ QR ngay lập tức (Dùng mã GD từ Server)
     updateQRCode();
+
+    // 4. Tự động lắng nghe tiền về ngay lập tức
+    startCheckingPaymentStatus(serverConfig.paymentId);
 });
 
 function initializePage() {
     const basePriceElement = document.getElementById('basePrice');
     if (basePriceElement) {
-        // Lấy giá từ attribute data-price
         const priceData = basePriceElement.getAttribute('data-price');
         basePrice = parseFloat(priceData) || 0;
     }
-
-    // Mặc định chọn Bank
     const bankInfo = document.getElementById('bankInfo');
     if (bankInfo) bankInfo.classList.add('active');
-}
-
-function updateQRCode() {
-    // A. Cập nhật Text Nội dung (Transaction Code)
-    const contentElements = document.querySelectorAll('.qr-content');
-    contentElements.forEach(el => {
-        if (el) el.textContent = currentTransactionCode;
-    });
-
-    // B. Tính tiền
-    const amount = Math.max(0, basePrice - currentDiscount);
-
-    // C. Lấy phương thức
-    const methodEl = document.querySelector('input[name="paymentMethod"]:checked');
-    const method = methodEl ? methodEl.value : 'bank';
-
-    // D. XỬ LÝ HIỂN THỊ
-    if (method === 'bank') {
-        // ... (Code Bank giữ nguyên) ...
-        const elBankName = document.getElementById('displayBankName');
-        const elAccNo = document.getElementById('displayAccountNo');
-        const elAccName = document.getElementById('displayAccountName');
-
-        if (elBankName) elBankName.textContent = bankingConfig.bankName;
-        if (elAccNo) elAccNo.textContent = bankingConfig.accountNo;
-        if (elAccName) elAccName.textContent = bankingConfig.accountName;
-
-        const qrUrl = `https://img.vietqr.io/image/${bankingConfig.bankId}-${bankingConfig.accountNo}-${bankingConfig.template}.png?amount=${amount}&addInfo=${currentTransactionCode}`;
-        const imgBank = document.getElementById('bankQrImage');
-        if (imgBank) imgBank.src = qrUrl;
-    }
-    else if (method === 'momo') {
-        // --- XỬ LÝ MOMO ---
-
-        // 1. Điền thông tin Text
-        const elMomoPhone = document.getElementById('displayMomoPhone');
-        const elMomoName = document.getElementById('displayMomoName');
-
-        if (elMomoPhone) elMomoPhone.textContent = momoConfig.phone;
-        if (elMomoName) elMomoName.textContent = momoConfig.name;
-
-        // 2. Điền ảnh QR
-        const imgMomo = document.getElementById('momoQrImage');
-        if (imgMomo) {
-            // MoMo cá nhân thường dùng ảnh QR tĩnh
-            // Nếu bạn muốn tạo link chuyển tiền nhanh, có thể dùng link sâu (deep link) nhưng khó hiển thị trên PC
-            imgMomo.src = momoConfig.qrImage;
-        }
-    }
-}
-
-// Hàm hỗ trợ copy số tài khoản (Optional)
-function copyToClipboard(elementId) {
-    const text = document.getElementById(elementId).textContent;
-    navigator.clipboard.writeText(text).then(() => {
-        alert("Đã sao chép: " + text);
-    });
 }
 
 function setupEventListeners() {
@@ -120,6 +100,46 @@ function setupEventListeners() {
     });
 }
 
+// ==================== CORE FUNCTIONS ====================
+
+function updateQRCode() {
+    // A. Cập nhật Text Mã GD (Dùng mã từ Server)
+    document.querySelectorAll('.qr-content').forEach(el => {
+        el.textContent = serverConfig.transactionCode;
+    });
+
+    // B. Tính tiền (Giá gốc - KM)
+    // Lưu ý: Nếu user áp mã giảm giá, QR sẽ cập nhật số tiền mới, nhưng Mã GD vẫn giữ nguyên
+    const amount = Math.max(0, basePrice - currentDiscount);
+
+    // C. Phương thức
+    const methodEl = document.querySelector('input[name="paymentMethod"]:checked');
+    const method = methodEl ? methodEl.value : 'bank';
+
+    // D. Hiển thị
+    if (method === 'bank') {
+        updateTextContent('displayBankName', bankingConfig.bankName);
+        updateTextContent('displayAccountNo', bankingConfig.accountNo);
+        updateTextContent('displayAccountName', bankingConfig.accountName);
+
+        // QUAN TRỌNG: Dùng serverConfig.transactionCode để tạo QR
+        const qrUrl = `https://img.vietqr.io/image/${bankingConfig.bankId}-${bankingConfig.accountNo}-${bankingConfig.template}.png?amount=${amount}&addInfo=${serverConfig.transactionCode}`;
+        const imgBank = document.getElementById('bankQrImage');
+        if (imgBank) imgBank.src = qrUrl;
+    }
+    else if (method === 'momo') {
+        updateTextContent('displayMomoPhone', momoConfig.phone);
+        updateTextContent('displayMomoName', momoConfig.name);
+        const imgMomo = document.getElementById('momoQrImage');
+        if (imgMomo) imgMomo.src = momoConfig.qrImage;
+    }
+}
+
+function updateTextContent(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+}
+
 function handlePaymentMethodChange(e) {
     const bankInfo = document.getElementById('bankInfo');
     const momoInfo = document.getElementById('momoInfo');
@@ -127,20 +147,24 @@ function handlePaymentMethodChange(e) {
     bankInfo.classList.remove('active');
     if (momoInfo) momoInfo.classList.remove('active');
 
-    if (e.target.value === 'bank') {
-        bankInfo.classList.add('active');
-    } else if (e.target.value === 'momo') {
-        if (momoInfo) momoInfo.classList.add('active');
-    }
+    if (e.target.value === 'bank') bankInfo.classList.add('active');
+    else if (e.target.value === 'momo') if (momoInfo) momoInfo.classList.add('active');
 
-    // Cập nhật lại QR khi đổi phương thức
     updateQRCode();
+}
+
+function copyToClipboard(elementId) {
+    const text = document.getElementById(elementId).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+        if (typeof showToast === 'function') showToast('success', 'Đã sao chép', text);
+        else alert('Đã sao chép: ' + text);
+    });
 }
 
 function applyPromo() {
     const promoInput = document.getElementById('promoCode');
     const code = promoInput.value.trim().toUpperCase();
-    if (!code) return; // Simple check
+    if (!code) return;
 
     if (promoCodes[code]) {
         const promo = promoCodes[code];
@@ -150,27 +174,16 @@ function applyPromo() {
             currentDiscount = promo.discount;
         }
         updatePricing();
-        alert(`Đã áp dụng mã: ${promo.description}`);
+        if (typeof showToast === 'function') showToast('success', 'Áp dụng thành công', promo.description);
     } else {
-        alert('Mã giảm giá không hợp lệ');
+        if (typeof showToast === 'function') showToast('error', 'Lỗi', 'Mã giảm giá không hợp lệ');
     }
 }
 
-function showPromoMessage(message, type) {
-    const promoMessage = document.getElementById('promoMessage');
-    promoMessage.textContent = message;
-    promoMessage.className = `promo-message ${type}`;
-}
-
 function updatePricing() {
-    const processingFee = 0;
-    const total = basePrice + processingFee - currentDiscount;
-
-    // Cập nhật hiển thị giá
+    const total = basePrice - currentDiscount;
     document.getElementById('basePrice').textContent = formatCurrency(basePrice);
     document.getElementById('totalPrice').textContent = formatCurrency(total);
-
-    // Cập nhật lại QR theo giá mới
     updateQRCode();
 }
 
@@ -178,80 +191,47 @@ function formatCurrency(amount) {
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount).replace('₫', 'đ');
 }
 
-function isValidPhone(phone) {
-    const phoneRegex = /(84|0[3|5|7|8|9])+([0-9]{8})\b/;
-    return phoneRegex.test(phone);
-}
-
-function isValidEmail(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
-}
+// ==================== MANUAL CHECK (Nút bấm) ====================
 
 async function handlePayment() {
     const btn = document.querySelector('.submit-payment-btn');
-    const originalText = btn.innerHTML;
 
-    // 1. Validate Form
-    const fullName = document.getElementById('fullName').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const serviceId = document.getElementById('serviceId').value;
-    const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
-
-    if (!fullName || !phone || !email) {
-        alert("Vui lòng điền đầy đủ thông tin khách hàng.");
-        return;
-    }
-
-    // 2. Gửi dữ liệu lên Server
-    const payload = {
-        serviceId: parseInt(serviceId),
-        fullName: fullName,
-        phone: phone,
-        email: email,
-        paymentMethod: paymentMethod,
-        amount: basePrice - currentDiscount,
-
-        // Gửi mã giao dịch để Server lưu vào ghi chú
-        notes: `Mã GD: ${currentTransactionCode}`,
-        transactionCode: currentTransactionCode, // Gửi thêm trường này nếu Controller cần
-
-        promoCode: document.getElementById('promoCode')?.value || null
-    };
+    // Khóa nút để tránh bấm liên tục
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner-border spinner-border-sm"></div> Đang kiểm tra...';
 
     try {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Đang xử lý...';
+        // Gọi API CheckStatus thủ công
+        const response = await fetch(`/Payment/CheckStatus?paymentId=${serverConfig.paymentId}`);
+        const data = await response.json();
 
-        const response = await fetch('/Payment/Process', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-
-        const result = await response.json();
-
-        if (result.success) {
-            // Đã tạo đơn thành công
-            // Chuyển hướng sang trang Success để hệ thống tự động check tiếp
-            window.location.href = `/Payment/Success?id=${result.paymentId}`;
+        if (data.status === 'Completed') {
+            // Nếu đã thanh toán xong -> Chuyển trang
+            window.location.href = `/Payment/Success?id=${serverConfig.paymentId}`;
         } else {
-            alert(result.message || 'Có lỗi xảy ra');
-        }
+            showToast('info', 'Chưa nhận được tiền', 'Hệ thống chưa ghi nhận giao dịch. Vui lòng đợi thêm giây lát và thử lại.');
 
-    } catch (error) {
-        console.error("Payment Error:", error);
-        alert("Lỗi kết nối server.");
-    } finally {
+            // Khôi phục nút bấm sau 3 giây
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="bi bi-check-circle"></i> Xác Nhận Đã Thanh Toán';
+            }, 3000);
+        }
+    } catch (e) {
+        console.error(e);
+        // Nếu lỗi mạng cũng hiện Toast luôn
+        showToast('error', 'Lỗi kết nối', 'Không thể kiểm tra trạng thái ngay lúc này.');
         btn.disabled = false;
-        btn.innerHTML = originalText;
+        btn.innerHTML = '<i class="bi bi-check-circle"></i> Xác Nhận Đã Thanh Toán';
     }
 }
 
-let checkInterval;
+// ==================== AUTO CHECK (Chạy ngầm) ====================
 
 function startCheckingPaymentStatus(paymentId) {
+    if (!paymentId) return;
+    if (checkInterval) clearInterval(checkInterval);
+
     checkInterval = setInterval(async () => {
         try {
             const response = await fetch(`/Payment/CheckStatus?paymentId=${paymentId}`);
@@ -259,84 +239,29 @@ function startCheckingPaymentStatus(paymentId) {
 
             if (data.status === 'Completed') {
                 clearInterval(checkInterval);
-                showNotification("Thanh toán thành công! Gói dịch vụ đã được kích hoạt.", 'success');
+                if (typeof showToast === 'function') showToast('success', 'Thanh toán thành công!', 'Đang chuyển hướng...');
+
+                // Cập nhật giao diện
+                updateUiSuccess();
+
                 setTimeout(() => {
                     window.location.href = `/Payment/Success?id=${paymentId}`;
                 }, 1500);
             }
         } catch (error) {
-            console.error("Lỗi kiểm tra trạng thái", error);
+            console.error("Auto check error", error);
         }
-    }, 3000);
+    }, 3000); // Check mỗi 3 giây
 }
 
-function showNotification(message, type) {
-    const notification = document.createElement('div');
-    notification.className = `notification ${type}`;
-    notification.innerHTML = `
-        <i class="bi bi-${type === 'error' ? 'x-circle' : 'check-circle'}"></i>
-        <span>${message}</span>
-    `;
-
-    document.body.appendChild(notification);
-
-    if (!document.getElementById('notification-styles')) {
-        const style = document.createElement('style');
-        style.id = 'notification-styles';
-        style.textContent = `
-            .notification {
-                position: fixed;
-                top: 100px;
-                right: 2rem;
-                padding: 1rem 1.5rem;
-                border-radius: 15px;
-                display: flex;
-                align-items: center;
-                gap: 1rem;
-                font-size: 1rem;
-                z-index: 9999;
-                animation: slideInRight 0.3s ease, fadeOut 0.3s ease 2.7s;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            }
-            
-            .notification.error {
-                background: rgba(239, 68, 68, 0.95);
-                color: white;
-                border: 1px solid rgba(239, 68, 68, 0.5);
-            }
-            
-            .notification.success {
-                background: rgba(16, 185, 129, 0.95);
-                color: white;
-                border: 1px solid rgba(16, 185, 129, 0.5);
-            }
-            
-            .notification i {
-                font-size: 1.3rem;
-            }
-            
-            @keyframes slideInRight {
-                from {
-                    transform: translateX(400px);
-                    opacity: 0;
-                }
-                to {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-            }
-            
-            @keyframes fadeOut {
-                to {
-                    opacity: 0;
-                    transform: translateX(400px);
-                }
-            }
+function updateUiSuccess() {
+    document.querySelectorAll('.qr-code-container').forEach(container => {
+        container.innerHTML = `
+            <div class="text-center py-4">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
+                <h3 class="text-success mt-3">Thanh toán hoàn tất!</h3>
+                <p>Cảm ơn bạn đã sử dụng dịch vụ.</p>
+            </div>
         `;
-        document.head.appendChild(style);
-    }
-
-    setTimeout(() => {
-        notification.remove();
-    }, 3000);
+    });
 }

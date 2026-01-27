@@ -1,5 +1,4 @@
-﻿// ========== TOAST ==========
-function showToast(type, title, message, duration = 3000) {
+﻿function showToast(type, title, message, duration = 3000) {
     const container = document.getElementById('toastContainer');
     if (!container) return;
 
