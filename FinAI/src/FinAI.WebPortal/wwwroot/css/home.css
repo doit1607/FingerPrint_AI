@@ -756,6 +756,26 @@ body.light-theme .shape:nth-child(3) {
     font-size: 1rem;
 }
 
+/* Logo — remove underline and align image + text */
+.logo a {
+    text-decoration: none;
+    color: inherit;             /* keep same color as surrounding text */
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;                /* spacing between logo image and text */
+}
+
+/* Ensure hover/focus don't add underline */
+/*.logo a:hover,
+.logo a:focus {
+    text-decoration: none;
+}*/
+
+/* If other rules override this, use the stronger selector or !important */
+/*.logo a {
+    text-decoration: none !important;
+}*/
+
 /* Light Theme Overrides */
 body.light-theme .hero {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
