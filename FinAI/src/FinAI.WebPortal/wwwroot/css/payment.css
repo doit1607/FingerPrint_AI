@@ -493,12 +493,13 @@ main[role="main"] {
 }
 
     .qr-code-container img {
-        max-width: 100%;
-        max-height: 350px;
-        width: auto;
-        height: auto;
+        width: 100% !important;
+        max-width: 450px !important;
+        max-height: none !important; 
+        height: auto !important;
         border-radius: 10px;
         display: block;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
     }
 
 .qr-placeholder {

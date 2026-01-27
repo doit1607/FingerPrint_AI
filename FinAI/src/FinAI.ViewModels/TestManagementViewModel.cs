@@ -26,6 +26,6 @@
         public DateTime UpdatedAt { get; set; }
         public string? Instructions { get; set; }
         public int TotalAttempts { get; set; } 
-        public decimal CompletionRate { get; set; } // ✅ GIỮ - tính toán
+        public decimal CompletionRate { get; set; }
     }
 }

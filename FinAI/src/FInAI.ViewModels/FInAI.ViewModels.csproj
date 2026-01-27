@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\FinAI.Infrastructure\FinAI.Infrastructure.csproj" />
+  </ItemGroup>
+
 </Project>
