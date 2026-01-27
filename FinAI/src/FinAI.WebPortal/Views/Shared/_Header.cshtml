@@ -20,9 +20,10 @@
 <header id="header">
 	<nav>
 		<div class="logo">
-			<a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">
-				<img id="logoImg" src="/assets/img/logo_chutrang.png" style="height: 50px; width: 50px;">
-				Hi!Five
+			<a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()"
+			   style="display: flex; align-items: center; gap: 0.5rem;">
+				<img id="logoImg" src="/assets/img/logo_chutrang.png" alt="" style="height: 50px; width: 50px;">
+				<span>Hi!Five</span>
 			</a>
 		</div>
 		<div class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileMenu()">
@@ -60,7 +61,7 @@
 					</div>
 
 					<div class="user-dropdown" id="userDropdown">
-						<a asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i> Trang cá nhân</a>
+						<a asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i> Hồ sơ</a>
 						@if (User.IsInRole("Admin"))
 						{
 							<a asp-controller="Admin" asp-action="Dashboard">

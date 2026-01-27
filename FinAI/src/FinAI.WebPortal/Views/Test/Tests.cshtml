@@ -36,10 +36,8 @@
 <!-- Tests Grid -->
 <section class="tests-container">
 	<div class="tests-grid" id="testsGrid">
-		<!-- Test cards will be rendered here by JavaScript -->
 	</div>
 
-	<!-- Empty State (hidden by default) -->
 	<div class="empty-state" id="emptyState" style="display: none;">
 		<div class="empty-icon">📝</div>
 		<h3>Không tìm thấy bài test nào</h3>
@@ -47,9 +45,81 @@
 	</div>
 </section>
 
-@section Scripts {
-	<script src="~/js/chat-widget.js" asp-append-version="true"></script>
+<!-- Test Start Modal -->
+<div class="modal-overlay" id="testModal">
+	<div class="modal-container">
+		<!-- Modal Header -->
+		<div class="modal-header">
+			<button class="modal-close" onclick="closeTestModal()">×</button>
+			<div class="modal-icon">📝</div>
+			<h2 class="modal-title" id="modalTestTitle">Bài Test Tính Cách MBTI</h2>
+			<p class="modal-subtitle">Chuẩn bị sẵn sàng để bắt đầu!</p>
+		</div>
 
+		<!-- Modal Body -->
+		<div class="modal-body">
+			<!-- Test Info Grid -->
+			<div class="test-info-grid">
+				<div class="info-card">
+					<span class="info-icon">⏱️</span>
+					<div class="info-label">Thời gian</div>
+					<div class="info-value" id="modalDuration">30 phút</div>
+				</div>
+				<div class="info-card">
+					<span class="info-icon">📝</span>
+					<div class="info-label">Số câu hỏi</div>
+					<div class="info-value" id="modalQuestions">60 câu</div>
+				</div>
+			</div>
+
+			<!-- Instructions Section -->
+			<div class="modal-section">
+				<h3 class="section-title">
+					<span class="section-title-icon">📋</span>
+					Hướng dẫn làm bài
+				</h3>
+				<ul class="instructions-list">
+					<li data-number="1">
+						Đọc kỹ từng câu hỏi và lựa chọn đáp án phù hợp nhất với bạn
+					</li>
+					<li data-number="2">
+						Không có đáp án đúng hay sai, hãy trả lời thật lòng và tự nhiên nhất
+					</li>
+					<li data-number="3">
+						Bạn có thể tạm dừng và quay lại làm tiếp bất cứ lúc nào
+					</li>
+					<li data-number="4">
+						Kết quả sẽ được lưu tự động sau khi hoàn thành bài test
+					</li>
+				</ul>
+			</div>
+
+			<!-- Tips Box -->
+			<div class="tips-box">
+				<div class="tips-header">
+					<span class="tips-icon">💡</span>
+					<span class="tips-title">Mẹo nhỏ</span>
+				</div>
+				<div class="tips-content">
+					Hãy chọn một không gian yên tĩnh và thoải mái để làm bài.
+					Trả lời dựa trên cảm nhận đầu tiên của bạn sẽ cho kết quả chính xác nhất!
+				</div>
+			</div>
+		</div>
+
+		<!-- Modal Footer -->
+		<div class="modal-footer">
+			<button type="button" class="modal-button btn-cancel" onclick="closeTestModal()">
+				Để sau
+			</button>
+			<button type="button" class="modal-button btn-start" onclick="confirmStartTest()">
+				Bắt đầu ngay →
+			</button>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
 	<script>
 		let allTests = [];
 		let currentCategory = 'all';
@@ -113,7 +183,6 @@
 					${test.featured ? '<div class="featured-badge">🔥 Phổ Biến</div>' : ''}
 					<div class="test-header">
 						<div class="test-category">${test.categoryName}</div>
-						<div class="test-icon">${test.icon}</div>
 						<h3 class="test-title">${test.title}</h3>
 					</div>
 					<div class="test-body">
@@ -136,21 +205,9 @@
 							</div>
 						</div>
 
-						${test.progress > 0 && test.progress < 100 ? `
-							<div class="test-progress">
-								<div class="progress-label">
-									<span>Tiến độ</span>
-									<span class="progress-percentage">${test.progress}%</span>
-								</div>
-								<div class="progress-bar-container">
-									<div class="progress-bar-fill" style="width: ${test.progress}%"></div>
-								</div>
-							</div>
-						` : ''}
-
 						<button class="test-button ${test.completed ? 'completed' : test.progress > 0 ? 'in-progress' : ''}"
 								onclick="startTest(${test.id})">
-							${test.completed ? '✓ Xem Kết Quả' : test.progress > 0 ? '↻ Tiếp Tục' : '▶ Bắt Đầu'}
+							${test.completed ? '✓ Xem Kết Quả' : test.progress > 0 ? '↻ Tiếp Tục' : '▶ Làm ngay'}
 						</button>
 					</div>
 				</div>
@@ -196,6 +253,74 @@
 			document.querySelectorAll('.test-card').forEach(card => {
 				card.classList.add('animate');
 			});
+		}
+				// Global variable to store current test ID
+		let currentTestId = null;
+
+		// Open test modal with test details
+		function openTestModal(testId, testData) {
+			currentTestId = testId;
+
+			// Update modal content with test data
+			document.getElementById('modalTestTitle').textContent = testData.title;
+			document.getElementById('modalDuration').textContent = `${testData.duration} phút`;
+			document.getElementById('modalQuestions').textContent = `${testData.questions} câu`;
+
+			// Show modal with animation
+			const modal = document.getElementById('testModal');
+			modal.classList.add('active');
+			document.body.style.overflow = 'hidden'; // Prevent background scrolling
+		}
+
+		// Close test modal
+		function closeTestModal() {
+			const modal = document.getElementById('testModal');
+			modal.classList.remove('active');
+			document.body.style.overflow = ''; // Restore scrolling
+			currentTestId = null;
+		}
+
+		// Confirm and start test
+				function confirmStartTest() {
+			if (currentTestId) {
+				// Chuyển hướng luôn, không cần gọi closeTestModal()
+				window.location.href = `/Test/Index?testId=${currentTestId}`;
+			}
+		}
+
+		// Close modal when clicking outside
+		document.addEventListener('DOMContentLoaded', function() {
+			const modal = document.getElementById('testModal');
+			if (modal) {
+				modal.addEventListener('click', function(e) {
+					if (e.target === modal) {
+						closeTestModal();
+					}
+				});
+
+				// Close modal with Escape key
+				document.addEventListener('keydown', function(e) {
+					if (e.key === 'Escape' && modal.classList.contains('active')) {
+						closeTestModal();
+					}
+				});
+			}
+		});
+
+		// Modified startTest function to open modal instead of direct navigation
+		function startTest(testId) {
+			// Find test data from allTests array
+			const testData = allTests.find(test => test.id === testId);
+
+			if (testData) {
+				// If test is completed, go directly to results
+				if (testData.completed) {
+					window.location.href = `/Test/Results?testId=${testId}`;
+				} else {
+					// Show modal for new or in-progress tests
+					openTestModal(testId, testData);
+				}
+			}
 		}
 	</script>
 }

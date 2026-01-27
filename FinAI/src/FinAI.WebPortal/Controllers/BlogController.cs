@@ -27,7 +27,7 @@ namespace FinAI.WebPortal.Controllers
             int pageSize = 10,
             string searchTerm = "",
             string categoryFilter = "All",
-            string statusFilter = "All",
+            string statusFilter = "Published",
             string sortBy = "Latest")
         {
             var result = await _blogService.GetBlogPostsAsync(page, pageSize, searchTerm, categoryFilter, statusFilter, sortBy);
@@ -37,21 +37,61 @@ namespace FinAI.WebPortal.Controllers
         [HttpGet]
         public async Task<IActionResult> GetFeaturedPost()
         {
-            var post = await _context.BlogPosts.Include(x => x.Author).Include(x => x.Category).Where(x => x.IsFeatured).OrderByDescending(x => x.PublishedAt ?? x.CreatedAt)
-                .Select(x => new
-                {
-                    title = x.Title,
-                    excerpt = x.Excerpt,
-                    image = x.FeaturedImageUrl,
-                    slug = x.Slug,
-                    author = x.Author.FirstName + " " + x.Author.LastName,
-                    publishedAt = x.PublishedAt,
-                    category = x.Category.CategoryName
-                }).FirstOrDefaultAsync();
-            if (post == null)
-                return NotFound();
+            var post = await _context.BlogPosts
+                .Include(p => p.Author)
+                .Include(p => p.Category)
+                .Where(p => p.IsFeatured == true && p.Status == "Published")
+                .OrderByDescending(p => p.PublishedAt)
+                .FirstOrDefaultAsync();
 
-            return Json(post);
+            if (post == null)
+            {
+                post = await _context.BlogPosts
+                    .Include(p => p.Author)
+                    .Include(p => p.Category)
+                    .Where(p => p.Status == "Published")
+                    .OrderByDescending(p => p.CreatedAt)
+                    .FirstOrDefaultAsync();
+            }
+
+            if (post == null)
+            {
+                return Json(new { success = false, message = "Chưa có bài viết nào." });
+            }
+
+            return Json(new
+            {
+                success = true,
+                data = new
+                {
+                    postId = post.PostId,
+                    title = post.Title,
+                    excerpt = post.Excerpt,
+                    featuredImageUrl = post.FeaturedImageUrl,
+                    publishedAt = post.PublishedAt,
+                    authorName = post.Author != null ? $"{post.Author.FirstName} {post.Author.LastName}" : "Admin",
+                    categoryName = post.Category?.CategoryName
+                }
+            });
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Detail(int id)
+        {
+            int? currentUserId = null;
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+
+            var viewModel = await _blogService.GetBlogPostDetailAsync(id, currentUserId);
+            if (viewModel == null) return RedirectToAction("Index");
+
+            viewModel.IsAuthenticated = currentUserId.HasValue;
+            if (viewModel.IsAuthenticated)
+            {
+                viewModel.CurrentUserName = HttpContext.Session.GetString("UserName") ?? User.Identity.Name ?? "Bạn";
+            }
+
+            return View(viewModel);
         }
     }
 }

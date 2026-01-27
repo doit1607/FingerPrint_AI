@@ -297,66 +297,69 @@ postStatus.addEventListener('change', function() {
 // =====================================================
 
 // Edit blog post
+// Edit blog post
 document.querySelectorAll('.btn-edit').forEach(btn => {
     btn.addEventListener('click', async (e) => {
         e.stopPropagation();
         const postId = btn.dataset.id;
         currentEditingPostId = postId;
-        
+
         try {
-            console.log('🔍 Fetching blog post ID:', postId);
-            
-            const response = await fetch(`/Admin/GetBlogPost/${postId}`);            
-            console.log('📡 Response status:', response.status);
-            
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            
+            const response = await fetch(`/Admin/GetBlogPost/${postId}`);
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+
             const result = await response.json();
-            console.log('✅ Result:', result);
-            
+
             if (result.success && result.data) {
                 const post = result.data;
-                
-                // Fill form fields
+
+                // 1. Điền các trường cơ bản
                 modalTitle.textContent = 'Chỉnh Sửa Blog Post';
                 document.getElementById('postId').value = post.postId;
                 document.getElementById('postTitle').value = post.title || '';
                 document.getElementById('postExcerpt').value = post.excerpt || '';
-                document.getElementById('postCategory').value = post.category || '';
+                document.getElementById('postCategory').value = post.categoryId || ''; // Sửa post.category thành post.categoryId
                 document.getElementById('postStatus').value = post.status || 'Draft';
                 document.getElementById('postFeaturedImage').value = post.featuredImageUrl || '';
                 document.getElementById('postIsFeatured').checked = post.isFeatured || false;
 
+                // --- ĐOẠN CODE BỔ SUNG ĐỂ SỬA LỖI ---
+
+                // 2. Xử lý hiển thị ô chọn ngày (Scheduled)
+                const scheduleGroup = document.getElementById('scheduleGroup');
+                const scheduleInput = document.getElementById('scheduleDate');
+
+                if (post.status === 'Scheduled') {
+                    scheduleGroup.style.display = 'block';
+
+                    if (post.publishedAt) {
+                        const date = new Date(post.publishedAt);
+
+                        const localDate = new Date(date.getTime() - (date.getTimezoneOffset() * 60000));
+
+                        scheduleInput.value = localDate.toISOString().slice(0, 16);
+                    }
+                } else {
+                    scheduleGroup.style.display = 'none';
+                    scheduleInput.value = '';
+                }
+
+
                 await loadBlogPostCategories(post.categoryId);
 
-                // Show modal
                 modal.classList.add('active');
-                
-                // Initialize CKEditor and set content
+
                 if (!editorInstance) {
-                    initCKEditor().then(() => {
-                        setEditorContent(post.content || '');
-                    }).catch(err => {
-                        console.error('❌ CKEditor init error:', err);
-                        // Fallback to textarea if CKEditor fails
-                        document.getElementById('postContent').value = post.content || '';
-                    });
+                    initCKEditor().then(() => setEditorContent(post.content || ''));
                 } else {
                     setEditorContent(post.content || '');
                 }
             } else {
-                const errorMessage = result.message || 'Không thể tải dữ liệu bài viết';
-                console.error('❌ API Error:', errorMessage);
-                showNotification(errorMessage, 'error');
+                showNotification(result.message || 'Không thể tải dữ liệu bài viết', 'error');
             }
         } catch (error) {
-            console.error('❌ Fetch Error:', error);
-            showNotification(
-                `Lỗi khi tải dữ liệu: ${error.message}\n\nKiểm tra Console (F12) để xem chi tiết.`, 
-                'error'
-            );
+            console.error('Fetch Error:', error);
+            showNotification('Lỗi khi tải dữ liệu', 'error');
         }
     });
 });
@@ -390,7 +393,10 @@ blogPostForm.addEventListener('submit', async (e) => {
     if (data.status === 'Scheduled') {
         const scheduleDate = document.getElementById('scheduleDate').value;
         if (scheduleDate) {
-            data.schedulePublishDate = new Date(scheduleDate).toISOString();
+            data.publishedAt = new Date(scheduleDate).toISOString();
+        } else {
+            showNotification('Vui lòng chọn ngày đăng bài!', 'error');
+            return; 
         }
     }
     

@@ -83,7 +83,7 @@ CREATE TABLE BlogPosts (
     UpdatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
     CONSTRAINT FK_BlogPosts_Categories FOREIGN KEY (CategoryId) REFERENCES BlogCategories(CategoryId),
     CONSTRAINT FK_BlogPosts_Users FOREIGN KEY (AuthorId) REFERENCES Users(UserId),
-    CONSTRAINT CK_BlogPosts_Status CHECK (Status IN ('Draft', 'Published', 'Archived'))
+    CONSTRAINT CK_BlogPosts_Status CHECK (Status IN ('Draft', 'Published', 'Scheduled'))
 );
 GO
 
@@ -449,6 +449,14 @@ GETUTCDATE(), GETUTCDATE()),
 '["Lab experiments","Project-based learning platforms","Interactive simulations","Field trips và practical workshops"]',
 '["Tìm cơ hội thực hành ngay","Tham gia labs và workshops","Học qua dự án thực tế","Take breaks để vận động"]',
 GETUTCDATE(), GETUTCDATE());
+GO
+
+INSERT INTO BlogCategories 
+(CategoryName, CategorySlug, Description, DisplayOrder, IsActive)
+VALUES
+(N'Công nghệ', N'cong-nghe', N'Bài viết về công nghệ, phần mềm và xu hướng số', 1, 1),
+(N'Giáo dục', N'giao-duc', N'Chia sẻ kiến thức học tập, kỹ năng và định hướng nghề nghiệp', 2, 1),
+(N'Tin tức',  N'tin-tuc',  N'Cập nhật tin tức mới nhất trong và ngoài nước', 3, 1);
 GO
 
 PRINT '================================================';

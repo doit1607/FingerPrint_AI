@@ -4,19 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@ViewData["Title"] - Hi!Five</title>
-
     <link rel="icon" type="image/png" href="/assets/img/logo_chutrang.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
 
     <script src="~/js/theme-loader.js"></script>
-
-    <style>
-        .offset-md-3 {
-            margin-left: 25.55555% !important;
-        }
-        /* Lưu ý: !important ở đây có thể gây lỗi vỡ layout trên mobile */
-    </style>
     @await RenderSectionAsync("Styles", required: false)
 </head>
 
@@ -49,20 +41,20 @@
                     FinPrint AI là công cụ hỗ trợ định hướng, không thay thế hoàn toàn tư vấn giáo dục truyền thống. Kết quả mang tính tham khảo,
                     kết hợp cùng học tập và môi trường phát triển cá nhân.
                 </p>
-                <div class="social-links">
+                @* <div class="social-links">
                     <a href="#" class="social-link"><i class="bi bi-facebook"></i></a>
                     <a href="#" class="social-link">📷</a>
                     <a href="#" class="social-link">in</a>
                     <a href="#" class="social-link">📺</a>
-                </div>
+                </div> *@
             </div>
 
             <div class="footer-section col-md-4 text-center offset-md-3">
                 <h3>Liên Hệ</h3>
-                <p>📞 Hotline: 0358682635</p>
-                <p>📧 Email: hifivesinhtracvantay@gmail.com</p>
-                <p>📍 Địa chỉ: Đại học FPT Hà Nội</p>
-                <p>⏰ Thời gian: 8:00 - 20:00 (Hàng ngày)</p>
+                <p><i class="bi bi-telephone-fill"></i> Hotline: 0358682635</p>
+                <p><i class="bi bi-envelope"></i> Email: hifivesinhtracvantay@gmail.com</p>
+                <p><i class="bi bi-geo-alt-fill"></i> Địa chỉ: Đại học FPT Hà Nội</p>
+                <p><i class="bi bi-alarm"></i> Thời gian: 8:00 - 20:00 (Hàng ngày)</p>
             </div>
         </div>
 
