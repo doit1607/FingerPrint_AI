@@ -33,7 +33,6 @@ async function loadServicesFromAPI() {
         renderServices();
     } catch (error) {
         console.error('❌ Error loading services:', error);
-        loadDefaultServices();
         renderServices();
     }
 }
@@ -43,57 +42,6 @@ function formatPrice(price) {
     return new Intl.NumberFormat('vi-VN').format(price);
 }
 
-// ===== FALLBACK DEFAULT SERVICES =====
-function loadDefaultServices() {
-    console.log('⚠️ Using default services (API failed)');
-    services = [
-        {
-            icon: '👤',
-            title: 'Gói Cá Nhân Cơ Bản',
-            description: 'Phân tích sinh trắc học vân tay toàn diện cho cá nhân, phù hợp với người muốn tìm hiểu bản thân',
-            features: [
-                'Quét và phân tích 10 ngón tay',
-                'Báo cáo chi tiết 30+ trang',
-                'Phân tích tính cách và năng lực',
-                'Tư vấn trực tiếp 1 giờ',
-                'Hỗ trợ sau phân tích 1 tháng'
-            ],
-            price: '2.500.000',
-            unit: 'VNĐ',
-            popular: false
-        },
-        {
-            icon: '⭐',
-            title: 'Gói Định Hướng Nghề Nghiệp',
-            description: 'Dành cho học sinh, sinh viên và người muốn chuyển đổi nghề nghiệp',
-            features: [
-                'Tất cả dịch vụ gói cơ bản',
-                'Báo cáo định hướng nghề nghiệp chi tiết',
-                'Phân tích 8 loại trí thông minh',
-                'Tư vấn lộ trình phát triển sự nghiệp',
-                'Hỗ trợ sau phân tích 3 tháng'
-            ],
-            price: '4.200.000',
-            unit: 'VNĐ',
-            popular: true
-        },
-        {
-            icon: '👨‍👩‍👧‍👦',
-            title: 'Gói Gia Đình',
-            description: 'Phân tích cho cả gia đình, giúp hiểu rõ và hỗ trợ nhau tốt hơn',
-            features: [
-                'Phân tích cho 2-4 thành viên',
-                'Báo cáo từng người + báo cáo tổng hợp',
-                'Tư vấn phương pháp giáo dục con',
-                'Phân tích tương thích trong gia đình',
-                'Hỗ trợ sau phân tích 6 tháng'
-            ],
-            price: '7.500.000',
-            unit: 'VNĐ',
-            popular: false
-        }
-    ];
-}
 
 // ===== RENDER SERVICES =====
 function renderServices() {
@@ -127,7 +75,7 @@ function renderServices() {
                     <div class="price-amount">${service.price}</div>
                     <div class="price-unit">${service.unit}</div>
                 </div>
-                <button class="service-button" onclick="bookService('${service.title}')">
+                <button class="service-button" onclick="bookService(${service.id})">
                     Đăng Ký Ngay
                 </button>
             </div>
@@ -156,8 +104,8 @@ function animateServiceCards() {
 }
 
 // ===== BOOK SERVICE =====
-function bookService(serviceName) {
-    alert(`Bạn đã chọn "${serviceName}".\nChúng tôi sẽ liên hệ với bạn trong thời gian sớm nhất!\n\n📞 Hotline: 0123-456-789\n📧 Email: contact@hifive.com`);
+function bookService(serviceId) {
+    window.location.href = `/Payment/Index?serviceId=${serviceId}`;
 }
 
 // ===== HEADER SCROLL EFFECT =====

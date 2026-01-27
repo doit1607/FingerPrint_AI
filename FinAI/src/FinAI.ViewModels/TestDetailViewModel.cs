@@ -12,14 +12,11 @@ namespace FinAI.ViewModels
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
 
-        // Statistics
         public int TotalAttempts { get; set; }
         public decimal CompletionRate { get; set; }
 
-        // Questions
         public List<QuestionDetailViewModel> Questions { get; set; } = new();
 
-        // Filters & Pagination
         public string SearchTerm { get; set; } = string.Empty;
         public string CategoryFilter { get; set; } = "All";
         public int CurrentPage { get; set; } = 1;

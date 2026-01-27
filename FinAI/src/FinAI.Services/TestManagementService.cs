@@ -164,13 +164,11 @@ namespace FinAI.Services
 
                 if (test == null) return null;
 
-                // Lấy questions với filter
                 var questionsQuery = _context.Questions
                     .Where(q => q.TestId == testId)
                     .Include(q => q.AnswerOptions.OrderBy(a => a.DisplayOrder))
                     .AsQueryable();
 
-                // Apply search filter
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
                     searchTerm = searchTerm.ToLower();
@@ -179,7 +177,6 @@ namespace FinAI.Services
                         (q.QuestionCategory != null && q.QuestionCategory.ToLower().Contains(searchTerm)));
                 }
 
-                // Apply category filter
                 if (categoryFilter != "All")
                 {
                     questionsQuery = questionsQuery.Where(q => q.QuestionCategory == categoryFilter);
@@ -214,7 +211,6 @@ namespace FinAI.Services
                     })
                     .ToListAsync();
 
-                // Calculate stats
                 var totalSessions = await _context.TestSessions.CountAsync(ts => ts.TestId == testId);
                 var completedSessions = await _context.TestSessions.CountAsync(ts => ts.TestId == testId && ts.IsCompleted);
                 var completionRate = totalSessions > 0

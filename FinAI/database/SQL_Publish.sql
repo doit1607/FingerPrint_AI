@@ -171,7 +171,7 @@ CREATE TABLE SubscriptionHistories (
     PerformedByUserId INT NULL,
     CONSTRAINT FK_SubscriptionHistory_Subscriptions FOREIGN KEY (SubscriptionId) REFERENCES UserSubscriptions(SubscriptionId),
     CONSTRAINT FK_SubscriptionHistory_Users FOREIGN KEY (PerformedByUserId) REFERENCES Users(UserId),
-    CONSTRAINT CK_SubscriptionHistory_Action CHECK (Action IN ('Created', 'Renewed', 'Cancelled', 'Expired', 'Upgraded', 'Downgraded'))
+    CONSTRAINT CK_SubscriptionHistory_Action CHECK (Action IN ('Created','Activated', 'Renewed', 'Cancelled', 'Expired', 'Upgraded', 'Downgraded'))
 );
 GO
 
