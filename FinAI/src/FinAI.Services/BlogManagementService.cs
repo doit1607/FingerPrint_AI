@@ -34,7 +34,17 @@ namespace FinAI.Services
 
             if (!string.IsNullOrWhiteSpace(statusFilter) && statusFilter != "All")
             {
-                query = query.Where(x => x.Status == statusFilter);
+
+                if (statusFilter == "Published")
+                {
+                    var now = DateTime.UtcNow;
+                    query = query.Where(x => x.Status == "Published" ||
+                                            (x.Status == "Scheduled" && x.PublishedAt <= now));
+                }
+                else
+                {
+                    query = query.Where(x => x.Status == statusFilter);
+                }
             }
 
             query = sortBy switch
@@ -127,9 +137,15 @@ namespace FinAI.Services
         }
 
 
-        public Task<bool> DeleteBlogPostAsync(int id)
+        public async Task<bool> DeleteBlogPostAsync(int id)
         {
-            throw new NotImplementedException();
+            var post = await _context.BlogPosts.FirstOrDefaultAsync(x => x.PostId == id);
+            if (post == null) return false;
+
+            _context.BlogPosts.Remove(post);
+
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<BlogPostDto?> GetBlogPostByIdAsync(int id)
@@ -167,21 +183,50 @@ namespace FinAI.Services
             };
         }
 
-        public Task<bool> PublishBlogPostAsync(int id)
+        public async Task<bool> PublishBlogPostAsync(int id)
         {
-            throw new NotImplementedException();
+            var post = await _context.BlogPosts.FirstOrDefaultAsync(x => x.PostId == id);
+            if (post == null) return false;
+
+            post.Status = "Published";
+
+            if (post.PublishedAt == null)
+            {
+                post.PublishedAt = DateTime.UtcNow;
+            }
+
+            post.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return true;
         }
 
-        public Task<bool> ToggleFeaturedAsync(int id)
+        public async Task<bool> ToggleFeaturedAsync(int id)
         {
-            throw new NotImplementedException();
+            var post = await _context.BlogPosts.FirstOrDefaultAsync(x => x.PostId == id);
+
+            if (post == null) return false;
+
+            post.IsFeatured = !post.IsFeatured;
+
+            post.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         public async Task<bool> UpdateBlogPostAsync(EditBlogPostViewModel model)
         {
             var post = await _context.BlogPosts.FirstOrDefaultAsync(x => x.PostId == model.PostId);
-            if (post == null)
+            if (post == null) return false;
+
+
+            var categoryExists = await _context.BlogCategories.AnyAsync(c => c.CategoryId == model.CategoryId);
+            if (!categoryExists)
+            {
+
                 return false;
+            }
 
             post.Title = model.Title;
             post.Excerpt = model.Excerpt;
@@ -190,12 +235,34 @@ namespace FinAI.Services
             post.ReadTime = model.ReadTime;
             post.Status = model.Status;
             post.IsFeatured = model.IsFeatured;
-            post.PublishedAt = model.PublishedAt;
             post.CategoryId = model.CategoryId;
+
+           
+            if (model.PublishedAt != null)
+            {
+                post.PublishedAt = model.PublishedAt;
+            }
+            else if (model.Status == "Published" && post.PublishedAt == null)
+            {
+                post.PublishedAt = DateTime.UtcNow;
+            }
+
             post.UpdatedAt = DateTime.UtcNow;
 
-            await _context.SaveChangesAsync();
-            return true;
+            try
+            {
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Lỗi Update Blog: " + ex.Message);
+                if (ex.InnerException != null)
+                {
+                    System.Diagnostics.Debug.WriteLine("Chi tiết lỗi: " + ex.InnerException.Message);
+                }
+                throw; 
+            }
         }
 
         public async Task<List<BlogPostCategoryViewModel>> GetBlogPostCategoriesAsync()
@@ -232,6 +299,79 @@ namespace FinAI.Services
             text = System.Text.RegularExpressions.Regex.Replace(text, @"[^a-z0-9\-]", "");
             text = System.Text.RegularExpressions.Regex.Replace(text, @"-+", "-");
             return text.Trim('-');
+        }
+
+        public async Task<BlogDetailViewModel> GetBlogPostDetailAsync(int id, int? currentUserId)
+        {
+            // 1. Lấy bài viết (Khớp với Entity bạn gửi)
+            var post = await _context.BlogPosts
+                .Include(p => p.Category)
+                .Include(p => p.Author)
+                .Include(p => p.BlogComments)
+                    .ThenInclude(c => c.User)
+                .FirstOrDefaultAsync(p => p.PostId == id);
+
+            if (post == null) return null;
+
+            // 2. Tăng lượt xem (Entity có ViewCount -> OK)
+            post.ViewCount += 1;
+            await _context.SaveChangesAsync();
+
+            // 3. Xử lý Comment
+            var allComments = post.BlogComments.Select(c => new BlogCommentDto
+            {
+                Id = c.CommentId,
+                ParentCommentId = c.ParentCommentId,
+                Content = c.Content,
+                UserName = c.User != null ? $"{c.User.FirstName} {c.User.LastName}" : "Ẩn danh",
+                UserAvatar = c.User?.AvatarUrl,
+                CreatedAt = c.CreatedAt,
+                Likes = 0, // Bảng Comment chưa có Likes, tạm để 0
+                IsAuthor = c.UserId == post.AuthorId,
+                CanEdit = currentUserId.HasValue && c.UserId == currentUserId.Value,
+                CanDelete = currentUserId.HasValue && (c.UserId == currentUserId.Value)
+            }).OrderByDescending(c => c.CreatedAt).ToList();
+
+            var rootComments = allComments.Where(c => c.ParentCommentId == null).ToList();
+            foreach (var root in rootComments)
+            {
+                root.Replies = allComments.Where(c => c.ParentCommentId == root.Id).OrderBy(c => c.CreatedAt).ToList();
+            }
+
+            // 4. Lấy bài liên quan
+            var relatedPosts = await _context.BlogPosts
+                .Where(p => p.CategoryId == post.CategoryId && p.PostId != id && p.Status == "Published")
+                .OrderByDescending(p => p.PublishedAt)
+                .Take(3)
+                .Select(p => new RelatedPostDto
+                {
+                    Id = p.PostId,
+                    Title = p.Title,
+                    Category = p.Category.CategoryName,
+                    FeaturedImage = p.FeaturedImageUrl, // Map: Entity.FeaturedImageUrl -> DTO.FeaturedImage
+                    PublishedAt = p.PublishedAt
+                }).ToListAsync();
+
+            // 5. Đóng gói ViewModel
+            return new BlogDetailViewModel
+            {
+                Post = new BlogPostDetailDto
+                {
+                    Id = post.PostId,
+                    Title = post.Title,
+                    Content = post.Content,
+                    Excerpt = post.Excerpt ?? "", 
+                    FeaturedImage = post.FeaturedImageUrl,
+                    Category = post.Category.CategoryName,
+                    AuthorName = $"{post.Author.FirstName} {post.Author.LastName}",
+                    PublishedAt = post.PublishedAt,
+                    UpdatedAt = post.UpdatedAt,
+                    Views = post.ViewCount, 
+                },
+                Comments = rootComments,
+                TotalComments = allComments.Count,
+                RelatedPosts = relatedPosts
+            };
         }
     }
 }

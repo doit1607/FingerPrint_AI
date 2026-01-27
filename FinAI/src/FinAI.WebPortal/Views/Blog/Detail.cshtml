@@ -1,5 +1,26 @@
-﻿@* @{
+﻿@using FinAI.ViewModels
+@model BlogDetailViewModel
+@{
     ViewData["Title"] = "Chi Tiết Bài Viết";
+}
+@functions {
+    public string GetTimeAgo(DateTime dateTime)
+    {
+        var timeSpan = DateTime.UtcNow - dateTime;
+
+        if (timeSpan.TotalMinutes < 1) return "Vừa xong";
+        if (timeSpan.TotalMinutes < 60) return $"{(int)timeSpan.TotalMinutes} phút trước";
+        if (timeSpan.TotalHours < 24) return $"{(int)timeSpan.TotalHours} giờ trước";
+        if (timeSpan.TotalDays < 7) return $"{(int)timeSpan.TotalDays} ngày trước";
+
+        return dateTime.ToString("dd/MM/yyyy");
+    }
+
+    public string GetInitials(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return "U";
+        return name.Length >= 2 ? name.Substring(0, 2).ToUpper() : name.Substring(0, 1).ToUpper();
+    }
 }
 
 @section Styles {
@@ -24,7 +45,7 @@
             <div class="author-avatar-large">@Model.Post.AuthorName.Substring(0, 2).ToUpper()</div>
             <div class="author-details">
                 <h3>@Model.Post.AuthorName</h3>
-                <p>Chuyên gia Sinh Trắc Học • 15 năm kinh nghiệm</p>
+                @* <p>Chuyên gia Sinh Trắc Học • 15 năm kinh nghiệm</p> *@
             </div>
         </div>
     </div>
@@ -47,7 +68,7 @@
             </div>
 
             <!-- Tags -->
-            <div class="article-tags">
+            @* <div class="article-tags">
                 <h4>🏷️ Thẻ liên quan:</h4>
                 <div class="tags-list">
                     @foreach (var tag in Model.Post.Tags)
@@ -55,7 +76,7 @@
                         <span class="tag">#@tag</span>
                     }
                 </div>
-            </div>
+            </div> *@
 
             <!-- Share Buttons -->
             <div class="article-share">
@@ -104,17 +125,11 @@
             </div>
 
             <!-- Comment Form -->
-            @{
-                var userId = Context.Session.GetString("UserId");
-                var userName = Context.Session.GetString("UserName");
-                var isAuthenticated = !string.IsNullOrEmpty(userId);
-            }
-
-            @if (isAuthenticated)
+            @if (Model.IsAuthenticated)
             {
                 <div class="comment-form-container">
                     <div class="comment-avatar">
-                        <span class="avatar-placeholder">@userName?.Substring(0, 1).ToUpper()</span>
+                        <span class="avatar-placeholder">@GetInitials(Model.CurrentUserName)</span>
                     </div>
                     <form class="comment-form" id="mainCommentForm">
                         <textarea class="comment-input" id="mainCommentInput" placeholder="Viết bình luận của bạn..." rows="3"></textarea>
@@ -203,7 +218,7 @@
                                         <i class="bi bi-hand-thumbs-up"></i>
                                         <span class="like-count">@comment.Likes</span>
                                     </button>
-                                    @if (isAuthenticated)
+                                    @if (Model.IsAuthenticated)
                                     {
                                         <button class="action-btn reply-btn" onclick="showReplyForm(@comment.Id)">
                                             <i class="bi bi-reply"></i> Trả lời
@@ -214,7 +229,7 @@
                                 <!-- Reply Form -->
                                 <div class="reply-form-container" id="replyForm-@comment.Id" style="display: none;">
                                     <div class="comment-avatar">
-                                        <span class="avatar-placeholder">@userName?.Substring(0, 1).ToUpper()</span>
+                                        <span class="avatar-placeholder">@GetInitials(Model.CurrentUserName)</span>
                                     </div>
                                     <form class="comment-form" onsubmit="submitReply(event, @comment.Id)">
                                         <textarea class="comment-input" placeholder="Viết câu trả lời..." rows="2"></textarea>
@@ -334,17 +349,6 @@
 
     <!-- Sidebar -->
     <aside class="article-sidebar">
-        <!-- Quick Info -->
-        <div class="sidebar-card">
-            <h4>ℹ️ Thông Tin Nhanh</h4>
-            <ul class="quick-info">
-                <li>⏱️ Thời gian đọc: <strong>8 phút</strong></li>
-                <li>👁️ Lượt xem: <strong>@Model.Post.Views.ToString("N0")</strong></li>
-                <li>💬 Bình luận: <strong>@Model.TotalComments</strong></li>
-                <li>📅 Cập nhật: <strong>@Model.Post.UpdatedAt?.ToString("dd/MM/yyyy")</strong></li>
-            </ul>
-        </div>
-
         <!-- CTA -->
         <div class="sidebar-cta">
             <h4>🎁 Ưu Đãi Đặc Biệt</h4>
@@ -356,15 +360,6 @@
     </aside>
 </section>
 
-@section Footer {
-    @await Html.PartialAsync("_Footer")
-}
-
-@section ChatWidget {
-    @await Html.PartialAsync("_ChatWidget")
-}
-
 @section Scripts {
     <script src="~/js/blog-detail.js" asp-append-version="true"></script>
-    <script src="~/js/chat-widget.js" asp-append-version="true"></script>
-}    *@
+}    

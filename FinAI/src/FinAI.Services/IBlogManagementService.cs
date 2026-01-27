@@ -13,6 +13,7 @@ namespace FinAI.Services
         Task<bool> DeleteBlogPostAsync(int id);
         Task<bool> ToggleFeaturedAsync(int id);
         Task<bool> PublishBlogPostAsync(int id);
+        Task<BlogDetailViewModel> GetBlogPostDetailAsync(int id, int? currentUserId);
 
         Task<List<BlogPostCategoryViewModel>> GetBlogPostCategoriesAsync();
 

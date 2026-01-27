@@ -2,8 +2,8 @@
     const blogGrid = document.getElementById('blogGrid');
 
     blogGrid.innerHTML = posts.map(post => `
-        <div class="blog-card" data-category="${post.category}" onclick="goToBlogDetail(${post.id})">
-            <img src="${post.image}" alt="${post.title}" class="blog-image">
+        <div class="blog-card" data-category="${post.category}" onclick="goToBlogDetail(${post.postId})">
+            <img src="${post.featuredImageUrl}" alt="${post.title}" class="blog-image">
             <div class="blog-content">
                 <span class="blog-category">${post.categoryName}</span>
                 <h3 class="blog-title">${post.title}</h3>
@@ -11,8 +11,8 @@
                 <div class="blog-meta">
                     <div class="blog-author">
                         <div class="author-info">
-                            <span class="author-name">${post.author}</span>
-                            <span class="blog-date">${post.date}</span>
+                            <span class="author-name">${post.authorName}</span>
+                            <span class="blog-date">${post.publishedAt}</span>
                         </div>
                     </div>
                     <span class="read-time">📖 ${post.readTime}</span>
@@ -24,38 +24,72 @@
     setTimeout(() => animateBlogCards(), 100);
 }
 
+// Sửa lại hàm này để return về postId
 async function loadFeaturedPost() {
     try {
         const response = await fetch('/Blog/GetFeaturedPost');
-        if (!response.ok) return; // Không có bài nổi bật
-        const post = await response.json();
-        const featuredCard = document.getElementById('featuredCard');
-        if (!featuredCard) return;
+        if (!response.ok) return null; // Trả về null nếu lỗi
 
-        featuredCard.innerHTML = `
-            <img src="${post.image || '/images/blog-placeholder.jpg'}" alt="${post.title}" class="featured-image">
-            <div class="featured-content">
-                <span class="featured-badge">🔥 BÀI VIẾT NỔI BẬT</span>
-                <h2 class="featured-title">${post.title}</h2>
-                <p class="featured-excerpt">${post.excerpt}</p>
-                <button class="read-more-btn" onclick="window.location.href='/Blog/Detail?slug=${post.slug}'">Đọc Tiếp →</button>
-            </div>
-        `;
+        const result = await response.json();
+
+        if (!result.success || !result.data) {
+            const featuredCard = document.getElementById('featuredCard');
+            if (featuredCard) featuredCard.style.display = 'none';
+            return null;
+        }
+
+        const post = result.data;
+        const featuredCard = document.getElementById('featuredCard');
+
+        if (featuredCard) {
+            featuredCard.innerHTML = `
+                <div class="featured-image-wrapper">
+                    <img src="${post.featuredImageUrl || '/assets/img/default-blog.jpg'}" alt="${post.title}" class="featured-image">
+                </div>
+                <div class="featured-content">
+                    <span class="featured-badge">🔥 BÀI VIẾT NỔI BẬT</span>
+                    <h2 class="featured-title">${post.title}</h2>
+                    <p class="featured-excerpt">${post.excerpt}</p>
+                    <a href="/Blog/Detail/${post.postId}" class="read-more-btn">Đọc Tiếp →</a>
+                </div>
+            `;
+            featuredCard.style.display = 'flex';
+        }
+
+        // QUAN TRỌNG: Trả về ID bài viết để dùng cho việc lọc
+        return post.postId;
+
     } catch (err) {
-        // Có thể log lỗi nếu cần
+        console.error("Lỗi tải bài nổi bật:", err);
+        return null;
     }
 }
 
 // Navigate to blog detail
 function goToBlogDetail(id) {
-    window.location.href = `/Blog/Detail?id=${id}`;
+    window.location.href = `/Blog/Detail/id=${id}`;
 }
 
-// Fetch blog posts from API
-async function fetchBlogPosts() {
-    const response = await fetch('/Blog/GetPosts');
-    const posts = await response.json();
-    renderBlogPosts(posts);
+// Thêm tham số excludeId (mặc định là null)
+async function fetchBlogPosts(excludeId = null) {
+    try {
+        // Lấy danh sách bài viết từ server
+        const response = await fetch('/Blog/GetPosts');
+        let posts = await response.json();
+
+        // LOGIC SỬA LỖI Ở ĐÂY:
+        // Nếu có excludeId, lọc bài viết đó ra khỏi danh sách
+        if (excludeId) {
+            posts = posts.filter(post =>
+                // Kiểm tra cả id và postId đề phòng tên biến khác nhau
+                (post.id !== excludeId) && (post.postId !== excludeId)
+            );
+        }
+
+        renderBlogPosts(posts);
+    } catch (error) {
+        console.error("Lỗi tải danh sách bài viết:", error);
+    }
 }
 
 // Initial render
@@ -220,7 +254,14 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-window.addEventListener('DOMContentLoaded', () => {
-    loadFeaturedPost();
-    fetchBlogPosts();
+window.addEventListener('DOMContentLoaded', async () => {
+    // 1. Chờ load xong bài nổi bật và lấy ID của nó
+    const featuredId = await loadFeaturedPost();
+
+    // 2. Load danh sách bài viết, truyền ID bài nổi bật vào để loại bỏ
+    await fetchBlogPosts(featuredId);
+
+    // Các hàm khởi tạo khác
+    const savedTheme = localStorage.getItem('theme');
+    // ... code theme cũ của bạn ...
 });
