@@ -14,11 +14,11 @@
 
     public class TestViewModel
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string TestName { get; set; } = string.Empty; 
         public string? Description { get; set; }
         public string CategoryName { get; set; } = string.Empty; 
-        public int CategoryId { get; set; }
+        public Guid CategoryId { get; set; }
         public bool IsActive { get; set; }
         public int TotalQuestions { get; set; }
         public int? DurationMinutes { get; set; }

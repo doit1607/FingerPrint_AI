@@ -15,11 +15,11 @@ namespace FinAI.Services
         private readonly FinAIDbContext _context;
         public MessageService(FinAIDbContext context) { _context = context; }
 
-        public async Task<List<MessageDto>> GetConversationHistoryAsync(int currentUserId, int otherUserId, string? guestSessionId)
+        public async Task<List<MessageDto>> GetConversationHistoryAsync(Guid currentUserId, Guid otherUserId, string? guestSessionId)
         {
             var query = _context.Messages.AsQueryable();
 
-            if (currentUserId > 0)
+            if (currentUserId != Guid.Empty)
             {
                 // LOGIC CHO USER ĐĂNG NHẬP (Lọc theo User ID)
                 query = query.Where(m =>
@@ -53,7 +53,7 @@ namespace FinAI.Services
                 }).ToListAsync();
         }
 
-        public async Task<bool> SendMessageAsync(int? senderId, int receiverId, string content, string senderName, string? guestSessionId)
+        public async Task<bool> SendMessageAsync(Guid? senderId, Guid receiverId, string content, string senderName, string? guestSessionId)
         {
             try
             {

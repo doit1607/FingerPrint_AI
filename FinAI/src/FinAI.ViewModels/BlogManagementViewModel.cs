@@ -15,9 +15,9 @@ namespace FinAI.ViewModels
 
     public class BlogPostDto
     {
-        public int PostId { get; set; }
-        public int CategoryId { get; set; }
-        public int AuthorId { get; set; }
+        public Guid PostId { get; set; }
+        public Guid CategoryId { get; set; }
+        public Guid AuthorId { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Slug { get; set; } = string.Empty;
         public string? Excerpt { get; set; }
@@ -38,8 +38,8 @@ namespace FinAI.ViewModels
 
     public class CreateBlogPostViewModel
     {
-        public int CategoryId { get; set; }
-        public int AuthorId { get; set; }
+        public Guid CategoryId { get; set; }
+        public Guid AuthorId { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? Excerpt { get; set; }
         public string Content { get; set; } = string.Empty;
@@ -52,9 +52,9 @@ namespace FinAI.ViewModels
 
     public class EditBlogPostViewModel
     {
-        public int PostId { get; set; }
-        public int CategoryId { get; set; }
-        public int AuthorId { get; set; }
+        public Guid PostId { get; set; }
+        public Guid CategoryId { get; set; }
+        public Guid AuthorId { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Slug { get; set; } = string.Empty;
         public string? Excerpt { get; set; }

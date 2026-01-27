@@ -16,7 +16,7 @@ namespace FinAI.Services
             _context = context;
             _logger = logger;
         }
-        public async Task<int> CreateQuestionAsync(CreateQuestionViewModel model)
+        public async Task<Guid> CreateQuestionAsync(CreateQuestionViewModel model)
         {
             try
             {
@@ -25,7 +25,7 @@ namespace FinAI.Services
                 if (test == null)
                 {
                     _logger.LogWarning("Test not found: {TestId}", model.TestId);
-                    return 0;
+                    return Guid.Empty;
                 }
 
                 // 2️⃣ Tính display order tự động nếu chưa truyền
@@ -87,11 +87,11 @@ namespace FinAI.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creating question");
-                return 0;
+                return Guid.Empty;
             }
         }
 
-        public async Task<bool> DeleteQuestionAsync(int questionId)
+        public async Task<bool> DeleteQuestionAsync(Guid questionId)
         {
             try
             {
@@ -133,7 +133,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<QuestionDetailViewModel?> GetQuestionByIdAsync(int questionId)
+        public async Task<QuestionDetailViewModel?> GetQuestionByIdAsync(Guid questionId)
         {
             try
             {
@@ -171,7 +171,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<List<QuestionDetailViewModel>> GetQuestionsByTestIdAsync(int testId)
+        public async Task<List<QuestionDetailViewModel>> GetQuestionsByTestIdAsync(Guid testId)
         {
             try
             {
@@ -219,7 +219,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<bool> ToggleQuestionStatusAsync(int questionId)
+        public async Task<bool> ToggleQuestionStatusAsync(Guid questionId)
         {
             try
             {

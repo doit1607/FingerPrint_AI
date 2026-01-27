@@ -206,7 +206,7 @@
 						</div>
 
 						<button class="test-button ${test.completed ? 'completed' : test.progress > 0 ? 'in-progress' : ''}"
-								onclick="startTest(${test.id})">
+								onclick="startTest('${test.id}')">
 							${test.completed ? '✓ Xem Kết Quả' : test.progress > 0 ? '↻ Tiếp Tục' : '▶ Làm ngay'}
 						</button>
 					</div>

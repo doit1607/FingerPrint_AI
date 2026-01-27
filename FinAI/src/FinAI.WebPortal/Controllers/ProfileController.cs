@@ -23,7 +23,7 @@ namespace FinAI.WebPortal.Controllers
         {
             var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            if (string.IsNullOrEmpty(userIdString) || !int.TryParse(userIdString, out int userId))
+            if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out Guid userId))
             {
                 return RedirectToAction("Login", "Authentication");
             }
@@ -35,7 +35,6 @@ namespace FinAI.WebPortal.Controllers
             return View(BuildProfilePageViewModel(user));
         }
 
-        // ===================== UPDATE PROFILE =====================
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Index(ProfilePageViewModel model)
@@ -50,9 +49,8 @@ namespace FinAI.WebPortal.Controllers
                 return View(model);
             }
 
-            // Lấy ID từ User đang đăng nhập để đảm bảo bảo mật (không tin tưởng model.UserId từ form gửi lên hoàn toàn)
             var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!int.TryParse(userIdString, out int currentUserId)) return Unauthorized();
+            if (!Guid.TryParse(userIdString, out Guid currentUserId)) return Unauthorized();
 
             var user = _context.Users.FirstOrDefault(u => u.UserId == currentUserId);
             if (user == null) return NotFound();
@@ -77,12 +75,11 @@ namespace FinAI.WebPortal.Controllers
             return RedirectToAction("Index");
         }
 
-        // ===================== CHANGE PASSWORD =====================
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult ChangePassword(ProfilePageViewModel model)
         {
-            // Chỉ validate ChangePassword, bỏ Profile
+            // ... (Phần ModelState.Remove giữ nguyên) ...
             ModelState.Remove("Profile.UserId");
             ModelState.Remove("Profile.FullName");
             ModelState.Remove("Profile.Email");
@@ -96,13 +93,18 @@ namespace FinAI.WebPortal.Controllers
                 ViewData["ActiveTab"] = "settings";
                 return View("Index", model);
             }
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
 
-            int userId = 1;
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out Guid userId))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             var user = _context.Users.FirstOrDefault(u => u.UserId == userId);
+
             if (user == null) return NotFound();
 
             var hasher = new PasswordHasher<User>();
-
             var verifyResult = hasher.VerifyHashedPassword(
                 user,
                 user.PasswordHash,
@@ -121,7 +123,6 @@ namespace FinAI.WebPortal.Controllers
                 return View("Index", model);
             }
 
-            // Hash mật khẩu mới
             user.PasswordHash = hasher.HashPassword(user, model.ChangePassword.NewPassword);
             user.UpdatedAt = DateTime.UtcNow;
 
@@ -155,7 +156,7 @@ namespace FinAI.WebPortal.Controllers
         private void ReloadProfile(ProfilePageViewModel model)
         {
             var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (string.IsNullOrEmpty(userIdString) || !int.TryParse(userIdString, out int userId)) return;
+            if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out Guid userId)) return;
 
             var user = _context.Users.FirstOrDefault(u => u.UserId == userId);
             if (user == null) return;

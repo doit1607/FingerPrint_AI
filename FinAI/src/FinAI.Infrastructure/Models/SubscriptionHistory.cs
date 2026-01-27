@@ -5,9 +5,9 @@ namespace FinAI.Infrastructure.Models;
 
 public partial class SubscriptionHistory
 {
-    public int HistoryId { get; set; }
+    public Guid HistoryId { get; set; }
 
-    public int SubscriptionId { get; set; }
+    public Guid SubscriptionId { get; set; }
 
     public string Action { get; set; } = null!;
 
@@ -19,7 +19,7 @@ public partial class SubscriptionHistory
 
     public DateTime CreatedAt { get; set; }
 
-    public int? PerformedByUserId { get; set; }
+    public Guid? PerformedByUserId { get; set; }
 
     public virtual User? PerformedByUser { get; set; }
 

@@ -11,8 +11,8 @@ namespace FinAI.ViewModels
 
     public class ConversationDto
     {
-        public int Id { get; set; }
-        public int UserId { get; set; }
+        public Guid Id { get; set; }
+        public Guid UserId { get; set; }
         public string UserName { get; set; } = string.Empty;
         public string UserAvatar { get; set; } = "/images/default-avatar.png";
         public string LastMessage { get; set; } = string.Empty;
@@ -26,9 +26,9 @@ namespace FinAI.ViewModels
 
     public class MessageDto
     {
-        public int Id { get; set; }
-        public int? SenderId { get; set; }  
-        public int? ReceiverId { get; set; }
+        public Guid Id { get; set; }
+        public Guid? SenderId { get; set; }  
+        public Guid? ReceiverId { get; set; }
         public string Content { get; set; } = string.Empty;
         public string? SenderName { get; set; }
         public string? AttachmentUrl { get; set; }
@@ -39,7 +39,7 @@ namespace FinAI.ViewModels
 
     public class SendMessageViewModel
     {
-        public long ConversationId { get; set; }
+        public Guid ConversationId { get; set; }
         public string Content { get; set; } = string.Empty;
         public string? GuestName { get; set; }
         public string? GuestSessionId { get; set; }
@@ -49,7 +49,7 @@ namespace FinAI.ViewModels
     {
         [Required(ErrorMessage = "Nội dung tin nhắn không được để trống")]
         public string Content { get; set; } = string.Empty;
-        public int? ReceiverUserId { get; set; }
+        public Guid? ReceiverUserId { get; set; }
 
         public string? GuestSessionId { get; set; }
     }

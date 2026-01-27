@@ -5,13 +5,13 @@ namespace FinAI.Infrastructure.Models;
 
 public partial class UserAnswer
 {
-    public int AnswerId { get; set; }
+    public Guid AnswerId { get; set; }
 
-    public int SessionId { get; set; }
+    public Guid SessionId { get; set; }
 
-    public int QuestionId { get; set; }
+    public Guid QuestionId { get; set; }
 
-    public int? SelectedOptionId { get; set; }
+    public Guid? SelectedOptionId { get; set; }
 
     public int? AnswerValue { get; set; }
 

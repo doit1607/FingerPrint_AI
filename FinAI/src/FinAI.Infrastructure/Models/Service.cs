@@ -5,7 +5,7 @@ namespace FinAI.Infrastructure.Models;
 
 public partial class Service
 {
-    public int ServiceId { get; set; }
+    public Guid ServiceId { get; set; }
 
     public string ServiceName { get; set; } = null!;
 

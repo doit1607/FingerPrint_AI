@@ -238,7 +238,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<TestSessionViewModel?> GetTestSessionAsync(int sessionId)
+        public async Task<TestSessionViewModel?> GetTestSessionAsync(Guid sessionId)
         {
             try
             {
@@ -273,7 +273,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<List<TestSessionViewModel>> GetUserTestHistoryAsync(int userId, int? testId = null)
+        public async Task<List<TestSessionViewModel>> GetUserTestHistoryAsync(Guid userId, Guid? testId = null)
         {
             try
             {
@@ -424,7 +424,7 @@ namespace FinAI.Services
             }
         }
 
-        private async Task<bool> IsUserPremiumAsync(int userId)
+        private async Task<bool> IsUserPremiumAsync(Guid userId)
         {
             return await _context.UserSubscriptions
                 .AnyAsync(s => s.UserId == userId

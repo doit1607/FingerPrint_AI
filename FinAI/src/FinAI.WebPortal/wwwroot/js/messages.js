@@ -55,7 +55,7 @@ async function sendMessage() {
     };
 
     if (type === 'user') {
-        payload.ReceiverUserId = parseInt(targetId);
+        payload.ReceiverUserId = targetId;
     } else {
         payload.GuestSessionId = targetId;
     }

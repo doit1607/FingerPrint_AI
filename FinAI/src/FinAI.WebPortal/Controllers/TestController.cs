@@ -132,9 +132,9 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(int? testId)
+        public async Task<IActionResult> Index(Guid? testId)
         {
-            if (!testId.HasValue || testId.Value <= 0)
+            if (!testId.HasValue || testId.Value == Guid.Empty)
             {
                 TempData["ErrorMessage"] = "Test ID không hợp lệ. Vui lòng chọn test từ danh sách.";
                 return RedirectToAction("Tests");
@@ -165,11 +165,11 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Test/GetQuestions")]
-        public async Task<IActionResult> GetQuestions([FromQuery] int testId)
+        public async Task<IActionResult> GetQuestions([FromQuery] Guid testId)
         {
             _logger.LogInformation("GetQuestions API called with testId: {TestId}", testId);
 
-            if (testId <= 0)
+            if (testId == Guid.Empty)
             {
                 _logger.LogWarning("Invalid testId received: {TestId}", testId);
                 return Json(new
@@ -232,7 +232,7 @@ namespace FinAI.WebPortal.Controllers
 
             try
             {
-                if (request.TestId <= 0)
+                if (request.TestId == Guid.Empty)
                 {
                     return Json(new
                     {
@@ -241,7 +241,7 @@ namespace FinAI.WebPortal.Controllers
                     });
                 }
 
-                if (request.UserId <= 0)
+                if (request.UserId == Guid.Empty)
                 {
                     return Json(new
                     {
@@ -330,7 +330,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Test/Result/{sessionId}")]
-        public async Task<IActionResult> Result(int sessionId)
+        public async Task<IActionResult> Result(Guid sessionId)
         {
             try
             {
@@ -354,11 +354,11 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Test/GetUserHistory")]
-        public async Task<IActionResult> GetUserHistory([FromQuery] int userId, [FromQuery] int? testId = null)
+        public async Task<IActionResult> GetUserHistory([FromQuery] Guid userId, [FromQuery] Guid? testId = null)
         {
             try
             {
-                if (userId <= 0)
+                if (userId == Guid.Empty)
                 {
                     return Json(new
                     {

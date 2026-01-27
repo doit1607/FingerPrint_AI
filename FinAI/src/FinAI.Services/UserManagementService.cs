@@ -72,7 +72,7 @@ namespace FinAI.Services
             };
         }
 
-        public async Task<UserDto?> GetUserByIdAsync(int id)
+        public async Task<UserDto?> GetUserByIdAsync(Guid id)
         {
             var user = await _context.Users
                 .Include(u => u.Role)
@@ -167,7 +167,7 @@ namespace FinAI.Services
             return true;
         }
 
-        public async Task<bool> DeleteUserAsync(int id)
+        public async Task<bool> DeleteUserAsync(Guid id)
         {
             var user = await _context.Users
                 .FirstOrDefaultAsync(u => u.UserId == id);
@@ -181,7 +181,7 @@ namespace FinAI.Services
             return true;
         }
 
-        public async Task<bool> ToggleUserStatusAsync(int id)
+        public async Task<bool> ToggleUserStatusAsync(Guid id)
         {
             var user = await _context.Users.FindAsync(id);
             if (user == null) return false;

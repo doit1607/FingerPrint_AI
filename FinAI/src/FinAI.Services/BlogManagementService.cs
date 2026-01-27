@@ -137,7 +137,7 @@ namespace FinAI.Services
         }
 
 
-        public async Task<bool> DeleteBlogPostAsync(int id)
+        public async Task<bool> DeleteBlogPostAsync(Guid id)
         {
             var post = await _context.BlogPosts.FirstOrDefaultAsync(x => x.PostId == id);
             if (post == null) return false;
@@ -148,7 +148,7 @@ namespace FinAI.Services
             return true;
         }
 
-        public async Task<BlogPostDto?> GetBlogPostByIdAsync(int id)
+        public async Task<BlogPostDto?> GetBlogPostByIdAsync(Guid id)
         {
             var post = await _context.BlogPosts
                 .Include(x => x.Author)
@@ -183,7 +183,7 @@ namespace FinAI.Services
             };
         }
 
-        public async Task<bool> PublishBlogPostAsync(int id)
+        public async Task<bool> PublishBlogPostAsync(Guid id)
         {
             var post = await _context.BlogPosts.FirstOrDefaultAsync(x => x.PostId == id);
             if (post == null) return false;
@@ -201,7 +201,7 @@ namespace FinAI.Services
             return true;
         }
 
-        public async Task<bool> ToggleFeaturedAsync(int id)
+        public async Task<bool> ToggleFeaturedAsync(Guid id)
         {
             var post = await _context.BlogPosts.FirstOrDefaultAsync(x => x.PostId == id);
 
@@ -301,7 +301,7 @@ namespace FinAI.Services
             return text.Trim('-');
         }
 
-        public async Task<BlogDetailViewModel> GetBlogPostDetailAsync(int id, int? currentUserId)
+        public async Task<BlogDetailViewModel> GetBlogPostDetailAsync(Guid id, Guid? currentUserId)
         {
             // 1. Lấy bài viết (Khớp với Entity bạn gửi)
             var post = await _context.BlogPosts

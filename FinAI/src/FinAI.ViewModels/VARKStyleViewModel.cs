@@ -5,7 +5,7 @@
     /// </summary>
     public class VARKStyleViewModel
     {
-        public int StyleId { get; set; }
+        public Guid StyleId { get; set; }
         public string StyleCode { get; set; } = string.Empty; // V, A, R, K
         public string StyleName { get; set; } = string.Empty;
         public string? Description { get; set; }
@@ -38,7 +38,7 @@
     }
     public class UpdateVARKStyleViewModel
     {
-        public int StyleId { get; set; }
+        public Guid StyleId { get; set; }
         public string StyleCode { get; set; } = string.Empty;
         public string StyleName { get; set; } = string.Empty;
         public string? Description { get; set; }

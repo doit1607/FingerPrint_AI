@@ -95,7 +95,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<RefreshToken> SaveRefreshTokenAsync(int userId, string refreshToken)
+        public async Task<RefreshToken> SaveRefreshTokenAsync(Guid userId, string refreshToken)
         {
             var token = new RefreshToken
             {
@@ -133,7 +133,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task RevokeAllUserTokensAsync(int userId)
+        public async Task RevokeAllUserTokensAsync(Guid userId)
         {
             var tokens = await _context.RefreshTokens
                 .Where(rt => rt.UserId == userId && !rt.IsRevoked)

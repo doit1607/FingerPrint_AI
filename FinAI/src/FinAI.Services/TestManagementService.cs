@@ -59,7 +59,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<bool> DeleteTestAsync(int id)
+        public async Task<bool> DeleteTestAsync(Guid id)
         {
             try
             {
@@ -83,7 +83,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<TestViewModel?> GetTestByIdAsync(int id)
+        public async Task<TestViewModel?> GetTestByIdAsync(Guid id)
         {
             try
             {
@@ -150,7 +150,7 @@ namespace FinAI.Services
         }
 
         public async Task<TestDetailViewModel?> GetTestDetailAsync(
-            int testId,
+            Guid testId,
             int page,
             int pageSize,
             string searchTerm,
@@ -342,7 +342,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<bool> ToggleTestStatusAsync(int id)
+        public async Task<bool> ToggleTestStatusAsync(Guid id)
         {
             try
             {
@@ -385,7 +385,7 @@ namespace FinAI.Services
                 test.UpdatedAt = DateTime.UtcNow;
 
                 // Cập nhật Category nếu thay đổi
-                if (model.CategoryId > 0)
+                if (model.CategoryId != Guid.Empty)
                 {
                     var category = await _context.TestCategories
                         .FirstOrDefaultAsync(c => c.CategoryId == model.CategoryId);

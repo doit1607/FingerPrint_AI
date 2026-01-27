@@ -4,10 +4,10 @@ namespace FinAI.ViewModels;
 
 public class PersonalityTypeViewModel
 {
-    public int TypeId { get; set; }
+    public Guid TypeId { get; set; }
 
     [Display(Name = "Danh mục")]
-    public int CategoryId { get; set; }
+    public Guid CategoryId { get; set; }
     public string? CategoryName { get; set; }
 
     [Required(ErrorMessage = "Mã loại là bắt buộc")]
@@ -59,7 +59,7 @@ public class CreatePersonalityTypeViewModel
 {
     [Required]
     [Display(Name = "Danh mục")]
-    public int CategoryId { get; set; }
+    public Guid CategoryId { get; set; }
 
     [Required]
     [StringLength(10)]
@@ -106,7 +106,7 @@ public class CreatePersonalityTypeViewModel
 
 public class UpdatePersonalityTypeViewModel : CreatePersonalityTypeViewModel
 {
-    public int TypeId { get; set; }
+    public Guid TypeId { get; set; }
 }
 
 public class PersonalityTypeManagementViewModel
@@ -116,6 +116,6 @@ public class PersonalityTypeManagementViewModel
     public int TotalPages { get; set; }
     public int PageSize { get; set; }
     public string? SearchTerm { get; set; }
-    public int? CategoryFilter { get; set; }
+    public Guid? CategoryFilter { get; set; }
     public List<TestCategoryViewModel> Categories { get; set; } = new();
 }

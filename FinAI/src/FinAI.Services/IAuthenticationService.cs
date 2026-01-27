@@ -11,7 +11,7 @@ namespace FinAI.Services
         Task LogoutAsync(string refreshToken);
         Task<User?> GetUserByEmailAsync(string email);
         Task<User?> GetUserByPhoneAsync(string phone);
-        Task<User?> GetUserByIdAsync(int userId);
+        Task<User?> GetUserByIdAsync(Guid userId);
         bool VerifyPassword(string password, string passwordHash);
         string HashPassword(string password);
     }

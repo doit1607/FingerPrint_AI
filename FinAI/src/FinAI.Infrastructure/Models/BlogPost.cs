@@ -5,11 +5,11 @@ namespace FinAI.Infrastructure.Models;
 
 public partial class BlogPost
 {
-    public int PostId { get; set; }
+    public Guid PostId { get; set; }
 
-    public int CategoryId { get; set; }
+    public Guid CategoryId { get; set; }
 
-    public int AuthorId { get; set; }
+    public Guid AuthorId { get; set; }
 
     public string Title { get; set; } = null!;
 

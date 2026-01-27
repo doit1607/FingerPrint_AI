@@ -6,14 +6,14 @@ namespace FinAI.ViewModels
     {
         public Service Service { get; set; } = null!;
         public User? CurrentUser { get; set; }
-        public int PaymentId { get; set; }
+        public Guid PaymentId { get; set; }
         public string TransactionId { get; set; }
         public decimal Amount { get; set; }
     }
 
     public class ProcessPaymentRequest
     {
-        public int ServiceId { get; set; }
+        public Guid ServiceId { get; set; }
         public string FullName { get; set; } = null!;
         public string Phone { get; set; } = null!;
         public string Email { get; set; } = null!;

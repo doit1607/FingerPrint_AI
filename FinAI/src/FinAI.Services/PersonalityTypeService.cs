@@ -64,7 +64,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<bool> DeletePersonalityTypeAsync(int id)
+        public async Task<bool> DeletePersonalityTypeAsync(Guid id)
         {
             try
             {
@@ -90,7 +90,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<PersonalityTypeViewModel?> GetPersonalityTypeByIdAsync(int id)
+        public async Task<PersonalityTypeViewModel?> GetPersonalityTypeByIdAsync(Guid id)
         {
             try
             {
@@ -128,7 +128,7 @@ namespace FinAI.Services
             int page,
             int pageSize,
             string? searchTerm = null,
-            int? categoryFilter = null)
+            Guid? categoryFilter = null)
         {
             try
             {
