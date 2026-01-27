@@ -15,14 +15,14 @@ namespace FinAI.Services
             string searchTerm,
             string categoryFilter);
 
-        Task<TestViewModel?> GetTestByIdAsync(int id);
+        Task<TestViewModel?> GetTestByIdAsync(Guid id);
         Task<bool> CreateTestAsync(CreateTestViewModel model);
         Task<bool> UpdateTestAsync(UpdateTestViewModel model);
-        Task<bool> DeleteTestAsync(int id);
-        Task<bool> ToggleTestStatusAsync(int id);
+        Task<bool> DeleteTestAsync(Guid id);
+        Task<bool> ToggleTestStatusAsync(Guid id);
 
         Task<TestDetailViewModel?> GetTestDetailAsync(
-            int testId,
+            Guid testId,
             int page,
             int pageSize,
             string searchTerm,

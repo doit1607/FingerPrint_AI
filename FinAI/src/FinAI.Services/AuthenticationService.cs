@@ -74,7 +74,7 @@ namespace FinAI.Services
                         FirstName = user.FirstName,
                         LastName = user.LastName,
                         Role = user.Role?.RoleName ?? "Customer",
-                        RoleId = user.Role?.RoleId ?? 2
+                        RoleId = user.RoleId
                     }
                 };
             }
@@ -114,6 +114,11 @@ namespace FinAI.Services
                         Message = "Số điện thoại đã được sử dụng"
                     };
                 }
+                var defaultRole = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == "User");
+                if (defaultRole == null)
+                {
+                    return new AuthResponseViewModel { Success = false, Message = "Lỗi hệ thống: Không tìm thấy quyền mặc định." };
+                }
 
                 var newUser = new User
                 {
@@ -124,7 +129,7 @@ namespace FinAI.Services
                     Gender = model.Gender,
                     DateOfBirth = DateOnly.FromDateTime(model.DateOfBirth),
                     PasswordHash = HashPassword(model.Password),
-                    RoleId = 2,
+                    RoleId = defaultRole.RoleId,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow,
                     IsActive = true,
@@ -257,7 +262,7 @@ namespace FinAI.Services
                 .FirstOrDefaultAsync(u => u.PhoneNumber == phone);
         }
 
-        public async Task<User?> GetUserByIdAsync(int userId)
+        public async Task<User?> GetUserByIdAsync(Guid userId)
         {
             return await _context.Users
                 .Include(u => u.Role)

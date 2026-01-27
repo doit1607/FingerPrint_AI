@@ -5,9 +5,9 @@ namespace FinAI.Infrastructure.Models;
 
 public partial class AnswerOption
 {
-    public int OptionId { get; set; }
+    public Guid OptionId { get; set; }
 
-    public int QuestionId { get; set; }
+    public Guid QuestionId { get; set; }
 
     public string OptionText { get; set; } = null!;
 

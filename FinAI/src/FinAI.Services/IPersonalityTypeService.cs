@@ -13,11 +13,11 @@ namespace FinAI.Services
             int page,
             int pageSize,
             string? searchTerm = null,
-            int? categoryFilter = null);
+            Guid? categoryFilter = null);
 
-        Task<PersonalityTypeViewModel?> GetPersonalityTypeByIdAsync(int id);
+        Task<PersonalityTypeViewModel?> GetPersonalityTypeByIdAsync(Guid id);
         Task<bool> CreatePersonalityTypeAsync(CreatePersonalityTypeViewModel model);
         Task<bool> UpdatePersonalityTypeAsync(UpdatePersonalityTypeViewModel model);
-        Task<bool> DeletePersonalityTypeAsync(int id);
+        Task<bool> DeletePersonalityTypeAsync(Guid id);
     }
 }

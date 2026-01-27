@@ -3,8 +3,13 @@
 	ViewData["Title"] = "Messages";
 	ViewData["PageTitle"] = "Messages";
 	Layout = "_AdminLayout";
-	// Giả sử bạn có biến adminId để so sánh (có thể lấy từ ViewBag hoặc User)
-	var adminId = 1; // Thay bằng id thực tế của admin đăng nhập
+	var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+	Guid currentAdminId = Guid.Empty;
+
+	if (userIdClaim != null)
+	{
+		Guid.TryParse(userIdClaim.Value, out currentAdminId);
+	}
 }
 
 @section Styles {
@@ -119,7 +124,7 @@
 			<div class="chat-messages" id="chatMessages">
 				@foreach (var message in Model.ActiveConversation.Messages)
 				{
-					var isSentByAdmin = message.SenderId == adminId;
+					var isSentByAdmin = message.SenderId == currentAdminId;
 					<div class="message-wrapper @(isSentByAdmin ? "sent" : "received")">
 						<div class="message-content">
 							<div class="message-bubble">

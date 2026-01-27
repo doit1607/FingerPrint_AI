@@ -53,7 +53,7 @@ namespace FinAI.WebPortal.Controllers
             var isAdmin = false;
             if (result.User != null)
             {
-                isAdmin = (result.User.Role == "Admin" || result.User.RoleId == 1);
+                isAdmin = result.User.Role == "Admin";
             }
 
             return Json(new

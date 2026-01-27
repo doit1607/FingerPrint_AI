@@ -5,7 +5,7 @@ namespace FinAI.ViewModels
     public class CreateQuestionViewModel
     {
         [Required]
-        public int TestId { get; set; }
+        public Guid TestId { get; set; }
 
         [Required(ErrorMessage = "Nội dung câu hỏi không được để trống")]
         public string QuestionText { get; set; } = string.Empty;
@@ -25,9 +25,9 @@ namespace FinAI.ViewModels
 
     public class UpdateQuestionViewModel
     {
-        public int QuestionId { get; set; }
+        public Guid QuestionId { get; set; }
 
-        public int TestId { get; set; }
+        public Guid TestId { get; set; }
 
         [Required(ErrorMessage = "Nội dung câu hỏi không được để trống")]
         public string QuestionText { get; set; } = string.Empty;
@@ -56,7 +56,7 @@ namespace FinAI.ViewModels
 
     public class UpdateAnswerOptionViewModel
     {
-        public int? OptionId { get; set; }
+        public Guid? OptionId { get; set; }
         public string OptionText { get; set; } = string.Empty;
         public string? OptionValue { get; set; }
         public int PointValue { get; set; } = 0;
@@ -66,7 +66,7 @@ namespace FinAI.ViewModels
 
     public class QuestionDetailViewModel
     {
-        public int QuestionId { get; set; }
+        public Guid QuestionId { get; set; }
         public string QuestionText { get; set; } = string.Empty;
         public string QuestionType { get; set; } = string.Empty;
         public string? QuestionCategory { get; set; }
@@ -79,7 +79,7 @@ namespace FinAI.ViewModels
 
     public class AnswerOptionViewModel
     {
-        public int OptionId { get; set; }
+        public Guid OptionId { get; set; }
         public string OptionText { get; set; } = string.Empty;
         public string? OptionValue { get; set; }
         public int PointValue { get; set; }

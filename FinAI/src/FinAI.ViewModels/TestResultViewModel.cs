@@ -2,10 +2,10 @@
 
 public class TestResultViewModel
 {
-    public int SessionId { get; set; }
-    public int TestId { get; set; }
+    public Guid SessionId { get; set; }
+    public Guid TestId { get; set; }
     public string TestName { get; set; } = string.Empty;
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
     public string UserName { get; set; } = string.Empty;
 
     public DateTime StartedAt { get; set; }
@@ -32,7 +32,7 @@ public class TestResultViewModel
 
 public class PersonalityTypeResultDto
 {
-    public int TypeId { get; set; }
+    public Guid TypeId { get; set; }
     public string TypeCode { get; set; } = string.Empty;
     public string TypeName { get; set; } = string.Empty;
     public string? TypeNickname { get; set; }
@@ -47,9 +47,9 @@ public class PersonalityTypeResultDto
 
 public class AnswerDetailDto
 {
-    public int QuestionId { get; set; }
+    public Guid QuestionId { get; set; }
     public string QuestionText { get; set; } = string.Empty;
-    public int SelectedOptionId { get; set; }
+    public Guid SelectedOptionId { get; set; }
     public string SelectedOptionText { get; set; } = string.Empty;
     public int PointValue { get; set; }
     public string? ScoreDimension { get; set; }
@@ -57,8 +57,8 @@ public class AnswerDetailDto
 
 public class TestSessionViewModel
 {
-    public int SessionId { get; set; }
-    public int TestId { get; set; }
+    public Guid SessionId { get; set; }
+    public Guid TestId { get; set; }
     public string TestName { get; set; } = string.Empty;
     public DateTime StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
@@ -71,8 +71,8 @@ public class TestSessionViewModel
 
 public class SubmitTestRequest
 {
-    public int TestId { get; set; }
-    public int UserId { get; set; }
-    public Dictionary<int, int> Answers { get; set; } = new(); 
+    public Guid TestId { get; set; }
+    public Guid UserId { get; set; }
+    public Dictionary<Guid, Guid> Answers { get; set; } = new(); 
     public int TimeSpent { get; set; }
 }

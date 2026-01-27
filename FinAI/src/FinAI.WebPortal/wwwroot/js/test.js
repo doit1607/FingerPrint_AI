@@ -67,19 +67,19 @@ function getTestIdFromUrl() {
     console.log('URL:', window.location.href);
     console.log('TestId from URL:', id);
 
-    if (!id || isNaN(id) || parseInt(id) <= 0) {
+    if (!id || id.trim() === '') {
         console.error('Invalid testId:', id);
         return null;
     }
 
-    return parseInt(id);
+    return id;
 }
 
 // ===== API LOADING FUNCTIONS =====
 
 // Load Questions from API
 async function loadQuestionsFromAPI(testIdParam) {
-    if (!testIdParam || isNaN(testIdParam) || parseInt(testIdParam) <= 0) {
+    if (!testIdParam) {
         console.error('Invalid testId provided:', testIdParam);
         showError('TestId không hợp lệ');
         return false;
@@ -422,19 +422,21 @@ async function submitTest() {
 
     stopTimer();
 
+    const realUserId = window.currentUserId ? window.currentUserId : null;
+
+    console.log("👤 Logged in User ID:", realUserId);
+
     const submissionData = {
         testId: testId || getTestIdFromUrl(),
-        userId: 1, // TODO: Get from logged in user
+        userId: realUserId,
         answers: {},
         timeSpent: getTimeSpent()
     };
 
-    // Map answers: QuestionId -> OptionId
     Object.keys(answers).forEach(questionIndex => {
         const question = questions[questionIndex];
         const answerIndex = answers[questionIndex];
         const option = question.options[answerIndex];
-
         submissionData.answers[question.id] = option.optionId;
     });
 
@@ -566,35 +568,42 @@ function displayMBTIResult(data) {
 }
 
 // Display VARK Result - Use database data
+// Hiển thị kết quả VARK - Sử dụng dữ liệu database
 function displayVARKResult(data) {
     const resultTypeEl = document.getElementById('resultType');
     const resultDescEl = document.getElementById('resultDescription');
 
-    // Get dominant style
+    // 1. Lấy điểm số một cách an toàn
     const dimensions = data.dimensionScores || {};
 
-    if (Object.keys(dimensions).length === 0) {
-        console.error('No dimension scores for VARK test');
+    // 2. Xác định style chủ đạo (Dominant Code)
+    // Ưu tiên 1: Lấy từ resultTypeCode do Backend trả về (Cái này luôn có dù không phải Premium)
+    // Ưu tiên 2: Tự tính toán từ dimensions nếu có
+    let dominantCode = data.resultTypeCode;
+
+    if (Object.keys(dimensions).length > 0) {
+        const sortedDimensions = Object.entries(dimensions)
+            .sort((a, b) => b[1] - a[1]);
+        dominantCode = sortedDimensions[0][0]; // Lấy key có điểm cao nhất
+    }
+
+    // 3. Kiểm tra xem có code kết quả không
+    if (!dominantCode || dominantCode === 'N/A' || dominantCode === 'GENERAL') {
+        console.error('Không tìm thấy mã kết quả VARK (resultTypeCode hoặc dimensions)');
         displayGeneralResult(data);
         return;
     }
 
-    const sortedDimensions = Object.entries(dimensions)
-        .sort((a, b) => b[1] - a[1]);
-
-    const dominant = sortedDimensions[0];
-    const dominantCode = dominant[0];
-
-    // Get VARK style from database
+    // Lấy thông tin style từ biến global varkStyles
     const varkStyle = varkStyles[dominantCode];
 
     if (!varkStyle) {
-        console.warn(`VARK style ${dominantCode} not found in database. Using fallback.`);
+        console.warn(`Không tìm thấy VARK style ${dominantCode} trong DB. Dùng fallback.`);
         displayVARKResultFallback(data, dominantCode);
         return;
     }
 
-    console.log('✅ Using VARK style from database:', varkStyle);
+    console.log('✅ Hiển thị kết quả VARK:', varkStyle.styleName);
 
     if (resultTypeEl) {
         resultTypeEl.textContent = `Phong Cách Học: ${varkStyle.styleName}`;
@@ -604,10 +613,19 @@ function displayVARKResult(data) {
         resultDescEl.textContent = varkStyle.description || 'Phong cách học tập của bạn';
     }
 
-    // Display VARK chart
-    displayVARKChart(dimensions);
+    // 4. Chỉ vẽ biểu đồ nến có dữ liệu điểm số (Tính năng Premium)
+    if (Object.keys(dimensions).length > 0) {
+        displayVARKChart(dimensions);
+    } else {
+        // Nếu không có điểm số (User thường), ẩn biểu đồ đi
+        const chartContainer = document.getElementById('chartContainer');
+        if (chartContainer) {
+            chartContainer.style.display = 'none';
+            // Bạn có thể thêm code hiển thị thông báo "Nâng cấp Premium để xem biểu đồ" tại đây
+        }
+    }
 
-    // Update card titles
+    // Cập nhật tiêu đề thẻ
     const card1Title = document.getElementById('resultCard1Title');
     const card2Title = document.getElementById('resultCard2Title');
     const card3Title = document.getElementById('resultCard3Title');
@@ -618,7 +636,7 @@ function displayVARKResult(data) {
     if (card3Title) card3Title.textContent = 'Công Cụ Gợi Ý';
     if (card4Title) card4Title.textContent = 'Lời Khuyên';
 
-    // Fill with database data
+    // Đổ dữ liệu vào danh sách
     fillList('strengths', varkStyle.learningTips);
     fillList('weaknesses', varkStyle.weaknesses);
     fillList('careers', varkStyle.tools);

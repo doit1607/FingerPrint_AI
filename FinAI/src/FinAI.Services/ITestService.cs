@@ -5,8 +5,8 @@ namespace FinAI.Services
     public interface ITestService
     {
         Task<TestResultViewModel> SubmitTestAsync(SubmitTestRequest request);
-        Task<TestSessionViewModel?> GetTestSessionAsync(int sessionId);
-        Task<List<TestSessionViewModel>> GetUserTestHistoryAsync(int userId, int? testId = null);
+        Task<TestSessionViewModel?> GetTestSessionAsync(Guid sessionId);
+        Task<List<TestSessionViewModel>> GetUserTestHistoryAsync(Guid userId, Guid? testId = null);
 
     }
 }

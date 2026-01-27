@@ -5,9 +5,9 @@ namespace FinAI.Infrastructure.Models;
 
 public partial class Question
 {
-    public int QuestionId { get; set; }
+    public Guid QuestionId { get; set; }
 
-    public int TestId { get; set; }
+    public Guid TestId { get; set; }
 
     public string QuestionText { get; set; } = null!;
 

@@ -103,7 +103,7 @@ namespace FinAI.WebPortal.Controllers
                     // Nếu DB cho phép 'Activated' thì dùng 'Activated'.
                     var history = new SubscriptionHistory
                     {
-                        SubscriptionId = payment.SubscriptionId ?? 0,
+                        SubscriptionId = payment.SubscriptionId ?? Guid.Empty,
                         Action = "Activated", // <-- KIỂM TRA LẠI DATABASE XEM TỪ NÀY CÓ ĐƯỢC PHÉP KHÔNG
                         OldStatus = "Pending",
                         NewStatus = "Active",
@@ -135,22 +135,21 @@ namespace FinAI.WebPortal.Controllers
         }
     }
 
-    // Class hứng dữ liệu (DTO) chuẩn theo Payload thực tế của SePay
     public class SePayWebhookData
     {
         public long id { get; set; }
-        public string gateway { get; set; }
-        public string transactionDate { get; set; }
-        public string accountNumber { get; set; }
+        public string? gateway { get; set; }
+        public string? transactionDate { get; set; }
+        public string? accountNumber { get; set; }
 
         public string? subAccount { get; set; }
         public string? code { get; set; }
 
         public decimal transferAmount { get; set; }
-        public string transferType { get; set; }
-        public string content { get; set; }
-        public string referenceCode { get; set; }
-        public string description { get; set; }
+        public string? transferType { get; set; }
+        public string? content { get; set; }
+        public string? referenceCode { get; set; }
+        public string? description { get; set; }
 
         public decimal? accumulated { get; set; }
     }

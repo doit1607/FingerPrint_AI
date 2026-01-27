@@ -19,9 +19,16 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index(int serviceId)
+        public async Task<IActionResult> Index(Guid serviceId)
         {
-            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            // 🔴 Cũ: int.Parse(...)
+            // 🟢 Mới: Guid.Parse(...)
+            // Kiểm tra null an toàn hơn
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out Guid userId))
+            {
+                return RedirectToAction("Login", "Account");
+            }
 
             // 1. Kiểm tra Dịch vụ
             var service = await _context.Services.FindAsync(serviceId);
@@ -33,6 +40,7 @@ namespace FinAI.WebPortal.Controllers
             var existingPayment = await _context.Payments
                 .Include(p => p.Subscription)
                 .Where(p => p.UserId == userId
+                         && p.Subscription != null
                          && p.Subscription.ServiceId == serviceId
                          && p.Status == "Pending")
                 .OrderByDescending(p => p.CreatedAt)
@@ -43,21 +51,16 @@ namespace FinAI.WebPortal.Controllers
 
             if (existingPayment != null)
             {
-                // A. Đơn cũ -> Dùng lại
                 paymentData = existingPayment;
-
-                // SỬA Ở ĐÂY: Lấy trực tiếp từ cột TransactionId (nếu null thì fallback)
                 transactionCode = existingPayment.TransactionId ?? "UNKNOWN";
             }
             else
             {
-                // B. Đơn mới -> Tạo mã mới
                 transactionCode = "HF" + new Random().Next(100000, 999999);
 
                 using var transaction = await _context.Database.BeginTransactionAsync();
                 try
                 {
-                    // Tạo Subscription
                     var subscription = new UserSubscription
                     {
                         UserId = userId,
@@ -67,10 +70,7 @@ namespace FinAI.WebPortal.Controllers
                         Status = "Pending",
                         PaidAmount = 0,
                         PaymentMethod = "bank",
-
-                        // SỬA Ở ĐÂY: Lưu luôn mã giao dịch vào bảng Subscription cho dễ tra cứu
                         PaymentTransactionId = transactionCode,
-
                         CreatedAt = DateTime.UtcNow,
                         UpdatedAt = DateTime.UtcNow
                     };
@@ -81,7 +81,7 @@ namespace FinAI.WebPortal.Controllers
                     paymentData = new Payment
                     {
                         UserId = userId,
-                        SubscriptionId = subscription.SubscriptionId,
+                        SubscriptionId = subscription.SubscriptionId, // Guid
                         Amount = service.Price,
                         Currency = service.Currency,
                         PaymentMethod = "bank",
@@ -97,7 +97,7 @@ namespace FinAI.WebPortal.Controllers
                     // Lưu lịch sử
                     var history = new SubscriptionHistory
                     {
-                        SubscriptionId = subscription.SubscriptionId,
+                        SubscriptionId = subscription.SubscriptionId, // Guid
                         Action = "Created",
                         NewStatus = "Pending",
                         Reason = $"Khởi tạo đơn hàng: {service.ServiceName}",
@@ -120,9 +120,8 @@ namespace FinAI.WebPortal.Controllers
             {
                 Service = service,
                 CurrentUser = user,
-                PaymentId = paymentData.PaymentId,
+                PaymentId = paymentData.PaymentId, // Guid
                 TransactionId = transactionCode,
-
                 Amount = paymentData.Amount
             };
 
@@ -130,7 +129,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> CheckStatus(int paymentId)
+        public async Task<IActionResult> CheckStatus(Guid paymentId)
         {
             var payment = await _context.Payments.FindAsync(paymentId);
             if (payment == null) return Json(new { status = "Error" });
@@ -138,7 +137,7 @@ namespace FinAI.WebPortal.Controllers
             return Json(new { status = payment.Status });
         }
 
-        public async Task<IActionResult> Success(int id)
+        public async Task<IActionResult> Success(Guid id)
         {
             var payment = await _context.Payments
                 .Include(p => p.Subscription)

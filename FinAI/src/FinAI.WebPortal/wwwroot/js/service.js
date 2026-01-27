@@ -75,7 +75,7 @@ function renderServices() {
                     <div class="price-amount">${service.price}</div>
                     <div class="price-unit">${service.unit}</div>
                 </div>
-                <button class="service-button" onclick="bookService(${service.id})">
+                <button class="service-button" onclick="bookService('${service.id}')">
                     Đăng Ký Ngay
                 </button>
             </div>

@@ -3,7 +3,7 @@
 
 @{
 	ViewData["Title"] = "Test";
-	var testId = ViewBag.TestId ?? 1;
+	var testId = "@ViewBag.TestId";
 }
 
 @section Styles {
@@ -207,7 +207,7 @@
 	<script>
 		// Pass server-side data to JavaScript
 		window.testData = {
-			testId: @testId,
+			testId: '@testId',
 			questions: @Html.Raw(Json.Serialize(Model)),
 			totalQuestions: @Model.Count
 		};

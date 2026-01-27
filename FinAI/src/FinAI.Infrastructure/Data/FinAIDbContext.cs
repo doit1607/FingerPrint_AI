@@ -54,13 +54,20 @@ public partial class FinAIDbContext : DbContext
 
     public virtual DbSet<Varkstyle> Varkstyles { get; set; }
 
-    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) { }
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+
+    }
+//#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
+//        => optionsBuilder.UseSqlServer("Data Source=.;Initial Catalog=FinAi_DB; Trusted_Connection=SSPI;Encrypt=false;TrustServerCertificate=true");
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AnswerOption>(entity =>
         {
-            entity.HasKey(e => e.OptionId).HasName("PK__AnswerOp__92C7A1FF7FEFA912");
+            entity.HasKey(e => e.OptionId).HasName("PK__AnswerOp__92C7A1FF5C2DE452");
 
+            entity.Property(e => e.OptionId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.OptionText).HasMaxLength(500);
             entity.Property(e => e.OptionValue).HasMaxLength(50);
@@ -73,12 +80,13 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<BlogCategory>(entity =>
         {
-            entity.HasKey(e => e.CategoryId).HasName("PK__BlogCate__19093A0B2C73DF15");
+            entity.HasKey(e => e.CategoryId).HasName("PK__BlogCate__19093A0BC53620CE");
 
-            entity.HasIndex(e => e.CategoryName, "UQ__BlogCate__8517B2E02650EE2D").IsUnique();
+            entity.HasIndex(e => e.CategoryName, "UQ__BlogCate__8517B2E06C941ADE").IsUnique();
 
-            entity.HasIndex(e => e.CategorySlug, "UQ__BlogCate__BDD4F1B27AA51CFD").IsUnique();
+            entity.HasIndex(e => e.CategorySlug, "UQ__BlogCate__BDD4F1B2CBC071E5").IsUnique();
 
+            entity.Property(e => e.CategoryId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.CategoryName).HasMaxLength(100);
             entity.Property(e => e.CategorySlug).HasMaxLength(100);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
@@ -89,8 +97,9 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<BlogComment>(entity =>
         {
-            entity.HasKey(e => e.CommentId).HasName("PK__BlogComm__C3B4DFCA0D0E616E");
+            entity.HasKey(e => e.CommentId).HasName("PK__BlogComm__C3B4DFCAEEB1B0F2");
 
+            entity.Property(e => e.CommentId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.Content).HasMaxLength(2000);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getdate())");
@@ -111,10 +120,11 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<BlogPost>(entity =>
         {
-            entity.HasKey(e => e.PostId).HasName("PK__BlogPost__AA126018123C66CF");
+            entity.HasKey(e => e.PostId).HasName("PK__BlogPost__AA12601856F75F8C");
 
-            entity.HasIndex(e => e.Slug, "UQ__BlogPost__BC7B5FB64CF4F6D7").IsUnique();
+            entity.HasIndex(e => e.Slug, "UQ__BlogPost__BC7B5FB66F02B9AF").IsUnique();
 
+            entity.Property(e => e.PostId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.Excerpt).HasMaxLength(1000);
             entity.Property(e => e.FeaturedImageUrl).HasMaxLength(500);
@@ -139,8 +149,9 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<Message>(entity =>
         {
-            entity.HasKey(e => e.MessageId).HasName("PK__Messages__C87C0C9C19C3D765");
+            entity.HasKey(e => e.MessageId).HasName("PK__Messages__C87C0C9C8A7F3A11");
 
+            entity.Property(e => e.MessageId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.AttachmentUrl).HasMaxLength(500);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.GuestSessionId)
@@ -159,8 +170,9 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<Payment>(entity =>
         {
-            entity.HasKey(e => e.PaymentId).HasName("PK__Payments__9B556A38D8813CA7");
+            entity.HasKey(e => e.PaymentId).HasName("PK__Payments__9B556A38B51AEA68");
 
+            entity.Property(e => e.PaymentId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.Amount).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.Currency)
@@ -186,10 +198,11 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<PersonalityType>(entity =>
         {
-            entity.HasKey(e => e.TypeId).HasName("PK__Personal__516F03B5099BDA11");
+            entity.HasKey(e => e.TypeId).HasName("PK__Personal__516F03B51CCD06A3");
 
             entity.HasIndex(e => new { e.CategoryId, e.TypeCode }, "UQ_PersonalityTypes_Category_Code").IsUnique();
 
+            entity.Property(e => e.TypeId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.ColorCode).HasMaxLength(20);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.FamousPersons).HasMaxLength(500);
@@ -207,8 +220,9 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<Question>(entity =>
         {
-            entity.HasKey(e => e.QuestionId).HasName("PK__Question__0DC06FAC7BCAEE57");
+            entity.HasKey(e => e.QuestionId).HasName("PK__Question__0DC06FAC465A3A8A");
 
+            entity.Property(e => e.QuestionId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.IsRequired).HasDefaultValue(true);
@@ -226,10 +240,11 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<RefreshToken>(entity =>
         {
-            entity.HasKey(e => e.TokenId).HasName("PK__RefreshT__658FEEEA4BC0080E");
+            entity.HasKey(e => e.TokenId).HasName("PK__RefreshT__658FEEEA7FACA582");
 
-            entity.HasIndex(e => e.Token, "UQ__RefreshT__1EB4F81726515719").IsUnique();
+            entity.HasIndex(e => e.Token, "UQ__RefreshT__1EB4F817B850F32A").IsUnique();
 
+            entity.Property(e => e.TokenId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.Token).HasMaxLength(500);
 
@@ -240,10 +255,11 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<Role>(entity =>
         {
-            entity.HasKey(e => e.RoleId).HasName("PK__Roles__8AFACE1A44A1BADB");
+            entity.HasKey(e => e.RoleId).HasName("PK__Roles__8AFACE1AB6390263");
 
-            entity.HasIndex(e => e.RoleName, "UQ__Roles__8A2B616096F86050").IsUnique();
+            entity.HasIndex(e => e.RoleName, "UQ__Roles__8A2B6160B42B393F").IsUnique();
 
+            entity.Property(e => e.RoleId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.RoleDescription).HasMaxLength(500);
@@ -253,10 +269,11 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<Service>(entity =>
         {
-            entity.HasKey(e => e.ServiceId).HasName("PK__Services__C51BB00A2003363D");
+            entity.HasKey(e => e.ServiceId).HasName("PK__Services__C51BB00AA5F5DE09");
 
-            entity.HasIndex(e => e.ServiceSlug, "UQ__Services__3AC75D67ADA2A952").IsUnique();
+            entity.HasIndex(e => e.ServiceSlug, "UQ__Services__3AC75D674930F5B6").IsUnique();
 
+            entity.Property(e => e.ServiceId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.Currency)
                 .HasMaxLength(10)
@@ -272,8 +289,9 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<SubscriptionHistory>(entity =>
         {
-            entity.HasKey(e => e.HistoryId).HasName("PK__Subscrip__4D7B4ABD955094D7");
+            entity.HasKey(e => e.HistoryId).HasName("PK__Subscrip__4D7B4ABD83366D51");
 
+            entity.Property(e => e.HistoryId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.Action).HasMaxLength(50);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.NewStatus).HasMaxLength(50);
@@ -292,10 +310,11 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<Test>(entity =>
         {
-            entity.HasKey(e => e.TestId).HasName("PK__Tests__8CC3316096660AA7");
+            entity.HasKey(e => e.TestId).HasName("PK__Tests__8CC331605742D83A");
 
-            entity.HasIndex(e => e.TestSlug, "UQ__Tests__5BEB70A50A164DE3").IsUnique();
+            entity.HasIndex(e => e.TestSlug, "UQ__Tests__5BEB70A5E526F486").IsUnique();
 
+            entity.Property(e => e.TestId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.TestName).HasMaxLength(200);
@@ -309,12 +328,13 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<TestCategory>(entity =>
         {
-            entity.HasKey(e => e.CategoryId).HasName("PK__TestCate__19093A0B8CEFBA7F");
+            entity.HasKey(e => e.CategoryId).HasName("PK__TestCate__19093A0B7E3CD93B");
 
-            entity.HasIndex(e => e.CategoryCode, "UQ__TestCate__371BA9550EDE5D9D").IsUnique();
+            entity.HasIndex(e => e.CategoryCode, "UQ__TestCate__371BA9559F06D836").IsUnique();
 
-            entity.HasIndex(e => e.CategoryName, "UQ__TestCate__8517B2E038E57718").IsUnique();
+            entity.HasIndex(e => e.CategoryName, "UQ__TestCate__8517B2E06D26EEDB").IsUnique();
 
+            entity.Property(e => e.CategoryId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.BannerImageUrl).HasMaxLength(500);
             entity.Property(e => e.CategoryCode).HasMaxLength(50);
             entity.Property(e => e.CategoryName).HasMaxLength(100);
@@ -326,8 +346,9 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<TestSession>(entity =>
         {
-            entity.HasKey(e => e.SessionId).HasName("PK__TestSess__C9F49290EAD564BA");
+            entity.HasKey(e => e.SessionId).HasName("PK__TestSess__C9F49290C579BBF7");
 
+            entity.Property(e => e.SessionId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.ResultTypeCode).HasMaxLength(50);
             entity.Property(e => e.StartedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.TotalScore).HasDefaultValue(0);
@@ -344,10 +365,11 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<User>(entity =>
         {
-            entity.HasKey(e => e.UserId).HasName("PK__Users__1788CC4C8DFD66B6");
+            entity.HasKey(e => e.UserId).HasName("PK__Users__1788CC4CC123CA8E");
 
-            entity.HasIndex(e => e.Email, "UQ__Users__A9D105341B54754F").IsUnique();
+            entity.HasIndex(e => e.Email, "UQ__Users__A9D105348F48AC1E").IsUnique();
 
+            entity.Property(e => e.UserId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.AvatarUrl).HasMaxLength(500);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.Email).HasMaxLength(255);
@@ -356,7 +378,6 @@ public partial class FinAIDbContext : DbContext
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.LastName).HasMaxLength(100);
             entity.Property(e => e.PhoneNumber).HasMaxLength(20);
-            entity.Property(e => e.RoleId).HasDefaultValue(2);
             entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getdate())");
 
             entity.HasOne(d => d.Role).WithMany(p => p.Users)
@@ -367,10 +388,11 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<UserAnswer>(entity =>
         {
-            entity.HasKey(e => e.AnswerId).HasName("PK__UserAnsw__D48250046B1B6783");
+            entity.HasKey(e => e.AnswerId).HasName("PK__UserAnsw__D4825004CA03141F");
 
             entity.HasIndex(e => new { e.SessionId, e.QuestionId }, "UQ_UserAnswers_Session_Question").IsUnique();
 
+            entity.Property(e => e.AnswerId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.AnsweredAt).HasDefaultValueSql("(getdate())");
 
             entity.HasOne(d => d.Question).WithMany(p => p.UserAnswers)
@@ -389,8 +411,9 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<UserSubscription>(entity =>
         {
-            entity.HasKey(e => e.SubscriptionId).HasName("PK__UserSubs__9A2B249DBEBAC747");
+            entity.HasKey(e => e.SubscriptionId).HasName("PK__UserSubs__9A2B249D7CD7D4B5");
 
+            entity.Property(e => e.SubscriptionId).HasDefaultValueSql("(newid())");
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.PaidAmount).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.PaymentMethod).HasMaxLength(50);
@@ -414,12 +437,15 @@ public partial class FinAIDbContext : DbContext
 
         modelBuilder.Entity<Varkstyle>(entity =>
         {
-            entity.HasKey(e => e.StyleId).HasName("PK__VARKStyl__8AD14640B996B323");
+            entity.HasKey(e => e.StyleId).HasName("PK__VARKStyl__8AD14640A983AB5A");
 
             entity.ToTable("VARKStyles");
 
+            entity.Property(e => e.StyleId).HasDefaultValueSql("(newid())");
+            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
             entity.Property(e => e.StyleCode).HasMaxLength(1);
             entity.Property(e => e.StyleName).HasMaxLength(100);
+            entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getdate())");
         });
 
         OnModelCreatingPartial(modelBuilder);
