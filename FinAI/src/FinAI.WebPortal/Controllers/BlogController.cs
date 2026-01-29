@@ -77,9 +77,9 @@ namespace FinAI.WebPortal.Controllers
 
 
         [HttpGet]
-        public async Task<IActionResult> Detail(int id)
+        public async Task<IActionResult> Detail(Guid id)
         {
-            int? currentUserId = null;
+            Guid? currentUserId = null;
             var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
 
             var viewModel = await _blogService.GetBlogPostDetailAsync(id, currentUserId);

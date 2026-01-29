@@ -15,7 +15,7 @@ namespace FinAI.ViewModels
 
     public class BlogPostDetailDto
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string Title { get; set; }
         public string Content { get; set; }
         public string Excerpt { get; set; }
@@ -29,7 +29,7 @@ namespace FinAI.ViewModels
 
     public class RelatedPostDto
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string Title { get; set; }
         public string FeaturedImage { get; set; }
         public string Category { get; set; }
@@ -38,8 +38,8 @@ namespace FinAI.ViewModels
 
     public class BlogCommentDto
     {
-        public int Id { get; set; }
-        public int? ParentCommentId { get; set; }
+        public Guid Id { get; set; }
+        public Guid? ParentCommentId { get; set; }
         public string Content { get; set; }
         public string UserName { get; set; }
         public string UserAvatar { get; set; }

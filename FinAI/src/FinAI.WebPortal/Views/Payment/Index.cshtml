@@ -33,13 +33,13 @@
 			</div>
 
 			<div class="pricing-breakdown">
-				<div class="pricing-row">
+				 <div class="pricing-row">
 					<span>Giá dịch vụ</span>
 					<span id="basePrice" data-price="@Model.Service.Price">
 						@Model.Service.Price.ToString("N0") @Model.Service.Currency
 					</span>
 				</div>
-				<hr>
+				<hr> 
 				<div class="pricing-row total-row">
 					<span>Tổng cộng</span>
 					<span id="totalPrice" class="total-amount">@Model.Service.Price.ToString("N0") @Model.Service.Currency</span>
@@ -47,7 +47,7 @@
 			</div>
 
 			<!-- Promo Code -->
-			<div class="promo-section">
+			@* <div class="promo-section">
 				<div class="promo-input-group">
 					<input type="text" id="promoCode" placeholder="Nhập mã giảm giá">
 					<button class="promo-btn" onclick="applyPromo()">
@@ -55,7 +55,7 @@
 					</button>
 				</div>
 				<p class="promo-message" id="promoMessage"></p>
-			</div>
+			</div> *@
 		</div>
 
 		<!-- Payment Form -->
@@ -101,13 +101,6 @@
 							<div class="method-card">
 								<i class="bi bi-credit-card"></i>
 								<span>Ví MoMo</span>
-							</div>
-						</label>
-						<label class="payment-method">
-							<input type="radio" name="paymentMethod" value="cash">
-							<div class="method-card">
-								<i class="bi bi-cash-coin"></i>
-								<span>Tiền mặt tại cơ sở</span>
 							</div>
 						</label>
 					</div>
@@ -197,12 +190,20 @@
 	</div>
 
 	<!-- Security Badge -->
-	<div class="security-badge">
+	@* <div class="security-badge">
 		<i class="bi bi-shield-check"></i>
 		<span>Giao dịch được bảo mật và mã hóa</span>
-	</div>
+	</div> *@
 </section>
 
 @section Scripts {
-	<script src="~/js/payment.js" asp-append-version="true"></script>
+    <script>
+        var serverConfig = {
+			paymentId: '@Model.PaymentId',
+            transactionCode: '@Model.TransactionId',
+            amount: @Model.Amount
+        };
+    </script>
+
+    <script src="~/js/payment.js" asp-append-version="true"></script>
 }

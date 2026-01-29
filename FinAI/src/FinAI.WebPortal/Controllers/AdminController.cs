@@ -139,9 +139,9 @@ namespace FinAI.WebPortal.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Admin/DeleteUser")]
-        public async Task<IActionResult> DeleteUser([FromBody] int id)
+        public async Task<IActionResult> DeleteUser([FromBody] Guid id)
         {
-            if (id <= 0)
+                if (id ==Guid.Empty)
                 return Json(new { success = false, message = "Invalid user id" });
 
             var result = await _userManagementService.DeleteUserAsync(id);
@@ -156,9 +156,9 @@ namespace FinAI.WebPortal.Controllers
         [Authorize(Roles = "Admin")]
         [HttpPost]
         [Route("Admin/ToggleUserStatus")]
-        public async Task<IActionResult> ToggleUserStatus([FromBody] int id)
+        public async Task<IActionResult> ToggleUserStatus([FromBody] Guid id)
         {
-            if (id <= 0)
+            if (id == Guid.Empty)
                 return Json(new { success = false, message = "Invalid user id" });
 
             var result = await _userManagementService.ToggleUserStatusAsync(id);
@@ -172,7 +172,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Admin/GetUser/{id}")]
-        public async Task<IActionResult> GetUser(int id)
+        public async Task<IActionResult> GetUser(Guid id)
         {
             var user = await _userManagementService.GetUserByIdAsync(id);
             if (user == null)
@@ -240,7 +240,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetServiceDetail(int id)
+        public async Task<IActionResult> GetServiceDetail(Guid id)
         {
             try
             {
@@ -345,7 +345,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPut]
         [Route("Admin/UpdateExistingService/{id}")]
-        public async Task<IActionResult> UpdateExistingService(int id, [FromBody] UpdateServiceDto model)
+        public async Task<IActionResult> UpdateExistingService(Guid id, [FromBody] UpdateServiceDto model)
         {
             try
             {
@@ -386,7 +386,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpDelete]
         [Route("Admin/DeleteExistingService/{id}")]
-        public async Task<IActionResult> DeleteExistingService(int id)
+        public async Task<IActionResult> DeleteExistingService(Guid id)
         {
             try
             {
@@ -415,7 +415,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [Route("Admin/ToggleServiceActiveStatus/{id}")]
-        public async Task<IActionResult> ToggleServiceActiveStatus(int id)
+        public async Task<IActionResult> ToggleServiceActiveStatus(Guid id)
         {
             try
             {
@@ -508,7 +508,7 @@ namespace FinAI.WebPortal.Controllers
             if (userIdClaim == null)
                 return Json(new { success = false, message = "Không xác định được người dùng đăng nhập" });
 
-            if (int.TryParse(userIdClaim.Value, out int authorId))
+            if (Guid.TryParse(userIdClaim.Value, out Guid authorId))
             {
                 model.AuthorId = authorId;
             }
@@ -543,7 +543,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [Route("Admin/DeleteBlogPost")]
-        public async Task<IActionResult> DeleteBlogPost(int id)
+        public async Task<IActionResult> DeleteBlogPost(Guid id)
         {
             var result = await _blogManagementService.DeleteBlogPostAsync(id);
             return Json(new
@@ -555,7 +555,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [Route("Admin/ToggleFeatured")]
-        public async Task<IActionResult> ToggleFeatured(int id)
+        public async Task<IActionResult> ToggleFeatured(Guid id)
         {
             var result = await _blogManagementService.ToggleFeaturedAsync(id);
             return Json(new
@@ -567,7 +567,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [Route("Admin/PublishBlogPost")]
-        public async Task<IActionResult> PublishBlogPost(int id)
+        public async Task<IActionResult> PublishBlogPost(Guid id)
         {
             var result = await _blogManagementService.PublishBlogPostAsync(id);
             return Json(new
@@ -579,7 +579,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Admin/GetBlogPost/{id}")]
-        public async Task<IActionResult> GetBlogPost(int id)
+        public async Task<IActionResult> GetBlogPost(Guid id)
         {
             var post = await _blogManagementService.GetBlogPostByIdAsync(id);
             if (post == null)
@@ -638,7 +638,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPut]
         [Route("Admin/Tests/Update/{id}")]
-        public async Task<IActionResult> UpdateTest(int id, [FromBody] UpdateTestViewModel model)
+        public async Task<IActionResult> UpdateTest(Guid id, [FromBody] UpdateTestViewModel model)
         {
             try
             {
@@ -668,7 +668,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpDelete]
         [Route("Admin/Tests/Delete/{id}")]
-        public async Task<IActionResult> DeleteTest(int id)
+        public async Task<IActionResult> DeleteTest(Guid id)
         {
             try
             {
@@ -688,7 +688,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [Route("Admin/Tests/ToggleStatus/{id}")]
-        public async Task<IActionResult> ToggleTestStatus(int id)
+        public async Task<IActionResult> ToggleTestStatus(Guid id)
         {
             try
             {
@@ -708,7 +708,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Admin/Tests/GetTest/{id}")]
-        public async Task<IActionResult> GetTest(int id)
+        public async Task<IActionResult> GetTest(Guid id)
         {
             try
             {
@@ -743,7 +743,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Admin/Tests/Details/{id}")]
-        public async Task<IActionResult> TestDetail(int id, int page = 1, string searchTerm = "", string categoryFilter = "All")
+        public async Task<IActionResult> TestDetail(Guid id, int page = 1, string searchTerm = "", string categoryFilter = "All")
         {
             try
             {
@@ -766,7 +766,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Admin/Questions/Get/{id}")]
-        public async Task<IActionResult> GetQuestion(int id)
+        public async Task<IActionResult> GetQuestion(Guid id)
         {
             try
             {
@@ -798,9 +798,9 @@ namespace FinAI.WebPortal.Controllers
                 var questionId = await _questionManagementService.CreateQuestionAsync(model);
                 return Json(new
                 {
-                    success = questionId > 0,
+                    success = questionId != Guid.Empty,
                     questionId,
-                    message = questionId > 0 ? "Tạo câu hỏi thành công!" : "Không thể tạo câu hỏi."
+                    message = questionId != Guid.Empty ? "Tạo câu hỏi thành công!" : "Không thể tạo câu hỏi."
                 });
             }
             catch (Exception ex)
@@ -812,7 +812,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPut]
         [Route("Admin/Questions/Update/{id}")]
-        public async Task<IActionResult> UpdateQuestion(int id, [FromBody] UpdateQuestionViewModel model)
+        public async Task<IActionResult> UpdateQuestion(Guid id, [FromBody] UpdateQuestionViewModel model)
         {
             try
             {
@@ -833,7 +833,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpDelete]
         [Route("Admin/Questions/Delete/{id}")]
-        public async Task<IActionResult> DeleteQuestion(int id)
+        public async Task<IActionResult> DeleteQuestion(Guid id)
         {
             try
             {
@@ -853,7 +853,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [Route("Admin/Questions/ToggleStatus/{id}")]
-        public async Task<IActionResult> ToggleQuestionStatus(int id)
+        public async Task<IActionResult> ToggleQuestionStatus(Guid id)
         {
             try
             {
@@ -874,7 +874,7 @@ namespace FinAI.WebPortal.Controllers
         // Replace the previous GetQuestions method with this one.
         [HttpGet]
         [Route("Admin/Tests/GetQuestions/{id}")]
-        public async Task<IActionResult> GetQuestions(int id)
+        public async Task<IActionResult> GetQuestions(Guid id)
         {
             try
             {
@@ -906,7 +906,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [Route("Admin/Tests/Questions/ImportQuestions")]
-        public async Task<IActionResult> ImportQuestions(int testId)
+        public async Task<IActionResult> ImportQuestions(Guid testId)
         {
             try
             {
@@ -1003,38 +1003,37 @@ namespace FinAI.WebPortal.Controllers
         #region Messages
 
         [HttpGet]
-        public async Task<IActionResult> Messages(string? activeId = null) // activeId có thể là "u_5" (User 5) hoặc "g_xyz" (Guest xyz)
+        public async Task<IActionResult> Messages(string? activeId = null) 
         {
-            int adminId = 1;
+            var adminIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (adminIdClaim == null || !Guid.TryParse(adminIdClaim.Value, out Guid adminId))
+            {
+                return RedirectToAction("Login", "Authentication");
+            }
 
-            // 1. Lấy tất cả tin nhắn liên quan đến Admin
             var allMessages = await _context.Messages
                 .Where(m => m.ReceiverId == adminId || m.SenderId == adminId)
-                .OrderByDescending(m => m.CreatedAt) // Mới nhất lên đầu
+                .OrderByDescending(m => m.CreatedAt)
                 .ToListAsync();
 
             var conversations = new List<ConversationDto>();
-
-            // 2. GOM NHÓM TIN NHẮN THEO HỘI THOẠI
-
-            // Nhóm A: Hội thoại với User đã đăng nhập
             var userGroups = allMessages
-                .Where(m => m.SenderId != null && m.ReceiverId != null) // Tin nhắn User <-> Admin
+                .Where(m => m.SenderId != null && m.ReceiverId != null)
                 .GroupBy(m => m.SenderId == adminId ? m.ReceiverId : m.SenderId)
                 .ToList();
 
             foreach (var group in userGroups)
             {
-                var userId = group.Key;
+                var userId = group.Key ?? Guid.Empty;
                 var user = await _context.Users.FindAsync(userId);
                 if (user == null) continue;
 
                 var lastMsg = group.First(); // Do đã sort ở trên
                 conversations.Add(new ConversationDto
                 {
-                    Id = (int)userId, // ID số
-                    GuestSessionId = null, // Không phải khách
-                    UserId = (int)userId,
+                    Id = userId,
+                    GuestSessionId = null,
+                    UserId = userId,
                     UserName = $"{user.FirstName} {user.LastName}",
                     UserAvatar = user.AvatarUrl ?? "/assets/img/default-user.jpg",
                     LastMessage = lastMsg.Content,
@@ -1061,9 +1060,9 @@ namespace FinAI.WebPortal.Controllers
 
                 conversations.Add(new ConversationDto
                 {
-                    Id = 0, // Khách không có User ID
+                    Id = Guid.Empty, // Khách không có User ID
                     GuestSessionId = sessionId, // Dùng cái này để định danh
-                    UserId = 0,
+                    UserId = Guid.Empty,
                     UserName = guestName,
                     UserAvatar = "/assets/img/default-user.jpg",
                     LastMessage = lastMsg.Content,
@@ -1077,13 +1076,16 @@ namespace FinAI.WebPortal.Controllers
             conversations = conversations.OrderByDescending(c => c.LastMessageTime).ToList();
 
             // 4. Chọn hội thoại active
-            ConversationDto activeConversation = null;
+            ConversationDto? activeConversation = null;
             if (!string.IsNullOrEmpty(activeId))
             {
                 if (activeId.StartsWith("u_")) // User
                 {
-                    int uid = int.Parse(activeId.Substring(2));
-                    activeConversation = conversations.FirstOrDefault(c => c.UserId == uid);
+                    var guidString = activeId.Substring(2);
+                    if (Guid.TryParse(guidString, out Guid uid))
+                    {
+                        activeConversation = conversations.FirstOrDefault(c => c.UserId == uid);
+                    }
                 }
                 else if (activeId.StartsWith("g_")) // Guest
                 {
@@ -1114,24 +1116,42 @@ namespace FinAI.WebPortal.Controllers
 
             try
             {
+                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+                Guid senderId = Guid.Empty;
+
+                // Nếu có đăng nhập thì lấy ID thật, nếu không (đang test) thì để rỗng hoặc hardcode Guid của admin
+                if (userIdClaim != null)
+                {
+                    Guid.TryParse(userIdClaim.Value, out senderId);
+                }
+                else
+                {
+                    var adminUser = await _context.Users.Include(u => u.Role) .Where(u => u.Role.RoleName == "Admin").FirstOrDefaultAsync();
+
+                    if (adminUser != null)
+                    {
+                        senderId = adminUser.UserId;
+                    }
+                    else
+                    {
+                        return BadRequest(new { message = "Lỗi: Không tìm thấy bất kỳ tài khoản Admin nào trong hệ thống!" });
+                    }
+                }
+
                 var msg = new Message
                 {
-                    SenderId = 1, // ID Cứng của Admin (hoặc lấy từ User.Identity)
-                    SenderName = "Admin Support", // Tên hiển thị phía Client
+                    SenderId = senderId,
+                    SenderName = "Admin Support",
                     Content = model.Content,
                     CreatedAt = DateTime.UtcNow,
                     IsRead = false,
 
-                    // QUAN TRỌNG: Xác định người nhận
-                    ReceiverId = model.ReceiverUserId,      // Nếu chat với User
-                    GuestSessionId = model.GuestSessionId   // Nếu chat với Khách
+                    ReceiverId = model.ReceiverUserId,
+                    GuestSessionId = model.GuestSessionId
                 };
 
                 _context.Messages.Add(msg);
                 await _context.SaveChangesAsync();
-
-                // TODO: Gọi SignalR ở đây để push tin nhắn realtime về cho User/Khách
-                // await _hubContext.Clients.Group(...).SendAsync(...)
 
                 return Json(new { success = true });
             }
@@ -1167,7 +1187,7 @@ namespace FinAI.WebPortal.Controllers
             int page = 1,
             int pageSize = 10,
             string? searchTerm = null,
-            int? categoryFilter = null)
+            Guid? categoryFilter = null)
         {
             try
             {
@@ -1244,7 +1264,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Admin/GetPersonalityType/{id}")]
-        public async Task<IActionResult> GetPersonalityType(int id)
+        public async Task<IActionResult> GetPersonalityType(Guid id)
         {
             try
             {
@@ -1273,7 +1293,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> EditPersonalityType(int id)
+        public async Task<IActionResult> EditPersonalityType(Guid id)
         {
             try
             {
@@ -1355,7 +1375,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeletePersonalityType(int id)
+        public async Task<IActionResult> DeletePersonalityType(Guid id)
         {
             try
             {
@@ -1402,7 +1422,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetVARKStyle(int id)
+        public async Task<IActionResult> GetVARKStyle(Guid id)
         {
             try
             {
@@ -1475,7 +1495,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> DeleteVARKStyle(int id)
+        public async Task<IActionResult> DeleteVARKStyle(Guid id)
         {
             try
             {

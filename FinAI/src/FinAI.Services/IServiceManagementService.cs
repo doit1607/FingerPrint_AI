@@ -5,10 +5,10 @@ namespace FinAI.Services
     public interface IServiceManagementService
     {
         Task<ServiceManagementViewModel> GetServicesAsync(int page, int pageSize, string searchTerm, string categoryFilter, string statusFilter);
-        Task<ServiceDto?> GetServiceByIdAsync(int id);
+        Task<ServiceDto?> GetServiceByIdAsync(Guid id);
         Task<bool> CreateServiceAsync(CreateServiceViewModel model);
         Task<bool> UpdateServiceAsync(EditServiceViewModel model);
-        Task<bool> DeleteServiceAsync(int id);
-        Task<bool> ToggleServiceStatusAsync(int id);
+        Task<bool> DeleteServiceAsync(Guid id);
+        Task<bool> ToggleServiceStatusAsync(Guid id);
     }
 }

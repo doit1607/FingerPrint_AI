@@ -5,7 +5,7 @@ namespace FinAI.Infrastructure.Models;
 
 public partial class User
 {
-    public int UserId { get; set; }
+    public Guid UserId { get; set; }
 
     public string Email { get; set; } = null!;
 
@@ -23,7 +23,7 @@ public partial class User
 
     public string? AvatarUrl { get; set; }
 
-    public int RoleId { get; set; }
+    public Guid RoleId { get; set; }
 
     public bool IsActive { get; set; }
 

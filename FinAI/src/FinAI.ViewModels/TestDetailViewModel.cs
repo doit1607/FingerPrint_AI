@@ -2,7 +2,7 @@ namespace FinAI.ViewModels
 {
     public class TestDetailViewModel
     {
-        public int TestId { get; set; }
+        public Guid TestId { get; set; }
         public string TestName { get; set; } = string.Empty;
         public string? Description { get; set; }
         public string CategoryName { get; set; } = string.Empty;

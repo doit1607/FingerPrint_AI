@@ -379,7 +379,7 @@ blogPostForm.addEventListener('submit', async (e) => {
     }
     
     const data = {
-        categoryId: parseInt(document.getElementById('postCategory').value, 10),
+        categoryId: document.getElementById('postCategory').value,
         title: document.getElementById('postTitle').value,
         excerpt: document.getElementById('postExcerpt').value,
         content: getEditorContent(),
@@ -401,7 +401,7 @@ blogPostForm.addEventListener('submit', async (e) => {
     }
     
     if (isEdit) {
-        data.postId = parseInt(postId);
+        data.postId = postId;
     }
     
     const url = isEdit ? '/Admin/UpdateBlogPost' : '/Admin/CreateBlogPost';

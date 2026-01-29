@@ -5,9 +5,9 @@ namespace FinAI.Infrastructure.Models;
 
 public partial class PersonalityType
 {
-    public int TypeId { get; set; }
+    public Guid TypeId { get; set; }
 
-    public int CategoryId { get; set; }
+    public Guid CategoryId { get; set; }
 
     public string TypeCode { get; set; } = null!;
 

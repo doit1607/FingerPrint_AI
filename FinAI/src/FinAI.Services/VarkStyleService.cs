@@ -61,7 +61,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<bool> DeleteVARKStyleAsync(int id)
+        public async Task<bool> DeleteVARKStyleAsync(Guid id)
         {
             try
             {
@@ -137,7 +137,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<VARKStyleViewModel?> GetVARKStyleByIdAsync(int id)
+        public async Task<VARKStyleViewModel?> GetVARKStyleByIdAsync(Guid id)
         {
             try
             {

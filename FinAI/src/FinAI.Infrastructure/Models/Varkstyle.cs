@@ -5,7 +5,7 @@ namespace FinAI.Infrastructure.Models;
 
 public partial class Varkstyle
 {
-    public int StyleId { get; set; }
+    public Guid StyleId { get; set; }
 
     public string StyleCode { get; set; } = null!;
 

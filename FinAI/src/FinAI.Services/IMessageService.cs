@@ -9,8 +9,8 @@ namespace FinAI.Services
 {
     public interface IMessageService
     {
-        Task<List<MessageDto>> GetConversationHistoryAsync(int currentUserId, int otherUserId, string? guestSessionId);
+        Task<List<MessageDto>> GetConversationHistoryAsync(Guid currentUserId, Guid otherUserId, string? guestSessionId);
 
-        Task<bool> SendMessageAsync(int? senderId, int receiverId, string content, string senderName, string? guestSessionId);
+        Task<bool> SendMessageAsync(Guid? senderId, Guid receiverId, string content, string senderName, string? guestSessionId);
     }
 }

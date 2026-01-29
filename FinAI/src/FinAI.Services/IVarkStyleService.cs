@@ -14,10 +14,10 @@ namespace FinAI.Services
             int pageSize,
             string? searchTerm = null);
 
-        Task<VARKStyleViewModel?> GetVARKStyleByIdAsync(int id);
+        Task<VARKStyleViewModel?> GetVARKStyleByIdAsync(Guid id);
         Task<bool> CreateVARKStyleAsync(CreateVARKStyleViewModel model);
         Task<bool> UpdateVARKStyleAsync(UpdateVARKStyleViewModel model);
-        Task<bool> DeleteVARKStyleAsync(int id);
+        Task<bool> DeleteVARKStyleAsync(Guid id);
         Task<VARKStyleViewModel?> GetVARKStyleByCodeAsync(string styleCode);
         Task<List<VARKStyleViewModel>> GetAllVARKStylesAsync();
     }

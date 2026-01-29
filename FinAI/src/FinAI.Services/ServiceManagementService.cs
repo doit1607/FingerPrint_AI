@@ -81,7 +81,7 @@ namespace FinAI.Services
             };
         }
 
-        public async Task<ServiceDto?> GetServiceByIdAsync(int id)
+        public async Task<ServiceDto?> GetServiceByIdAsync(Guid id)
         {
             var service = await _context.Services
                 .Include(s => s.UserSubscriptions)
@@ -175,7 +175,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<bool> DeleteServiceAsync(int id)
+        public async Task<bool> DeleteServiceAsync(Guid id)
         {
             try
             {
@@ -193,7 +193,7 @@ namespace FinAI.Services
             }
         }
 
-        public async Task<bool> ToggleServiceStatusAsync(int id)
+        public async Task<bool> ToggleServiceStatusAsync(Guid id)
         {
             try
             {
@@ -239,10 +239,6 @@ namespace FinAI.Services
                 return new List<string> { featuresJson };
             }
         }
-
-        /// <summary>
-        /// Convert List<string> thành JSON string
-        /// </summary>
         private static string ConvertFeaturesToJson(List<string> features)
         {
             if (features == null || !features.Any())
@@ -251,9 +247,6 @@ namespace FinAI.Services
             return JsonSerializer.Serialize(features);
         }
 
-        /// <summary>
-        /// Generate URL-friendly slug từ tên service
-        /// </summary>
         private static string GenerateSlug(string text)
         {
             text = text.ToLower().Trim();

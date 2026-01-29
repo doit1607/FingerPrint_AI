@@ -1,28 +1,36 @@
 ﻿using System.Security.Claims;
 using FinAI.Services;
 using FinAI.ViewModels;
+using FinAI.Infrastructure.Data;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinAI.WebPortal.Controllers
 {
     public class MessageController : Controller
     {
         private readonly IMessageService _messageService;
+        private readonly FinAIDbContext _context;
 
-        public MessageController(IMessageService messageService)
+        public MessageController(IMessageService messageService, FinAIDbContext context)
         {
             _messageService = messageService;
+            _context = context;
         }
 
         [HttpGet]
         [Route("Chat/GetHistory")]
-        // Nhận thêm guestSessionId từ URL (Query String)
         public async Task<IActionResult> GetChatHistory([FromQuery] string? guestSessionId)
         {
-            int currentUserId = GetCurrentUserId();
-            int adminId = 1;
+            Guid currentUserId = GetCurrentUserId();
 
-            // Truyền guestSessionId vào service
+            Guid adminId = await GetAdminIdAsync();
+
+            if (adminId == Guid.Empty)
+            {
+                return Json(new { success = false, message = "Hệ thống chưa có Admin hỗ trợ." });
+            }
+
             var messages = await _messageService.GetConversationHistoryAsync(currentUserId, adminId, guestSessionId);
 
             return Json(new { success = true, data = messages });
@@ -32,29 +40,54 @@ namespace FinAI.WebPortal.Controllers
         [Route("Chat/SendMessage")]
         public async Task<IActionResult> SendMessageFromUser([FromBody] SendMessageViewModel model)
         {
-            int currentUserId = GetCurrentUserId();
-            int? dbSenderId = currentUserId > 0 ? currentUserId : null;
-            string dbSenderName = currentUserId > 0 ? (User.Identity?.Name ?? "User") : (model.GuestName ?? "Khách");
+            Guid currentUserId = GetCurrentUserId();
+            Guid? dbSenderId = currentUserId != Guid.Empty ? currentUserId : null;
 
-            // Nếu là khách, bắt buộc phải có SessionId. Nếu Client không gửi thì gán tạm.
-            string? dbSessionId = currentUserId > 0 ? null : model.GuestSessionId;
+            string dbSenderName = currentUserId != Guid.Empty
+                ? (User.Identity?.Name ?? "User")
+                : (model.GuestName ?? "Khách");
 
-            var result = await _messageService.SendMessageAsync(dbSenderId, 1, model.Content, dbSenderName, dbSessionId);
+            string? dbSessionId = currentUserId != Guid.Empty ? null : model.GuestSessionId;
+
+            Guid adminReceiverId = await GetAdminIdAsync();
+
+            if (adminReceiverId == Guid.Empty)
+            {
+                return StatusCode(500, new { success = false, message = "Không tìm thấy Admin để nhận tin nhắn." });
+            }
+
+            var result = await _messageService.SendMessageAsync(
+                dbSenderId,
+                adminReceiverId,
+                model.Content,
+                dbSenderName,
+                dbSessionId
+            );
 
             return result ? Json(new { success = true }) : StatusCode(500);
         }
+        private async Task<Guid> GetAdminIdAsync()
+        {
+            var adminUser = await _context.Users
+                .Include(u => u.Role)
+                .Where(u => u.Role.RoleName == "Admin")
+                .Select(u => u.UserId) 
+                .FirstOrDefaultAsync();
 
-        private int GetCurrentUserId()
+            return adminUser != Guid.Empty ? adminUser : Guid.Empty;
+        }
+
+        private Guid GetCurrentUserId()
         {
             if (User != null && User.Identity != null && User.Identity.IsAuthenticated)
             {
                 var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
-                if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int uid))
+                if (userIdClaim != null && Guid.TryParse(userIdClaim.Value, out Guid uid))
                 {
                     return uid;
                 }
             }
-            return 0;
+            return Guid.Empty;
         }
     }
 }
