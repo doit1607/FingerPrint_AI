@@ -90,6 +90,11 @@ async function loadMessages() {
     }
 }
 
+function sendQuickReply(text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+}
+
 function appendMessageToUI(text, type, timeStr) {
     const messagesContainer = document.getElementById('chatMessages');
     const messageDiv = document.createElement('div');
@@ -164,8 +169,9 @@ function escapeHtml(text) {
 // --- SETUP KHỞI CHẠY ---
 
 window.addEventListener('load', () => {
-    const chatBadge = document.getElementById('chatBadge');
-    if (chatBadge) chatBadge.style.display = 'flex';
+    const chatWidgetConnection = new signalR.HubConnectionBuilder()
+        .withUrl("/chathub")
+        .build();
 });
 
 // SignalR Setup

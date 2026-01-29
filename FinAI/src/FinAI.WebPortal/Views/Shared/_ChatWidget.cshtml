@@ -1,5 +1,5 @@
 ﻿<!-- AI Chat Button - Link to AI_Chat.html -->
-<<a asp-controller="AIChat" asp-action="Index" class="ai-chat-btn" title="Chat với AI Assistant">
+<a asp-controller="AIChat" asp-action="Index" class="ai-chat-btn" title="Chat với AI Assistant">
 	<span class="ai-chat-icon"><i class="bi bi-robot"></i></span>
 	<span class="ai-chat-badge">AI</span>
 </a>
@@ -64,4 +64,4 @@
 	</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
-@* <script src="~/js/chat-widget.js"></script> *@
+<script src="~/js/chat-widget.js" asp-append-version="true"></script>

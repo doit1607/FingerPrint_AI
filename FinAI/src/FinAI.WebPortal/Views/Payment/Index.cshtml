@@ -72,16 +72,16 @@
 					<div class="form-row">
 						<div class="form-group">
 							<label>Họ và tên *</label>
-							<input type="text" id="fullName" value="@Model.CurrentUser?.FirstName @Model.CurrentUser?.LastName" required>
+							<input type="text" id="fullName" value="@Model.CurrentUser?.FirstName @Model.CurrentUser?.LastName" readonly>
 						</div>
 						<div class="form-group">
 							<label>Số điện thoại *</label>
-							<input type="tel" id="phone" value="@Model.CurrentUser?.PhoneNumber" required>
+							<input type="tel" id="phone" value="@Model.CurrentUser?.PhoneNumber" readonly>
 						</div>
 					</div>
 					<div class="form-group">
 						<label>Email *</label>
-						<input type="email" id="email" value="@Model.CurrentUser?.Email" required>
+						<input type="email" id="email" value="@Model.CurrentUser?.Email" readonly>
 					</div>
 				</div>
 
