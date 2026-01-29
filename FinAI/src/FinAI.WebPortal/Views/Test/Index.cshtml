@@ -142,7 +142,7 @@
 	<div class="result-stats" id="resultStats" style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 3rem;">
 		<!-- Stats will be populated by JavaScript -->
 	</div>
-
+	<div id="varkBreakdown" style="max-width: 700px; margin: 0 auto 3rem; display: none;"></div>
 	<!-- ✅ ADD: Chart Container -->
 	<div class="chart-container" id="chartContainer" style="max-width: 800px; margin: 0 auto 3rem; display: none;">
 		<canvas id="resultChart"></canvas>
@@ -189,13 +189,9 @@
 <!-- CTA Section -->
 <section class="cta-section" id="contact">
 	<div class="cta-box">
-		@* <h2>Muốn Tìm Hiểu Sâu Hơn?</h2>
-        <p>Đăng ký tư vấn chuyên sâu về tính cách và định hướng nghề nghiệp với chuyên gia của chúng tôi!</p> *@
+
 		<div class="hero-buttons">
-			@* <button class="cta-button"
-                    onclick="alert('📞 Hotline: 0123-456-789\n📧 Email: contact@sinhtracvantay.com')">
-                <i class="bi bi-telephone"></i> Đăng Ký Tư Vấn
-            </button> *@
+
 			<button class="cta-button cta-secondary" onclick="window.location.href='/'">
 				<i class="bi bi-house"></i> Về Trang Chủ
 			</button>
@@ -204,6 +200,7 @@
 </section>
 
 @section Scripts {
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 	<script>
 		// Pass server-side data to JavaScript
 		window.testData = {

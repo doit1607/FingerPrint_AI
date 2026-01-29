@@ -39,18 +39,11 @@ public class PersonalityTypeViewModel
     [Display(Name = "Người nổi tiếng (JSON array)")]
     public string? FamousPersons { get; set; }
 
-    [StringLength(50)]
-    [Display(Name = "Icon CSS Class")]
-    public string? IconClass { get; set; }
+    [Display(Name = "Lời khuyên phát triển (JSON)")]
+    public string? DevelopmentAdvice { get; set; }
 
-    [StringLength(20)]
-    [Display(Name = "Mã màu (VD: #FF5733)")]
-    public string? ColorCode { get; set; }
-
-    [StringLength(255)]
-    [Display(Name = "URL hình ảnh")]
-    public string? ImageUrl { get; set; }
-
+    [Display(Name = "Dữ liệu mở rộng (JSON Traits)")]
+    public string? TraitsJson { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }
@@ -90,18 +83,11 @@ public class CreatePersonalityTypeViewModel
     [Display(Name = "Người nổi tiếng (mỗi dòng 1 mục)")]
     public string? FamousPersonsText { get; set; }
 
-    [StringLength(50)]
-    [Display(Name = "Icon Class")]
-    public string? IconClass { get; set; }
+    [Display(Name = "Lời khuyên/Mẹo học tập (mỗi dòng 1 mục)")]
+    public string? DevelopmentAdvice { get; set; }
 
-    [StringLength(20)]
-    [Display(Name = "Mã màu")]
-    [RegularExpression(@"^#[0-9A-Fa-f]{6}$", ErrorMessage = "Mã màu không hợp lệ (VD: #FF5733)")]
-    public string? ColorCode { get; set; }
-
-    [StringLength(255)]
-    [Display(Name = "URL hình ảnh")]
-    public string? ImageUrl { get; set; }
+    [Display(Name = "Cấu hình mở rộng (JSON Raw)")]
+    public string? TraitsJson { get; set; }
 }
 
 public class UpdatePersonalityTypeViewModel : CreatePersonalityTypeViewModel

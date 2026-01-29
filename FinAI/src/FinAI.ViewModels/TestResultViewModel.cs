@@ -17,7 +17,12 @@ public class TestResultViewModel
     public int TotalScore { get; set; }
 
     public string? ResultTypeCode { get; set; }
+
+    // Kết quả chính (Winner/Dominant)
     public PersonalityTypeResultDto? PersonalityType { get; set; }
+
+    // 👇 [MỚI 1] Danh sách kết quả chi tiết (Dùng cho VARK/DISC để hiện % từng phần)
+    public List<DimensionDetailDto>? DetailedResults { get; set; }
 
     public Dictionary<string, int> DimensionScores { get; set; } = new();
     public List<AnswerDetailDto> Answers { get; set; } = new();
@@ -28,6 +33,20 @@ public class TestResultViewModel
 
     public bool IsLocked { get; set; }
     public string? UpgradeUrl { get; set; }
+}
+
+public class DimensionDetailDto
+{
+    public string TypeCode { get; set; } = string.Empty;
+    public string TypeName { get; set; } = string.Empty; 
+    public string? Description { get; set; } 
+    public int Score { get; set; } 
+    public double Percentage { get; set; }
+    public List<string> Strengths { get; set; } = new();
+    public List<string> Weaknesses { get; set; } = new();
+    public List<string> Methods { get; set; } = new();
+
+    public List<string> Tools { get; set; } = new();
 }
 
 public class PersonalityTypeResultDto
@@ -41,8 +60,7 @@ public class PersonalityTypeResultDto
     public List<string> Weaknesses { get; set; } = new();
     public List<string> CareerPaths { get; set; } = new();
     public List<string> FamousPersons { get; set; } = new();
-    public string? ColorCode { get; set; }
-    public string? IconClass { get; set; }
+    public List<string> DevelopmentAdvice { get; set; } = new();
 }
 
 public class AnswerDetailDto
@@ -73,6 +91,6 @@ public class SubmitTestRequest
 {
     public Guid TestId { get; set; }
     public Guid UserId { get; set; }
-    public Dictionary<Guid, Guid> Answers { get; set; } = new(); 
+    public Dictionary<Guid, Guid> Answers { get; set; } = new();
     public int TimeSpent { get; set; }
 }

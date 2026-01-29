@@ -10,20 +10,17 @@ namespace FinAI.WebPortal.Controllers
         private readonly ITestManagementService _testManagementService;
         private readonly IQuestionManagementService _questionManagementService;
         private readonly ITestService _testService;
-        private readonly IVarkStyleService _varkStyleService;
         private readonly ILogger<TestController> _logger;
 
         public TestController(
             ITestManagementService testManagementService,
             IQuestionManagementService questionManagementService,
             ITestService testService,
-            IVarkStyleService varkStyleService,
             ILogger<TestController> logger)
         {
             _testManagementService = testManagementService;
             _questionManagementService = questionManagementService;
             _testService = testService;
-            _varkStyleService = varkStyleService;
             _logger = logger;
         }
 
@@ -298,9 +295,7 @@ namespace FinAI.WebPortal.Controllers
                             strengths = result.PersonalityType.Strengths,
                             weaknesses = result.PersonalityType.Weaknesses,
                             careerPaths = result.PersonalityType.CareerPaths,
-                            famousPersons = result.PersonalityType.FamousPersons,
-                            colorCode = result.PersonalityType.ColorCode,
-                            iconClass = result.PersonalityType.IconClass
+                            famousPersons = result.PersonalityType.FamousPersons
                         } : null,
 
                         dimensionScores = result.DimensionScores,
@@ -400,59 +395,6 @@ namespace FinAI.WebPortal.Controllers
                 });
             }
         }
-
-        [HttpGet]
-        [Route("Test/GetVARKStyles")]
-        public async Task<IActionResult> GetVARKStyles()
-        {
-            try
-            {
-                var varkStyles = await _varkStyleService.GetAllVARKStylesAsync();
-
-                if (varkStyles == null || !varkStyles.Any())
-                {
-                    _logger.LogWarning("No VARK styles found in database");
-                    return Json(new
-                    {
-                        success = false,
-                        message = "No VARK styles found",
-                        data = new List<object>()
-                    });
-                }
-
-                var result = varkStyles.Select(v => new
-                {
-                    styleId = v.StyleId,
-                    styleCode = v.StyleCode,
-                    styleName = v.StyleName,
-                    description = v.Description,
-                    learningTips = v.LearningTips,
-                    weaknesses = v.Weaknesses,
-                    tools = v.Tools,
-                    advice = v.Advice
-                }).ToList();
-
-                _logger.LogInformation("Loaded {Count} VARK styles successfully", result.Count);
-
-                return Json(new
-                {
-                    success = true,
-                    message = "Success",
-                    data = result
-                });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting all VARK styles");
-                return Json(new
-                {
-                    success = false,
-                    message = "Error loading VARK styles: " + ex.Message,
-                    data = new List<object>()
-                });
-            }
-        }
-
         #region Helper Methods
 
         private string MapCategoryToCode(string categoryName)

@@ -115,7 +115,6 @@ namespace FinAI.Services
                     });
                 }
 
-                // ✅ LOG: Dimension scores
                 if (dimensionScores.Any())
                 {
                     _logger.LogInformation("Dimension scores: {Scores}",
@@ -130,7 +129,7 @@ namespace FinAI.Services
                 string? resultTypeCode = null;
                 PersonalityTypeResultDto? personalityType = null;
                 string resultSummary = "";
-
+                List<DimensionDetailDto>? detailedResults = null;
                 var categoryCode = test.Category.CategoryCode.ToUpperInvariant();
 
                 // ✅ FIX: Check if dimensionScores has data before calculating MBTI
@@ -153,15 +152,63 @@ namespace FinAI.Services
                 }
                 else if (categoryCode == "VARK")
                 {
+                    detailedResults = new List<DimensionDetailDto>();
+
                     if (dimensionScores.Any())
                     {
-                        resultTypeCode = GetDominantDimension(dimensionScores);
-                        resultSummary = $"Learning Style: {GetVARKStyleName(resultTypeCode)}";
+                        var varkTypes = await _context.PersonalityTypes
+                            .Where(p => p.Category.CategoryCode == "VARK")
+                            .ToListAsync();
+
+                        int totalPoints = dimensionScores.Sum(x => x.Value);
+                        if (totalPoints == 0) totalPoints = 1;
+
+                        foreach (var type in varkTypes)
+                        {
+                            int score = dimensionScores.GetValueOrDefault(type.TypeCode, 0);
+                            double percent = Math.Round((double)score / totalPoints * 100, 1);
+
+                            detailedResults.Add(new DimensionDetailDto
+                            {
+                                TypeCode = type.TypeCode,
+                                TypeName = type.TypeName,
+                                Description = type.Description,
+                                Score = score,
+                                Percentage = percent,
+
+                                // 👇 MAP ĐẦY ĐỦ 4 CỘT TỪ DB VÀO DTO CHI TIẾT
+                                Strengths = ParseJsonArray(type.Strengths),
+                                Weaknesses = ParseJsonArray(type.Weaknesses),
+                                Methods = ParseJsonArray(type.DevelopmentAdvice), // Lời khuyên
+                                Tools = ParseJsonArray(type.CareerPaths)          // Công cụ
+                            });
+                        }
+
+                        detailedResults = detailedResults.OrderByDescending(x => x.Score).ToList();
+
+                        if (detailedResults.Any())
+                        {
+                            var winner = detailedResults.First();
+                            resultTypeCode = winner.TypeCode;
+                            resultSummary = $"Phong cách chủ đạo: {winner.TypeName} ({winner.Percentage}%)";
+
+                            personalityType = new PersonalityTypeResultDto
+                            {
+                                TypeCode = winner.TypeCode,
+                                TypeName = winner.TypeName,
+                                Description = winner.Description,
+                                Strengths = winner.Strengths,
+                                Weaknesses = winner.Weaknesses,
+
+                                CareerPaths = winner.Tools,        
+                                DevelopmentAdvice = winner.Methods
+                            };
+                        }
                     }
                     else
                     {
                         resultTypeCode = "N/A";
-                        resultSummary = "No learning style data available";
+                        resultSummary = "Chưa đủ dữ liệu.";
                     }
                 }
                 else if (categoryCode == "IQ" || categoryCode == "INTELLIGENCE")
@@ -176,7 +223,6 @@ namespace FinAI.Services
                     resultSummary = $"Total Score: {totalScore}/{questions.Count * 10}";
                 }
 
-                // 7. Update session
                 session.TotalScore = totalScore;
                 session.ResultTypeCode = resultTypeCode;
                 session.ResultJson = JsonSerializer.Serialize(new
@@ -197,7 +243,6 @@ namespace FinAI.Services
 
                 bool isPremium = await IsUserPremiumAsync(user.UserId);
 
-                // 8. Return result
                 return new TestResultViewModel
                 {
                     SessionId = session.SessionId,
@@ -205,8 +250,6 @@ namespace FinAI.Services
                     TestName = test.TestName,
                     UserId = user.UserId,
                     UserName = $"{user.FirstName} {user.LastName}".Trim(),
-
-                    // Các thông tin cơ bản (luôn hiển thị)
                     StartedAt = session.StartedAt,
                     CompletedAt = session.CompletedAt ?? DateTime.UtcNow,
                     TimeSpent = request.TimeSpent,
@@ -215,19 +258,16 @@ namespace FinAI.Services
                     TotalScore = totalScore,
                     ResultTypeCode = resultTypeCode,
                     CategoryCode = categoryCode,
+                    DetailedResults = (categoryCode == "VARK") ? detailedResults : null,
                     IsCompleted = true,
-
-
                     ResultSummary = isPremium
              ? resultSummary
              : "Bạn đã hoàn thành bài test. Vui lòng nâng cấp Premium để xem phân tích chi tiết.",
 
-                    PersonalityType = isPremium ? personalityType : null,
+                    PersonalityType = personalityType,
 
-                    DimensionScores = isPremium ? dimensionScores : null,
-
+                    DimensionScores = dimensionScores,
                     Answers = isPremium ? answerDetails : null,
-
                     IsLocked = !isPremium
                 };
             }
@@ -313,27 +353,6 @@ namespace FinAI.Services
             }
         }
 
-
-        private string GetDominantDimension(Dictionary<string, int> scores)
-        {
-            if (!scores.Any()) return "N/A";
-
-            var dominant = scores.OrderByDescending(kv => kv.Value).First();
-            return dominant.Key;
-        }
-
-        private string GetVARKStyleName(string code)
-        {
-            return code switch
-            {
-                "V" => "Visual (Học qua hình ảnh)",
-                "A" => "Aural (Học qua âm thanh)",
-                "R" => "Read/Write (Học qua đọc viết)",
-                "K" => "Kinesthetic (Học qua thực hành)",
-                _ => "Unknown"
-            };
-        }
-
         private int CalculateIQScore(int totalScore, int totalQuestions)
         {
             // Simple IQ calculation: map score to IQ range
@@ -379,7 +398,7 @@ namespace FinAI.Services
                 Weaknesses = ParseJsonArray(personalityTypeEntity.Weaknesses),
                 CareerPaths = ParseJsonArray(personalityTypeEntity.CareerPaths),
                 FamousPersons = ParseJsonArray(personalityTypeEntity.FamousPersons),
-                ColorCode = personalityTypeEntity.ColorCode,
+                DevelopmentAdvice = ParseJsonArray(personalityTypeEntity.DevelopmentAdvice)
             };
         }
 

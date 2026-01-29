@@ -166,69 +166,52 @@
                     </div>
                 </div>
 
-                <!-- Appearance Section -->
+                <!-- Development & Learning Section -->
                 <div class="form-section">
                     <h3>
-                        <i class="bi bi-palette"></i>
-                        Giao Diện
+                        <i class="bi bi-lightbulb"></i>
+                        Lời Khuyên Phát Triển
                     </h3>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="iconClass">
-                                <i class="bi bi-image"></i>
-                                Icon Class (Bootstrap Icons)
-                            </label>
-                            <input type="text"
-                                   id="iconClass"
-                                   name="IconClass"
-                                   class="form-control"
-                                   placeholder="VD: bi bi-lightbulb"
-                                   maxlength="50">
-                            <small class="form-text">
-                                <a href="https://icons.getbootstrap.com/" target="_blank">Xem danh sách icons</a>
-                            </small>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="colorCode">
-                                <i class="bi bi-paint-bucket"></i>
-                                Mã Màu
-                            </label>
-                            <div class="color-picker-wrapper">
-                                <input type="color"
-                                       id="colorPicker"
-                                       value="#667eea"
-                                       onchange="updateColorCode(this.value)">
-                                <input type="text"
-                                       id="colorCode"
-                                       name="ColorCode"
-                                       class="form-control"
-                                       placeholder="#667eea"
-                                       pattern="^#[0-9A-Fa-f]{6}$"
-                                       maxlength="7"
-                                       onchange="updateColorPicker(this.value)">
-                                <span class="color-preview-box" id="colorPreview" style="background: #667eea;"></span>
-                            </div>
-                            <small class="form-text">Format: #RRGGBB</small>
-                        </div>
-                    </div>
-
                     <div class="form-group">
-                        <label for="imageUrl">
-                            <i class="bi bi-card-image"></i>
-                            URL Hình Ảnh
+                        <label for="developmentAdvice">
+                            <i class="bi bi-chat-left-text"></i>
+                            Mẹo Học Tập / Lời Khuyên Phát Triển
                         </label>
-                        <input type="url"
-                               id="imageUrl"
-                               name="ImageUrl"
-                               class="form-control"
-                               placeholder="https://example.com/image.jpg"
-                               maxlength="255">
-                        <small class="form-text">URL đầy đủ của hình ảnh đại diện</small>
+                        <textarea id="developmentAdvice"
+                                  name="DevelopmentAdvice"
+                                  class="form-control"
+                                  rows="5"
+                                  placeholder="Nhập lời khuyên phát triển hoặc mẹo học tập...&#10;&#10;VD cho VARK:&#10;- Sử dụng sơ đồ tư duy và biểu đồ&#10;- Ghi chú bằng màu sắc&#10;- Xem video hướng dẫn&#10;&#10;VD cho MBTI:&#10;- Phát triển kỹ năng giao tiếp&#10;- Luyện tập tư duy logic&#10;- Tham gia hoạt động nhóm"></textarea>
+                        <small class="form-text">Mẹo học tập (cho VARK) hoặc lời khuyên phát triển (cho các test khác)</small>
                     </div>
                 </div>
 
+                <!-- Additional Traits Section -->
+                <div class="form-section">
+                    <h3>
+                        <i class="bi bi-code-square"></i>
+                        Thuộc Tính Bổ Sung (JSON)
+                    </h3>
+
+                    <div class="form-group">
+                        <label for="traitsJson">
+                            <i class="bi bi-braces"></i>
+                            Traits JSON
+                        </label>
+                        <textarea id="traitsJson"
+                                  name="TraitsJson"
+                                  class="form-control"
+                                  rows="6"
+                                  placeholder='Nhập dữ liệu JSON cho các thuộc tính bổ sung...&#10;&#10;VD:&#10;{&#10;  "tools": ["Notion", "Trello", "Mind Map"],&#10;  "learningStyle": "Visual",&#10;  "chart": {&#10;    "type": "bar",&#10;    "data": [70, 80, 90]&#10;  },&#10;  "tags": ["creative", "analytical"]&#10;}'></textarea>
+                        <small class="form-text">Dữ liệu JSON linh hoạt cho công cụ, biểu đồ, và các thuộc tính khác</small>
+                    </div>
+
+                    <div class="alert alert-info" style="margin-top: 1rem;">
+                        <i class="bi bi-info-circle"></i>
+                        <span>TraitsJson phải là JSON hợp lệ. Để trống nếu không sử dụng.</span>
+                    </div>
+                </div>
                 <div class="alert alert-info">
                     <i class="bi bi-info-circle"></i>
                     <span>Các trường có dấu <span class="required">*</span> là bắt buộc</span>

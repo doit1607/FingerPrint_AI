@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
+﻿using System.Text.Json;
 using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using FinAI.ViewModels;
@@ -37,7 +32,7 @@ namespace FinAI.Services
                 var personalityType = new PersonalityType
                 {
                     CategoryId = model.CategoryId,
-                    TypeCode = model.TypeCode.ToUpperInvariant(), // INTJ, ESFP, etc.
+                    TypeCode = model.TypeCode.ToUpperInvariant(),
                     TypeName = model.TypeName,
                     TypeNickname = model.TypeNickname,
                     Description = model.Description,
@@ -45,8 +40,8 @@ namespace FinAI.Services
                     Weaknesses = ConvertTextToJsonArray(model.WeaknessesText),
                     CareerPaths = ConvertTextToJsonArray(model.CareerPathsText),
                     FamousPersons = ConvertTextToJsonArray(model.FamousPersonsText),
-                    ColorCode = model.ColorCode,
-                    ImageUrl = model.ImageUrl,
+                    DevelopmentAdvice = ConvertTextToJsonArray(model.DevelopmentAdvice),
+                    TraitsJson = model.TraitsJson,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };
@@ -110,8 +105,8 @@ namespace FinAI.Services
                         Weaknesses = p.Weaknesses,
                         CareerPaths = p.CareerPaths,
                         FamousPersons = p.FamousPersons,
-                        ColorCode = p.ColorCode,
-                        ImageUrl = p.ImageUrl,
+                        DevelopmentAdvice = p.DevelopmentAdvice,
+                        TraitsJson = p.TraitsJson,
                         CreatedAt = p.CreatedAt,
                         UpdatedAt = p.UpdatedAt
                     })
@@ -170,8 +165,6 @@ namespace FinAI.Services
                         Weaknesses = p.Weaknesses,
                         CareerPaths = p.CareerPaths,
                         FamousPersons = p.FamousPersons,
-                        ColorCode = p.ColorCode,
-                        ImageUrl = p.ImageUrl,
                         CreatedAt = p.CreatedAt,
                         UpdatedAt = p.UpdatedAt
                     })
@@ -216,7 +209,6 @@ namespace FinAI.Services
                     return false;
                 }
 
-                // Check if new TypeCode conflicts with another record
                 var codeConflict = await _context.PersonalityTypes
                     .AnyAsync(p => p.TypeCode == model.TypeCode && p.TypeId != model.TypeId);
 
@@ -235,8 +227,8 @@ namespace FinAI.Services
                 personalityType.Weaknesses = ConvertTextToJsonArray(model.WeaknessesText);
                 personalityType.CareerPaths = ConvertTextToJsonArray(model.CareerPathsText);
                 personalityType.FamousPersons = ConvertTextToJsonArray(model.FamousPersonsText);
-                personalityType.ColorCode = model.ColorCode;
-                personalityType.ImageUrl = model.ImageUrl;
+                personalityType.DevelopmentAdvice = ConvertTextToJsonArray(model.DevelopmentAdvice);
+                personalityType.TraitsJson = model.TraitsJson;
                 personalityType.UpdatedAt = DateTime.UtcNow;
 
                 await _context.SaveChangesAsync();

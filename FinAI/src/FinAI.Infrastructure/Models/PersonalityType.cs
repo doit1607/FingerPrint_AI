@@ -23,11 +23,11 @@ public partial class PersonalityType
 
     public string? CareerPaths { get; set; }
 
+    public string? DevelopmentAdvice { get; set; }
+
+    public string? TraitsJson { get; set; }
+
     public string? FamousPersons { get; set; }
-
-    public string? ColorCode { get; set; }
-
-    public string? ImageUrl { get; set; }
 
     public DateTime CreatedAt { get; set; }
 
