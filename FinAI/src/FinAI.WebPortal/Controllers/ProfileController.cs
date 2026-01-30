@@ -94,51 +94,40 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ChangePassword(ProfilePageViewModel model) // ✅ Chuyển thành async Task
+        public async Task<IActionResult> ChangePassword(ProfilePageViewModel model)
         {
-            ModelState.Remove("Profile.UserId");
-            ModelState.Remove("Profile.FullName");
-            ModelState.Remove("Profile.Email");
-            ModelState.Remove("Profile.PhoneNumber");
-            ModelState.Remove("Profile.DateOfBirth");
-            ModelState.Remove("Profile.Gender");
+            // Loại bỏ validation không liên quan để tránh dính lỗi Tab Info
+            foreach (var key in ModelState.Keys.Where(k => k.StartsWith("Profile") || k.StartsWith("TestHistory")).ToList())
+            {
+                ModelState.Remove(key);
+            }
 
             if (!ModelState.IsValid)
             {
-                await ReloadProfile(model); // ✅ Thêm await
+                await ReloadProfile(model); // Hàm này nạp lại TestHistory và Profile
                 ViewData["ActiveTab"] = "settings";
                 return View("Index", model);
             }
 
-            var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out Guid userId))
-            {
-                return RedirectToAction("Login", "Authentication");
-            }
-
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
-            if (user == null) return NotFound();
-
+            var userId = Guid.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
+            var user = await _context.Users.FindAsync(userId);
             var hasher = new PasswordHasher<User>();
-            var verifyResult = hasher.VerifyHashedPassword(
-                user,
-                user.PasswordHash,
-                model.ChangePassword.CurrentPassword
-            );
+
+            // KIỂM TRA MẬT KHẨU HIỆN TẠI
+            var verifyResult = hasher.VerifyHashedPassword(user, user.PasswordHash ?? "", model.ChangePassword.CurrentPassword);
 
             if (verifyResult == PasswordVerificationResult.Failed)
             {
-                ModelState.AddModelError("ChangePassword.CurrentPassword", "Mật khẩu hiện tại không đúng");
-
-                await ReloadProfile(model); // ✅ Thêm await
+                ModelState.AddModelError("ChangePassword.CurrentPassword", "Mật khẩu hiện tại không đúng.");
+                await ReloadProfile(model);
                 ViewData["ActiveTab"] = "settings";
                 return View("Index", model);
             }
 
+            // LƯU MẬT KHẨU MỚI
             user.PasswordHash = hasher.HashPassword(user, model.ChangePassword.NewPassword);
             user.UpdatedAt = DateTime.UtcNow;
-
-            await _context.SaveChangesAsync(); // ✅ Thêm await
+            await _context.SaveChangesAsync();
 
             TempData["Success"] = "Đổi mật khẩu thành công";
             return RedirectToAction("Index", new { tab = "settings" });
