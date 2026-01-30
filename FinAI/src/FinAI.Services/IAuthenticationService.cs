@@ -12,7 +12,7 @@ namespace FinAI.Services
         Task<User?> GetUserByEmailAsync(string email);
         Task<User?> GetUserByPhoneAsync(string phone);
         Task<User?> GetUserByIdAsync(Guid userId);
-        bool VerifyPassword(string password, string passwordHash);
-        string HashPassword(string password);
+        //bool VerifyPassword(string password, string passwordHash);
+        //string HashPassword(string password);
     }
 }

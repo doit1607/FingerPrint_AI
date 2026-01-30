@@ -8,6 +8,9 @@ using Microsoft.IdentityModel.Tokens;
 using FinAI.Services;
 using System.Text;
 using FinAI.WebPortal.Hubs;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using FinAI.Infrastructure.Models;
 
 namespace FinAI.WebPortal
 {
@@ -79,6 +82,8 @@ namespace FinAI.WebPortal
             builder.Services.AddAuthorization();
 
             // Register Services
+            builder.Services.AddHttpClient<GeminiService>();
+            builder.Services.AddScoped<GeminiService>();
             builder.Services.AddScoped<IJwtService, JwtService>();
             builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
             builder.Services.AddScoped<IUserManagementService, UserManagementService>();
@@ -89,7 +94,6 @@ namespace FinAI.WebPortal
             builder.Services.AddScoped<IPersonalityTypeService, PersonalityTypeService>();
             builder.Services.AddScoped<IQuestionManagementService, QuestionManagementService>();
             builder.Services.AddScoped<IMessageService, MessageService>();
-            builder.Services.AddHttpClient<IAIService, GeminiService>();
 
             // Add HttpClient for calling Backend API
             builder.Services.AddHttpClient();
@@ -137,6 +141,75 @@ namespace FinAI.WebPortal
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
             app.MapHub<ChatHub>("/chathub");
+
+            // --- Seed default admin from configuration (development convenience) ---
+            // This will create the Role (if missing) and Admin user (if missing).
+            // WARNING: storing passwords in appsettings is insecure for production.
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                try
+                {
+                    var config = services.GetRequiredService<IConfiguration>();
+                    var db = services.GetRequiredService<FinAIDbContext>();
+
+                    var adminSection = config.GetSection("DefaultAdmin");
+                    var adminEmail = adminSection.GetValue<string>("Email");
+                    var adminPassword = adminSection.GetValue<string>("Password");
+                    var adminFirst = adminSection.GetValue<string>("FirstName") ?? "System";
+                    var adminLast = adminSection.GetValue<string>("LastName") ?? "Admin";
+                    var adminPhone = adminSection.GetValue<string>("PhoneNumber") ?? "";
+                    var adminRoleName = adminSection.GetValue<string>("RoleName") ?? "Admin";
+
+                    if (!string.IsNullOrEmpty(adminEmail) && !string.IsNullOrEmpty(adminPassword))
+                    {
+                        // Ensure role exists
+                        var role = db.Roles.FirstOrDefault(r => r.RoleName == adminRoleName);
+                        if (role == null)
+                        {
+                            role = new Role
+                            {
+                                RoleName = adminRoleName,
+                                CreatedAt = DateTime.UtcNow,
+                                UpdatedAt = DateTime.UtcNow
+                            };
+                            db.Roles.Add(role);
+                            db.SaveChanges();
+                        }
+
+                        // Ensure user does not already exist
+                        var existing = db.Users.FirstOrDefault(u => u.Email == adminEmail);
+                        if (existing == null)
+                        {
+                            var hasher = new PasswordHasher<User>();
+                            var newUser = new User
+                            {
+                                Email = adminEmail,
+                                FirstName = adminFirst,
+                                LastName = adminLast,
+                                PhoneNumber = adminPhone,
+                                Gender = null,
+                                DateOfBirth = null,
+                                RoleId = role.RoleId,
+                                IsActive = true,
+                                EmailConfirmed = true,
+                                CreatedAt = DateTime.UtcNow,
+                                UpdatedAt = DateTime.UtcNow
+                            };
+                            newUser.PasswordHash = hasher.HashPassword(newUser, adminPassword);
+
+                            db.Users.Add(newUser);
+                            db.SaveChanges();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // Do not crash startup for seed errors; log to console
+                    Console.WriteLine($"Admin seeding error: {ex.Message}");
+                }
+            }
+            // --- end seed ---
 
             app.Run();
         }

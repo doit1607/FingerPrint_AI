@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
 
 namespace FinAI.Services
 {
@@ -13,6 +14,7 @@ namespace FinAI.Services
         private readonly FinAIDbContext _context;
         private readonly ILogger<AuthenticationService> _logger;
         private readonly IJwtService _jwtService;
+        private readonly PasswordHasher<User> _passwordHasher = new();
 
         public AuthenticationService(
             FinAIDbContext context,
@@ -43,7 +45,10 @@ namespace FinAI.Services
                     };
                 }
 
-                if (!VerifyPassword(model.Password, user.PasswordHash ?? ""))
+                var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash!, model.Password
+);
+
+                if (result == PasswordVerificationResult.Failed)
                 {
                     return new AuthResponseViewModel
                     {
@@ -128,7 +133,6 @@ namespace FinAI.Services
                     PhoneNumber = model.PhoneNumber,
                     Gender = model.Gender,
                     DateOfBirth = DateOnly.FromDateTime(model.DateOfBirth),
-                    PasswordHash = HashPassword(model.Password),
                     RoleId = defaultRole.RoleId,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow,
@@ -136,11 +140,13 @@ namespace FinAI.Services
                     EmailConfirmed = false
                 };
 
-                _logger.LogInformation("Adding new user to context");
-                _context.Users.Add(newUser);
+                newUser.PasswordHash = _passwordHasher.HashPassword(newUser, model.Password);
 
-                _logger.LogInformation("Saving changes to database");
+                _context.Users.Add(newUser);
                 await _context.SaveChangesAsync();
+
+                // load role để trả về client
+                await _context.Entry(newUser).Reference(u => u.Role).LoadAsync();
 
                 _logger.LogInformation("Loading role for user");
                 await _context.Entry(newUser).Reference(u => u.Role).LoadAsync();
@@ -267,18 +273,6 @@ namespace FinAI.Services
             return await _context.Users
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.UserId == userId);
-        }
-
-        public bool VerifyPassword(string password, string passwordHash)
-        {
-            return HashPassword(password) == passwordHash;
-        }
-
-        public string HashPassword(string password)
-        {
-            using var sha256 = SHA256.Create();
-            var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-            return Convert.ToBase64String(hashedBytes);
         }
     }
 }
