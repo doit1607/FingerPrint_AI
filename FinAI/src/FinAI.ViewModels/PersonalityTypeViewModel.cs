@@ -42,6 +42,9 @@ public class PersonalityTypeViewModel
     [Display(Name = "Lời khuyên phát triển (JSON)")]
     public string? DevelopmentAdvice { get; set; }
 
+    [Display(Name = "Lời khuyên phát triển (JSON)")]
+    public string? LearningTip { get; set; }
+
     [Display(Name = "Dữ liệu mở rộng (JSON Traits)")]
     public string? TraitsJson { get; set; }
     public DateTime CreatedAt { get; set; }
@@ -83,8 +86,10 @@ public class CreatePersonalityTypeViewModel
     [Display(Name = "Người nổi tiếng (mỗi dòng 1 mục)")]
     public string? FamousPersonsText { get; set; }
 
-    [Display(Name = "Lời khuyên/Mẹo học tập (mỗi dòng 1 mục)")]
+    [Display(Name = "Lời khuyên (mỗi dòng 1 mục)")]
     public string? DevelopmentAdvice { get; set; }
+    [Display(Name = "Lời khuyên (mỗi dòng 1 mục)")]
+    public string? LearningTip { get; set; }
 
     [Display(Name = "Cấu hình mở rộng (JSON Raw)")]
     public string? TraitsJson { get; set; }

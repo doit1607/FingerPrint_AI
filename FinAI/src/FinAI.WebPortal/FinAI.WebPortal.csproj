@@ -24,8 +24,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Services\" />
-    <Folder Include="Views\TestResult\" />
     <Folder Include="wwwroot\assets\img\slides\" />
   </ItemGroup>
 

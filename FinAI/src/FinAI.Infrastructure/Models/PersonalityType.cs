@@ -19,11 +19,13 @@ public partial class PersonalityType
 
     public string? Strengths { get; set; }
 
+    public string? LearningTips { get; set; }
+
     public string? Weaknesses { get; set; }
 
     public string? CareerPaths { get; set; }
 
-    public string? DevelopmentAdvice { get; set; }
+    public string? Advice { get; set; }
 
     public string? TraitsJson { get; set; }
 

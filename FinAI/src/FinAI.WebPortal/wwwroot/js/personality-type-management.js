@@ -11,21 +11,31 @@ function jsonArrayToText(jsonString) {
 }
 
 // Open modal for adding new personality type
+// Hàm mở modal Thêm Mới
 function openAddPersonalityTypeModal() {
     const modal = document.getElementById('personalityTypeModal');
     const form = document.getElementById('personalityTypeForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const submitBtnText = document.getElementById('submitBtnText');
 
-    form.reset(); // Xóa trắng các ô nhập
-    document.getElementById('typeId').value = '0'; // ID = 0 báo hiệu là Tạo mới
+    // 1. Reset dữ liệu form về rỗng
+    form.reset();
 
-    // Reset các trường Textarea cụ thể (cho chắc chắn)
-    document.getElementById('developmentAdvice').value = '';
-    document.getElementById('traitsJson').value = '';
+    // 2. Reset các biến trạng thái
+    document.getElementById('typeId').value = "0"; // ID = 0 là thêm mới
+    form.action = '/Admin/CreatePersonalityType'; // (Tuỳ chọn) Set action nếu cần
+    modalTitle.textContent = 'Thêm Loại Tính Cách Mới';
+    submitBtnText.textContent = 'Thêm Mới';
 
-    form.action = '/Admin/CreatePersonalityType';
-    document.getElementById('modalTitle').textContent = 'Thêm Loại Tính Cách Mới';
-    document.getElementById('submitBtnText').textContent = 'Thêm Mới';
+    if (typeof window.checkCategoryType === 'function') {
+        window.checkCategoryType();
+    } else {
+        // Fallback thủ công nếu hàm chưa load kịp
+        const careerSection = document.getElementById('careerSection');
+        if (careerSection) careerSection.style.display = 'block';
+    }
 
+    // 4. Hiển thị modal
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
 }
@@ -37,7 +47,6 @@ function openEditPersonalityTypeModal(typeId) {
     const modalTitle = document.getElementById('modalTitle');
     const submitBtnText = document.getElementById('submitBtnText');
 
-    // Reset form & UI
     form.reset();
     document.getElementById('typeId').value = typeId;
     form.action = '/Admin/EditPersonalityType'; // Set action về Edit
@@ -55,31 +64,25 @@ function openEditPersonalityTypeModal(typeId) {
             if (res.success) {
                 const data = res.data;
 
-                // --- A. MAP CÁC TRƯỜNG CƠ BẢN ---
+                // 1. Điền Category ID trước
                 document.getElementById('categoryId').value = data.categoryId;
+
+                // ✅ THÊM ĐOẠN NÀY: Kích hoạt kiểm tra ẩn/hiện ngay lập tức
+                if (typeof window.checkCategoryType === 'function') {
+                    window.checkCategoryType();
+                }
+
+                // 2. Điền các trường còn lại
                 document.getElementById('typeCode').value = data.typeCode;
                 document.getElementById('typeName').value = data.typeName;
                 document.getElementById('typeNickname').value = data.typeNickname || '';
                 document.getElementById('description').value = data.description || '';
-                if (document.getElementById('imageUrl')) {
-                    document.getElementById('imageUrl').value = data.imageUrl || '';
-                }
-
-                // --- B. MAP CÁC TRƯỜNG DANH SÁCH (JSON Array -> Text lines) ---
-                // Sử dụng hàm helper jsonArrayToText để chuyển ["A", "B"] thành "A\nB"
                 document.getElementById('strengthsText').value = jsonArrayToText(data.strengths);
                 document.getElementById('weaknessesText').value = jsonArrayToText(data.weaknesses);
                 document.getElementById('careerPathsText').value = jsonArrayToText(data.careerPaths);
                 document.getElementById('famousPersonsText').value = jsonArrayToText(data.famousPersons);
-
-                // --- C. MAP 2 TRƯỜNG MỚI (QUAN TRỌNG) ---
-
-                // 1. DevelopmentAdvice: Lưu dạng mảng -> Cần chuyển thành text xuống dòng
-                // ID trong HTML là 'developmentAdviceText'
+                document.getElementById('learningTip').value = jsonArrayToText(data.learningTip);
                 document.getElementById('developmentAdvice').value = jsonArrayToText(data.developmentAdvice);
-
-                // 2. TraitsJson: Lưu dạng JSON thô -> Hiện nguyên văn
-                // ID trong HTML là 'traitsJson'
                 document.getElementById('traitsJson').value = data.traitsJson || '';
 
             } else {

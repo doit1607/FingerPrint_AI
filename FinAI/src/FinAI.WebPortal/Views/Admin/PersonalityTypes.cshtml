@@ -242,7 +242,40 @@
 @await Html.PartialAsync("_PersonalityTypeModal")
 
 @section Scripts {
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. Định nghĩa hàm kiểm tra toàn cục (để gọi được từ file JS khác)
+        window.checkCategoryType = function() {
+            const categorySelect = document.getElementById('categoryId');
+            const careerSection = document.getElementById('careerSection');
+
+            if (!categorySelect || !careerSection) return;
+
+            // Lấy text của option đang được chọn
+            const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+            
+            // Nếu chưa load xong hoặc không có option nào
+            if (!selectedOption) return;
+
+            const categoryName = selectedOption.text.toUpperCase();
+            
+            // Logic ẩn hiện
+            if (categoryName.includes('VARK')) {
+                careerSection.style.display = 'none';
+            } else {
+                careerSection.style.display = 'block';
+            }
+        }
+
+        // 2. Gán sự kiện khi người dùng thay đổi bằng tay
+        const categorySelect = document.getElementById('categoryId');
+        if (categorySelect) {
+            categorySelect.addEventListener('change', window.checkCategoryType);
+        }
+    });
+</script>
     <script src="~/js/personality-type-management.js" asp-append-version="true"></script>
+   
     <script>
         function confirmDelete(id, typeCode) {
             if (confirm(`Bạn có chắc muốn xóa loại tính cách "${typeCode}"?\n\nHành động này không thể hoàn tác!`)) {

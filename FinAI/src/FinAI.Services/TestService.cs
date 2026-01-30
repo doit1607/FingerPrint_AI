@@ -37,7 +37,6 @@ namespace FinAI.Services
                 if (user == null)
                     throw new InvalidOperationException($"User {request.UserId} not found");
 
-                // 3. Get 
                 var questions = await _context.Questions
                     .Where(q => q.TestId == request.TestId && q.IsActive)
                     .Include(q => q.AnswerOptions)
@@ -125,14 +124,12 @@ namespace FinAI.Services
                     _logger.LogWarning("⚠️ NO dimension scores! Cannot calculate MBTI type!");
                 }
 
-                // 6. Determine result
                 string? resultTypeCode = null;
                 PersonalityTypeResultDto? personalityType = null;
                 string resultSummary = "";
                 List<DimensionDetailDto>? detailedResults = null;
                 var categoryCode = test.Category.CategoryCode.ToUpperInvariant();
 
-                // ✅ FIX: Check if dimensionScores has data before calculating MBTI
                 if ((categoryCode == "MBTI" || categoryCode == "PERSONALITY") && dimensionScores.Any())
                 {
                     resultTypeCode = CalculateMBTIType(dimensionScores);
@@ -175,12 +172,10 @@ namespace FinAI.Services
                                 Description = type.Description,
                                 Score = score,
                                 Percentage = percent,
-
-                                // 👇 MAP ĐẦY ĐỦ 4 CỘT TỪ DB VÀO DTO CHI TIẾT
                                 Strengths = ParseJsonArray(type.Strengths),
                                 Weaknesses = ParseJsonArray(type.Weaknesses),
-                                Methods = ParseJsonArray(type.DevelopmentAdvice), // Lời khuyên
-                                Tools = ParseJsonArray(type.CareerPaths)          // Công cụ
+                                Methods = ParseJsonArray(type.Advice),
+                                Tools = ParseJsonArray(type.LearningTips)
                             });
                         }
 
@@ -200,7 +195,7 @@ namespace FinAI.Services
                                 Strengths = winner.Strengths,
                                 Weaknesses = winner.Weaknesses,
 
-                                CareerPaths = winner.Tools,        
+                                LearningTip = winner.Tools,        
                                 DevelopmentAdvice = winner.Methods
                             };
                         }
@@ -284,6 +279,7 @@ namespace FinAI.Services
             {
                 var session = await _context.TestSessions
                     .Include(s => s.Test)
+                        .ThenInclude(t => t.Category)
                     .Include(s => s.User)
                     .FirstOrDefaultAsync(s => s.SessionId == sessionId);
 
@@ -293,7 +289,28 @@ namespace FinAI.Services
                     ? (int)(session.CompletedAt.Value - session.StartedAt).TotalSeconds
                     : (int)(DateTime.UtcNow - session.StartedAt).TotalSeconds;
 
-                return new TestSessionViewModel
+                var dimensionScores = new Dictionary<string, int>();
+                if (!string.IsNullOrEmpty(session.ResultJson))
+                {
+                    try
+                    {
+                        using (JsonDocument doc = JsonDocument.Parse(session.ResultJson))
+                        {
+                            if (doc.RootElement.TryGetProperty("dimensionScores", out JsonElement scoresElement))
+                            {
+                                dimensionScores = JsonSerializer.Deserialize<Dictionary<string, int>>(scoresElement.GetRawText());
+                            }
+                        }
+                    }
+                    catch { /* Ignore */ }
+                }
+
+                var personalityType = await GetPersonalityTypeDetailsAsync(session.ResultTypeCode);
+
+                var totalQuestions = await _context.Questions.CountAsync(q => q.TestId == session.TestId);
+                var answeredQuestions = await _context.UserAnswers.CountAsync(a => a.SessionId == sessionId);
+
+                var result = new TestSessionViewModel
                 {
                     SessionId = session.SessionId,
                     TestId = session.TestId,
@@ -303,8 +320,49 @@ namespace FinAI.Services
                     IsCompleted = session.IsCompleted,
                     TotalScore = session.TotalScore,
                     ResultTypeCode = session.ResultTypeCode,
-                    TimeSpent = timeSpent
+                    TimeSpent = timeSpent,
+                    TotalQuestions = totalQuestions, 
+                    AnsweredQuestions = answeredQuestions,
+                    CategoryCode = session.Test.Category?.CategoryCode ?? "GENERAL",
+                    ResultSummary = session.ResultTypeCode != null ? $"Kết quả: {session.ResultTypeCode}" : "Hoàn thành",
+                    DimensionScores = dimensionScores ?? new Dictionary<string, int>(),
+                    PersonalityType = personalityType,
+                    DetailedResults = null
                 };
+
+                if (result.CategoryCode.ToUpper() == "VARK" && dimensionScores != null && dimensionScores.Any())
+                {
+                    var varkTypes = await _context.PersonalityTypes
+                        .Where(p => p.Category.CategoryCode == "VARK")
+                        .ToListAsync();
+
+                    var totalPoints = dimensionScores.Sum(x => x.Value);
+                    if (totalPoints == 0) totalPoints = 1;
+
+                    result.DetailedResults = new List<DimensionDetailDto>();
+
+                    foreach (var type in varkTypes)
+                    {
+                        int score = dimensionScores.GetValueOrDefault(type.TypeCode, 0);
+                        double percent = Math.Round((double)score / totalPoints * 100, 1);
+
+                        result.DetailedResults.Add(new DimensionDetailDto
+                        {
+                            TypeCode = type.TypeCode,
+                            TypeName = type.TypeName,
+                            Description = type.Description,
+                            Score = score,
+                            Percentage = percent,
+                            Strengths = ParseJsonArray(type.Strengths),
+                            Weaknesses = ParseJsonArray(type.Weaknesses),
+                            Tools = ParseJsonArray(type.LearningTips),
+                            Methods = ParseJsonArray(type.Advice)
+                        });
+                    }
+                    result.DetailedResults = result.DetailedResults.OrderByDescending(x => x.Score).ToList();
+                }
+
+                return result;
             }
             catch (Exception ex)
             {
@@ -398,7 +456,8 @@ namespace FinAI.Services
                 Weaknesses = ParseJsonArray(personalityTypeEntity.Weaknesses),
                 CareerPaths = ParseJsonArray(personalityTypeEntity.CareerPaths),
                 FamousPersons = ParseJsonArray(personalityTypeEntity.FamousPersons),
-                DevelopmentAdvice = ParseJsonArray(personalityTypeEntity.DevelopmentAdvice)
+                DevelopmentAdvice = ParseJsonArray(personalityTypeEntity.Advice),
+                LearningTip = ParseJsonArray(personalityTypeEntity.LearningTips),
             };
         }
 

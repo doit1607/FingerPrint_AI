@@ -10,5 +10,6 @@ namespace FinAI.ViewModels
     {
         public ProfileViewModel Profile { get; set; } = new();
         public ChangePasswordViewModel ChangePassword { get; set; } = new();
+        public List<TestSessionViewModel> TestHistory { get; set; } = new List<TestSessionViewModel>();
     }
 }

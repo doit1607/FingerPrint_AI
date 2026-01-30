@@ -7,30 +7,22 @@ public class TestResultViewModel
     public string TestName { get; set; } = string.Empty;
     public Guid UserId { get; set; }
     public string UserName { get; set; } = string.Empty;
-
     public DateTime StartedAt { get; set; }
     public DateTime CompletedAt { get; set; }
     public int TimeSpent { get; set; }
-
     public int TotalQuestions { get; set; }
     public int AnsweredQuestions { get; set; }
     public int TotalScore { get; set; }
-
     public string? ResultTypeCode { get; set; }
 
-    // Kết quả chính (Winner/Dominant)
     public PersonalityTypeResultDto? PersonalityType { get; set; }
 
-    // 👇 [MỚI 1] Danh sách kết quả chi tiết (Dùng cho VARK/DISC để hiện % từng phần)
     public List<DimensionDetailDto>? DetailedResults { get; set; }
-
     public Dictionary<string, int> DimensionScores { get; set; } = new();
     public List<AnswerDetailDto> Answers { get; set; } = new();
-
     public bool IsCompleted { get; set; }
     public string CategoryCode { get; set; } = string.Empty;
     public string ResultSummary { get; set; } = string.Empty;
-
     public bool IsLocked { get; set; }
     public string? UpgradeUrl { get; set; }
 }
@@ -45,7 +37,6 @@ public class DimensionDetailDto
     public List<string> Strengths { get; set; } = new();
     public List<string> Weaknesses { get; set; } = new();
     public List<string> Methods { get; set; } = new();
-
     public List<string> Tools { get; set; } = new();
 }
 
@@ -61,6 +52,7 @@ public class PersonalityTypeResultDto
     public List<string> CareerPaths { get; set; } = new();
     public List<string> FamousPersons { get; set; } = new();
     public List<string> DevelopmentAdvice { get; set; } = new();
+    public List<string> LearningTip { get; set; } = new();
 }
 
 public class AnswerDetailDto
@@ -85,6 +77,13 @@ public class TestSessionViewModel
     public string? ResultTypeCode { get; set; }
     public int TimeSpent { get; set; }
     public bool IsLocked { get; set; }
+    public int TotalQuestions { get; set; }
+    public int AnsweredQuestions { get; set; }
+    public string CategoryCode { get; set; } = string.Empty;
+    public string ResultSummary { get; set; } = string.Empty;
+    public Dictionary<string, int> DimensionScores { get; set; } = new();
+    public PersonalityTypeResultDto? PersonalityType { get; set; }
+    public List<DimensionDetailDto>? DetailedResults { get; set; }
 }
 
 public class SubmitTestRequest

@@ -40,7 +40,8 @@ namespace FinAI.Services
                     Weaknesses = ConvertTextToJsonArray(model.WeaknessesText),
                     CareerPaths = ConvertTextToJsonArray(model.CareerPathsText),
                     FamousPersons = ConvertTextToJsonArray(model.FamousPersonsText),
-                    DevelopmentAdvice = ConvertTextToJsonArray(model.DevelopmentAdvice),
+                    Advice = ConvertTextToJsonArray(model.DevelopmentAdvice),
+                    LearningTips = ConvertTextToJsonArray(model.LearningTip),
                     TraitsJson = model.TraitsJson,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
@@ -105,7 +106,8 @@ namespace FinAI.Services
                         Weaknesses = p.Weaknesses,
                         CareerPaths = p.CareerPaths,
                         FamousPersons = p.FamousPersons,
-                        DevelopmentAdvice = p.DevelopmentAdvice,
+                        DevelopmentAdvice = p.Advice,
+                        LearningTip = p.LearningTips,
                         TraitsJson = p.TraitsJson,
                         CreatedAt = p.CreatedAt,
                         UpdatedAt = p.UpdatedAt
@@ -227,7 +229,8 @@ namespace FinAI.Services
                 personalityType.Weaknesses = ConvertTextToJsonArray(model.WeaknessesText);
                 personalityType.CareerPaths = ConvertTextToJsonArray(model.CareerPathsText);
                 personalityType.FamousPersons = ConvertTextToJsonArray(model.FamousPersonsText);
-                personalityType.DevelopmentAdvice = ConvertTextToJsonArray(model.DevelopmentAdvice);
+                personalityType.Advice = ConvertTextToJsonArray(model.DevelopmentAdvice);
+                personalityType.LearningTips = ConvertTextToJsonArray(model.LearningTip);
                 personalityType.TraitsJson = model.TraitsJson;
                 personalityType.UpdatedAt = DateTime.UtcNow;
 
