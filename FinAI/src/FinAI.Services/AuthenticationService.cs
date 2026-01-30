@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
 
 namespace FinAI.Services
 {
@@ -269,16 +270,19 @@ namespace FinAI.Services
                 .FirstOrDefaultAsync(u => u.UserId == userId);
         }
 
-        public bool VerifyPassword(string password, string passwordHash)
-        {
-            return HashPassword(password) == passwordHash;
-        }
-
         public string HashPassword(string password)
         {
-            using var sha256 = SHA256.Create();
-            var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-            return Convert.ToBase64String(hashedBytes);
+            var hasher = new PasswordHasher<User>();
+            // Hàm này sẽ tạo ra chuỗi hash an toàn bắt đầu bằng AQAAAA...
+            return hasher.HashPassword(null!, password);
+        }
+
+        public bool VerifyPassword(string password, string passwordHash)
+        {
+            var hasher = new PasswordHasher<User>();
+            // So sánh mật khẩu người dùng nhập với chuỗi đã mã hóa trong database
+            var result = hasher.VerifyHashedPassword(null!, passwordHash, password);
+            return result != PasswordVerificationResult.Failed;
         }
     }
 }
