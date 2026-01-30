@@ -1,0 +1,55 @@
+﻿@using FinAI.ViewModels
+@model TestResultViewModel
+@{
+	ViewData["Title"] = "Kết Quả Test - Báo Cáo Chi Tiết";
+}
+
+@section Styles {
+	<link rel="stylesheet" href="~/css/result.css" asp-append-version="true">
+}
+
+@section Header {
+	@await Html.PartialAsync("_Header")
+}
+
+<!-- Result Page -->
+<div class="result-page">
+	<section class="result-header-banner">
+		<div class="result-header-content">
+			<!-- Title Section -->
+			<div class="result-title-section">
+				<h1 id="testNameDisplay">Đang tải tên bài test...</h1>
+				<p id="resultSubtitle">...</p>
+			</div>
+
+			<!-- Header Stats -->
+			<div class="header-stats" id="headerStats">
+				<div class="header-stat-item">
+					<span class="header-stat-value">...</span>
+					<span class="header-stat-label">Đang tải</span>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Main Content Wrapper -->
+	<main class="result-main-wrapper">
+		<div style="text-align: center; padding: 4rem 2rem;">
+			<div class="ai-loader" style="margin: 0 auto 1rem;"></div>
+			<p style="color: var(--text-secondary);">Đang tải kết quả của bạn...</p>
+		</div>
+	</main>
+
+</div>
+
+@section Scripts {
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+	<script>
+		// Pass session/result ID to JavaScript
+		window.resultData = {
+			sessionId: '@ViewBag.SessionId',
+			testId: '@ViewBag.TestId'
+		};
+	</script>
+	<script src="~/js/result.js" asp-append-version="true"></script>
+}

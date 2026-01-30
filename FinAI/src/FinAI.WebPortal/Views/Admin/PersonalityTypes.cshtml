@@ -45,11 +45,11 @@
 
     <div class="stat-card stat-warning">
         <div class="stat-icon">
-            <i class="bi bi-palette-fill"></i>
+            <i class="bi bi-clipboard-data"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.PersonalityTypes.Count(p => !string.IsNullOrEmpty(p.ColorCode))</h3>
-            <p>Có Mã Màu</p>
+            <h3>@Model.PersonalityTypes.Count(p => !string.IsNullOrEmpty(p.Description))</h3>
+            <p>Có Mô Tả</p>
         </div>
     </div>
 
@@ -123,24 +123,17 @@
         <div class="test-card" data-test-id="@type.TypeId">
             <div class="test-header">
                 <div class="test-category">
-                    @if (!string.IsNullOrEmpty(type.IconClass))
-                    {
-                        <i class="@type.IconClass"></i>
-                    }
-                    else
-                    {
-                        <i class="bi bi-tag-fill"></i>
-                    }
+                    <i class="bi bi-tag-fill"></i>
                     <span>@type.CategoryName</span>
                 </div>
                 <div class="test-actions">
                     <button class="btn-action btn-edit" 
-                            onclick="openEditPersonalityTypeModal(@type.TypeId)" 
+                            onclick="openEditPersonalityTypeModal('@type.TypeId')" 
                             title="Chỉnh Sửa">
                         <i class="bi bi-pencil-fill"></i>
                     </button>
                     <button class="btn-action btn-delete" 
-                            onclick="confirmDelete(@type.TypeId, '@type.TypeCode')" 
+                            onclick="confirmDelete('@type.TypeId', '@type.TypeCode')" 
                             title="Xóa">
                         <i class="bi bi-trash-fill"></i>
                     </button>
@@ -149,7 +142,7 @@
 
             <div class="test-body">
                 <h3>
-                    <span class="personality-badge" style="background: @(type.ColorCode ?? "#667eea");">
+                    <span class="personality-badge">
                         @type.TypeCode
                     </span>
                     @type.TypeName
@@ -158,40 +151,33 @@
 
                 <div class="test-meta">
                     <span class="badge-success">@type.CategoryName</span>
-                    @if (!string.IsNullOrEmpty(type.ColorCode))
-                    {
-                        <span class="difficulty-badge difficulty-easy" style="background: @type.ColorCode; color: white;">
-                            @type.ColorCode
-                        </span>
-                    }
                 </div>
 
                 <div class="test-stats">
                     <div class="stat-item">
-                        <i class="bi bi-palette"></i>
-                        <span>Mã màu: @(type.ColorCode ?? "Chưa có")</span>
+                        <i class="bi bi-card-text"></i>
+                        <span>Mã: @type.TypeCode</span>
                     </div>
                     <div class="stat-item">
                         <i class="bi bi-calendar-check"></i>
                         <span>Tạo: @type.CreatedAt.ToString("dd/MM/yyyy")</span>
                     </div>
-                    @if (!string.IsNullOrEmpty(type.IconClass))
+                    @if (!string.IsNullOrEmpty(type.TypeNickname))
                     {
                         <div class="stat-item">
-                            <i class="bi bi-image"></i>
-                            <span>Icon: @type.IconClass</span>
+                            <i class="bi bi-tag"></i>
+                            <span>Biệt danh: @type.TypeNickname</span>
                         </div>
                     }
                 </div>
 
                 <div class="test-footer">
                     <div class="test-completion">
-                        @if (!string.IsNullOrEmpty(type.ColorCode))
+                        @if (!string.IsNullOrEmpty(type.Description))
                         {
-                            <div class="color-preview">
-                                <span class="color-box" style="background: @type.ColorCode;"></span>
-                                <small>@type.ColorCode</small>
-                            </div>
+                            <small class="text-muted">
+                                <i class="bi bi-check-circle"></i> Có mô tả
+                            </small>
                         }
                     </div>
                     <div class="test-date">
@@ -256,7 +242,40 @@
 @await Html.PartialAsync("_PersonalityTypeModal")
 
 @section Scripts {
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. Định nghĩa hàm kiểm tra toàn cục (để gọi được từ file JS khác)
+        window.checkCategoryType = function() {
+            const categorySelect = document.getElementById('categoryId');
+            const careerSection = document.getElementById('careerSection');
+
+            if (!categorySelect || !careerSection) return;
+
+            // Lấy text của option đang được chọn
+            const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+            
+            // Nếu chưa load xong hoặc không có option nào
+            if (!selectedOption) return;
+
+            const categoryName = selectedOption.text.toUpperCase();
+            
+            // Logic ẩn hiện
+            if (categoryName.includes('VARK')) {
+                careerSection.style.display = 'none';
+            } else {
+                careerSection.style.display = 'block';
+            }
+        }
+
+        // 2. Gán sự kiện khi người dùng thay đổi bằng tay
+        const categorySelect = document.getElementById('categoryId');
+        if (categorySelect) {
+            categorySelect.addEventListener('change', window.checkCategoryType);
+        }
+    });
+</script>
     <script src="~/js/personality-type-management.js" asp-append-version="true"></script>
+   
     <script>
         function confirmDelete(id, typeCode) {
             if (confirm(`Bạn có chắc muốn xóa loại tính cách "${typeCode}"?\n\nHành động này không thể hoàn tác!`)) {

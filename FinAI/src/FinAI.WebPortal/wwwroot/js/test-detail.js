@@ -561,7 +561,8 @@ async function handleQuestionSubmit(e) {
     }
 
     const data = {
-        testId: parseInt(testId),
+        testId: testId,
+
         questionText: document.getElementById('questionText').value.trim(),
         questionType: 'SingleChoice',
         questionCategory: category,
@@ -572,7 +573,7 @@ async function handleQuestionSubmit(e) {
     };
 
     if (isEdit) {
-        data.questionId = parseInt(questionId);
+        data.questionId = questionId;
     }
 
     try {

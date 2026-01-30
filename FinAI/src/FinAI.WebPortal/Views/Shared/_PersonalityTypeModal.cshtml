@@ -1,250 +1,248 @@
 ﻿<!-- Personality Type Modal -->
 <div class="modal" id="personalityTypeModal">
-    <div class="modal-overlay" onclick="closePersonalityTypeModal()"></div>
-    <div class="modal-container modal-large">
-        <div class="modal-header">
-            <h2 id="modalTitle">Thêm Loại Tính Cách Mới</h2>
-            <button type="button" class="modal-close" onclick="closePersonalityTypeModal()">
-                <i class="bi bi-x-lg"></i>
-            </button>
-        </div>
+	<div class="modal-overlay" onclick="closePersonalityTypeModal()"></div>
+	<div class="modal-container modal-large">
+		<div class="modal-header">
+			<h2 id="modalTitle">Thêm Loại Tính Cách Mới</h2>
+			<button type="button" class="modal-close" onclick="closePersonalityTypeModal()">
+				<i class="bi bi-x-lg"></i>
+			</button>
+		</div>
 
-        <form id="personalityTypeForm" method="post">
-            @Html.AntiForgeryToken()
-            <input type="hidden" id="typeId" name="TypeId" value="0" />
+		<form id="personalityTypeForm" method="post">
+			@Html.AntiForgeryToken()
+			<input type="hidden" id="typeId" name="TypeId" value="0" />
 
-            <div class="modal-body">
-                <!-- Basic Information Section -->
-                <div class="form-section">
-                    <h3>
-                        <i class="bi bi-info-circle"></i>
-                        Thông Tin Cơ Bản
-                    </h3>
+			<div class="modal-body">
+				<!-- Basic Information Section -->
+				<div class="form-section">
+					<h3>
+						<i class="bi bi-info-circle"></i>
+						Thông Tin Cơ Bản
+					</h3>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="categoryId">
-                                <i class="bi bi-folder"></i>
-                                Danh Mục <span class="required">*</span>
-                            </label>
-                            <select id="categoryId" name="CategoryId" class="form-control" required>
-                                <option value="">-- Chọn danh mục --</option>
-                                @foreach (var category in Model.Categories)
-                                {
-                                    <option value="@category.CategoryId">@category.CategoryName</option>
-                                }
-                            </select>
-                        </div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="categoryId">
+								<i class="bi bi-folder"></i>
+								Danh Mục <span class="required">*</span>
+							</label>
+							<select id="categoryId" name="CategoryId" class="form-control" required>
+								<option value="">-- Chọn danh mục --</option>
+								@foreach (var category in Model.Categories)
+								{
+									<option value="@category.CategoryId">@category.CategoryName</option>
+								}
+							</select>
+						</div>
 
-                        <div class="form-group">
-                            <label for="typeCode">
-                                <i class="bi bi-tag"></i>
-                                Mã Loại Tính Cách <span class="required">*</span>
-                            </label>
-                            <input type="text"
-                                   id="typeCode"
-                                   name="TypeCode"
-                                   class="form-control"
-                                   placeholder="VD: INTJ, ESFP"
-                                   maxlength="10"
-                                   required>
-                            <small class="form-text">Tối đa 10 ký tự</small>
-                        </div>
-                    </div>
+						<div class="form-group">
+							<label for="typeCode">
+								<i class="bi bi-tag"></i>
+								Mã Loại Tính Cách <span class="required">*</span>
+							</label>
+							<input type="text"
+								   id="typeCode"
+								   name="TypeCode"
+								   class="form-control"
+								   placeholder="VD: INTJ, ESFP"
+								   maxlength="10"
+								   required>
+							<small class="form-text">Tối đa 10 ký tự</small>
+						</div>
+					</div>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="typeName">
-                                <i class="bi bi-person-badge"></i>
-                                Tên Loại Tính Cách <span class="required">*</span>
-                            </label>
-                            <input type="text"
-                                   id="typeName"
-                                   name="TypeName"
-                                   class="form-control"
-                                   placeholder="VD: The Architect"
-                                   maxlength="100"
-                                   required>
-                        </div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="typeName">
+								<i class="bi bi-person-badge"></i>
+								Tên Loại Tính Cách <span class="required">*</span>
+							</label>
+							<input type="text"
+								   id="typeName"
+								   name="TypeName"
+								   class="form-control"
+								   placeholder="VD: The Architect"
+								   maxlength="100"
+								   required>
+						</div>
 
-                        <div class="form-group">
-                            <label for="typeNickname">
-                                <i class="bi bi-star"></i>
-                                Biệt Danh
-                            </label>
-                            <input type="text"
-                                   id="typeNickname"
-                                   name="TypeNickname"
-                                   class="form-control"
-                                   placeholder="VD: Nhà Kiến Trúc Sư"
-                                   maxlength="100">
-                        </div>
-                    </div>
+						<div class="form-group">
+							<label for="typeNickname">
+								<i class="bi bi-star"></i>
+								Biệt Danh
+							</label>
+							<input type="text"
+								   id="typeNickname"
+								   name="TypeNickname"
+								   class="form-control"
+								   placeholder="VD: Nhà Kiến Trúc Sư"
+								   maxlength="100">
+						</div>
+					</div>
 
-                    <div class="form-group">
-                        <label for="description">
-                            <i class="bi bi-file-text"></i>
-                            Mô Tả
-                        </label>
-                        <textarea id="description"
-                                  name="Description"
-                                  class="form-control"
-                                  rows="4"
-                                  placeholder="Mô tả chi tiết về loại tính cách này..."></textarea>
-                    </div>
-                </div>
+					<div class="form-group">
+						<label for="description">
+							<i class="bi bi-file-text"></i>
+							Mô Tả
+						</label>
+						<textarea id="description"
+								  name="Description"
+								  class="form-control"
+								  rows="4"
+								  placeholder="Mô tả chi tiết về loại tính cách này..."></textarea>
+					</div>
+				</div>
 
-                <!-- Characteristics Section -->
-                <div class="form-section">
-                    <h3>
-                        <i class="bi bi-list-ul"></i>
-                        Đặc Điểm Tính Cách
-                    </h3>
+				<!-- Characteristics Section -->
+				<div class="form-section">
+					<h3>
+						<i class="bi bi-list-ul"></i>
+						Đặc Điểm Tính Cách
+					</h3>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="strengthsText">
-                                <i class="bi bi-plus-circle"></i>
-                                Điểm Mạnh
-                            </label>
-                            <textarea id="strengthsText"
-                                      name="StrengthsText"
-                                      class="form-control"
-                                      rows="4"
-                                      placeholder="Mỗi dòng 1 điểm mạnh&#10;VD:&#10;Tư duy logic&#10;Sáng tạo&#10;Độc lập"></textarea>
-                            <small class="form-text">Mỗi dòng là một điểm mạnh</small>
-                        </div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="strengthsText">
+								<i class="bi bi-plus-circle"></i>
+								Điểm Mạnh
+							</label>
+							<textarea id="strengthsText"
+									  name="StrengthsText"
+									  class="form-control"
+									  rows="4"
+									  placeholder="Mỗi dòng 1 điểm mạnh&#10;VD:&#10;Tư duy logic&#10;Sáng tạo&#10;Độc lập"></textarea>
+							<small class="form-text">Mỗi dòng là một điểm mạnh</small>
+						</div>
 
-                        <div class="form-group">
-                            <label for="weaknessesText">
-                                <i class="bi bi-dash-circle"></i>
-                                Điểm Yếu
-                            </label>
-                            <textarea id="weaknessesText"
-                                      name="WeaknessesText"
-                                      class="form-control"
-                                      rows="4"
-                                      placeholder="Mỗi dòng 1 điểm yếu&#10;VD:&#10;Quá phê phán&#10;Thiếu kiên nhẫn&#10;Khó gần"></textarea>
-                            <small class="form-text">Mỗi dòng là một điểm yếu</small>
-                        </div>
-                    </div>
-                </div>
+						<div class="form-group">
+							<label for="weaknessesText">
+								<i class="bi bi-dash-circle"></i>
+								Điểm Yếu
+							</label>
+							<textarea id="weaknessesText"
+									  name="WeaknessesText"
+									  class="form-control"
+									  rows="4"
+									  placeholder="Mỗi dòng 1 điểm yếu&#10;VD:&#10;Quá phê phán&#10;Thiếu kiên nhẫn&#10;Khó gần"></textarea>
+							<small class="form-text">Mỗi dòng là một điểm yếu</small>
+						</div>
+					</div>
+				</div>
 
-                <!-- Career & Famous Persons Section -->
-                <div class="form-section">
-                    <h3>
-                        <i class="bi bi-briefcase"></i>
-                        Nghề Nghiệp & Người Nổi Tiếng
-                    </h3>
+				<!-- Career & Famous Persons Section -->
+				<div class="form-section" id="careerSection">
+					<h3>
+						<i class="bi bi-briefcase"></i>
+						Nghề Nghiệp & Người Nổi Tiếng
+					</h3>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="careerPathsText">
-                                <i class="bi bi-diagram-3"></i>
-                                Nghề Nghiệp Phù Hợp
-                            </label>
-                            <textarea id="careerPathsText"
-                                      name="CareerPathsText"
-                                      class="form-control"
-                                      rows="4"
-                                      placeholder="Mỗi dòng 1 nghề nghiệp&#10;VD:&#10;Kỹ sư phần mềm&#10;Kiến trúc sư&#10;Nhà khoa học"></textarea>
-                            <small class="form-text">Mỗi dòng là một nghề nghiệp</small>
-                        </div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="careerPathsText">
+								<i class="bi bi-diagram-3"></i>
+								Nghề Nghiệp Phù Hợp
+							</label>
+							<textarea id="careerPathsText"
+									  name="CareerPathsText"
+									  class="form-control"
+									  rows="4"
+									  placeholder="Mỗi dòng 1 nghề nghiệp&#10;VD:&#10;Kỹ sư phần mềm&#10;Kiến trúc sư&#10;Nhà khoa học"></textarea>
+							<small class="form-text">Mỗi dòng là một nghề nghiệp</small>
+						</div>
 
-                        <div class="form-group">
-                            <label for="famousPersonsText">
-                                <i class="bi bi-award"></i>
-                                Người Nổi Tiếng
-                            </label>
-                            <textarea id="famousPersonsText"
-                                      name="FamousPersonsText"
-                                      class="form-control"
-                                      rows="4"
-                                      placeholder="Mỗi dòng 1 người&#10;VD:&#10;Elon Musk&#10;Mark Zuckerberg&#10;Isaac Newton"></textarea>
-                            <small class="form-text">Mỗi dòng là một người nổi tiếng</small>
-                        </div>
-                    </div>
-                </div>
+						<div class="form-group">
+							<label for="famousPersonsText">
+								<i class="bi bi-award"></i>
+								Người Nổi Tiếng
+							</label>
+							<textarea id="famousPersonsText"
+									  name="FamousPersonsText"
+									  class="form-control"
+									  rows="4"
+									  placeholder="Mỗi dòng 1 người&#10;VD:&#10;Elon Musk&#10;Mark Zuckerberg&#10;Isaac Newton"></textarea>
+							<small class="form-text">Mỗi dòng là một người nổi tiếng</small>
+						</div>
+					</div>
+				</div>
 
-                <!-- Appearance Section -->
-                <div class="form-section">
-                    <h3>
-                        <i class="bi bi-palette"></i>
-                        Giao Diện
-                    </h3>
+				<!-- Development & Learning Section -->
+				<div class="form-section">
+					<h3>
+						<i class="bi bi-lightbulb"></i>
+						Lời Khuyên Phát Triển
+					</h3>
 
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label for="iconClass">
-                                <i class="bi bi-image"></i>
-                                Icon Class (Bootstrap Icons)
-                            </label>
-                            <input type="text"
-                                   id="iconClass"
-                                   name="IconClass"
-                                   class="form-control"
-                                   placeholder="VD: bi bi-lightbulb"
-                                   maxlength="50">
-                            <small class="form-text">
-                                <a href="https://icons.getbootstrap.com/" target="_blank">Xem danh sách icons</a>
-                            </small>
-                        </div>
+					<div class="form-row">
+						<div class="form-group">
+							<label for="developmentAdvice">
+								<i class="bi bi-chat-left-text"></i>
+								Lời Khuyên Phát Triển
+							</label>
+							<textarea id="developmentAdvice"
+									  name="DevelopmentAdvice"
+									  class="form-control"
+									  rows="5"
+									  placeholder="Nhập lời khuyên phát triển hoặc mẹo học tập...&#10;&#10;VD cho VARK:&#10;- Sử dụng sơ đồ tư duy và biểu đồ&#10;- Ghi chú bằng màu sắc&#10;- Xem video hướng dẫn&#10;&#10;VD cho MBTI:&#10;- Phát triển kỹ năng giao tiếp&#10;- Luyện tập tư duy logic&#10;- Tham gia hoạt động nhóm"></textarea>
+							<small class="form-text">Mẹo học tập (cho VARK) hoặc lời khuyên phát triển (cho các test khác)</small>
+						</div>
 
-                        <div class="form-group">
-                            <label for="colorCode">
-                                <i class="bi bi-paint-bucket"></i>
-                                Mã Màu
-                            </label>
-                            <div class="color-picker-wrapper">
-                                <input type="color"
-                                       id="colorPicker"
-                                       value="#667eea"
-                                       onchange="updateColorCode(this.value)">
-                                <input type="text"
-                                       id="colorCode"
-                                       name="ColorCode"
-                                       class="form-control"
-                                       placeholder="#667eea"
-                                       pattern="^#[0-9A-Fa-f]{6}$"
-                                       maxlength="7"
-                                       onchange="updateColorPicker(this.value)">
-                                <span class="color-preview-box" id="colorPreview" style="background: #667eea;"></span>
-                            </div>
-                            <small class="form-text">Format: #RRGGBB</small>
-                        </div>
-                    </div>
+						<div class="form-group">
+							<label for="learningTip">
+								<i class="bi bi-chat-left-text"></i>
+								Mẹo Học Tập
+							</label>
+							<textarea id="learningTip"
+									  name="LearningTip"
+									  class="form-control"
+									  rows="5"
+									  placeholder="Nhập lời khuyên phát triển hoặc mẹo học tập...&#10;&#10;VD cho VARK:&#10;- Sử dụng sơ đồ tư duy và biểu đồ&#10;- Ghi chú bằng màu sắc&#10;- Xem video hướng dẫn&#10;&#10;VD cho MBTI:&#10;- Phát triển kỹ năng giao tiếp&#10;- Luyện tập tư duy logic&#10;- Tham gia hoạt động nhóm"></textarea>
+							<small class="form-text">Mẹo học tập (cho VARK) hoặc lời khuyên phát triển (cho các test khác)</small>
+						</div>
+					</div>
+				</div>
 
-                    <div class="form-group">
-                        <label for="imageUrl">
-                            <i class="bi bi-card-image"></i>
-                            URL Hình Ảnh
-                        </label>
-                        <input type="url"
-                               id="imageUrl"
-                               name="ImageUrl"
-                               class="form-control"
-                               placeholder="https://example.com/image.jpg"
-                               maxlength="255">
-                        <small class="form-text">URL đầy đủ của hình ảnh đại diện</small>
-                    </div>
-                </div>
+				<!-- Additional Traits Section -->
+				<div class="form-section">
+					<h3>
+						<i class="bi bi-code-square"></i>
+						Thuộc Tính Bổ Sung (JSON)
+					</h3>
 
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i>
-                    <span>Các trường có dấu <span class="required">*</span> là bắt buộc</span>
-                </div>
-            </div>
+					<div class="form-group">
+						<label for="traitsJson">
+							<i class="bi bi-braces"></i>
+							Traits JSON
+						</label>
+						<textarea id="traitsJson"
+								  name="TraitsJson"
+								  class="form-control"
+								  rows="6"
+								  placeholder='Nhập dữ liệu JSON cho các thuộc tính bổ sung...&#10;&#10;VD:&#10;{&#10;  "tools": ["Notion", "Trello", "Mind Map"],&#10;  "learningStyle": "Visual",&#10;  "chart": {&#10;    "type": "bar",&#10;    "data": [70, 80, 90]&#10;  },&#10;  "tags": ["creative", "analytical"]&#10;}'></textarea>
+						<small class="form-text">Dữ liệu JSON linh hoạt cho công cụ, biểu đồ, và các thuộc tính khác</small>
+					</div>
 
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" onclick="closePersonalityTypeModal()">
-                    <i class="bi bi-x-circle"></i>
-                    Hủy
-                </button>
-                <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-check-circle"></i>
-                    <span id="submitBtnText">Thêm Mới</span>
-                </button>
-            </div>
-        </form>
-    </div>
+					<div class="alert alert-info" style="margin-top: 1rem;">
+						<i class="bi bi-info-circle"></i>
+						<span>TraitsJson phải là JSON hợp lệ. Để trống nếu không sử dụng.</span>
+					</div>
+				</div>
+				<div class="alert alert-info">
+					<i class="bi bi-info-circle"></i>
+					<span>Các trường có dấu <span class="required">*</span> là bắt buộc</span>
+				</div>
+			</div>
+
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" onclick="closePersonalityTypeModal()">
+					<i class="bi bi-x-circle"></i>
+					Hủy
+				</button>
+				<button type="submit" class="btn btn-primary">
+					<i class="bi bi-check-circle"></i>
+					<span id="submitBtnText">Thêm Mới</span>
+				</button>
+			</div>
+		</form>
+	</div>
 </div>

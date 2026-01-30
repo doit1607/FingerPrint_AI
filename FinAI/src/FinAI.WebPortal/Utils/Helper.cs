@@ -31,7 +31,6 @@ namespace FinAI.WebPortal.Utils
         {
             text = text.ToLower().Trim();
 
-            // Remove Vietnamese accents
             text = System.Text.RegularExpressions.Regex.Replace(text, "[áàảãạăắằẳẵặâấầẩẫậ]", "a");
             text = System.Text.RegularExpressions.Regex.Replace(text, "[éèẻẽẹêếềểễệ]", "e");
             text = System.Text.RegularExpressions.Regex.Replace(text, "[íìỉĩị]", "i");

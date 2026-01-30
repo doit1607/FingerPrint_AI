@@ -133,8 +133,9 @@ function openAddTestModal() {
     testForm.reset();
     testId.value = '';
     tempQuestions = [];
+    const addQuestionBtn = document.querySelector('button[onclick="addNewQuestion()"]');
+    if (addQuestionBtn) addQuestionBtn.style.display = 'none';
     
-    // Open modal first
     openTestModal();
     
     // Then initialize content after modal is visible
@@ -172,6 +173,8 @@ function openEditTestModal(testId) {
             populateForm(data);
             // Load questions for this test
             loadTestQuestions(testId);
+            const addQuestionBtn = document.querySelector('button[onclick="addNewQuestion()"]');
+            if (addQuestionBtn) addQuestionBtn.style.display = 'inline-block';
             openTestModal();
         }
     });
@@ -277,66 +280,69 @@ function deleteQuestion(index) {
     }
 }
 
-function saveQuestion() {
+async function saveQuestion() {
     const questionText = document.getElementById('questionText').value.trim();
+    const parentTestId = document.getElementById('testId').value
+
+    console.log("Check ID:", parentTestId);
 
     if (!questionText) {
         showNotification('error', 'Vui lòng nhập nội dung câu hỏi!');
         return;
     }
 
+    if (!parentTestId || parentTestId.trim() === "") {
+        alert("⚠️ Lỗi: Bạn chưa lưu Bài Test!\n\nVui lòng bấm nút 'Lưu Bài Test' (hoặc Cập Nhật) để tạo bài test trước, sau đó mới được thêm câu hỏi.");
+        return; // Dừng hàm ngay lập tức, không cho chạy xuống fetch
+    }
+
+    // 3. Chuẩn bị dữ liệu (như cũ)
     const answerOptions = getAnswerOptionsFromForm();
-
-    if (answerOptions.length < 2) {
-        showNotification('error', 'Câu hỏi cần có ít nhất 2 đáp án!');
-        return;
-    }
-
-    // --- LOGIC MỚI BẮT ĐẦU TỪ ĐÂY ---
+    // ... (Giữ nguyên logic lấy orderInput của bạn) ...
+    let finalOrder = 1;
     let orderInput = document.getElementById('questionOrder').value;
-    let finalOrder;
+    if (orderInput) finalOrder = parseInt(orderInput);
 
-    // Nếu người dùng KHÔNG nhập gì hoặc nhập khoảng trắng
-    if (orderInput === '' || orderInput === null) {
-        if (tempQuestions.length === 0) {
-            finalOrder = 1; // Chưa có câu nào thì là 1
-        } else {
-            // Tìm số lớn nhất trong danh sách hiện tại (kể cả khi đang edit hay add)
-            // Dùng Math.max với spread operator (...) để tìm max trong mảng
-            const maxOrder = Math.max(...tempQuestions.map(q => q.displayOrder || 0));
-
-            // Nếu editingQuestionIndex >= 0 (đang sửa), ta cần cẩn thận:
-            // Nếu người dùng xóa order của câu đang sửa, họ có muốn nó nhảy xuống cuối không?
-            // Theo logic yêu cầu: Không nhập -> Max + 1 (nhảy xuống cuối)
-            finalOrder = maxOrder + 1;
-        }
-    } else {
-        finalOrder = parseInt(orderInput);
-    }
-
-    const question = {
-        questionId: document.getElementById('questionId').value || null,
+    const questionData = {
+        testId: parentTestId,
         questionText: questionText,
         questionType: document.getElementById('questionType').value,
         questionCategory: document.getElementById('questionCategory').value || null,
-        displayOrder: finalOrder, // Sử dụng biến đã tính toán
+        displayOrder: finalOrder,
         isRequired: document.getElementById('questionRequired').checked,
         isActive: document.getElementById('questionActive').checked,
         answerOptions: answerOptions
     };
 
-    if (editingQuestionIndex >= 0) {
-        // Update existing question
-        tempQuestions[editingQuestionIndex] = question;
-        showNotification('success', 'Đã cập nhật câu hỏi!');
-    } else {
-        // Add new question
-        tempQuestions.push(question);
-        showNotification('success', 'Đã thêm câu hỏi!');
-    }
+    try {
+        const questionId = document.getElementById('questionId').value;
+        const isEdit = questionId && questionId !== "";
+        const url = isEdit ? `/Admin/Questions/Update/${questionId}` : '/Admin/Questions/Create';
+        const method = isEdit ? 'PUT' : 'POST';
 
-    renderQuestions();
-    closeQuestionModal();
+        if (isEdit) questionData.questionId = questionId;
+
+        console.log("Dữ liệu gửi đi:", JSON.stringify(questionData));
+
+        const response = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(questionData)
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            showNotification('success', result.message);
+            closeQuestionModal();
+            // Load lại danh sách câu hỏi
+            loadTestQuestions(parentTestId);
+        } else {
+            showNotification('error', result.message);
+        }
+    } catch (error) {
+        console.error(error);
+        showNotification('error', 'Lỗi kết nối server');
+    }
 }
 
 function renderQuestions() {

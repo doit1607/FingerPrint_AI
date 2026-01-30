@@ -13,8 +13,6 @@ public partial class TestCategory
 
     public string? Description { get; set; }
 
-    public string? BannerImageUrl { get; set; }
-
     public bool IsActive { get; set; }
 
     public int DisplayOrder { get; set; }
