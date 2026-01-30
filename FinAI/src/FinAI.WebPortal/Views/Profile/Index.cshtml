@@ -38,38 +38,7 @@
 			</div>
 		</div>
 
-		<!-- Stats -->
-		@* <div class="stats-row">
-			<div class="col-md-3 col-sm-6">
-				<div class="glass-card stat-card">
-					<span class="stat-icon">📊</span>
-					<div class="stat-number">5</div>
-					<div class="stat-label">Buổi tư vấn</div>
-				</div>
-			</div>
-			<div class="col-md-3 col-sm-6">
-				<div class="glass-card stat-card">
-					<span class="stat-icon">📅</span>
-					<div class="stat-number">3</div>
-					<div class="stat-label">Lịch hẹn sắp tới</div>
-				</div>
-			</div>
-			<div class="col-md-3 col-sm-6">
-				<div class="glass-card stat-card">
-					<span class="stat-icon">⭐</span>
-					<div class="stat-number">98%</div>
-					<div class="stat-label">Độ hài lòng</div>
-				</div>
-			</div>
-			<div class="col-md-3 col-sm-6">
-				<div class="glass-card stat-card">
-					<span class="stat-icon">🎯</span>
-					<div class="stat-number">12</div>
-					<div class="stat-label">Tháng tham gia</div>
-				</div>
-			</div>
-		</div> *@
-
+		
 		<!-- Tabs -->
 		<div class="glass-card">
 			<ul class="nav-tabs" id="profileTabs">
@@ -152,140 +121,92 @@
 					Kết quả bài test
 				</h3>
 
-				<!-- Test Results List -->
 				<div class="test-results-grid">
-					<!-- Test Result Card 1 -->
-					<div class="test-result-card">
-						<div class="test-result-header">
-							<div class="test-icon">🧠</div>
-							<div>
-								<h4 class="test-title">Phân tích vân tay DMIT</h4>
-								<p class="test-date">
-									<i class="bi bi-calendar3"></i> 15/10/2024
-								</p>
-							</div>
-						</div>
-						<div class="test-result-body">
-							<div class="test-score-section">
-								<div class="test-score-label">Điểm tổng quan</div>
-								<div class="test-score-value">92/100</div>
-							</div>
-							<div class="test-metrics">
-								<div class="metric-item">
-									<span class="metric-label">Tư duy logic</span>
-									<div class="metric-bar">
-										<div class="metric-fill" style="width: 85%"></div>
-									</div>
-									<span class="metric-value">85%</span>
-								</div>
-								<div class="metric-item">
-									<span class="metric-label">Sáng tạo</span>
-									<div class="metric-bar">
-										<div class="metric-fill" style="width: 90%"></div>
-									</div>
-									<span class="metric-value">90%</span>
-								</div>
-								<div class="metric-item">
-									<span class="metric-label">Giao tiếp</span>
-									<div class="metric-bar">
-										<div class="metric-fill" style="width: 78%"></div>
-									</div>
-									<span class="metric-value">78%</span>
-								</div>
-							</div>
-						</div>
-						<div class="test-result-footer">
-							<button class="btn btn-sm btn-outline-custom">
-								<i class="bi bi-eye"></i> Xem chi tiết
-							</button>
-							<button class="btn btn-sm btn-gradient">
-								<i class="bi bi-download"></i> Tải báo cáo
-							</button>
-						</div>
-					</div>
+					@* ✅ Chỉ giữ lại phần logic động này *@
+					@if (Model.TestHistory != null && Model.TestHistory.Any())
+					{
+						@foreach (var item in Model.TestHistory)
+						{
+							<div class="test-result-card">
+								<div class="test-result-header">
+									<div class="test-icon">
+										@if (item.CategoryCode == "PERSONALITY" || item.TestName.Contains("MBTI"))
+										{
+											<text>🧠</text>
+										}
+										else if (item.CategoryCode == "IQ")
+										{
 
-					<!-- Test Result Card 2 -->
-					<div class="test-result-card">
-						<div class="test-result-header">
-							<div class="test-icon">🎯</div>
-							<div>
-								<h4 class="test-title">Test định hướng nghề nghiệp</h4>
-								<p class="test-date">
-									<i class="bi bi-calendar3"></i> 20/11/2024
-								</p>
-							</div>
-						</div>
-						<div class="test-result-body">
-							<div class="test-score-section">
-								<div class="test-score-label">Điểm phù hợp</div>
-								<div class="test-score-value">88/100</div>
-							</div>
-							<div class="career-recommendations">
-								<h5 class="recommendations-title">Nghề nghiệp phù hợp:</h5>
-								<div class="recommendation-tags">
-									<span class="career-tag">Lập trình viên</span>
-									<span class="career-tag">Phân tích dữ liệu</span>
-									<span class="career-tag">Quản lý dự án</span>
-								</div>
-							</div>
-						</div>
-						<div class="test-result-footer">
-							<button class="btn btn-sm btn-outline-custom">
-								<i class="bi bi-eye"></i> Xem chi tiết
-							</button>
-							<button class="btn btn-sm btn-gradient">
-								<i class="bi bi-download"></i> Tải báo cáo
-							</button>
-						</div>
-					</div>
+											<text>💡</text>
+										}
+										else if (item.CategoryCode == "EQ")
+										{
 
-					<!-- Test Result Card 3 -->
-					<div class="test-result-card">
-						<div class="test-result-header">
-							<div class="test-icon">💡</div>
-							<div>
-								<h4 class="test-title">Test IQ & EQ</h4>
-								<p class="test-date">
-									<i class="bi bi-calendar3"></i> 05/12/2024
-								</p>
-							</div>
-						</div>
-						<div class="test-result-body">
-							<div class="iq-eq-scores">
-								<div class="score-box">
-									<div class="score-label">IQ</div>
-									<div class="score-number">128</div>
-									<div class="score-desc">Trên trung bình</div>
-								</div>
-								<div class="score-divider"></div>
-								<div class="score-box">
-									<div class="score-label">EQ</div>
-									<div class="score-number">115</div>
-									<div class="score-desc">Tốt</div>
-								</div>
-							</div>
-						</div>
-						<div class="test-result-footer">
-							<button class="btn btn-sm btn-outline-custom">
-								<i class="bi bi-eye"></i> Xem chi tiết
-							</button>
-							<button class="btn btn-sm btn-gradient">
-								<i class="bi bi-download"></i> Tải báo cáo
-							</button>
-						</div>
-					</div>
+											<text>❤️</text>
+										}
+										else if (item.CategoryCode == "VARK")
+										{
 
-					<!-- Add New Test Card -->
+											<text>📚</text>
+										}
+										else
+										{
+
+											<text>📝</text>
+										}
+									</div>
+									<div>
+										<h4 class="test-title">@item.TestName</h4>
+										<p class="test-date">
+											<i class="bi bi-calendar3"></i>
+											@(item.CompletedAt.HasValue? item.CompletedAt.Value.ToString("dd/MM/yyyy HH:mm") : "Chưa hoàn thành")
+										</p>
+									</div>
+								</div>
+								<div class="test-result-body">
+									<div class="test-score-section">
+										<div class="test-score-label">Kết quả</div>
+										<div class="test-score-value">
+											@if (!string.IsNullOrEmpty(item.ResultTypeCode))
+											{
+												<span class="badge bg-primary">@item.ResultTypeCode</span>
+											}
+											else
+											{
+												<span>@item.TotalScore điểm</span>
+											}
+										</div>
+									</div>
+
+									@if (!string.IsNullOrEmpty(item.ResultSummary))
+									{
+										<div class="mt-2 text-muted small">
+											@item.ResultSummary
+										</div>
+									}
+								</div>
+								<div class="test-result-footer">
+									<a href="/Result/Index?sessionId=@item.SessionId" class="btn btn-sm btn-outline-custom">
+										<i class="bi bi-eye"></i> Xem chi tiết
+									</a>
+								</div>
+							</div>
+						}
+					}
+					else
+					{
+					}
+
 					<div class="test-result-card add-test-card">
 						<div class="add-test-content">
 							<div class="add-test-icon">
 								<i class="bi bi-plus-circle"></i>
 							</div>
 							<h4 class="add-test-title">Làm bài test mới</h4>
-							<p class="add-test-desc">Khám phá thêm về bản thân với các bài test chuyên sâu</p>
-							<button class="btn btn-gradient">
+							<p class="add-test-desc">Khám phá thêm về bản thân</p>
+							<a href="/Test/Tests" class="btn btn-gradient">
 								<i class="bi bi-clipboard-check"></i> Bắt đầu test
-							</button>
+							</a>
 						</div>
 					</div>
 				</div>

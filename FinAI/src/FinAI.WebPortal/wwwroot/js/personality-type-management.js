@@ -1,29 +1,41 @@
 ﻿// Personality Type Management JavaScript
 
+function jsonArrayToText(jsonString) {
+    if (!jsonString) return '';
+    try {
+        const arr = JSON.parse(jsonString);
+        return Array.isArray(arr) ? arr.join('\n') : jsonString;
+    } catch (e) {
+        return jsonString;
+    }
+}
+
 // Open modal for adding new personality type
+// Hàm mở modal Thêm Mới
 function openAddPersonalityTypeModal() {
     const modal = document.getElementById('personalityTypeModal');
     const form = document.getElementById('personalityTypeForm');
     const modalTitle = document.getElementById('modalTitle');
     const submitBtnText = document.getElementById('submitBtnText');
 
-    // Reset form
+    // 1. Reset dữ liệu form về rỗng
     form.reset();
-    document.getElementById('typeId').value = '0';
 
-    // Set action URL for create
-    form.action = '/Admin/CreatePersonalityType';
-
-    // Update modal title and button text
+    // 2. Reset các biến trạng thái
+    document.getElementById('typeId').value = "0"; // ID = 0 là thêm mới
+    form.action = '/Admin/CreatePersonalityType'; // (Tuỳ chọn) Set action nếu cần
     modalTitle.textContent = 'Thêm Loại Tính Cách Mới';
     submitBtnText.textContent = 'Thêm Mới';
 
-    // Reset color picker
-    document.getElementById('colorPicker').value = '#667eea';
-    document.getElementById('colorCode').value = '#667eea';
-    document.getElementById('colorPreview').style.background = '#667eea';
+    if (typeof window.checkCategoryType === 'function') {
+        window.checkCategoryType();
+    } else {
+        // Fallback thủ công nếu hàm chưa load kịp
+        const careerSection = document.getElementById('careerSection');
+        if (careerSection) careerSection.style.display = 'block';
+    }
 
-    // Show modal
+    // 4. Hiển thị modal
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
 }
@@ -35,87 +47,52 @@ function openEditPersonalityTypeModal(typeId) {
     const modalTitle = document.getElementById('modalTitle');
     const submitBtnText = document.getElementById('submitBtnText');
 
-    // Set action URL for edit
-    form.action = '/Admin/EditPersonalityType';
-
-    // Update modal title and button text
+    form.reset();
+    document.getElementById('typeId').value = typeId;
+    form.action = '/Admin/EditPersonalityType'; // Set action về Edit
     modalTitle.textContent = 'Chỉnh Sửa Loại Tính Cách';
     submitBtnText.textContent = 'Cập Nhật';
 
-    // Show loading state
-    form.reset();
-    document.getElementById('typeId').value = typeId;
+    // Hiển thị modal và loading (nếu cần)
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
 
-    // Fetch personality type data
+    // Gọi API lấy dữ liệu chi tiết
     fetch(`/Admin/GetPersonalityType/${typeId}`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
-            return response.json();
-        })
-        .then(data => {
-            console.log('Received data:', data); // Debug log
+        .then(response => response.json())
+        .then(res => {
+            if (res.success) {
+                const data = res.data;
 
-            // Populate form fields
-            document.getElementById('typeId').value = data.typeId;
-            document.getElementById('categoryId').value = data.categoryId;
-            document.getElementById('typeCode').value = data.typeCode || '';
-            document.getElementById('typeName').value = data.typeName || '';
-            document.getElementById('typeNickname').value = data.typeNickname || '';
-            document.getElementById('description').value = data.description || '';
+                // 1. Điền Category ID trước
+                document.getElementById('categoryId').value = data.categoryId;
 
-            // Parse JSON arrays to text (mỗi dòng 1 item)
-            if (data.strengths) {
-                try {
-                    const strengths = JSON.parse(data.strengths);
-                    document.getElementById('strengthsText').value = Array.isArray(strengths) ? strengths.join('\n') : '';
-                } catch {
-                    document.getElementById('strengthsText').value = '';
+                // ✅ THÊM ĐOẠN NÀY: Kích hoạt kiểm tra ẩn/hiện ngay lập tức
+                if (typeof window.checkCategoryType === 'function') {
+                    window.checkCategoryType();
                 }
+
+                // 2. Điền các trường còn lại
+                document.getElementById('typeCode').value = data.typeCode;
+                document.getElementById('typeName').value = data.typeName;
+                document.getElementById('typeNickname').value = data.typeNickname || '';
+                document.getElementById('description').value = data.description || '';
+                document.getElementById('strengthsText').value = jsonArrayToText(data.strengths);
+                document.getElementById('weaknessesText').value = jsonArrayToText(data.weaknesses);
+                document.getElementById('careerPathsText').value = jsonArrayToText(data.careerPaths);
+                document.getElementById('famousPersonsText').value = jsonArrayToText(data.famousPersons);
+                document.getElementById('learningTip').value = jsonArrayToText(data.learningTip);
+                document.getElementById('developmentAdvice').value = jsonArrayToText(data.developmentAdvice);
+                document.getElementById('traitsJson').value = data.traitsJson || '';
+
+            } else {
+                alert('Không tìm thấy dữ liệu: ' + res.message);
+                closePersonalityTypeModal();
             }
-
-            if (data.weaknesses) {
-                try {
-                    const weaknesses = JSON.parse(data.weaknesses);
-                    document.getElementById('weaknessesText').value = Array.isArray(weaknesses) ? weaknesses.join('\n') : '';
-                } catch {
-                    document.getElementById('weaknessesText').value = '';
-                }
-            }
-
-            if (data.careerPaths) {
-                try {
-                    const careers = JSON.parse(data.careerPaths);
-                    document.getElementById('careerPathsText').value = Array.isArray(careers) ? careers.join('\n') : '';
-                } catch {
-                    document.getElementById('careerPathsText').value = '';
-                }
-            }
-
-            if (data.famousPersons) {
-                try {
-                    const persons = JSON.parse(data.famousPersons);
-                    document.getElementById('famousPersonsText').value = Array.isArray(persons) ? persons.join('\n') : '';
-                } catch {
-                    document.getElementById('famousPersonsText').value = '';
-                }
-            }
-
-            document.getElementById('iconClass').value = data.iconClass || '';
-            document.getElementById('imageUrl').value = data.imageUrl || '';
-
-            // Set color
-            const color = data.colorCode || '#667eea';
-            document.getElementById('colorPicker').value = color;
-            document.getElementById('colorCode').value = color;
-            document.getElementById('colorPreview').style.background = color;
         })
         .catch(error => {
-            console.error('Error fetching personality type:', error);
-            alert('Không thể tải thông tin loại tính cách. Vui lòng thử lại.');
+            console.error('Lỗi:', error);
+            alert('Có lỗi xảy ra khi tải dữ liệu.');
             closePersonalityTypeModal();
         });
 }
@@ -127,25 +104,11 @@ function closePersonalityTypeModal() {
     document.body.style.overflow = '';
 }
 
-// Update color code when color picker changes
-function updateColorCode(color) {
-    document.getElementById('colorCode').value = color;
-    document.getElementById('colorPreview').style.background = color;
-}
-
-// Update color picker when color code input changes
-function updateColorPicker(color) {
-    if (/^#[0-9A-Fa-f]{6}$/.test(color)) {
-        document.getElementById('colorPicker').value = color;
-        document.getElementById('colorPreview').style.background = color;
-    }
-}
-
 // Close modal when clicking outside
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const modal = document.getElementById('personalityTypeModal');
     if (modal) {
-        modal.addEventListener('click', function(e) {
+        modal.addEventListener('click', function (e) {
             if (e.target === modal) {
                 closePersonalityTypeModal();
             }
@@ -153,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Handle escape key
-    document.addEventListener('keydown', function(e) {
+    document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
             closePersonalityTypeModal();
         }
@@ -161,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Attach event listeners to edit buttons
     document.querySelectorAll('[data-edit-id]').forEach(button => {
-        button.addEventListener('click', function() {
+        button.addEventListener('click', function () {
             const typeId = this.getAttribute('data-edit-id');
             openEditPersonalityTypeModal(typeId);
         });
@@ -169,7 +132,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Form validation
-document.getElementById('personalityTypeForm')?.addEventListener('submit', function(e) {
+document.getElementById('personalityTypeForm')?.addEventListener('submit', function (e) {
     const typeCode = document.getElementById('typeCode').value.trim();
     const typeName = document.getElementById('typeName').value.trim();
     const categoryId = document.getElementById('categoryId').value;
@@ -189,14 +152,6 @@ document.getElementById('personalityTypeForm')?.addEventListener('submit', funct
     if (!typeName) {
         e.preventDefault();
         alert('Vui lòng nhập tên loại tính cách!');
-        return false;
-    }
-
-    // Validate color code if provided
-    const colorCode = document.getElementById('colorCode').value.trim();
-    if (colorCode && !/^#[0-9A-Fa-f]{6}$/.test(colorCode)) {
-        e.preventDefault();
-        alert('Mã màu không hợp lệ! Format: #RRGGBB');
         return false;
     }
 

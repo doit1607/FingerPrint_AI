@@ -10,6 +10,10 @@
 	<link rel="stylesheet" href="~/css/user-test-detail.css" asp-append-version="true">
 }
 
+@section Header {
+	@await Html.PartialAsync("_Header")
+}
+
 <!-- Test Section -->
 <section class="test-section" id="test">
 	<div class="section-header">
@@ -124,75 +128,6 @@
 					<span>Câu hiện tại</span>
 				</div>
 			</div>
-		</div>
-	</div>
-</section>
-
-<!-- Result Section -->
-<section class="result-section" id="resultSection" style="display: none;">
-	<div class="section-header">
-		<span class="section-badge">🎉 Kết quả của bạn</span>
-		<h2 class="section-title" id="resultType">INTJ - The Architect</h2>
-		<p class="section-subtitle" id="resultDescription">
-			Bạn là một người chiến lược, sáng tạo và có tư duy phân tích sắc bén
-		</p>
-	</div>
-
-	<!-- Result Stats -->
-	<div class="result-stats" id="resultStats" style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 3rem;">
-		<!-- Stats will be populated by JavaScript -->
-	</div>
-
-	<!-- ✅ ADD: Chart Container -->
-	<div class="chart-container" id="chartContainer" style="max-width: 800px; margin: 0 auto 3rem; display: none;">
-		<canvas id="resultChart"></canvas>
-	</div>
-
-	<div class="result-container">
-		<div class="result-grid">
-			<div class="result-card">
-				<div class="result-icon">💪</div>
-				<h3 id="resultCard1Title">Điểm Mạnh</h3>
-				<ul id="strengths"></ul>
-			</div>
-			<div class="result-card">
-				<div class="result-icon">⚠️</div>
-				<h3 id="resultCard2Title">Điểm Yếu</h3>
-				<ul id="weaknesses"></ul>
-			</div>
-			<div class="result-card">
-				<div class="result-icon">💼</div>
-				<h3 id="resultCard3Title">Nghề Nghiệp Phù Hợp</h3>
-				<ul id="careers"></ul>
-			</div>
-			<div class="result-card">
-				<div class="result-icon">🌟</div>
-				<h3 id="resultCard4Title">Người Nổi Tiếng Cùng Nhóm</h3>
-				<ul id="workStyle"></ul>
-			</div>
-		</div>
-
-		<div class="result-actions">
-			<button class="cta-button" onclick="downloadResult()">
-				<i class="bi bi-download"></i> Tải xuống kết quả
-			</button>
-			<button class="cta-button cta-secondary" onclick="retakeTest()">
-				<i class="bi bi-arrow-clockwise"></i> Làm lại test
-			</button>
-			<button class="cta-button cta-secondary" onclick="shareResult()">
-				<i class="bi bi-share"></i> Chia sẻ kết quả
-			</button>
-		</div>
-	</div>
-</section>
-
-<!-- CTA Section -->
-<section class="cta-section" id="contact">
-	<div class="cta-box">
-		<div class="hero-buttons">
-			<button class="cta-button cta-secondary" onclick="window.location.href='/'">
-				<i class="bi bi-house"></i> Về Trang Chủ
-			</button>
 		</div>
 	</div>
 </section>

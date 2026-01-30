@@ -22,7 +22,6 @@ namespace FinAI.WebPortal.Controllers
         private readonly IBlogManagementService _blogManagementService;
         private readonly ITestManagementService _testManagementService;
         private readonly IQuestionManagementService _questionManagementService;
-        private readonly IVarkStyleService _varkStyleService;
         private readonly IPersonalityTypeService _personalityTypeService;
 
         private readonly ILogger<AdminController> _logger;
@@ -34,7 +33,6 @@ namespace FinAI.WebPortal.Controllers
             IBlogManagementService blogManagementService,
             ITestManagementService testManagementService,
             IQuestionManagementService questionManagementService,
-            IVarkStyleService varkStyleService,
             IPersonalityTypeService personalityTypeService,
             ILogger<AdminController> logger,
             FinAIDbContext context)
@@ -44,7 +42,6 @@ namespace FinAI.WebPortal.Controllers
             _blogManagementService = blogManagementService;
             _testManagementService = testManagementService;
             _questionManagementService = questionManagementService;
-            _varkStyleService = varkStyleService;
             _personalityTypeService = personalityTypeService;
             _context = context;
             _logger = logger;
@@ -816,7 +813,23 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
+                if (model == null)
+                {
+                    return Json(new { success = false, message = "Dữ liệu gửi lên không hợp lệ (Model is null)." });
+                }
+
+                if (!ModelState.IsValid)
+                {
+                    var errors = string.Join("; ", ModelState.Values
+                                           .SelectMany(x => x.Errors)
+                                           .Select(x => x.ErrorMessage));
+                    return Json(new { success = false, message = "Dữ liệu không hợp lệ: " + errors });
+                }
+
                 model.QuestionId = id;
+
+
+
                 var result = await _questionManagementService.UpdateQuestionAsync(model);
                 return Json(new
                 {
@@ -827,7 +840,7 @@ namespace FinAI.WebPortal.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error updating question");
-                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+                return Json(new { success = false, message = $"Lỗi Server: {ex.Message}" });
             }
         }
 
@@ -1180,7 +1193,6 @@ namespace FinAI.WebPortal.Controllers
         #endregion
 
         #region PersonalityTypes Management
-
         [HttpGet]
         [Route("Admin/PersonalityTypes")]
         public async Task<IActionResult> PersonalityTypes(
@@ -1317,9 +1329,8 @@ namespace FinAI.WebPortal.Controllers
                     WeaknessesText = Helper.ConvertJsonArrayToText(personalityType.Weaknesses),
                     CareerPathsText = Helper.ConvertJsonArrayToText(personalityType.CareerPaths),
                     FamousPersonsText = Helper.ConvertJsonArrayToText(personalityType.FamousPersons),
-                    IconClass = personalityType.IconClass,
-                    ColorCode = personalityType.ColorCode,
-                    ImageUrl = personalityType.ImageUrl
+                    DevelopmentAdvice = Helper.ConvertJsonArrayToText(personalityType.DevelopmentAdvice),
+                    TraitsJson = personalityType.TraitsJson
                 };
 
                 var categories = await _testManagementService.GetTestCategoriesAsync();
@@ -1397,122 +1408,6 @@ namespace FinAI.WebPortal.Controllers
             }
 
             return RedirectToAction("PersonalityTypes");
-        }
-
-        #endregion
-
-        #region VARK Styles Management
-
-        [HttpGet]
-        public async Task<IActionResult> VARKStyles(int page = 1, string? searchTerm = null)
-        {
-            try
-            {
-                var pageSize = 10;
-                var model = await _varkStyleService.GetVARKStylesAsync(page, pageSize, searchTerm);
-
-                return View(model);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error loading VARK styles page");
-                TempData["ErrorMessage"] = "Có lỗi xảy ra khi tải danh sách VARK styles";
-                return RedirectToAction("Dashboard");
-            }
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetVARKStyle(Guid id)
-        {
-            try
-            {
-                var varkStyle = await _varkStyleService.GetVARKStyleByIdAsync(id);
-
-                if (varkStyle == null)
-                {
-                    return Json(new { success = false, message = "VARK style not found" });
-                }
-
-                return Json(new { success = true, data = varkStyle });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error getting VARK style {Id}", id);
-                return Json(new { success = false, message = "Error loading VARK style" });
-            }
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> CreateVARKStyle([FromBody] CreateVARKStyleViewModel model)
-        {
-            try
-            {
-                if (!ModelState.IsValid)
-                {
-                    return Json(new { success = false, message = "Invalid data" });
-                }
-
-                var success = await _varkStyleService.CreateVARKStyleAsync(model);
-
-                if (success)
-                {
-                    return Json(new { success = true, message = "VARK style created successfully" });
-                }
-
-                return Json(new { success = false, message = "Failed to create VARK style. Code may already exist." });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error creating VARK style");
-                return Json(new { success = false, message = "Error creating VARK style" });
-            }
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> UpdateVARKStyle([FromBody] UpdateVARKStyleViewModel model)
-        {
-            try
-            {
-                if (!ModelState.IsValid)
-                {
-                    return Json(new { success = false, message = "Invalid data" });
-                }
-
-                var success = await _varkStyleService.UpdateVARKStyleAsync(model);
-
-                if (success)
-                {
-                    return Json(new { success = true, message = "VARK style updated successfully" });
-                }
-
-                return Json(new { success = false, message = "Failed to update VARK style" });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error updating VARK style");
-                return Json(new { success = false, message = "Error updating VARK style" });
-            }
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> DeleteVARKStyle(Guid id)
-        {
-            try
-            {
-                var success = await _varkStyleService.DeleteVARKStyleAsync(id);
-
-                if (success)
-                {
-                    return Json(new { success = true, message = "VARK style deleted successfully" });
-                }
-
-                return Json(new { success = false, message = "Failed to delete VARK style" });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error deleting VARK style");
-                return Json(new { success = false, message = "Error deleting VARK style" });
-            }
         }
 
         #endregion

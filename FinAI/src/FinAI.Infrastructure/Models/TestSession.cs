@@ -23,6 +23,8 @@ public partial class TestSession
 
     public string? ResultTypeCode { get; set; }
 
+    public virtual ICollection<AnalysisReport> AnalysisReports { get; set; } = new List<AnalysisReport>();
+
     public virtual Test Test { get; set; } = null!;
 
     public virtual User User { get; set; } = null!;
