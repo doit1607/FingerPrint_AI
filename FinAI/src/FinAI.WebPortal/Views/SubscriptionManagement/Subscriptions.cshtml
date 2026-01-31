@@ -1,0 +1,314 @@
+@{
+    ViewData["Title"] = "Subscription & Payment Management";
+    ViewData["PageTitle"] = "Subscriptions & Payments";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-common.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/admin-subscriptions.css" asp-append-version="true">
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>Subscription & Payment Management</h1>
+        <p>Manage user subscriptions, payments, and billing</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="bi bi-credit-card-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="totalSubscriptions">0</h3>
+            <p>Total Subscriptions</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="activeSubscriptions">0</h3>
+            <p>Active Subscriptions</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="bi bi-currency-dollar"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="totalRevenue">$0</h3>
+            <p>Total Revenue</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="bi bi-graph-up"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="monthlyRevenue">$0</h3>
+            <p>Monthly Revenue</p>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs-container">
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="subscriptions">
+            <i class="bi bi-credit-card"></i> Subscriptions
+        </button>
+        <button class="tab-btn" data-tab="payments">
+            <i class="bi bi-cash-stack"></i> Payments
+        </button>
+    </div>
+</div>
+
+<!-- Subscriptions Tab -->
+<div class="tab-content active" id="subscriptions-tab">
+    <div class="dashboard-card">
+        <div class="card-header">
+            <h3>All Subscriptions</h3>
+            <div class="card-actions">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="subscriptionSearch" placeholder="Search by user or service...">
+                </div>
+                <select id="statusFilter" class="filter-select">
+                    <option value="All">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Expired">Expired</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Pending">Pending</option>
+                </select>
+                <select id="serviceFilter" class="filter-select">
+                    <option value="All">All Services</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Service</th>
+                            <th>Status</th>
+                            <th>Subscribed</th>
+                            <th>Expires</th>
+                            <th>Amount</th>
+                            <th>Auto Renew</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subscriptionsTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="subscriptionsPagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Payments Tab -->
+<div class="tab-content" id="payments-tab">
+    <div class="dashboard-card">
+        <div class="card-header">
+            <h3>All Payments</h3>
+            <div class="card-actions">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="paymentSearch" placeholder="Search by user or transaction...">
+                </div>
+                <select id="paymentStatusFilter" class="filter-select">
+                    <option value="All">All Status</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Failed">Failed</option>
+                    <option value="Refunded">Refunded</option>
+                </select>
+                <select id="paymentMethodFilter" class="filter-select">
+                    <option value="All">All Methods</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="PayPal">PayPal</option>
+                    <option value="Stripe">Stripe</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>User</th>
+                            <th>Service</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="paymentsPagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Subscription Detail Modal -->
+<div class="modal" id="subscriptionDetailModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Subscription Details</h2>
+            <button class="modal-close" onclick="closeSubscriptionDetailModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="modal-body" id="subscriptionDetailBody">
+            <!-- Content will be loaded dynamically -->
+        </div>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal" id="updateStatusModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Update Subscription Status</h2>
+            <button class="modal-close" onclick="closeUpdateStatusModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <form id="updateStatusForm">
+                <input type="hidden" id="updateSubscriptionId">
+                <div class="form-group">
+                    <label for="newStatus">New Status</label>
+                    <select id="newStatus" class="form-control" required>
+                        <option value="Active">Active</option>
+                        <option value="Expired">Expired</option>
+                        <option value="Cancelled">Cancelled</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="statusReason">Reason (Optional)</label>
+                    <textarea id="statusReason" class="form-control" rows="3" placeholder="Enter reason for status change..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeUpdateStatusModal()">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn-save">
+                        <i class="bi bi-check-circle"></i> Update Status
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Detail Modal -->
+<div id="paymentDetailModal" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2><i class="bi bi-credit-card"></i> Payment Details</h2>
+            <button class="close-btn" onclick="closePaymentDetailModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="detail-grid">
+                <div class="detail-section">
+                    <h3><i class="bi bi-info-circle"></i> Payment Information</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment ID:</span>
+                        <span class="detail-value" id="paymentDetailId"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Amount:</span>
+                        <span class="detail-value" id="paymentDetailAmount"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment Method:</span>
+                        <span class="detail-value" id="paymentDetailMethod"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value" id="paymentDetailStatus"></span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3><i class="bi bi-person"></i> User Information</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">User:</span>
+                        <span class="detail-value" id="paymentDetailUser"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Service:</span>
+                        <span class="detail-value" id="paymentDetailService"></span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3><i class="bi bi-receipt"></i> Transaction Details</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Transaction ID:</span>
+                        <span class="detail-value" id="paymentDetailTransactionId"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment Gateway:</span>
+                        <span class="detail-value" id="paymentDetailGateway"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Created At:</span>
+                        <span class="detail-value" id="paymentDetailCreatedAt"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Completed At:</span>
+                        <span class="detail-value" id="paymentDetailCompletedAt"></span>
+                    </div>
+                </div>
+
+                <div class="detail-section" id="paymentFailureSection" style="display: none;">
+                    <h3><i class="bi bi-exclamation-triangle"></i> Failure Information</h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Failure Reason:</span>
+                        <span class="detail-value" id="paymentDetailFailureReason"></span>
+                    </div>
+                </div>
+
+                <div class="detail-section full-width">
+                    <h3><i class="bi bi-file-text"></i> Notes</h3>
+                    <div class="detail-row">
+                        <span class="detail-value" id="paymentDetailNotes"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/admin-subscriptions.js" asp-append-version="true"></script>
+}

@@ -25,7 +25,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Tests()
+        public IActionResult Tests()
         {
             return View();
         }

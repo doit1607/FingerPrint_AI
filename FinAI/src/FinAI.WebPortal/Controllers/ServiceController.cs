@@ -77,7 +77,7 @@ namespace FinAI.WebPortal.Controllers
                     .Where(f => !string.IsNullOrWhiteSpace(f))
                     .ToList();
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return new List<string> { featuresJson };
             }

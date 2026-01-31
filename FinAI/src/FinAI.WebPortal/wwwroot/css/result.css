@@ -4,32 +4,21 @@
 @import 'common.css';
 
 :root {
-    /* Primary Colors - Inspired by reference */
-    --primary: #2c7a7b;
-    --primary-light: #38b2ac;
-    --primary-dark: #234e52;
-    --accent: #319795;
-    --accent-light: #4fd1c5;
+    /* Primary Colors - Purple/Dark theme */
+    --primary: #a78bfa;
+    --primary-light: #c4b5fd;
+    --primary-dark: #7c3aed;
+    --accent: #ec4899;
+    --accent-light: #f472b6;
     /* Gradients */
-    --header-gradient: linear-gradient(135deg, #2c7a7b 0%, #38b2ac 100%);
+    --header-gradient: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%);
     --card-gradient: linear-gradient(to bottom, #ffffff 0%, #f7fafc 100%);
-    /* Backgrounds */
-    --bg-page: #f7fafc;
-    --bg-white: #ffffff;
-    --bg-light: #edf2f7;
-    --bg-card: #ffffff;
-    --bg-section: #e6fffa;
-    --bg-warning: #fef5e7;
-    --bg-info: #ebf8ff;
     /* Borders */
     --border-color: #e2e8f0;
-    --border-primary: #38b2ac;
+    --border-primary: #a78bfa;
     --border-radius: 12px;
     --border-radius-lg: 16px;
     /* Text */
-    --text-primary: #1a202c;
-    --text-secondary: #4a5568;
-    --text-muted: #718096;
     --text-white: #ffffff;
     /* Status Colors */
     --success: #48bb78;
@@ -40,22 +29,17 @@
     --font-display: 'Outfit', sans-serif;
     --font-body: 'Outfit', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
-    /* Shadows */
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
-    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-    --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.1);
 }
 
-/* Dark Theme */
-body.dark-theme {
+/* Dark Theme (Default) */
+body {
     --bg-page: #0f172a;
     --bg-white: #1e293b;
     --bg-light: #334155;
     --bg-card: #1e293b;
-    --bg-section: rgba(44, 122, 123, 0.1);
+    --bg-section: rgba(167, 139, 250, 0.1);
     --bg-warning: rgba(237, 137, 54, 0.1);
-    --bg-info: rgba(66, 153, 225, 0.1);
+    --bg-info: rgba(196, 181, 253, 0.1);
     --border-color: #334155;
     --text-primary: #f8fafc;
     --text-secondary: #cbd5e1;
@@ -63,6 +47,24 @@ body.dark-theme {
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
     --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.2);
     --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Light Theme */
+body.light-theme {
+    --bg-page: #f7fafc;
+    --bg-white: #ffffff;
+    --bg-light: #edf2f7;
+    --bg-card: #ffffff;
+    --bg-section: #f3e8ff;
+    --bg-warning: #fef5e7;
+    --bg-info: #ede9fe;
+    --border-color: #e2e8f0;
+    --text-primary: #1a202c;
+    --text-secondary: #4a5568;
+    --text-muted: #718096;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
+    --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
 }
 
 * {
@@ -385,13 +387,13 @@ body {
 .action-card-icon {
     width: 48px;
     height: 48px;
-    background: var(--bg-info);
+    background: rgba(167, 139, 250, 0.15);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.5rem;
-    color: var(--info);
+    color: var(--primary);
     flex-shrink: 0;
 }
 
@@ -689,7 +691,7 @@ body {
 
 /* ==================== AI INSIGHTS ==================== */
 .ai-insights-card {
-    background: linear-gradient(135deg, rgba(56, 178, 172, 0.05), rgba(44, 122, 123, 0.05));
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.05), rgba(236, 72, 153, 0.05));
     border: 2px solid var(--primary-light);
     border-radius: var(--border-radius-lg);
     padding: 2rem;

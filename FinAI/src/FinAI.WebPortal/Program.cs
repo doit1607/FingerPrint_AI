@@ -82,8 +82,6 @@ namespace FinAI.WebPortal
             builder.Services.AddAuthorization();
 
             // Register Services
-            builder.Services.AddHttpClient<GeminiService>();
-            builder.Services.AddScoped<GeminiService>();
             builder.Services.AddScoped<IJwtService, JwtService>();
             builder.Services.AddScoped<IAuthenticationService, AuthenticationService>();
             builder.Services.AddScoped<IUserManagementService, UserManagementService>();
@@ -94,6 +92,7 @@ namespace FinAI.WebPortal
             builder.Services.AddScoped<IPersonalityTypeService, PersonalityTypeService>();
             builder.Services.AddScoped<IQuestionManagementService, QuestionManagementService>();
             builder.Services.AddScoped<IMessageService, MessageService>();
+            builder.Services.AddHttpClient<IAIService, GeminiService>();
 
             // Add HttpClient for calling Backend API
             builder.Services.AddHttpClient();
