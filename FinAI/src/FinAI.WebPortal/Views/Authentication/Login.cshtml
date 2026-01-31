@@ -40,7 +40,9 @@
                     <input type="checkbox" asp-for="RememberMe" id="remember">
                     <label asp-for="RememberMe">Ghi nhớ đăng nhập</label>
                 </div>
-                <a href="#" class="forgot-password" onclick="forgotPassword(event)">Quên mật khẩu?</a>
+                <a asp-controller="Authentication" asp-action="ForgotPassword" class="forgot-password">
+                    Quên mật khẩu?
+                </a>
             </div>
 
             <button type="submit" class="login-btn" id="loginBtn">

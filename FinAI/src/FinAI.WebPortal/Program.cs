@@ -93,6 +93,7 @@ namespace FinAI.WebPortal
             builder.Services.AddScoped<IQuestionManagementService, QuestionManagementService>();
             builder.Services.AddScoped<IMessageService, MessageService>();
             builder.Services.AddHttpClient<IAIService, GeminiService>();
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
             // Add HttpClient for calling Backend API
             builder.Services.AddHttpClient();
