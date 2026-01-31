@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.IO;
+using Microsoft.AspNetCore.Http;
 
 namespace FinAI.WebPortal.Controllers
 {
@@ -23,7 +25,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> Index() // Bỏ tham số model thừa ở đây đi
+        public async Task<IActionResult> Index()
         {
             var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -32,36 +34,28 @@ namespace FinAI.WebPortal.Controllers
                 return RedirectToAction("Login", "Authentication");
             }
 
-            // 2. Query DB theo ID lấy được
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId); // Thêm await/Async cho chuẩn
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
             if (user == null) return NotFound();
 
             var testHistory = await _testService.GetUserTestHistoryAsync(userId);
 
-            // Tạo ViewModel
             var viewModel = BuildProfilePageViewModel(user);
-
-            // Gán dữ liệu lịch sử vào
             viewModel.TestHistory = testHistory;
 
-            // ❌ SAI: return View(BuildProfilePageViewModel(user)); -> Dòng này tạo mới lại từ đầu, mất TestHistory
-
-            // ✅ ĐÚNG: Trả về biến viewModel đã có dữ liệu
             return View(viewModel);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Index(ProfilePageViewModel model) // ✅ Chuyển thành async Task
+        public async Task<IActionResult> Index(ProfilePageViewModel model)
         {
             ModelState.Remove("ChangePassword.CurrentPassword");
             ModelState.Remove("ChangePassword.NewPassword");
             ModelState.Remove("ChangePassword.ConfirmPassword");
 
-            // Xóa các lỗi validation của phần Password vì đang ở tab Info
             if (!ModelState.IsValid)
             {
-                await ReloadProfile(model); // ✅ Thêm await
+                await ReloadProfile(model);
                 return View(model);
             }
 
@@ -72,7 +66,6 @@ namespace FinAI.WebPortal.Controllers
             var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == currentUserId);
             if (user == null) return NotFound();
 
-            // Cập nhật thông tin User
             var names = (model.Profile.FullName ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
             user.FirstName = names.Length > 0 ? names.First() : user.FirstName;
             user.LastName = names.Length > 1 ? string.Join(" ", names.Skip(1)) : user.LastName;
@@ -86,7 +79,7 @@ namespace FinAI.WebPortal.Controllers
             user.Gender = model.Profile.Gender;
             user.UpdatedAt = DateTime.UtcNow;
 
-            await _context.SaveChangesAsync(); // ✅ Thêm await
+            await _context.SaveChangesAsync();
 
             TempData["Success"] = "Cập nhật thông tin thành công";
             return RedirectToAction("Index");
@@ -96,7 +89,6 @@ namespace FinAI.WebPortal.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ChangePassword(ProfilePageViewModel model)
         {
-            // Loại bỏ validation không liên quan để tránh dính lỗi Tab Info
             foreach (var key in ModelState.Keys.Where(k => k.StartsWith("Profile") || k.StartsWith("TestHistory")).ToList())
             {
                 ModelState.Remove(key);
@@ -104,7 +96,7 @@ namespace FinAI.WebPortal.Controllers
 
             if (!ModelState.IsValid)
             {
-                await ReloadProfile(model); // Hàm này nạp lại TestHistory và Profile
+                await ReloadProfile(model);
                 ViewData["ActiveTab"] = "settings";
                 return View("Index", model);
             }
@@ -113,7 +105,6 @@ namespace FinAI.WebPortal.Controllers
             var user = await _context.Users.FindAsync(userId);
             var hasher = new PasswordHasher<User>();
 
-            // KIỂM TRA MẬT KHẨU HIỆN TẠI
             var verifyResult = hasher.VerifyHashedPassword(user, user.PasswordHash ?? "", model.ChangePassword.CurrentPassword);
 
             if (verifyResult == PasswordVerificationResult.Failed)
@@ -124,13 +115,80 @@ namespace FinAI.WebPortal.Controllers
                 return View("Index", model);
             }
 
-            // LƯU MẬT KHẨU MỚI
             user.PasswordHash = hasher.HashPassword(user, model.ChangePassword.NewPassword);
             user.UpdatedAt = DateTime.UtcNow;
             await _context.SaveChangesAsync();
 
             TempData["Success"] = "Đổi mật khẩu thành công";
             return RedirectToAction("Index", new { tab = "settings" });
+        }
+
+        // New: Upload avatar endpoint
+        [HttpPost]
+        [Route("Profile/UploadAvatar")]
+        public async Task<IActionResult> UploadAvatar(IFormFile avatar)
+        {
+            if (avatar == null || avatar.Length == 0)
+                return BadRequest(new { success = false, message = "No file uploaded" });
+
+            var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out Guid userId))
+                return Unauthorized(new { success = false, message = "Unauthorized" });
+
+            var allowed = new[] { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+            var ext = Path.GetExtension(avatar.FileName).ToLowerInvariant();
+            if (!allowed.Contains(ext))
+                return BadRequest(new { success = false, message = "Invalid file type" });
+
+            const long maxBytes = 5 * 1024 * 1024; // 5 MB
+            if (avatar.Length > maxBytes)
+                return BadRequest(new { success = false, message = "File too large (max 5 MB)" });
+
+            var uploadsRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "avatars");
+            Directory.CreateDirectory(uploadsRoot);
+
+            var fileName = $"{Guid.NewGuid()}{ext}";
+            var filePath = Path.Combine(uploadsRoot, fileName);
+
+            try
+            {
+                await using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    await avatar.CopyToAsync(stream);
+                }
+
+                var url = $"/uploads/avatars/{fileName}";
+
+                var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);
+                if (user == null)
+                {
+                    // Clean up file if user not found
+                    System.IO.File.Delete(filePath);
+                    return NotFound(new { success = false, message = "User not found" });
+                }
+
+                // Optionally delete old avatar file (if it exists under /uploads/avatars)
+                if (!string.IsNullOrEmpty(user.AvatarUrl) && user.AvatarUrl.StartsWith("/uploads/avatars/"))
+                {
+                    try
+                    {
+                        var oldPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", user.AvatarUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
+                        if (System.IO.File.Exists(oldPath))
+                            System.IO.File.Delete(oldPath);
+                    }
+                    catch { /* ignore deletion errors */ }
+                }
+
+                user.AvatarUrl = url;
+                user.UpdatedAt = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, url });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = ex.Message });
+            }
         }
 
         private ProfilePageViewModel BuildProfilePageViewModel(User user)
@@ -154,14 +212,13 @@ namespace FinAI.WebPortal.Controllers
             };
         }
 
-        private async Task ReloadProfile(ProfilePageViewModel model) // ✅ Đã sửa chuẩn Async
+        private async Task ReloadProfile(ProfilePageViewModel model)
         {
             var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out Guid userId))
                 return;
 
-            // Load lại User info nếu model bị null (trường hợp hiếm)
             if (model.Profile == null || model.Profile.UserId == Guid.Empty)
             {
                 var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == userId);

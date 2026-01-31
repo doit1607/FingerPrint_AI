@@ -1,6 +1,5 @@
 ﻿// Tab Switching
 function switchTab(tabName, clickedBtn) {
-    // Tab content
     const tabs = document.querySelectorAll('.tab-content');
     tabs.forEach(tab => tab.classList.remove('active'));
 
@@ -9,7 +8,6 @@ function switchTab(tabName, clickedBtn) {
         targetTab.classList.add('active');
     }
 
-    // Nav button
     const navLinks = document.querySelectorAll('#profileTabs .nav-link');
     navLinks.forEach(btn => btn.classList.remove('active'));
 
@@ -18,25 +16,25 @@ function switchTab(tabName, clickedBtn) {
     }
 }
 
-// Theme Toggle
+// Theme Toggle (unchanged)
 function toggleTheme() {
     const body = document.body;
     const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = themeToggle.querySelector('.theme-icon');
+    const themeIcon = themeToggle ? themeToggle.querySelector('.theme-icon') : null;
     const shapes = document.querySelectorAll('.shape');
     const logoImg = document.getElementById('logoImg');
 
     body.classList.toggle('light-theme');
 
     if (body.classList.contains('light-theme')) {
-        themeIcon.textContent = '☀️';
+        if (themeIcon) themeIcon.textContent = '☀️';
         if (logoImg) logoImg.src = '/assets/img/logo_chuden.png';
         localStorage.setItem('theme', 'light');
         shapes.forEach(shape => {
             shape.style.filter = 'brightness(1.3)';
         });
     } else {
-        themeIcon.textContent = '🌙';
+        if (themeIcon) themeIcon.textContent = '🌙';
         if (logoImg) logoImg.src = '/assets/img/logo_chutrang.png';
         localStorage.setItem('theme', 'dark');
         shapes.forEach(shape => {
@@ -45,55 +43,87 @@ function toggleTheme() {
     }
 }
 
-// Load saved theme
-window.addEventListener('DOMContentLoaded', () => {
-    const savedTheme = localStorage.getItem('theme');
-    const themeIcon = document.querySelector('.theme-icon');
-    const shapes = document.querySelectorAll('.shape');
-    const logoImg = document.getElementById('logoImg');
+// Upload Avatar - NEW implementation: POST to server and update UI
+async function uploadAvatar(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
 
-    if (savedTheme === 'light') {
-        document.body.classList.add('light-theme');
-        themeIcon.textContent = '☀️';
-        if (logoImg) logoImg.src = '/assets/img/logo_chuden.png';
-        shapes.forEach(shape => {
-            shape.style.filter = 'brightness(1.3)';
-        });
-    } else {
-        if (logoImg) logoImg.src = '/assets/img/logo_chutrang.png';
+    const allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+        alert('Vui lòng chọn ảnh (jpg, png, gif, webp).');
+        return;
     }
 
-    // Header scroll effect
-    window.addEventListener('scroll', () => {
-        const header = document.getElementById('header');
-        if (window.scrollY > 50) {
-            header.classList.add('scrolled');
-        } else {
-            header.classList.remove('scrolled');
+    const maxBytes = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxBytes) {
+        alert('Kích thước ảnh không được vượt quá 5MB.');
+        return;
+    }
+
+    // Preview locally immediately
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        const avatarImg = document.getElementById('profileImage');
+        const avatarPlaceholder = document.getElementById('avatarPlaceholder');
+
+        if (avatarImg) {
+            avatarImg.src = e.target.result;
+            avatarImg.style.display = 'block';
         }
-    });
-});
+        if (avatarPlaceholder) {
+            avatarPlaceholder.style.display = 'none';
+        }
+    };
+    reader.readAsDataURL(file);
 
-// Upload Avatar
-function uploadAvatar(event) {
-    const file = event.target.files[0];
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            const avatarUrl = e.target.result;
+    // Send to server
+    try {
+        const formData = new FormData();
+        formData.append('avatar', file);
 
-            // Update UI ngay lập tức
-            const img = document.getElementById('profileImage');
-            const placeholder = document.getElementById('avatarPlaceholder');
+        const resp = await fetch('/Profile/UploadAvatar', {
+            method: 'POST',
+            body: formData,
+            credentials: 'same-origin'
+        });
 
-            img.src = avatarUrl;
-            img.style.display = 'block';
-            placeholder.style.display = 'none';
+        const json = await resp.json();
 
-            // TODO: Ở đây bạn nên gọi AJAX để upload ảnh lên Server ngay lập tức
-            // Hoặc gửi kèm form khi bấm "Lưu thay đổi" (cần xử lý IFormFile ở Controller)
-        };
-        reader.readAsDataURL(file);
+        if (!resp.ok || !json.success) {
+            console.error('Upload failed', json);
+            alert('Không thể upload ảnh. Vui lòng thử lại.');
+            return;
+        }
+
+        // Update UI with returned URL (use absolute or relative path)
+        const url = json.url;
+        const avatarImg = document.getElementById('profileImage');
+        const avatarPlaceholder = document.getElementById('avatarPlaceholder');
+
+        if (avatarImg) {
+            avatarImg.src = url;
+            avatarImg.style.display = 'block';
+        }
+        if (avatarPlaceholder) {
+            avatarPlaceholder.style.display = 'none';
+        }
+
+        // Update header avatars if present
+        const navAvatar = document.getElementById('avatarImg');
+        const navPlaceholder = document.getElementById('avatarPlaceholderNav');
+        if (navAvatar) {
+            navAvatar.src = url;
+            navAvatar.style.display = 'block';
+        }
+        if (navPlaceholder) {
+            navPlaceholder.style.display = 'none';
+        }
+
+        // Optionally show success feedback
+        alert('Ảnh đại diện đã được cập nhật.');
+    } catch (err) {
+        console.error('Upload error', err);
+        alert('Có lỗi khi upload ảnh.');
     }
 }
 
