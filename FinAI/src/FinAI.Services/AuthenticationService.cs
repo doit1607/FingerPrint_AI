@@ -274,5 +274,19 @@ namespace FinAI.Services
                 .Include(u => u.Role)
                 .FirstOrDefaultAsync(u => u.UserId == userId);
         }
+        public string HashPassword(string password)
+        {
+            var hasher = new PasswordHasher<User>();
+            // Hàm này sẽ tạo ra chuỗi hash an toàn bắt đầu bằng AQAAAA...
+            return hasher.HashPassword(null!, password);
+        }
+
+        public bool VerifyPassword(string password, string passwordHash)
+        {
+            var hasher = new PasswordHasher<User>();
+            // So sánh mật khẩu người dùng nhập với chuỗi đã mã hóa trong database
+            var result = hasher.VerifyHashedPassword(null!, passwordHash, password);
+            return result != PasswordVerificationResult.Failed;
+        }
     }
 }
