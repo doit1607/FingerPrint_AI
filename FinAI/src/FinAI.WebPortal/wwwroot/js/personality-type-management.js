@@ -49,7 +49,7 @@ function openEditPersonalityTypeModal(typeId) {
 
     form.reset();
     document.getElementById('typeId').value = typeId;
-    form.action = '/Admin/EditPersonalityType'; // Set action về Edit
+    form.action = `/Admin/EditPersonalityType/${typeId}`;
     modalTitle.textContent = 'Chỉnh Sửa Loại Tính Cách';
     submitBtnText.textContent = 'Cập Nhật';
 

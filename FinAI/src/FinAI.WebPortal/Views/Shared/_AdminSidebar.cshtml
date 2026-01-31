@@ -47,6 +47,10 @@
 			<i class="bi bi-gear"></i>
 			<span>Services</span>
 		</a>
+		<a href="@Url.Action("Subscriptions", "Admin")" class="nav-item @(IsActive("Admin", "Subscriptions") ? "active" : "")">
+			<i class="bi bi-credit-card"></i>
+			<span>Subscriptions</span>
+		</a>
 		<a href="@Url.Action("Blogs", "Admin")" class="nav-item @(IsActive("Admin", "Blogs") ? "active" : "")">
 			<i class="bi bi-journal-text"></i>
 			<span>Blog Posts</span>

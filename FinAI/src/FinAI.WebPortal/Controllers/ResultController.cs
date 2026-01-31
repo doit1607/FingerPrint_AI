@@ -71,7 +71,7 @@ namespace FinAI.WebPortal.Controllers
                     }
                 });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return Json(new { success = false, message = "Lỗi server khi tải kết quả" });
             }
@@ -98,7 +98,7 @@ namespace FinAI.WebPortal.Controllers
                 var analysis = await _aiService.GenerateAnalysisAsync(resultViewModel);
                 return Json(new { success = true, data = analysis });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return Json(new { success = false, message = "AI đang bận, vui lòng thử lại sau." });
             }

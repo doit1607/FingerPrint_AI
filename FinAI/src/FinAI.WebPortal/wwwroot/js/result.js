@@ -164,7 +164,6 @@ function displayVARKResult(data) {
     const dimensions = data.dimensionScores || {};
     const pType = data.personalityType || {};
 
-    // Calculate VARK breakdown if not provided
     if (details.length === 0 && Object.keys(dimensions).length > 0) {
         const totalScore = (dimensions.V || 0) + (dimensions.A || 0) + (dimensions.R || 0) + (dimensions.K || 0);
         if (totalScore > 0) {
@@ -181,43 +180,42 @@ function displayVARKResult(data) {
         }
     }
 
-    const winner = details[0] || {};
+    const winner = details[0] || {}; 
 
+    // Hàm render list an toàn (tránh lỗi null)
     const renderList = (items) => {
-        if (!items || items.length === 0) return '<li>Đang cập nhật...</li>';
+        if (!items || !Array.isArray(items) || items.length === 0) {
+            return '<li style="color: var(--text-muted); list-style: none;">Đang cập nhật dữ liệu...</li>';
+        }
         return items.map(item => `<li>${item}</li>`).join('');
     };
 
-    // Create main content structure
     const mainWrapper = document.querySelector('.result-main-wrapper');
+    
+    // [QUAN TRỌNG] Đã sửa đoạn gọi getVARKDescription thành winner.description
     mainWrapper.innerHTML = `
-        <!-- Personality Type Card -->
         <div class="personality-type-card fade-in">
             <div class="personality-header">
                 <div class="personality-icon">📚</div>
                 <div class="personality-info">
-                    <h2>${winner.typeCode} : ${winner.typeName} </h2>
-                    <p>${winner.description}</p>
+                    <h2>${winner.typeCode} : ${winner.typeName}</h2>
+                    <p>Phong cách học tập chủ đạo của bạn</p>
                 </div>
             </div>
             <div class="personality-description">
-                <h3>📋 Định nghĩa</h3>
-                <p>Bạn học hiệu quả nhất qua ${getVARKDescription(winner.typeCode)}. Đây là phong cách học tập tự nhiên và phù hợp nhất với cách bộ não của bạn xử lý thông tin.</p>
+                <h3>📋 Tổng quan</h3>
+                <p>${winner.description || 'Đang cập nhật mô tả...'}</p>
             </div>
         </div>
 
-        <!-- Two Columns: Definition & Breakdown -->
         <div class="result-two-columns">
             <div class="definition-section fade-in">
                 <h3 class="section-title">
                     <i class="bi bi-info-circle"></i>
-                    Mô tả chi tiết
+                    Chi tiết phong cách
                 </h3>
                 <div class="section-content">
-                    <p>${winner.description || getVARKDetailedDescription(winner.typeCode)}</p>
-                    <a href="#" class="learn-more-btn">
-                        Xem chi tiết <i class="bi bi-arrow-right"></i>
-                    </a>
+                    <p>${winner.description || 'Chưa có mô tả chi tiết.'}</p>
                 </div>
             </div>
 
@@ -228,9 +226,9 @@ function displayVARKResult(data) {
                 </h3>
                 <div class="breakdown-list" id="breakdownList">
                     ${details.map((item, index) => {
-        const colors = { 'V': '#4299e1', 'A': '#48bb78', 'R': '#ed8936', 'K': '#f56565' };
-        const color = colors[item.typeCode] || '#718096';
-        return `
+                        const colors = { 'V': '#4299e1', 'A': '#48bb78', 'R': '#ed8936', 'K': '#f56565' };
+                        const color = colors[item.typeCode] || '#718096';
+                        return `
                             <div class="breakdown-item" style="animation-delay: ${0.1 + index * 0.1}s;">
                                 <span class="breakdown-label">${item.typeName}</span>
                                 <span class="breakdown-value">${item.percentage}%</span>
@@ -239,51 +237,25 @@ function displayVARKResult(data) {
                                 </div>
                             </div>
                         `;
-    }).join('')}
+                    }).join('')}
                 </div>
             </div>
         </div>
 
-        <!-- Action Cards -->
         <div class="action-cards-section">
-            <h3 class="action-cards-title">📊 Nhóm nội dung phần tích</h3>
+            <h3 class="action-cards-title">📊 Nhóm nội dung phân tích</h3>
             <div class="action-cards-grid">
                 <div class="action-card fade-in" onclick="scrollToSection('strengths')">
                     <div class="action-card-icon">💪</div>
                     <div class="action-card-content">
                         <h3>Cách học hiệu quả</h3>
-                        <p>Phương pháp học phù hợp với bạn</p>
+                        <p>Phương pháp tối ưu</p>
                     </div>
                     <i class="bi bi-chevron-right action-card-arrow"></i>
                 </div>
-                <div class="action-card fade-in" style="animation-delay: 0.1s;" onclick="scrollToSection('weaknesses')">
-                    <div class="action-card-icon">⚠️</div>
-                    <div class="action-card-content">
-                        <h3>Lưu ý khi học</h3>
-                        <p>Những điểm cần chú ý</p>
-                    </div>
-                    <i class="bi bi-chevron-right action-card-arrow"></i>
                 </div>
-                <div class="action-card fade-in" style="animation-delay: 0.2s;" onclick="scrollToSection('tools')">
-                    <div class="action-card-icon">🛠️</div>
-                    <div class="action-card-content">
-                        <h3>Công cụ gợi ý</h3>
-                        <p>Tools hỗ trợ học tập</p>
-                    </div>
-                    <i class="bi bi-chevron-right action-card-arrow"></i>
-                </div>
-                <div class="action-card fade-in" style="animation-delay: 0.3s;" onclick="scrollToSection('advice')">
-                    <div class="action-card-icon">💡</div>
-                    <div class="action-card-content">
-                        <h3>Lời khuyên</h3>
-                        <p>Gợi ý phát triển bản thân</p>
-                    </div>
-                    <i class="bi bi-chevron-right action-card-arrow"></i>
-                </div>
-            </div>
         </div>
 
-        <!-- Advice Section with Tabs -->
         <div class="advice-section fade-in" id="strengths">
             <div class="advice-header">
                 <div class="advice-icon">💡</div>
@@ -302,38 +274,13 @@ function displayVARKResult(data) {
             </div>
         </div>
 
-        <!-- Achievements Section -->
         <div class="achievements-section fade-in">
-            <div class="achievements-header">
+             <div class="achievements-header">
                 <h2>✨ Những gì bạn đã làm được</h2>
-                <p>Những thành tựu đáng ghi nhận trong quá trình làm bài</p>
+                <p>Những thành tựu đáng ghi nhận</p>
             </div>
-            <div class="achievements-grid">
-                <div class="achievement-item fade-in">
-                    <div class="achievement-icon success">✅</div>
-                    <div class="achievement-content">
-                        <h3>Hoàn thành bài test</h3>
-                        <p>Đã trả lời ${data.answeredQuestions}/${data.totalQuestions} câu hỏi</p>
-                    </div>
-                </div>
-                <div class="achievement-item fade-in" style="animation-delay: 0.1s;">
-                    <div class="achievement-icon info">🎯</div>
-                    <div class="achievement-content">
-                        <h3>Tìm ra phong cách học</h3>
-                        <p>Xác định được ${winner.typeName}</p>
-                    </div>
-                </div>
-                <div class="achievement-item fade-in" style="animation-delay: 0.2s;">
-                    <div class="achievement-icon warning">⏱️</div>
-                    <div class="achievement-content">
-                        <h3>Hoàn thành nhanh chóng</h3>
-                        <p>Chỉ mất ${Math.floor(data.timeSpent / 60)} phút</p>
-                    </div>
-                </div>
             </div>
-        </div>
 
-        <!-- Result Details Cards -->
         <div class="result-details-section" id="weaknesses">
             <div class="result-details-grid">
                 <div class="detail-card fade-in">
@@ -342,7 +289,7 @@ function displayVARKResult(data) {
                         <h3 class="detail-card-title">Cách học hiệu quả</h3>
                     </div>
                     <ul class="detail-card-list">
-                       ${renderList(winner.strengths)}
+                        ${renderList(winner.strengths)}
                     </ul>
                 </div>
                 <div class="detail-card fade-in" style="animation-delay: 0.1s;">
@@ -375,49 +322,8 @@ function displayVARKResult(data) {
             </div>
         </div>
 
-        <!-- AI Insights -->
-        <div class="ai-insights-card fade-in">
-            <div class="ai-insights-header">
-                <div class="ai-badge">
-                    <i class="bi bi-stars"></i>
-                    AI Analysis
-                </div>
-                <h3 class="ai-insights-title">Phân tích thông minh</h3>
-            </div>
-            <div class="ai-insights-content" id="aiContent">
-                <p style="color: var(--text-muted); text-align: center; padding: 1.5rem 0;">
-                    Nhấn nút bên dưới để nhận phân tích chi tiết từ AI về phong cách học tập của bạn
-                </p>
-            </div>
-            <button class="generate-ai-btn" id="generateAIBtn" onclick="generateAIAnalysis()">
-                <i class="bi bi-sparkles"></i>
-                Tạo phân tích AI
-            </button>
-        </div>
-
-        <!-- Footer Actions -->
-        <div class="footer-actions fade-in">
-            <h3>Tiếp theo, bạn muốn làm gì?</h3>
-            <p>Lưu kết quả hoặc thử các bài test khác để khám phá thêm về bản thân</p>
-            <div class="action-buttons">
-                <button class="action-btn" onclick="downloadResult()">
-                    <i class="bi bi-download"></i>
-                    Tải xuống PDF
-                </button>
-                <button class="action-btn" onclick="shareResult()">
-                    <i class="bi bi-share"></i>
-                    Chia sẻ
-                </button>
-                <button class="action-btn" onclick="retakeTest()">
-                    <i class="bi bi-arrow-clockwise"></i>
-                    Làm lại
-                </button>
-                <button class="action-btn primary" onclick="window.location.href='/'">
-                    <i class="bi bi-house"></i>
-                    Về trang chủ
-                </button>
-            </div>  
-        </div>
+        ${createAIInsightsSection()}
+        ${createFooterActions()}
     `;
 }
 
@@ -638,25 +544,39 @@ function switchAdviceTab(tab) {
     event.target.classList.add('active');
 
     const content = document.getElementById('adviceContent');
+
     const winner = currentResultData?.detailedResults?.[0] || {};
+
+    const renderList = (items) => {
+        if (!items || !Array.isArray(items) || items.length === 0) {
+            return '<li style="color: var(--text-muted); list-style: none;">Đang cập nhật dữ liệu...</li>';
+        }
+        return items.map(item => `<li>${item}</li>`).join('');
+    };
 
     switch (tab) {
         case 'learning':
             content.innerHTML = `
                 <h3>🎯 Phương pháp học tập phù hợp</h3>
-                <ul>${getVARKLearningTips(winner.typeCode).map(tip => `<li>${tip}</li>`).join('')}</ul>
+                <ul>
+                    ${renderList(winner.strengths)}
+                </ul>
             `;
             break;
         case 'tools':
             content.innerHTML = `
                 <h3>🛠️ Công cụ hỗ trợ học tập</h3>
-                <ul>${getVARKTools(winner.typeCode).map(tool => `<li>${tool}</li>`).join('')}</ul>
+                <ul>
+                    ${renderList(winner.tools)}
+                </ul>
             `;
             break;
         case 'tips':
             content.innerHTML = `
                 <h3>💡 Tips & Tricks</h3>
-                <ul>${getVARKAdvice(winner.typeCode).map(advice => `<li>${advice}</li>`).join('')}</ul>
+                <ul>
+                    ${renderList(winner.methods)}
+                </ul>
             `;
             break;
     }
@@ -687,66 +607,6 @@ function shareResult() {
         navigator.clipboard.writeText(url);
         alert('Đã copy link!');
     }
-}
-
-function getVARKDescription(code) {
-    const desc = {
-        'V': 'hình ảnh, sơ đồ và biểu đồ',
-        'A': 'nghe giảng, thảo luận và podcast',
-        'R': 'đọc sách, viết ghi chú và tài liệu',
-        'K': 'thực hành và trải nghiệm thực tế'
-    };
-    return desc[code] || 'các phương pháp học tập đa dạng';
-}
-
-function getVARKDetailedDescription(code) {
-    const desc = {
-        'V': 'Người học Visual thường ghi nhớ thông tin tốt nhất thông qua hình ảnh, biểu đồ, sơ đồ tư duy và các yếu tố trực quan khác. Họ thích sử dụng màu sắc, ký hiệu và hình vẽ để tổ chức thông tin.',
-        'A': 'Người học Aural tiếp thu thông tin hiệu quả nhất qua âm thanh. Họ thích nghe giảng, tham gia thảo luận nhóm, và học qua podcast hoặc audio books.',
-        'R': 'Người học Read/Write ưa thích văn bản và ghi chú. Họ học tốt qua việc đọc sách, viết tóm tắt, làm bài tập và tương tác với tài liệu văn bản.',
-        'K': 'Người học Kinesthetic cần trải nghiệm thực tế và thực hành. Họ học tốt nhất qua việc làm, thí nghiệm, và các hoạt động vận động.'
-    };
-    return desc[code] || '';
-}
-
-function getVARKLearningTips(code) {
-    const tips = {
-        'V': ['Sử dụng mind maps', 'Xem video giảng dạy', 'Vẽ hình minh họa', 'Dùng màu sắc highlight'],
-        'A': ['Nghe audio books', 'Tham gia thảo luận', 'Đọc to nội dung', 'Ghi âm bài giảng'],
-        'R': ['Viết tóm tắt', 'Đọc sách tài liệu', 'Làm bài tập viết', 'Tạo checklist'],
-        'K': ['Thực hành thực tế', 'Làm thí nghiệm', 'Học qua hoạt động', 'Break time vận động']
-    };
-    return tips[code] || [];
-}
-
-function getVARKWeaknesses(code) {
-    const weak = {
-        'V': ['Khó tiếp thu qua nghe', 'Cần nhiều hình ảnh', 'Dễ mất tập trung không có visual'],
-        'A': ['Khó nhớ khi chỉ đọc', 'Cần môi trường yên tĩnh', 'Dễ phân tâm bởi âm thanh'],
-        'R': ['Khó tiếp thu qua thuyết trình', 'Cần thời gian đọc', 'Ít hiệu quả với video'],
-        'K': ['Khó ngồi yên lâu', 'Cần thực hành', 'Học chậm nếu chỉ lý thuyết']
-    };
-    return weak[code] || [];
-}
-
-function getVARKTools(code) {
-    const tools = {
-        'V': ['Mind mapping (MindMeister)', 'Flashcards (Quizlet)', 'Video tutorials', 'Infographics'],
-        'A': ['Podcasts', 'Recording lectures', 'Text-to-speech', 'Study groups'],
-        'R': ['Note-taking (Notion)', 'E-books', 'Summarization tools', 'Writing exercises'],
-        'K': ['Lab experiments', 'Project-based learning', 'Simulations', 'Workshops']
-    };
-    return tools[code] || [];
-}
-
-function getVARKAdvice(code) {
-    const advice = {
-        'V': ['Tạo sơ đồ cho mỗi chủ đề', 'Dùng màu phân loại', 'Xem video trước đọc', 'Vẽ diagrams'],
-        'A': ['Đọc to nội dung', 'Tham gia discussions', 'Record và nghe lại', 'Giải thích cho người khác'],
-        'R': ['Viết tóm tắt sau bài học', 'Tạo glossary', 'Đọc nhiều tài liệu', 'Làm bài viết'],
-        'K': ['Thực hành ngay', 'Tham gia labs', 'Học qua dự án', 'Take breaks']
-    };
-    return advice[code] || [];
 }
 
 // ===== INITIALIZE =====
