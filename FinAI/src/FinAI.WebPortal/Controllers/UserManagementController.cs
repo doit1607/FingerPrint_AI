@@ -62,8 +62,8 @@ namespace FinAI.WebPortal.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
-        [Route("DeleteUser")]
-        public async Task<IActionResult> DeleteUser([FromBody] Guid id)
+        [Route("DeactivateUser")]
+        public async Task<IActionResult> DeactivateUser([FromBody] Guid id)
         {
             if (id == Guid.Empty)
                 return Json(new { success = false, message = "Invalid user id" });
@@ -73,9 +73,10 @@ namespace FinAI.WebPortal.Controllers
             return Json(new
             {
                 success = result,
-                message = result ? "User deleted successfully" : "User not found"
+                message = result ? "User deactivated successfully" : "User not found"
             });
         }
+
 
         //[HttpPost]
         //[Route("ToggleUserStatus")]
@@ -93,25 +94,19 @@ namespace FinAI.WebPortal.Controllers
         //    });
         //}
 
-        [HttpGet("GetUser/{id}")]
+        [HttpGet]
+        [Route("GetUser/{id}")]
         public async Task<IActionResult> GetUser(Guid id)
-        {
+        { 
             var user = await _userManagementService.GetUserByIdAsync(id);
             if (user == null)
-                return Json(new { success = false, message = "User not found" });
-
-            return Json(new
-            {
-                success = true,
-                data = new
-                {
-                    id = user.Id,
-                    name = user.FullName, // JS đang dùng user.name
-                    email = user.Email,
-                    role = user.Role,
-                    status = user.Status
-                }
-            });
+                return Json(new 
+                { 
+                    success = false, message = "User not found" 
+                });
+            return Json(new 
+            { success = true, data = user 
+            }); 
         }
 
         [HttpGet]
