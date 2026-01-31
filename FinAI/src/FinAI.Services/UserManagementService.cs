@@ -2,7 +2,7 @@
 using FinAI.Infrastructure.Models;
 using FinAI.ViewModels;
 using Microsoft.EntityFrameworkCore;
-using BCrypt.Net;
+using Microsoft.AspNetCore.Identity;
 
 namespace FinAI.Services
 {
@@ -105,10 +105,14 @@ namespace FinAI.Services
             var role = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == model.Role);
             if (role == null) return false;
 
+            var hasher = new PasswordHasher<User>();
+            var defaultPassword = "123456";
+            var passwordHash = hasher.HashPassword(null!, defaultPassword);
+
             var user = new User
             {
                 Email = model.Email,
-                PasswordHash = BCrypt.Net.BCrypt.HashPassword(model.Password),
+                PasswordHash = passwordHash,
                 FirstName = firstName,
                 LastName = lastName,
                 RoleId = role.RoleId,
@@ -137,35 +141,33 @@ namespace FinAI.Services
 
         public async Task<bool> UpdateUserAsync(EditUserViewModel model)
         {
-            var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.UserId == model.Id);
-
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.UserId == model.Id);
             if (user == null) return false;
 
-            // Tách họ tên
-            var nameParts = model.FullName.Trim().Split(' ', 2);
-            user.FirstName = nameParts[0];
-            user.LastName = nameParts.Length > 1 ? nameParts[1] : "";
+            // Check email trùng (trừ chính nó)
+            var emailExists = await _context.Users.AnyAsync(u =>
+                u.Email == model.Email && u.UserId != model.Id);
 
-            // Cập nhật email
+            if (emailExists) return false;
+
+            // Tách họ tên
+            var parts = model.FullName.Trim().Split(' ', 2);
+            user.FirstName = parts[0];
+            user.LastName = parts.Length > 1 ? parts[1] : "";
+
             user.Email = model.Email;
 
-            // Cập nhật role
-            var role = await _context.Roles
-                .FirstOrDefaultAsync(r => r.RoleName == model.Role);
-
+            var role = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == model.Role);
             if (role == null) return false;
 
             user.RoleId = role.RoleId;
-
-            // Cập nhật trạng thái
             user.IsActive = model.Status == "Active";
-
             user.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
             return true;
         }
+
 
         public async Task<bool> DeleteUserAsync(Guid id)
         {
@@ -181,16 +183,16 @@ namespace FinAI.Services
             return true;
         }
 
-        public async Task<bool> ToggleUserStatusAsync(Guid id)
-        {
-            var user = await _context.Users.FindAsync(id);
-            if (user == null) return false;
+        //public async Task<bool> ToggleUserStatusAsync(Guid id)
+        //{
+        //    var user = await _context.Users.FindAsync(id);
+        //    if (user == null) return false;
 
-            user.IsActive = !user.IsActive;
-            user.UpdatedAt = DateTime.UtcNow;
+        //    user.IsActive = !user.IsActive;
+        //    user.UpdatedAt = DateTime.UtcNow;
 
-            await _context.SaveChangesAsync();
-            return true;
-        }
+        //    await _context.SaveChangesAsync();
+        //    return true;
+        //}
     }
 }
