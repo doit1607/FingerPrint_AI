@@ -3,16 +3,21 @@ using Microsoft.AspNetCore.Authorization;
 using FinAI.Services;
 using FinAI.ViewModels;
 using System.Security.Claims;
+using FinAI.Infrastructure.Data;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinAI.WebPortal.Controllers
 {
     public class AuthenticationController : Controller
     {
         private readonly IAuthenticationService _authService;
+        private readonly FinAIDbContext _db;
 
-        public AuthenticationController(IAuthenticationService authService)
+        public AuthenticationController(IAuthenticationService authService, FinAIDbContext db)
         {
             _authService = authService;
+            _db = db;
         }
 
         [HttpGet]
@@ -169,21 +174,30 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Authorize]
-        public IActionResult CheckAuth()
+        public async Task<IActionResult> CheckAuth()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var email = User.FindFirst(ClaimTypes.Email)?.Value;
+            var name = User.FindFirst(ClaimTypes.Name)?.Value;
+            var role = User.FindFirst(ClaimTypes.Role)?.Value;
 
-            if (string.IsNullOrEmpty(userId))
+            if (string.IsNullOrEmpty(email))
             {
                 return Json(new { authenticated = false });
             }
 
+            // Query DB to get AvatarUrl (and any other server-side profile fields)
+            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
+            var avatar = user?.AvatarUrl ?? string.Empty;
+            var userIdReturned = user?.UserId.ToString() ?? userId; // fallback to claim
+
             var userData = new
             {
-                userId = userId,
-                name = User.FindFirst(ClaimTypes.Name)?.Value,
-                email = User.FindFirst(ClaimTypes.Email)?.Value,
-                role = User.FindFirst(ClaimTypes.Role)?.Value
+                userId = userIdReturned,
+                name = name ?? (user != null ? $"{user.FirstName} {user.LastName}" : string.Empty),
+                email = email,
+                role = role,
+                avatarUrl = avatar
             };
 
             return Json(new { authenticated = true, userData });

@@ -23,8 +23,4 @@
     <ProjectReference Include="..\FinAI.Services\FinAI.Services.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="wwwroot\assets\img\slides\" />
-  </ItemGroup>
-
 </Project>
