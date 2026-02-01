@@ -14,9 +14,7 @@ public class TestResultViewModel
     public int AnsweredQuestions { get; set; }
     public int TotalScore { get; set; }
     public string? ResultTypeCode { get; set; }
-
     public PersonalityTypeResultDto? PersonalityType { get; set; }
-
     public List<DimensionDetailDto>? DetailedResults { get; set; }
     public Dictionary<string, int> DimensionScores { get; set; } = new();
     public List<AnswerDetailDto> Answers { get; set; } = new();
@@ -70,6 +68,7 @@ public class TestSessionViewModel
     public Guid SessionId { get; set; }
     public Guid TestId { get; set; }
     public string TestName { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
     public DateTime StartedAt { get; set; }
     public DateTime? CompletedAt { get; set; }
     public bool IsCompleted { get; set; }
