@@ -28,6 +28,8 @@ CREATE TABLE Users (
     CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
     UpdatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
     LastLoginAt DATETIME2,
+	ResetPasswordToken NVARCHAR(MAX) NULL,
+    ResetPasswordExpiry DATETIME2 NULL,
     CONSTRAINT FK_Users_Roles FOREIGN KEY (RoleId) REFERENCES Roles(RoleId),
     CONSTRAINT CK_Users_Email CHECK (Email LIKE '%@%')
 );
