@@ -148,7 +148,6 @@ namespace FinAI.Services
                 _context.Users.Add(newUser);
                 await _context.SaveChangesAsync();
 
-                // load role để trả về client
                 await _context.Entry(newUser).Reference(u => u.Role).LoadAsync();
 
                 _logger.LogInformation("Loading role for user");

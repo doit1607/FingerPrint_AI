@@ -51,23 +51,19 @@ namespace FinAI.WebPortal.Controllers
             if (!ModelState.IsValid)
                 return Json(new { success = false, message = "Invalid data" });
 
-            var userDto = await _userManagementService.UpdateUserAsync(model);
-
-            if (!userDto)
-                return Json(new { success = false, message = "User not found" });
+            var success = await _userManagementService.UpdateUserAsync(model);
 
             return Json(new
             {
-                success = true,
-                message = "User updated successfully",
-                data = userDto
+                success,
+                message = success ? "User updated successfully" : "User not found"
             });
         }
 
         [Authorize(Roles = "Admin")]
         [HttpPost]
-        [Route("DeleteUser")]
-        public async Task<IActionResult> DeleteUser([FromBody] Guid id)
+        [Route("DeactivateUser")]
+        public async Task<IActionResult> DeactivateUser([FromBody] Guid id)
         {
             if (id == Guid.Empty)
                 return Json(new { success = false, message = "Invalid user id" });
@@ -77,35 +73,40 @@ namespace FinAI.WebPortal.Controllers
             return Json(new
             {
                 success = result,
-                message = result ? "User deleted successfully" : "User not found"
+                message = result ? "User deactivated successfully" : "User not found"
             });
         }
 
-        [HttpPost]
-        [Route("ToggleUserStatus")]
-        public async Task<IActionResult> ToggleUserStatus([FromBody] Guid id)
-        {
-            if (id == Guid.Empty)
-                return Json(new { success = false, message = "Invalid user id" });
 
-            var result = await _userManagementService.ToggleUserStatusAsync(id);
+        //[HttpPost]
+        //[Route("ToggleUserStatus")]
+        //public async Task<IActionResult> ToggleUserStatus([FromBody] Guid id)
+        //{
+        //    if (id == Guid.Empty)
+        //        return Json(new { success = false, message = "Invalid user id" });
 
-            return Json(new
-            {
-                success = result,
-                message = result ? "User status updated successfully" : "User not found"
-            });
-        }
+        //    var result = await _userManagementService.ToggleUserStatusAsync(id);
+
+        //    return Json(new
+        //    {
+        //        success = result,
+        //        message = result ? "User status updated successfully" : "User not found"
+        //    });
+        //}
 
         [HttpGet]
         [Route("GetUser/{id}")]
         public async Task<IActionResult> GetUser(Guid id)
-        {
+        { 
             var user = await _userManagementService.GetUserByIdAsync(id);
             if (user == null)
-                return Json(new { success = false, message = "User not found" });
-
-            return Json(new { success = true, data = user });
+                return Json(new 
+                { 
+                    success = false, message = "User not found" 
+                });
+            return Json(new 
+            { success = true, data = user 
+            }); 
         }
 
         [HttpGet]
