@@ -121,8 +121,47 @@ function displayResult(data) {
             displayGeneralResult(data);
             break;
     }
+
+    if (data.aiReport) {
+        console.log("✅ Tìm thấy phân tích AI, đang render...", data.aiReport);
+
+        // Kiểm tra cả viết hoa viết thường đề phòng JSON trả về khác
+        const aiText = data.aiReport.executiveSummary ||
+            data.aiReport.ExecutiveSummary ||
+            data.aiReport.fullAiResponse ||
+            data.aiReport.FullAiResponse;
+
+        if (aiText) {
+            renderSavedAIAnalysis(aiText);
+        } else {
+            console.warn("⚠️ Có object aiReport nhưng không tìm thấy text nội dung");
+        }
+    }
 }
 
+function renderSavedAIAnalysis(aiText) {
+    const aiContent = document.getElementById('aiContent');
+    const generateBtn = document.getElementById('generateAIBtn');
+
+    if (aiContent && aiText) {
+        const formattedText = parseMarkdownSimple(aiText);
+
+        aiContent.innerHTML = `
+            <div class="ai-response fade-in">
+                <div class="ai-response-header">
+                    <i class="bi bi-robot"></i> Đánh giá từ chuyên gia AI (Đã lưu)
+                </div>
+                <div class="ai-response-body">
+                    ${formattedText}
+                </div>
+            </div>
+        `;
+
+        if (generateBtn) {
+            generateBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Phân tích lại';
+        }
+    }
+}
 // ===== UPDATE HEADER STATS =====
 function updateHeaderStats(data) {
     const headerStatsContainer = document.getElementById('headerStats');

@@ -1,16 +1,21 @@
-﻿using FinAI.Services;
+﻿using FinAI.Infrastructure.Data;
+using FinAI.Infrastructure.Models;
+using FinAI.Services;
 using FinAI.ViewModels;
 using FinAI.WebPortal.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace FinAI.WebPortal.Controllers
 {
     public class ResultController : Controller
     {
+        private readonly FinAIDbContext _context;
         private readonly ITestService _testService;
         private readonly IAIService _aiService;
-        public ResultController(ITestService testService, IAIService aiService)
+        public ResultController(FinAIDbContext context,ITestService testService, IAIService aiService)
         {
+            _context = context;
             _testService = testService;
             _aiService = aiService;
         }
@@ -45,6 +50,8 @@ namespace FinAI.WebPortal.Controllers
                     return Json(new { success = false, message = "Không tìm thấy kết quả" });
                 }
 
+                var aiReport = await _context.AnalysisReports.FirstOrDefaultAsync(a => a.TestSessionId == sessionId);
+
                 return Json(new
                 {
                     success = true,
@@ -57,7 +64,6 @@ namespace FinAI.WebPortal.Controllers
                         resultTypeCode = result.ResultTypeCode,
                         resultSummary = result.ResultSummary,
                         categoryCode = result.CategoryCode,
-
                         totalQuestions = result.TotalQuestions,
                         answeredQuestions = result.AnsweredQuestions,
                         timeSpent = result.TimeSpent,                 
@@ -67,7 +73,17 @@ namespace FinAI.WebPortal.Controllers
 
                         dimensionScores = result.DimensionScores,
                         detailedResults = result.DetailedResults,
-                        personalityType = result.PersonalityType
+                        personalityType = result.PersonalityType,
+                        aiReport = aiReport != null ? new
+                        {
+                            reportId = aiReport.ReportId,
+                            reportTitle = aiReport.ReportTitle,
+                            executiveSummary = aiReport.ExecutiveSummary,
+                            personalityAnalysis = aiReport.PersonalityAnalysis,
+                            strengthWeaknessAnalysis = aiReport.StrengthWeaknessAnalysis,
+                            developmentAdvice = aiReport.DevelopmentAdvice,
+                            createdAt = aiReport.CreatedAt
+                        } : null
                     }
                 });
             }
@@ -77,10 +93,15 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        // Controllers/ResultController.cs
         [HttpPost]
         public async Task<IActionResult> GetAIAnalysis([FromBody] GenerateAIRequest request)
         {
+            var existingReport = await _context.AnalysisReports
+                .FirstOrDefaultAsync(r => r.TestSessionId == request.SessionId);
+            if (existingReport != null)
+            {
+                return Json(new { success = true, data = existingReport.ExecutiveSummary });
+            }
             var testSession = await _testService.GetTestSessionAsync(request.SessionId);
 
             if (testSession == null) return NotFound("Không tìm thấy kết quả test.");
@@ -90,12 +111,23 @@ namespace FinAI.WebPortal.Controllers
                 ResultTypeCode = testSession.ResultTypeCode,
                 CategoryCode = testSession.CategoryCode,
                 DimensionScores = testSession.DimensionScores,
+                ResultSummary = testSession.ResultSummary,
                 UserName = "Bạn"
             };
 
             try
             {
                 var analysis = await _aiService.GenerateAnalysisAsync(resultViewModel);
+                var newReport = new AnalysisReport
+                {
+                    UserId = testSession.UserId,
+                    TestSessionId = request.SessionId,
+                    ReportTitle = $"Phân tích AI - {testSession.TestName}",
+                    ExecutiveSummary = analysis,
+                    CreatedAt = DateTime.UtcNow
+                };
+                _context.AnalysisReports.Add(newReport);
+                await _context.SaveChangesAsync();
                 return Json(new { success = true, data = analysis });
             }
             catch (Exception)
