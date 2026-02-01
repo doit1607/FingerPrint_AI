@@ -315,6 +315,7 @@ namespace FinAI.Services
                     SessionId = session.SessionId,
                     TestId = session.TestId,
                     TestName = session.Test.TestName,
+                    UserId = session.UserId,
                     StartedAt = session.StartedAt,
                     CompletedAt = session.CompletedAt,
                     IsCompleted = session.IsCompleted,

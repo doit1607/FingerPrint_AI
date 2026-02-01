@@ -360,21 +360,14 @@ GO
 CREATE TABLE AnalysisReports (
     ReportId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
     UserId UNIQUEIDENTIFIER NOT NULL,
-    
-    -- Link tới dữ liệu đầu vào
     TestSessionId UNIQUEIDENTIFIER NULL, 
-    FingerprintSubmissionId UNIQUEIDENTIFIER NULL, -- ✅ Đã sửa thành UNIQUEIDENTIFIER
-    
-    ReportTitle NVARCHAR(500), 
-    
-    -- Nội dung AI viết
+    FingerprintSubmissionId UNIQUEIDENTIFIER NULL,
+    ReportTitle NVARCHAR(500),     
     ExecutiveSummary NVARCHAR(MAX),
     PersonalityAnalysis NVARCHAR(MAX),
     StrengthWeaknessAnalysis NVARCHAR(MAX),
     DevelopmentAdvice NVARCHAR(MAX),
-    
     CreatedAt DATETIME2 DEFAULT GETDATE(),
-    
     CONSTRAINT FK_Reports_Users FOREIGN KEY (UserId) REFERENCES Users(UserId),
     CONSTRAINT FK_Reports_TestSessions FOREIGN KEY (TestSessionId) REFERENCES TestSessions(SessionId),
     CONSTRAINT FK_Reports_Fingerprints FOREIGN KEY (FingerprintSubmissionId) REFERENCES FingerprintSubmissions(SubmissionId)
@@ -388,7 +381,6 @@ CREATE TABLE ReportCareerRecommendations (
     CareerId UNIQUEIDENTIFIER NOT NULL,
     MatchPercentage INT,
     Reasoning NVARCHAR(MAX),
-    
     CONSTRAINT FK_Rec_Reports FOREIGN KEY (ReportId) REFERENCES AnalysisReports(ReportId) ON DELETE CASCADE,
     CONSTRAINT FK_Rec_Careers FOREIGN KEY (CareerId) REFERENCES Careers(CareerId)
 );
