@@ -27,16 +27,18 @@ namespace FinAI.WebPortal
             builder.Services.AddDbContext<FinAIDbContext>(opt =>
                 opt.UseSqlServer(builder.Configuration.GetConnectionString("MyCnn")));
 
-            Console.WriteLine(
-    builder.Configuration.GetConnectionString("MyCnn")
-);
-            // Configure JWT Settings
-            builder.Services.Configure<JwtSettings>(
-                builder.Configuration.GetSection("JwtSettings"));
+            Console.WriteLine(builder.Configuration.GetConnectionString("MyCnn"));
 
-            var jwtSettings = builder.Configuration.GetSection("JwtSettings").Get<JwtSettings>();
+            var jwtSection = builder.Configuration.GetSection("JwtSettings");
+            builder.Services.Configure<JwtSettings>(jwtSection);
+            var jwtSettings = jwtSection.Get<JwtSettings>();
+            if (jwtSettings == null || string.IsNullOrEmpty(jwtSettings.Secret))
+            {
+                throw new Exception("Chưa cấu hình JwtSettings trong appsettings.json");
+            }
 
-            // Add JWT Authentication
+            var key = Encoding.UTF8.GetBytes(jwtSettings.Secret);
+
             builder.Services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -44,38 +46,19 @@ namespace FinAI.WebPortal
             })
             .AddJwtBearer(options =>
             {
+                options.RequireHttpsMetadata = false;
+                options.SaveToken = true;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = jwtSettings!.Issuer,
+
+                    ValidIssuer = jwtSettings.Issuer,
                     ValidAudience = jwtSettings.Audience,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings.Secret)),
+                    IssuerSigningKey = new SymmetricSecurityKey(key),
                     ClockSkew = TimeSpan.Zero
-                };
-
-                // Read token from cookie instead of Authorization header
-                options.Events = new JwtBearerEvents
-                {
-                    OnMessageReceived = context =>
-                    {
-                        // Try to get token from cookie first
-                        context.Token = context.Request.Cookies["AccessToken"];
-
-                        // If not in cookie, try Authorization header
-                        if (string.IsNullOrEmpty(context.Token))
-                        {
-                            var authorization = context.Request.Headers["Authorization"].ToString();
-                            if (!string.IsNullOrEmpty(authorization) && authorization.StartsWith("Bearer "))
-                            {
-                                context.Token = authorization.Substring("Bearer ".Length).Trim();
-                            }
-                        }
-
-                        return Task.CompletedTask;
-                    }
                 };
             });
 
@@ -93,6 +76,7 @@ namespace FinAI.WebPortal
             builder.Services.AddScoped<IQuestionManagementService, QuestionManagementService>();
             builder.Services.AddScoped<IMessageService, MessageService>();
             builder.Services.AddHttpClient<IAIService, GeminiService>();
+            builder.Services.AddScoped<IEmailService, EmailService>();
 
             // Add HttpClient for calling Backend API
             builder.Services.AddHttpClient();
@@ -128,7 +112,6 @@ namespace FinAI.WebPortal
             app.UseStaticFiles();
 
             app.UseRouting();
-
             app.UseJwtRefresh();
 
             app.UseAuthentication();

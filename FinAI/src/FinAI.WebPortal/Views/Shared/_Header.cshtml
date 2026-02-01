@@ -105,6 +105,10 @@
 
 	function handleLogout() {
 		if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+			// Xóa sạch storage khi logout để tránh hiển thị nhầm cho người sau
+			localStorage.removeItem('accessToken');
+			localStorage.removeItem('refreshToken');
+			localStorage.removeItem('userData');
 			document.getElementById('logoutForm').submit();
 		}
 	}
@@ -117,24 +121,49 @@
 		alert('Chức năng Lịch hẹn đang được phát triển');
 	}
 
-	@if (isAuthenticated)
-	{
-								<text>
-								document.addEventListener('DOMContentLoaded', () => {
-									const userProfile = document.querySelector('.user-profile');
-									const userDropdown = document.getElementById('userDropdown');
+	document.addEventListener('DOMContentLoaded', () => {
+		// 1. XỬ LÝ DROPDOWN (Nếu user đã login)
+		const userProfile = document.getElementById('userProfile');
+		const userDropdown = document.getElementById('userDropdown');
 
-									if (userProfile && userDropdown) {
-										userProfile.addEventListener('click', (e) => {
-											e.stopPropagation();
-											userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
-										});
+		if (userProfile && userDropdown) {
+			userProfile.addEventListener('click', (e) => {
+				e.stopPropagation();
+				userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
+			});
 
-										document.addEventListener('click', () => {
-											userDropdown.style.display = 'none';
-										});
-									}
-								});
-								</text>
-	}
+			document.addEventListener('click', () => {
+				userDropdown.style.display = 'none';
+			});
+		}
+
+		// 2. CẬP NHẬT GIAO DIỆN TỪ LOCAL STORAGE (Quan trọng)
+		// Lý do: Token trong Cookie có thể cũ (chưa có Avatar mới),
+		// nhưng localStorage vừa được cập nhật tức thì bên trang Profile/Login.
+		const storedUser = localStorage.getItem('userData');
+
+		if (storedUser) {
+			try {
+				const user = JSON.parse(storedUser);
+
+				// Cập nhật Avatar
+				const avatarImg = document.getElementById('avatarImg');
+				const placeholder = document.getElementById('avatarPlaceholder');
+
+				if (user.avatarUrl && avatarImg) {
+					avatarImg.src = user.avatarUrl;
+					avatarImg.style.display = 'block';
+					if (placeholder) placeholder.style.display = 'none';
+				}
+
+				// Cập nhật Tên hiển thị
+				const nameEl = document.querySelector('.user-name');
+				if (nameEl && user.name) {
+					nameEl.textContent = user.name;
+				}
+			} catch (e) {
+				console.error("Lỗi đọc userData từ localStorage", e);
+			}
+		}
+	});
 </script>

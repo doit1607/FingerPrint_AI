@@ -9,6 +9,7 @@ namespace FinAI.Services
         Task<AuthResponseViewModel> RegisterAsync(RegisterViewModel model);
         Task<AuthResponseViewModel> RefreshTokenAsync(string refreshToken);
         Task LogoutAsync(string refreshToken);
+        Task<bool> GenerateResetTokenAsync(string email);
         Task<User?> GetUserByEmailAsync(string email);
         Task<User?> GetUserByPhoneAsync(string phone);
         Task<User?> GetUserByIdAsync(Guid userId);
