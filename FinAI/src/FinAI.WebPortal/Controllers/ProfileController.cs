@@ -27,10 +27,15 @@ namespace FinAI.WebPortal.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var userIdString = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            // Cách lấy ID an toàn nhất từ JWT
+            var userIdString = User.FindFirst("UserId")?.Value
+                              ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out Guid userId))
             {
+                // Nếu token lỗi hoặc hết hạn, ép logout
+                Response.Cookies.Delete("AccessToken");
+                Response.Cookies.Delete("RefreshToken");
                 return RedirectToAction("Login", "Authentication");
             }
 

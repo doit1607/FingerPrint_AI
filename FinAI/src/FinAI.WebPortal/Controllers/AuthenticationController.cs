@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using System.Threading.Tasks;
+using Azure.Core;
+using FinAI.Infrastructure.Data;
 using FinAI.Services;
 using FinAI.ViewModels;
-using System.Security.Claims;
-using FinAI.Infrastructure.Data;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinAI.WebPortal.Controllers
@@ -42,7 +43,7 @@ namespace FinAI.WebPortal.Controllers
             Response.Cookies.Append("AccessToken", result.AccessToken!, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
+                Secure = Request.IsHttps,
                 SameSite = SameSiteMode.Strict,
                 Expires = result.ExpiresAt
             });
@@ -50,7 +51,7 @@ namespace FinAI.WebPortal.Controllers
             Response.Cookies.Append("RefreshToken", result.RefreshToken!, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
+                Secure = Request.IsHttps,
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTimeOffset.UtcNow.AddDays(7)
             });
@@ -65,6 +66,8 @@ namespace FinAI.WebPortal.Controllers
             {
                 success = true,
                 message = result.Message,
+                accessToken = result.AccessToken,
+                refreshToken = result.RefreshToken,
                 user = result.User,
                 redirectUrl = isAdmin ? "/Admin/Dashboard" : "/"
             });
@@ -92,7 +95,7 @@ namespace FinAI.WebPortal.Controllers
             Response.Cookies.Append("AccessToken", result.AccessToken!, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
+                Secure = Request.IsHttps,
                 SameSite = SameSiteMode.Strict,
                 Expires = result.ExpiresAt
             });
@@ -100,7 +103,7 @@ namespace FinAI.WebPortal.Controllers
             Response.Cookies.Append("RefreshToken", result.RefreshToken!, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
+                Secure = Request.IsHttps,
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTimeOffset.UtcNow.AddDays(7)
             });
@@ -109,6 +112,8 @@ namespace FinAI.WebPortal.Controllers
             {
                 success = true,
                 message = result.Message,
+                accessToken = result.AccessToken,
+                refreshToken = result.RefreshToken,
                 user = result.User,
                 redirectUrl = "/"
             });
@@ -151,7 +156,7 @@ namespace FinAI.WebPortal.Controllers
             Response.Cookies.Append("AccessToken", result.AccessToken!, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
+                Secure = Request.IsHttps,
                 SameSite = SameSiteMode.Strict,
                 Expires = result.ExpiresAt
             });
@@ -159,7 +164,7 @@ namespace FinAI.WebPortal.Controllers
             Response.Cookies.Append("RefreshToken", result.RefreshToken!, new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
+                Secure = Request.IsHttps,
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTimeOffset.UtcNow.AddDays(7)
             });
@@ -168,39 +173,48 @@ namespace FinAI.WebPortal.Controllers
             {
                 success = true,
                 message = result.Message,
+                accessToken = result.AccessToken,
                 user = result.User
             });
         }
 
         [HttpGet]
-        [Authorize]
         public async Task<IActionResult> CheckAuth()
         {
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var email = User.FindFirst(ClaimTypes.Email)?.Value;
-            var name = User.FindFirst(ClaimTypes.Name)?.Value;
-            var role = User.FindFirst(ClaimTypes.Role)?.Value;
-
-            if (string.IsNullOrEmpty(email))
+            try
             {
-                return Json(new { authenticated = false });
+                if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    var userIdClaim = User.FindFirst("UserId")?.Value
+                                      ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                    if (userIdClaim != null)
+                    {
+                        var user = await _authService.GetUserByIdAsync(Guid.Parse(userIdClaim));
+
+                        if (user != null)
+                        {
+                            return Ok(new
+                            {
+                                authenticated = true,
+                                userData = new
+                                {
+                                    name = user.LastName,
+                                    email = user.Email,
+                                    avatarUrl = user.AvatarUrl,
+                                    role = user.Role?.RoleName
+                                }
+                            });
+                        }
+                    }
+                }
+
+                return Ok(new { authenticated = false });
             }
-
-            // Query DB to get AvatarUrl (and any other server-side profile fields)
-            var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
-            var avatar = user?.AvatarUrl ?? string.Empty;
-            var userIdReturned = user?.UserId.ToString() ?? userId; // fallback to claim
-
-            var userData = new
+            catch
             {
-                userId = userIdReturned,
-                name = name ?? (user != null ? $"{user.FirstName} {user.LastName}" : string.Empty),
-                email = email,
-                role = role,
-                avatarUrl = avatar
-            };
-
-            return Json(new { authenticated = true, userData });
+                return Ok(new { authenticated = false });
+            }
         }
     }
 }

@@ -1,51 +1,64 @@
-// Fetch current authenticated user info (including avatar) and update UI
-document.addEventListener('DOMContentLoaded', async () => {
+﻿document.addEventListener('DOMContentLoaded', async () => {
     try {
-        const resp = await fetch('/Authentication/CheckAuth', { credentials: 'same-origin' });
+        // 1. Lấy Access Token từ localStorage (nơi bạn lưu lúc Login thành công)
+        // Giả sử bạn lưu key là 'accessToken'
+        const token = localStorage.getItem('accessToken');
+
+        // 2. Cấu hình Header
+        const headers = {
+            'Content-Type': 'application/json'
+        };
+
+        // Nếu có token thì đính kèm vào Header
+        if (token) {
+            headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        // 3. Gọi API CheckAuth
+        // Bỏ 'credentials: same-origin' vì ta dùng Token, không dùng Cookie
+        const resp = await fetch('/Authentication/CheckAuth', {
+            method: 'GET',
+            headers: headers
+        });
+
+        // 4. Xử lý trường hợp 401 (Token hết hạn hoặc không hợp lệ)
+        if (resp.status === 401) {
+            console.warn('Token hết hạn hoặc không hợp lệ. Cần đăng nhập lại.');
+            // Xóa token cũ để tránh gửi request rác lần sau
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('userData');
+
+            // Cập nhật UI về trạng thái chưa đăng nhập
+            updateUIForGuest();
+            return;
+        }
+
         if (!resp.ok) return;
+
         const data = await resp.json();
-        if (!data || !data.authenticated) return;
 
         const user = data.userData || {};
-        // update header avatar
-        const headerAvatar = document.getElementById('avatarImg');
-        const headerPlaceholder = document.getElementById('avatarPlaceholderNav');
-        if (user.avatarUrl) {
-            if (headerAvatar) {
-                headerAvatar.src = user.avatarUrl;
-                headerAvatar.style.display = 'block';
-            }
-            if (headerPlaceholder) headerPlaceholder.style.display = 'none';
-        } else {
-            if (headerAvatar) headerAvatar.style.display = 'none';
-            if (headerPlaceholder) {
-                headerPlaceholder.textContent = (user.name || 'U').charAt(0).toUpperCase();
-                headerPlaceholder.style.display = 'flex';
-            }
-        }
+        updateUIForUser(user);
 
-        // update profile avatar (if on profile page)
-        const profileImage = document.getElementById('profileImage');
-        const profilePlaceholder = document.getElementById('avatarPlaceholder');
-        if (profileImage) {
-            if (user.avatarUrl) {
-                profileImage.src = user.avatarUrl;
-                profileImage.style.display = 'block';
-                if (profilePlaceholder) profilePlaceholder.style.display = 'none';
-            } else if (profilePlaceholder) {
-                profilePlaceholder.textContent = (user.name || 'U').charAt(0).toUpperCase();
-            }
-        }
 
-        // cache basic user info for other client scripts that expect localStorage.userData
-        const local = {
-            name: user.name || '',
-            role: user.role || '',
-            email: user.email || '',
-            avatarUrl: user.avatarUrl || ''
-        };
-        try { localStorage.setItem('userData', JSON.stringify(local)); } catch { /* ignore */ }
     } catch (err) {
         console.debug('Auth check failed', err);
     }
 });
+
+function updateUIForUser(user) {
+    const headerAvatar = document.getElementById('avatarImg');
+    const headerPlaceholder = document.getElementById('avatarPlaceholderNav');
+
+    if (user.avatarUrl && headerAvatar) {
+        headerAvatar.src = user.avatarUrl;
+        headerAvatar.style.display = 'block';
+        if (headerPlaceholder) headerPlaceholder.style.display = 'none';
+    }
+}
+
+function updateUIForGuest() {
+    // Ẩn avatar, hiện nút đăng nhập nếu cần
+    const headerAvatar = document.getElementById('avatarImg');
+    if (headerAvatar) headerAvatar.style.display = 'none';
+}
