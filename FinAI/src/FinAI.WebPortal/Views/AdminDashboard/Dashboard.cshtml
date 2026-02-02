@@ -1,4 +1,6 @@
-﻿@{
+﻿@using System.Text.Json
+@model FinAI.ViewModels.AdminDashboardViewModel
+@{
 	ViewData["Title"] = "Dashboard";
 	ViewData["PageTitle"] = "Dashboard";
 	Layout = "_AdminLayout";
@@ -27,59 +29,40 @@
 
 <!-- Stats Cards -->
 <div class="stats-grid">
+
 	<div class="stat-card stat-primary">
-		<div class="stat-icon">
-			<i class="bi bi-people-fill"></i>
-		</div>
+		<div class="stat-icon"><i class="bi bi-people-fill"></i></div>
 		<div class="stat-content">
-			<h3>1,284</h3>
+			<h3>@Model.TotalUsers</h3>
 			<p>Total Users</p>
-			<span class="stat-change positive">
-				<i class="bi bi-arrow-up"></i> 12.5%
-			</span>
 		</div>
 	</div>
 
 	<div class="stat-card stat-success">
-		<div class="stat-icon">
-			<i class="bi bi-currency-dollar"></i>
-		</div>
+		<div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
 		<div class="stat-content">
-			<h3>$45,231</h3>
+			<h3>@Model.TotalRevenue.ToString("N0")</h3>
 			<p>Revenue</p>
-			<span class="stat-change positive">
-				<i class="bi bi-arrow-up"></i> 8.2%
-			</span>
 		</div>
 	</div>
 
 	<div class="stat-card stat-warning">
-		<div class="stat-icon">
-			<i class="bi bi-credit-card-fill"></i>
-		</div>
+		<div class="stat-icon"><i class="bi bi-credit-card-fill"></i></div>
 		<div class="stat-content">
-			<h3>567</h3>
+			<h3>@Model.ActiveSubscriptions</h3>
 			<p>Active Subscriptions</p>
-			<span class="stat-change positive">
-				<i class="bi bi-arrow-up"></i> 5.7%
-			</span>
 		</div>
 	</div>
 
 	<div class="stat-card stat-danger">
-		<div class="stat-icon">
-			<i class="bi bi-chat-dots-fill"></i>
-		</div>
+		<div class="stat-icon"><i class="bi bi-chat-dots-fill"></i></div>
 		<div class="stat-content">
-			<h3>8,432</h3>
+			<h3>@Model.TotalChatSessions</h3>
 			<p>AI Chat Sessions</p>
-			<span class="stat-change positive">
-				<i class="bi bi-arrow-up"></i> 18.3%
-			</span>
 		</div>
 	</div>
-</div>
 
+</div>
 <!-- Charts and Tables -->
 <div class="content-grid">
 	<!-- Revenue Chart -->
@@ -107,38 +90,19 @@
 		</div>
 		<div class="card-body">
 			<div class="user-list">
-				<div class="user-item">
-					<img src="https://via.placeholder.com/40" alt="User" class="user-img">
-					<div class="user-details">
-						<h4>Nguyễn Văn A</h4>
-						<p>nguyenvana@example.com</p>
+				@foreach (var user in Model.RecentUsers)
+				{
+					<div class="user-item">
+						<img src="https://via.placeholder.com/40" class="user-img">
+						<div class="user-details">
+							<h4>@user.FullName</h4>
+							<p>@user.Email</p>
+						</div>
+						<span class="@(user.IsActive ? "badge-success" : "badge-warning")">
+							@(user.IsActive ? "Active" : "Inactive")
+						</span>
 					</div>
-					<span class="badge-success">Active</span>
-				</div>
-				<div class="user-item">
-					<img src="https://via.placeholder.com/40" alt="User" class="user-img">
-					<div class="user-details">
-						<h4>Trần Thị B</h4>
-						<p>tranthib@example.com</p>
-					</div>
-					<span class="badge-success">Active</span>
-				</div>
-				<div class="user-item">
-					<img src="https://via.placeholder.com/40" alt="User" class="user-img">
-					<div class="user-details">
-						<h4>Lê Văn C</h4>
-						<p>levanc@example.com</p>
-					</div>
-					<span class="badge-warning">Pending</span>
-				</div>
-				<div class="user-item">
-					<img src="https://via.placeholder.com/40" alt="User" class="user-img">
-					<div class="user-details">
-						<h4>Phạm Thị D</h4>
-						<p>phamthid@example.com</p>
-					</div>
-					<span class="badge-success">Active</span>
-				</div>
+				}
 			</div>
 		</div>
 	</div>
@@ -173,38 +137,21 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr>
-							<td>#1001</td>
-							<td>Nguyễn Văn A</td>
-							<td>Premium</td>
-							<td>$29.99</td>
-							<td><span class="badge-success">Completed</span></td>
-							<td>2025-12-20</td>
-						</tr>
-						<tr>
-							<td>#1002</td>
-							<td>Trần Thị B</td>
-							<td>Basic</td>
-							<td>$9.99</td>
-							<td><span class="badge-success">Completed</span></td>
-							<td>2025-12-20</td>
-						</tr>
-						<tr>
-							<td>#1003</td>
-							<td>Lê Văn C</td>
-							<td>Enterprise</td>
-							<td>$99.99</td>
-							<td><span class="badge-warning">Pending</span></td>
-							<td>2025-12-19</td>
-						</tr>
-						<tr>
-							<td>#1004</td>
-							<td>Phạm Thị D</td>
-							<td>Premium</td>
-							<td>$29.99</td>
-							<td><span class="badge-success">Completed</span></td>
-							<td>2025-12-19</td>
-						</tr>
+						@foreach (var t in Model.RecentTransactions)
+						{
+							<tr>
+								<td>#@t.Id</td>
+								<td>@t.UserName</td>
+								<td>@t.Plan</td>
+								<td>@t.Amount.ToString("N0")</td>
+								<td>
+									<span class="badge-@(t.Status == "Completed" ? "success" : "warning")">
+										@t.Status
+									</span>
+								</td>
+								<td>@t.CreatedAt.ToString("yyyy-MM-dd")</td>
+							</tr>
+						}
 					</tbody>
 				</table>
 			</div>
@@ -222,5 +169,15 @@
 		if (typeof Chart !== 'undefined') {
 			console.log('✅ Chart.js loaded successfully');
 		}
+	</script>
+
+	<script>
+		// Inject data from Razor
+		window.dashboardData = {
+			revenueLabels: @Html.Raw(JsonSerializer.Serialize(Model.RevenueLabels)),
+			revenueData: @Html.Raw(JsonSerializer.Serialize(Model.RevenueData)),
+			activityLabels: @Html.Raw(JsonSerializer.Serialize(Model.ActivityLabels)),
+			activityData: @Html.Raw(JsonSerializer.Serialize(Model.ActivityData))
+		};
 	</script>
 }

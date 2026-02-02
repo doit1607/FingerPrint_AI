@@ -46,15 +46,16 @@ document.addEventListener('DOMContentLoaded', function () {
         console.log('✅ Chart.js loaded successfully');
 
         // Init Revenue Chart
-        if (revenueCanvas) {
+        if (revenueCanvas && window.dashboardData) {
             const revenueCtx = revenueCanvas.getContext('2d');
+
             new Chart(revenueCtx, {
                 type: 'line',
                 data: {
-                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    labels: dashboardData.revenueLabels,
                     datasets: [{
                         label: 'Revenue',
-                        data: [12000, 19000, 15000, 25000, 22000, 30000, 28000],
+                        data: dashboardData.revenueData,
                         borderColor: '#667eea',
                         backgroundColor: 'rgba(102, 126, 234, 0.1)',
                         tension: 0.4,
@@ -64,26 +65,23 @@ document.addEventListener('DOMContentLoaded', function () {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        y: { beginAtZero: true }
-                    }
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
                 }
             });
         }
 
         // Init Activity Chart
-        if (activityCanvas) {
+        if (activityCanvas && window.dashboardData) {
             const activityCtx = activityCanvas.getContext('2d');
+
             new Chart(activityCtx, {
                 type: 'bar',
                 data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    labels: dashboardData.activityLabels,
                     datasets: [{
-                        label: 'Active Users',
-                        data: [450, 520, 480, 600, 580, 650],
+                        label: 'Messages',
+                        data: dashboardData.activityData,
                         backgroundColor: 'rgba(102, 126, 234, 0.8)',
                         borderRadius: 8
                     }]
@@ -91,12 +89,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        y: { beginAtZero: true }
-                    }
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
                 }
             });
         }
