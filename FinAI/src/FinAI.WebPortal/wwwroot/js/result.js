@@ -89,7 +89,7 @@ function displayResult(data) {
     const subtitleElement = document.getElementById('resultSubtitle');
 
     if (titleElement) {
-        titleElement.textContent = data.testName ;
+        titleElement.textContent = data.testName;
         titleElement.classList.remove('loading-text');
     }
 
@@ -123,18 +123,13 @@ function displayResult(data) {
     }
 
     if (data.aiReport) {
-        console.log("✅ Tìm thấy phân tích AI, đang render...", data.aiReport);
-
-        // Kiểm tra cả viết hoa viết thường đề phòng JSON trả về khác
-        const aiText = data.aiReport.executiveSummary ||
-            data.aiReport.ExecutiveSummary ||
-            data.aiReport.fullAiResponse ||
-            data.aiReport.FullAiResponse;
+        console.log("✅ Tìm thấy phân tích AI đã lưu:", data.aiReport);
+        const aiText = data.aiReport.executiveSummary || data.aiReport.fullAiResponse;
 
         if (aiText) {
-            renderSavedAIAnalysis(aiText);
-        } else {
-            console.warn("⚠️ Có object aiReport nhưng không tìm thấy text nội dung");
+            setTimeout(() => {
+                renderSavedAIAnalysis(aiText);
+            }, 0);
         }
     }
 }
@@ -158,7 +153,8 @@ function renderSavedAIAnalysis(aiText) {
         `;
 
         if (generateBtn) {
-            generateBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Phân tích lại';
+            generateBtn.style.display = 'none';
+
         }
     }
 }
@@ -219,7 +215,7 @@ function displayVARKResult(data) {
         }
     }
 
-    const winner = details[0] || {}; 
+    const winner = details[0] || {};
 
     // Hàm render list an toàn (tránh lỗi null)
     const renderList = (items) => {
@@ -230,7 +226,7 @@ function displayVARKResult(data) {
     };
 
     const mainWrapper = document.querySelector('.result-main-wrapper');
-    
+
     // [QUAN TRỌNG] Đã sửa đoạn gọi getVARKDescription thành winner.description
     mainWrapper.innerHTML = `
         <div class="personality-type-card fade-in">
@@ -265,9 +261,9 @@ function displayVARKResult(data) {
                 </h3>
                 <div class="breakdown-list" id="breakdownList">
                     ${details.map((item, index) => {
-                        const colors = { 'V': '#4299e1', 'A': '#48bb78', 'R': '#ed8936', 'K': '#f56565' };
-                        const color = colors[item.typeCode] || '#718096';
-                        return `
+        const colors = { 'V': '#4299e1', 'A': '#48bb78', 'R': '#ed8936', 'K': '#f56565' };
+        const color = colors[item.typeCode] || '#718096';
+        return `
                             <div class="breakdown-item" style="animation-delay: ${0.1 + index * 0.1}s;">
                                 <span class="breakdown-label">${item.typeName}</span>
                                 <span class="breakdown-value">${item.percentage}%</span>
@@ -276,7 +272,7 @@ function displayVARKResult(data) {
                                 </div>
                             </div>
                         `;
-                    }).join('')}
+    }).join('')}
                 </div>
             </div>
         </div>
