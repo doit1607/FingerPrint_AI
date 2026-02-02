@@ -50,38 +50,30 @@ async function loadFeaturedPost() {
                     <span class="featured-badge">🔥 BÀI VIẾT NỔI BẬT</span>
                     <h2 class="featured-title">${post.title}</h2>
                     <p class="featured-excerpt">${post.excerpt}</p>
-                    <a href="/Blog/Detail/${post.postId}" class="read-more-btn">Đọc Tiếp →</a>
+                    <a href="/Blog/Detail/${post.postId}" class="read-more-btn">Đọc→</a>
                 </div>
             `;
             featuredCard.style.display = 'flex';
         }
-
-        // QUAN TRỌNG: Trả về ID bài viết để dùng cho việc lọc
         return post.postId;
-
     } catch (err) {
         console.error("Lỗi tải bài nổi bật:", err);
         return null;
     }
 }
 
-// Navigate to blog detail
 function goToBlogDetail(id) {
     window.location.href = `/Blog/Detail/id=${id}`;
 }
 
-// Thêm tham số excludeId (mặc định là null)
 async function fetchBlogPosts(excludeId = null) {
     try {
-        // Lấy danh sách bài viết từ server
         const response = await fetch('/Blog/GetPosts');
         let posts = await response.json();
 
-        // LOGIC SỬA LỖI Ở ĐÂY:
-        // Nếu có excludeId, lọc bài viết đó ra khỏi danh sách
+
         if (excludeId) {
             posts = posts.filter(post =>
-                // Kiểm tra cả id và postId đề phòng tên biến khác nhau
                 (post.id !== excludeId) && (post.postId !== excludeId)
             );
         }
@@ -92,7 +84,6 @@ async function fetchBlogPosts(excludeId = null) {
     }
 }
 
-// Initial render
 fetchBlogPosts();
 
 // Filter functionality (gọi lại API nếu muốn filter phía server)
@@ -112,7 +103,6 @@ document.querySelectorAll('.filter-tab').forEach(tab => {
     });
 });
 
-// Header scroll effect
 window.addEventListener('scroll', () => {
     const header = document.getElementById('header');
     if (header && window.scrollY > 50) {
@@ -122,7 +112,6 @@ window.addEventListener('scroll', () => {
     }
 });
 
-// Theme Toggle
 function toggleTheme() {
     const body = document.body;
     const themeToggle = document.getElementById('themeToggle');
@@ -255,13 +244,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 });
 
 window.addEventListener('DOMContentLoaded', async () => {
-    // 1. Chờ load xong bài nổi bật và lấy ID của nó
     const featuredId = await loadFeaturedPost();
-
-    // 2. Load danh sách bài viết, truyền ID bài nổi bật vào để loại bỏ
     await fetchBlogPosts(featuredId);
-
-    // Các hàm khởi tạo khác
     const savedTheme = localStorage.getItem('theme');
-    // ... code theme cũ của bạn ...
 });

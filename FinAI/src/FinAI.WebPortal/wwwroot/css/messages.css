@@ -1,5 +1,5 @@
 ﻿/* ========================================
-   MESSENGER-STYLE MESSAGES PAGE
+   MESSENGER-STYLE MESSAGES PAGE - FIXED VERSION
    ======================================== */
 
 .messages-container {
@@ -25,6 +25,7 @@
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
+    overflow: hidden; /* ✅ Ngăn sidebar bị tràn */
 }
 
 .conversations-header {
@@ -33,6 +34,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-shrink: 0; /* ✅ Không cho phép header bị co lại */
 }
 
     .conversations-header h3 {
@@ -59,6 +61,7 @@
 .conversations-search {
     padding: 0 1rem 1rem;
     position: relative;
+    flex-shrink: 0; /* ✅ Không cho phép search box bị co lại */
 }
 
     .conversations-search i {
@@ -103,6 +106,7 @@ body[data-theme="dark"] .conversations-search input:focus {
     flex: 1;
     overflow-y: auto;
     padding: 0 0.5rem;
+    min-height: 0; /* ✅ Quan trọng: cho phép flex item co lại và scroll */
 }
 
     /* Custom Scrollbar - Messenger Style */
@@ -136,6 +140,7 @@ body[data-theme="dark"] .conversations-list::-webkit-scrollbar-thumb {
     border-radius: 10px;
     margin-bottom: 0.25rem;
     border: 1px solid var(--border-color); /* ✅ Thêm border */
+    position: relative; /* ✅ Để định vị nút xóa */
 }
 
     .conversation-item:hover {
@@ -157,6 +162,52 @@ body[data-theme="dark"] .conversation-item.active {
     background: rgba(0, 132, 255, 0.15);
     border-color: #0084ff; /* ✅ Border dark theme active */
 }
+
+/* ========================================
+   NÚT XÓA PHIÊN TRÒ CHUYỆN
+   ======================================== */
+.delete-conversation-btn {
+    position: absolute;
+    top: 50%;
+    right: 0.5rem;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #f02849;
+    color: white;
+    border-radius: 50%;
+    cursor: pointer;
+    display: none; /* Ẩn mặc định */
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 10;
+    font-size: 0.9rem;
+}
+
+    .delete-conversation-btn:hover {
+        background: #d61f3a;
+        transform: translateY(-50%) scale(1.1);
+    }
+
+    .delete-conversation-btn:active {
+        transform: translateY(-50%) scale(0.95);
+    }
+
+/* Hiện nút xóa khi hover vào conversation item */
+.conversation-item:hover .delete-conversation-btn {
+    display: flex;
+}
+
+/* Dark theme cho nút xóa */
+body[data-theme="dark"] .delete-conversation-btn {
+    background: #e74c3c;
+}
+
+    body[data-theme="dark"] .delete-conversation-btn:hover {
+        background: #c0392b;
+    }
 
 /* ✅ Ẩn avatar trong conversation item */
 .conversation-avatar {
@@ -237,13 +288,15 @@ body[data-theme="dark"] .conversation-item.active {
 }
 
 /* ========================================
-   CHAT AREA (Right Panel)
+   CHAT AREA (Right Panel) - ✅ FIXED
    ======================================== */
 
 .chat-area {
     display: flex;
     flex-direction: column;
     background: var(--card-bg);
+    height: 100%; /* ✅ Đảm bảo chiếm đầy đủ chiều cao */
+    overflow: hidden; /* ✅ Ngăn scroll toàn bộ chat-area */
 }
 
 .chat-header {
@@ -253,6 +306,7 @@ body[data-theme="dark"] .conversation-item.active {
     justify-content: space-between;
     align-items: center;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    flex-shrink: 0; /* ✅ Không cho phép header bị co lại */
 }
 
 .chat-user-info {
@@ -316,15 +370,16 @@ body[data-theme="dark"] .icon-btn:hover {
     transform: scale(0.95);
 }
 
-/* Chat Messages - Messenger Style */
+/* Chat Messages - Messenger Style - ✅ FIXED */
 .chat-messages {
-    flex: 1;
+    flex: 1; /* ✅ Chiếm toàn bộ không gian còn lại */
     padding: 1rem 1.25rem;
-    overflow-y: auto;
+    overflow-y: auto; /* ✅ Chỉ scroll phần messages */
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
     background: var(--card-bg);
+    min-height: 0; /* ✅ Quan trọng: cho phép flex item co lại và scroll */
 }
 
     /* Custom Scrollbar for Messages */
@@ -350,6 +405,7 @@ body[data-theme="dark"] .chat-messages::-webkit-scrollbar-thumb {
     gap: 0.5rem;
     margin-bottom: 0.125rem;
     animation: messageSlideIn 0.2s ease;
+    flex-shrink: 0; /* ✅ Ngăn tin nhắn bị co lại */
 }
 
     .message-wrapper.sent {
@@ -450,6 +506,7 @@ body[data-theme="dark"] .message-bubble {
     gap: 0.5rem;
     align-items: flex-end;
     margin-bottom: 0.125rem;
+    flex-shrink: 0; /* ✅ Ngăn typing indicator bị co lại */
 }
 
 .typing-dots {
@@ -495,7 +552,7 @@ body[data-theme="dark"] .typing-dots {
     }
 }
 
-/* Chat Input - Messenger Style */
+/* Chat Input - Messenger Style - ✅ FIXED */
 .chat-input {
     padding: 0.75rem 1.25rem 1rem;
     border-top: 1px solid var(--border-color);
@@ -503,6 +560,8 @@ body[data-theme="dark"] .typing-dots {
     gap: 0.5rem;
     align-items: flex-end;
     background: var(--card-bg);
+    flex-shrink: 0; /* ✅ QUAN TRỌNG: Không cho phép input bị co lại */
+    position: relative; /* ✅ Đảm bảo luôn ở vị trí cố định */
 }
 
 .attach-btn,
@@ -800,6 +859,14 @@ body[data-theme="dark"] .action-btn:hover {
     .chat-input {
         padding: 0.75rem 1rem;
     }
+
+    /* Responsive cho nút xóa trên mobile */
+    .delete-conversation-btn {
+        display: flex; /* Luôn hiện trên mobile */
+        width: 28px;
+        height: 28px;
+        font-size: 0.8rem;
+    }
 }
 
 @media (max-width: 480px) {
@@ -852,46 +919,3 @@ body[data-theme="dark"] .empty-chat h3 {
 body[data-theme="dark"] .empty-chat p {
     color: #b0b3b8;
 }
-
-/* ✅ ẨN CHỮ "MESSAGES" */
-/* .conversations-header h3 {
-    display: none; // Ẩn hoàn toàn tiêu đề Messages 
-}*/
-
-/* ✅ ẨN 3 ICON ĐIỆN THOẠI VÀ DẤU 3 CHẤM */
-/*.chat-actions {
-    display: none; // Ẩn tất cả action buttons 
-}*/
-
-/* HOẶC nếu chỉ muốn ẩn từng icon riêng lẻ: */
-/*
-.chat-actions .icon-btn {
-    display: none;
-}
-*/
-
-/* ✅ LÀM TRÒN ẢNH TRONG TIN NHẮN */
-/*.message-bubble img {
-    border-radius: 50%; // Làm tròn hoàn toàn 
-    object-fit: cover;
-    width: 80px;  // Điều chỉnh kích thước theo ý muốn 
-    height: 80px;
-}
-
-/* Nếu ảnh nằm trong .message-avatar */
-/*.message-avatar img {
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-/* Nếu ảnh nằm trong .chat-avatar */
-/*.chat-avatar img {
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-/* Đảm bảo ảnh trong conversation item cũng tròn */
-/*.conversation-avatar img {
-    border-radius: 50%;
-    object-fit: cover;
-*/

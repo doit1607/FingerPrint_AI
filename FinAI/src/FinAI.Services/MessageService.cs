@@ -19,25 +19,19 @@ namespace FinAI.Services
         {
             var query = _context.Messages.AsQueryable();
 
-            if (currentUserId != Guid.Empty)
+            if (!string.IsNullOrEmpty(guestSessionId))
             {
-                // LOGIC CHO USER ĐĂNG NHẬP (Lọc theo User ID)
+                query = query.Where(m => m.GuestSessionId == guestSessionId);
+            }
+            else if (currentUserId != Guid.Empty && otherUserId != Guid.Empty)
+            {
                 query = query.Where(m =>
                     (m.SenderId == currentUserId && m.ReceiverId == otherUserId) ||
                     (m.SenderId == otherUserId && m.ReceiverId == currentUserId));
             }
             else
             {
-                // LOGIC CHO KHÁCH (Lọc theo Session ID)
-                // Lấy tin nhắn có GuestSessionId khớp, HOẶC user trả lời cho session đó
-                if (!string.IsNullOrEmpty(guestSessionId))
-                {
-                    query = query.Where(m => m.GuestSessionId == guestSessionId);
-                }
-                else
-                {
-                    return new List<MessageDto>(); // Không có session ID thì không trả về gì cả
-                }
+                return new List<MessageDto>();
             }
 
             return await query.OrderBy(m => m.CreatedAt)

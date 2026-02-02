@@ -50,7 +50,11 @@ namespace FinAI.ViewModels
         [Required(ErrorMessage = "Nội dung tin nhắn không được để trống")]
         public string Content { get; set; } = string.Empty;
         public Guid? ReceiverUserId { get; set; }
-
         public string? GuestSessionId { get; set; }
+    }
+    public class DeleteConversationRequest
+    {
+        public string Type { get; set; } = string.Empty;
+        public string Id { get; set; } = string.Empty;
     }
 }

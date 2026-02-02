@@ -3,6 +3,7 @@
 	ViewData["Title"] = "Messages";
 	ViewData["PageTitle"] = "Messages";
 	Layout = "_AdminLayout";
+
 	var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
 	Guid currentAdminId = Guid.Empty;
 
@@ -18,7 +19,7 @@
 }
 
 <div class="messages-container">
-	<!-- Conversations Sidebar -->
+	<input type="hidden" id="currentAdminId" value="@currentAdminId" />
 	<div class="conversations-sidebar">
 		<div class="conversations-header">
 			<h3>Messages</h3>
@@ -84,6 +85,13 @@
 							}
 						</div>
 					</div>
+
+					<!-- Nút xóa phiên trò chuyện -->
+					<button class="delete-conversation-btn" 
+							onclick="event.stopPropagation(); deleteConversation('@type', '@id', this)" 
+							title="Xóa phiên trò chuyện">
+						<i class="bi bi-trash"></i>
+					</button>
 				</div>
 			}
 		</div>
@@ -121,43 +129,13 @@
 				</div>
 			</div>
 
-			<!-- Chat Messages -->
 			<div class="chat-messages" id="chatMessages">
-				@foreach (var message in Model.ActiveConversation.Messages)
+				@if (Model.ActiveConversation != null)
 				{
-					var isSentByAdmin = message.SenderId == currentAdminId;
-					<div class="message-wrapper @(isSentByAdmin ? "sent" : "received")">
-						<div class="message-content">
-							<div class="message-bubble">
-								<p>@message.Content</p>
-								@if (!string.IsNullOrEmpty(message.AttachmentUrl))
-								{
-									<div>
-										<a href="@message.AttachmentUrl" target="_blank">Tệp đính kèm</a>
-									</div>
-								}
-							</div>
-							<div class="message-info">
-								<span class="message-time">@message.CreatedAt.ToString("HH:mm")</span>
-								@if (isSentByAdmin)
-								{
-									<i class="bi bi-check-all @(message.IsRead ? "read" : "")"></i>
-								}
-							</div>
-						</div>
-					</div>
+					<partial name="_ChatHistory" model="Model.ActiveConversation.Messages" />
 				}
 
-				<!-- Typing Indicator (hidden by default) -->
 				<div class="typing-indicator" id="typingIndicator" style="display: none;">
-					<div class="message-avatar">
-						<img src="@Model.ActiveConversation.UserAvatar" alt="@Model.ActiveConversation.UserName">
-					</div>
-					<div class="typing-dots">
-						<span></span>
-						<span></span>
-						<span></span>
-					</div>
 				</div>
 			</div>
 
@@ -242,6 +220,7 @@
 }
 
 @section Scripts {
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
 
 	<script src="~/js/messages.js" asp-append-version="true"></script>
