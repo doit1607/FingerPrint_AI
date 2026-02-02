@@ -4,7 +4,8 @@ namespace FinAI.Services
 {
     public interface IUserManagementService
     {
-        Task<UserManagementViewModel> GetUsersAsync(int page, int pageSize, string searchTerm, string roleFilter, string statusFilter);
+        Task<UserManagementViewModel> GetUsersAsync(int page, int pageSize,
+            string searchTerm, string roleFilter, string statusFilter, Guid currentUserId);
         Task<UserDto?> GetUserByIdAsync(Guid id);
         Task<bool> CreateUserAsync(CreateUserViewModel model);
         Task<bool> UpdateUserAsync(EditUserViewModel model);

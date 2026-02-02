@@ -228,20 +228,24 @@ namespace FinAI.WebPortal.Controllers
         [HttpPost]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
         {
-            if (!ModelState.IsValid) return View(model);
+            if (!ModelState.IsValid)
+                return Json(new { success = false, message = "Dữ liệu không hợp lệ." });
 
-            // Gọi Service gửi mail (nhớ inject IAuthenticationService vào constructor controller này)
             var result = await _authService.GenerateResetTokenAsync(model.Email);
 
             if (result)
-                TempData["Success"] = "Hệ thống đã gửi link reset vào Email của bạn!";
+            {
+                return Json(new
+                {
+                    success = true,
+                    message = "Đã gửi mail đổi mật khẩu cho bạn! Vui lòng kiểm tra hộp thư nhé."
+                });
+            }
             else
-                ModelState.AddModelError("", "Email này không tồn tại.");
-
-            return View(model);
+            {
+                return Json(new { success = false, message = "Email này không tồn tại trong hệ thống." });
+            }
         }
-        // [HttpGet] ForgotPassword ... (đã có)
-        // [HttpPost] ForgotPassword ... (đã có)
 
         [HttpGet]
         public IActionResult ResetPassword(string token, string email)

@@ -2,6 +2,8 @@
 using FinAI.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+
 
 namespace FinAI.WebPortal.Controllers
 {
@@ -18,8 +20,13 @@ namespace FinAI.WebPortal.Controllers
         public async Task<IActionResult> Users(int page = 1, string searchTerm = "",
                     string roleFilter = "All", string statusFilter = "All")
         {
+
+            // Lấy ID admin đang đăng nhập
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var currentUserGuid = Guid.Parse(currentUserId!);
+
             var model = await _userManagementService.GetUsersAsync(
-                page, 10, searchTerm, roleFilter, statusFilter);
+                page, 10, searchTerm, roleFilter, statusFilter, currentUserGuid);
 
             return View(model);
         }
@@ -65,8 +72,18 @@ namespace FinAI.WebPortal.Controllers
         [Route("DeactivateUser")]
         public async Task<IActionResult> DeactivateUser([FromBody] Guid id)
         {
-            if (id == Guid.Empty)
-                return Json(new { success = false, message = "Invalid user id" });
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var currentUserGuid = Guid.Parse(currentUserId!);
+
+            // ❌ Không cho tự xoá chính mình
+            if (id == currentUserGuid)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "You cannot deactivate your own account."
+                });
+            }
 
             var result = await _userManagementService.DeleteUserAsync(id);
 
@@ -111,10 +128,18 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("GetAllUsers")]
-        public async Task<IActionResult> GetAllUsers(int page = 1, string searchTerm = "",
-            string roleFilter = "All", string statusFilter = "All")
+        public async Task<IActionResult> GetAllUsers(
+    int page = 1,
+    string searchTerm = "",
+    string roleFilter = "All",
+    string statusFilter = "All")
         {
-            var model = await _userManagementService.GetUsersAsync(page, 10, searchTerm, roleFilter, statusFilter);
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var currentUserGuid = Guid.Parse(currentUserId!);
+
+            var model = await _userManagementService.GetUsersAsync(
+                page, 10, searchTerm, roleFilter, statusFilter, currentUserGuid);
+
             return Json(new { success = true, data = model });
         }
     }

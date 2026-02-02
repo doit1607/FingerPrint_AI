@@ -15,33 +15,43 @@ namespace FinAI.Services
             _context = context;
         }
 
-        public async Task<UserManagementViewModel> GetUsersAsync(int page, int pageSize, string searchTerm, string roleFilter, string statusFilter)
+        public async Task<UserManagementViewModel> GetUsersAsync(
+    int page,
+    int pageSize,
+    string searchTerm,
+    string roleFilter,
+    string statusFilter,
+    Guid currentUserId)
         {
-            //await Task.Delay(100); Simulate async operation
+            var query = _context.Users
+                .Include(u => u.Role)
+                // ❌ LOẠI ADMIN ĐANG ĐĂNG NHẬP
+                .Where(u => u.UserId != currentUserId)
+                .AsQueryable();
 
-            var query = _context.Users.Include(u => u.Role).AsQueryable();
-
-            // Apply filters
+            // Search
             if (!string.IsNullOrWhiteSpace(searchTerm))
             {
                 query = query.Where(u =>
-                (u.FirstName + " " + u.LastName).Contains(searchTerm) ||
-                u.Email.Contains(searchTerm));
+                    (u.FirstName + " " + u.LastName).Contains(searchTerm) ||
+                    u.Email.Contains(searchTerm));
             }
 
+            // Role filter
             if (roleFilter != "All")
             {
                 query = query.Where(u => u.Role.RoleName == roleFilter);
             }
 
+            // Status filter
             if (statusFilter != "All")
             {
-                bool IsActive = statusFilter == "Active";
-                query = query.Where(u => u.IsActive == IsActive);
+                bool isActive = statusFilter == "Active";
+                query = query.Where(u => u.IsActive == isActive);
             }
 
             int totalUsers = await query.CountAsync();
-            var totalPages = (int)Math.Ceiling(totalUsers / (double)pageSize);
+            int totalPages = (int)Math.Ceiling(totalUsers / (double)pageSize);
 
             var users = await query
                 .OrderByDescending(u => u.CreatedAt)
@@ -57,13 +67,14 @@ namespace FinAI.Services
                     CreatedAt = u.CreatedAt,
                     LastLogin = u.LastLoginAt,
                     AvatarUrl = u.AvatarUrl ?? "/images/default-avatar.png"
-                }).ToListAsync();
+                })
+                .ToListAsync();
 
             return new UserManagementViewModel
             {
                 Users = users,
                 TotalUsers = totalUsers,
-                TotalPages = (int)Math.Ceiling(totalUsers / (double)pageSize),
+                TotalPages = totalPages,
                 CurrentPage = page,
                 PageSize = pageSize,
                 SearchTerm = searchTerm,
@@ -71,6 +82,7 @@ namespace FinAI.Services
                 StatusFilter = statusFilter
             };
         }
+
 
         public async Task<UserDto?> GetUserByIdAsync(Guid id)
         {
