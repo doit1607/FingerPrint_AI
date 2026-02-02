@@ -1,4 +1,6 @@
-﻿using FinAI.Infrastructure.Data;
+﻿using System;
+using System.Threading.Tasks;
+using FinAI.Infrastructure.Data;
 using FinAI.Services;
 using FinAI.ViewModels;
 using Microsoft.AspNetCore.Authorization;
@@ -21,7 +23,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [Route("Blogs")]
-        public async Task<IActionResult> Blogs(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string sortBy = "Newest")
+        public async Task<IActionResult> Blogs(int page = 1, string searchTerm = "", string categoryFilter = "All", string statusFilter = "All", string sortBy = "Latest")
         {
             var model = await _blogManagementService.GetBlogPostsAsync(
                 page: page,
@@ -31,9 +33,11 @@ namespace FinAI.WebPortal.Controllers
                 statusFilter: statusFilter,
                 sortBy: sortBy
             );
-            var categories = await _context.BlogCategories.Where(c => c.IsActive).OrderBy(c => c.DisplayOrder)
-        .Select(c => new { c.CategoryId, c.CategoryName })
-        .ToListAsync();
+            var categories = await _context.BlogCategories
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.DisplayOrder)
+                .Select(c => new { c.CategoryId, c.CategoryName })
+                .ToListAsync();
             ViewBag.Categories = categories;
             return View(model);
         }
@@ -53,25 +57,23 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
+        // Create - accept JSON body for AJAX
         [HttpPost]
         [Route("CreateBlogPost")]
+        [IgnoreAntiforgeryToken]
         public async Task<IActionResult> CreateBlogPost([FromBody] CreateBlogPostViewModel model)
         {
+            if (model == null)
+                return Json(new { success = false, message = "Invalid payload" });
+
             if (!ModelState.IsValid)
                 return Json(new { success = false, message = "Invalid data" });
 
             var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
-            if (userIdClaim == null)
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out Guid authorId))
                 return Json(new { success = false, message = "Không xác định được người dùng đăng nhập" });
 
-            if (Guid.TryParse(userIdClaim.Value, out Guid authorId))
-            {
-                model.AuthorId = authorId;
-            }
-            else
-            {
-                return Json(new { success = false, message = "UserId không hợp lệ" });
-            }
+            model.AuthorId = authorId;
 
             var result = await _blogManagementService.CreateBlogPostAsync(model);
             return Json(new
@@ -81,10 +83,15 @@ namespace FinAI.WebPortal.Controllers
             });
         }
 
+        // Update - accept JSON body for AJAX
         [HttpPost]
         [Route("UpdateBlogPost")]
+        [IgnoreAntiforgeryToken]
         public async Task<IActionResult> UpdateBlogPost([FromBody] EditBlogPostViewModel model)
         {
+            if (model == null)
+                return Json(new { success = false, message = "Invalid payload" });
+
             if (!ModelState.IsValid)
                 return Json(new { success = false, message = "Invalid data" });
 
@@ -94,26 +101,43 @@ namespace FinAI.WebPortal.Controllers
                 success = result,
                 message = result ? "Post updated successfully" : "Failed to update blog post"
             });
-
         }
 
+        // DELETE: Accept id either in route (/Admin/DeleteBlogPost/{id}) or as JSON body { "id": "..." }
         [HttpPost]
-        [Route("DeleteBlogPost")]
-        public async Task<IActionResult> DeleteBlogPost(Guid id)
+        [Route("DeleteBlogPost/{id?}")]
+        [IgnoreAntiforgeryToken]
+        public async Task<IActionResult> DeleteBlogPost([FromRoute] Guid? id, [FromBody] Guid? bodyId)
         {
-            var result = await _blogManagementService.DeleteBlogPostAsync(id);
-            return Json(new
+            try
             {
-                success = result,
-                message = result ? "Blog post deleted successfully" : "Failed to delete blog post"
-            });
+                var targetId = id ?? bodyId;
+                if (targetId == null || targetId == Guid.Empty)
+                    return Json(new { success = false, message = "Invalid id" });
+
+                var result = await _blogManagementService.DeleteBlogPostAsync(targetId.Value);
+                return Json(new
+                {
+                    success = result,
+                    message = result ? "Blog post deleted successfully" : "Failed to delete blog post"
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "Error deleting blog post: " + ex.Message });
+            }
         }
 
+        // Toggle featured (accept JSON body)
         [HttpPost]
         [Route("ToggleFeatured")]
-        public async Task<IActionResult> ToggleFeatured(Guid id)
+        [IgnoreAntiforgeryToken]
+        public async Task<IActionResult> ToggleFeatured([FromBody] Guid? id)
         {
-            var result = await _blogManagementService.ToggleFeaturedAsync(id);
+            if (id == null || id == Guid.Empty)
+                return Json(new { success = false, message = "Invalid id" });
+
+            var result = await _blogManagementService.ToggleFeaturedAsync(id.Value);
             return Json(new
             {
                 success = result,
@@ -121,11 +145,16 @@ namespace FinAI.WebPortal.Controllers
             });
         }
 
+        // Publish (accept JSON body)
         [HttpPost]
         [Route("PublishBlogPost")]
-        public async Task<IActionResult> PublishBlogPost(Guid id)
+        [IgnoreAntiforgeryToken]
+        public async Task<IActionResult> PublishBlogPost([FromBody] Guid? id)
         {
-            var result = await _blogManagementService.PublishBlogPostAsync(id);
+            if (id == null || id == Guid.Empty)
+                return Json(new { success = false, message = "Invalid id" });
+
+            var result = await _blogManagementService.PublishBlogPostAsync(id.Value);
             return Json(new
             {
                 success = result,
@@ -137,6 +166,8 @@ namespace FinAI.WebPortal.Controllers
         [Route("GetBlogPost/{id}")]
         public async Task<IActionResult> GetBlogPost(Guid id)
         {
+            if (id == Guid.Empty)
+                return Json(new { success = false, message = "Invalid id" });
             var post = await _blogManagementService.GetBlogPostByIdAsync(id);
             if (post == null)
                 return Json(new { success = false, message = "Blog post not found" });

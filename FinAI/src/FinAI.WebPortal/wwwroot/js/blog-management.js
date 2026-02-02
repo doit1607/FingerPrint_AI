@@ -442,7 +442,7 @@ document.querySelectorAll('.btn-delete').forEach(btn => {
             
             try {
                 // ✅ SỬA URL
-                const response = await fetch(`/Admin/DeleteBlogPost?id=${postId}`, {
+                const response = await fetch(`/Admin/DeleteBlogPost/${postId}`, {
                     method: 'POST'
                 });
                 
@@ -469,13 +469,20 @@ document.querySelectorAll('.btn-feature').forEach(btn => {
         const postId = btn.dataset.id;
         
         try {
-            // ✅ SỬA URL
-            const response = await fetch(`/Admin/ToggleFeatured?id=${postId}`, {
-                method: 'POST'
+            const response = await fetch('/Admin/ToggleFeatured', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(postId)
             });
-            
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
             const result = await response.json();
-            
+
             if (result.success) {
                 showNotification(result.message, 'success');
                 setTimeout(() => location.reload(), 1000);
@@ -483,7 +490,7 @@ document.querySelectorAll('.btn-feature').forEach(btn => {
                 showNotification(result.message, 'error');
             }
         } catch (error) {
-            console.error('Error:', error);
+            console.error('ToggleFeatured error:', error);
             showNotification('Failed to toggle featured status', 'error');
         }
     });
@@ -497,13 +504,20 @@ document.querySelectorAll('.btn-publish').forEach(btn => {
             const postId = btn.dataset.id;
             
             try {
-                // ✅ SỬA URL
-                const response = await fetch(`/Admin/PublishBlogPost?id=${postId}`, {
-                    method: 'POST'
+                const response = await fetch('/Admin/PublishBlogPost', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(postId)
                 });
-                
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
                 const result = await response.json();
-                
+
                 if (result.success) {
                     showNotification(result.message, 'success');
                     setTimeout(() => location.reload(), 1000);
@@ -511,7 +525,7 @@ document.querySelectorAll('.btn-publish').forEach(btn => {
                     showNotification(result.message, 'error');
                 }
             } catch (error) {
-                console.error('Error:', error);
+                console.error('PublishBlogPost error:', error);
                 showNotification('Failed to publish blog post', 'error');
             }
         }
