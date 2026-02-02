@@ -166,47 +166,48 @@ function escapeHtml(text) {
     });
 }
 
-// --- SETUP KHỞI CHẠY ---
-
-window.addEventListener('load', () => {
-    const chatWidgetConnection = new signalR.HubConnectionBuilder()
-        .withUrl("/chathub")
-        .build();
-});
-
-// SignalR Setup
 const chatWidgetConnection = new signalR.HubConnectionBuilder()
     .withUrl("/chathub")
     .build();
 
-chatWidgetConnection.on("ReceiveMessage", (senderId, senderName, message) => {
-    // Logic chặn tin nhắn của chính mình để tránh duplicate
-    const currentId = window.currentUserId;
-    if (currentId && String(senderId) === String(currentId)) return;
+chatWidgetConnection.on("ReceiveMessage", (conversationId, senderName, message) => {
+    // conversationId: Server gửi về (là UserID hoặc GuestSessionID)
 
-    // Nếu là khách thì logic duplicate đã được xử lý bằng cách addMessage('sent') trước khi gọi API
-    // Nên ở đây chỉ cần nhận tin từ Admin (người khác)
+    // 1. Lấy ID hiện tại của trình duyệt
+    const currentUserId = window.currentUserId; // ID nếu đã login
+    const currentSessionId = getChatSessionId(); // Session ID nếu là khách
 
-    addMessage(`${senderName}: ${message}`, 'received');
+    // Chuẩn hóa về string chữ thường để so sánh
+    const incomingId = String(conversationId || "").toLowerCase();
+
+    // 2. LOGIC CHẶN TIN NHẮN CỦA CHÍNH MÌNH (Để không bị lặp 2 lần)
+
+    // Trường hợp A: Đã đăng nhập
+    if (currentUserId) {
+        if (incomingId === String(currentUserId).toLowerCase()) {
+            return; // Của mình gửi -> Bỏ qua
+        }
+    }
+    // Trường hợp B: Khách vãng lai
+    else {
+        // Nếu ID server gửi về trùng với Session ID trong LocalStorage -> Là mình gửi
+        if (incomingId === currentSessionId.toLowerCase()) {
+            return; // Của mình gửi -> Bỏ qua
+        }
+    }
+    addMessage(message, 'received');
     scrollToBottom();
 });
 
-// ...
 chatWidgetConnection.start().then(() => {
-    // Logic xác định Group ID
     let groupId = "";
-
     if (window.currentUserId) {
-        // Nếu là User đã đăng nhập (VD: User ID = 5)
         groupId = `u_${window.currentUserId}`;
     } else {
-        // Nếu là Khách (Lấy Session ID từ hàm getChatSessionId() đã viết ở bước trước)
         const sessionId = getChatSessionId();
         groupId = `g_${sessionId}`;
     }
 
-    // Gọi hàm JoinConversation mới (truyền string)
-    console.log("Joining SignalR Group:", groupId);
     chatWidgetConnection.invoke("JoinConversation", groupId)
         .catch(err => console.error("Lỗi Join Group:", err));
 

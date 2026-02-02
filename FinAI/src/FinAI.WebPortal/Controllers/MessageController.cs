@@ -3,8 +3,10 @@ using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using FinAI.Services;
 using FinAI.ViewModels;
+using FinAI.WebPortal.Hubs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace FinAI.WebPortal.Controllers
@@ -13,11 +15,13 @@ namespace FinAI.WebPortal.Controllers
     {
         private readonly IMessageService _messageService;
         private readonly FinAIDbContext _context;
+        private readonly IHubContext<ChatHub> _hubContext;
 
-        public MessageController(IMessageService messageService, FinAIDbContext context)
+        public MessageController(IMessageService messageService, FinAIDbContext context, IHubContext<ChatHub> hubContext)
         {
             _messageService = messageService;
             _context = context;
+            _hubContext = hubContext;
         }
         [HttpGet]
         [Route("Admin/Messages")]
@@ -128,7 +132,6 @@ namespace FinAI.WebPortal.Controllers
         [HttpPost]
         [Route("Admin/ReplyMessage")]
         [Authorize(Roles = "Admin")]
-        // [Authorize(Roles = "Admin")] // Bật cái này lên nếu đã cấu hình Role
         public async Task<IActionResult> ReplyMessage([FromBody] ReplyViewModel model)
         {
             if (!ModelState.IsValid) return BadRequest(ModelState);
@@ -138,7 +141,6 @@ namespace FinAI.WebPortal.Controllers
                 var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
                 Guid senderId = Guid.Empty;
 
-                // Nếu có đăng nhập thì lấy ID thật, nếu không (đang test) thì để rỗng hoặc hardcode Guid của admin
                 if (userIdClaim != null)
                 {
                     Guid.TryParse(userIdClaim.Value, out senderId);
@@ -160,7 +162,6 @@ namespace FinAI.WebPortal.Controllers
                 var msg = new Message
                 {
                     SenderId = senderId,
-                    SenderName = "Admin Support",
                     Content = model.Content,
                     CreatedAt = DateTime.UtcNow,
                     IsRead = false,
@@ -172,7 +173,18 @@ namespace FinAI.WebPortal.Controllers
                 _context.Messages.Add(msg);
                 await _context.SaveChangesAsync();
 
-                return Json(new { success = true });
+                string targetGroup = "";
+                if (model.ReceiverUserId.HasValue)
+                {
+                    targetGroup = $"u_{model.ReceiverUserId}";
+                }
+                else
+                {
+                    targetGroup = $"g_{model.GuestSessionId}";
+                }
+                await _hubContext.Clients.Group(targetGroup).SendAsync("ReceiveMessage",senderId, "Admin Support", model.Content);
+
+                return Ok(new { success = true });
             }
             catch (Exception ex)
             {
@@ -215,6 +227,52 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
+        [Route("Admin/DeleteConversation")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteConversation([FromBody] DeleteConversationRequest request)
+        {
+            // Xác thực Admin
+            var adminId = await GetAdminIdAsync();
+            if (adminId == Guid.Empty) return Unauthorized();
+
+            try
+            {
+                IQueryable<Message> messagesToDelete;
+
+                if (request.Type == "user")
+                {
+                    if (Guid.TryParse(request.Id, out Guid userId))
+                    {
+                        messagesToDelete = _context.Messages.Where(m =>
+                            (m.SenderId == adminId && m.ReceiverId == userId) ||
+                            (m.SenderId == userId && m.ReceiverId == adminId));
+                    }
+                    else
+                    {
+                        return BadRequest("ID người dùng không hợp lệ.");
+                    }
+                }
+                else if (request.Type == "guest")
+                {
+                    messagesToDelete = _context.Messages.Where(m => m.GuestSessionId == request.Id);
+                }
+                else
+                {
+                    return BadRequest("Loại hội thoại không hợp lệ.");
+                }
+
+                _context.Messages.RemoveRange(messagesToDelete);
+                await _context.SaveChangesAsync();
+
+                return Ok(new { success = true, message = "Đã xóa hội thoại thành công." });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { success = false, message = "Lỗi server: " + ex.Message });
+            }
+        }
+
+        [HttpPost]
         [Route("Chat/SendMessage")]
         public async Task<IActionResult> SendMessageFromUser([FromBody] SendMessageViewModel model)
         {
@@ -242,14 +300,53 @@ namespace FinAI.WebPortal.Controllers
                 dbSessionId
             );
 
-            return result ? Json(new { success = true }) : StatusCode(500);
+            if (result)
+            {
+                string groupId = currentUserId != Guid.Empty ? $"u_{currentUserId}" : $"g_{model.GuestSessionId}";
+
+
+                string conversationId = currentUserId != Guid.Empty
+                    ? currentUserId.ToString()
+                    : model.GuestSessionId!;
+
+                await _hubContext.Clients.Group(groupId)
+                    .SendAsync("ReceiveMessage", conversationId, dbSenderName, model.Content);
+
+                return Json(new { success = true });
+            }
+
+            return StatusCode(500);
+        }
+
+        [HttpGet]
+        [Route("Admin/GetConversationHistory")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetConversationHistory(string type, string id)
+        {
+            var adminId = await GetAdminIdAsync();
+            List<MessageDto> messages = new List<MessageDto>();
+
+            if (type == "user")
+            {
+                if (Guid.TryParse(id, out Guid userId))
+                {
+                    messages = await _messageService.GetConversationHistoryAsync(adminId, userId, null);
+                }
+            }
+            else if (type == "guest")
+            {
+               
+                messages = await _messageService.GetConversationHistoryAsync(Guid.Empty, Guid.Empty, id);
+            }
+
+            return PartialView("_ChatHistory", messages);
         }
         private async Task<Guid> GetAdminIdAsync()
         {
             var adminUser = await _context.Users
                 .Include(u => u.Role)
                 .Where(u => u.Role.RoleName == "Admin")
-                .Select(u => u.UserId) 
+                .Select(u => u.UserId)
                 .FirstOrDefaultAsync();
 
             return adminUser != Guid.Empty ? adminUser : Guid.Empty;
