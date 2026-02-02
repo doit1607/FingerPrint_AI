@@ -57,8 +57,51 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('#themeToggle .theme-icon').textContent = '☀️';
         document.getElementById('logoImg').src = '/assets/img/logo_chuden.png';
     }
-});
 
+});
+document.addEventListener('DOMContentLoaded', () => {
+    const forgotForm = document.getElementById('forgotPasswordForm');
+
+    if (forgotForm) {
+        forgotForm.addEventListener('submit', async function (e) {
+            e.preventDefault(); // CHẶN KHÔNG CHO TRÌNH DUYỆT LOAD LẠI TRANG
+
+            const btn = this.querySelector('.login-btn');
+            const btnText = btn.querySelector('.btn-text');
+            const formData = new FormData(this);
+
+            // Hiệu ứng nút bấm
+            btn.disabled = true;
+            const originalText = btnText.textContent;
+            btnText.textContent = 'Đang xử lý...';
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // HIỆN THÔNG BÁO THÀNH CÔNG
+                    showToast('success', 'Thành công!', result.message, 8000);
+                    this.reset(); // Xóa trắng email đã nhập
+                } else {
+                    showToast('error', 'Lỗi', result.message, 5000);
+                }
+            } catch (err) {
+                showToast('error', 'Lỗi hệ thống', 'Không thể kết nối máy chủ', 4000);
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = originalText;
+            }
+        });
+    }
+});
 // ========== PASSWORD ==========
 function togglePassword() {
     const input = document.getElementById('password');
