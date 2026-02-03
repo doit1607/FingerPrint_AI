@@ -228,6 +228,15 @@
 @await Html.PartialAsync("_BlogCategoryModal")
 
 @section Scripts {
-    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js"></script>
+    <!-- 
+        ⚠️ TinyMCE cần API key hợp lệ để hoạt động
+        Cách lấy API key MIỄN PHÍ:
+        1. Đăng ký tại: https://www.tiny.cloud/auth/signup/
+        2. Lấy API key từ dashboard
+        3. Thay 'no-api-key' bên dưới bằng API key của bạn
+        
+        Hoặc xóa dòng này và dùng textarea thông thường (blog-management.js đã có fallback)
+    -->
+    <script src="https://cdn.tiny.cloud/1/pv5nku1ylyrl9qqcc9yy0kf1nt8mz1kvq3qrngyyfnos34ec/tinymce/6/tinymce.min.js"></script>
     <script src="~/js/blog-management.js"></script>
 }
