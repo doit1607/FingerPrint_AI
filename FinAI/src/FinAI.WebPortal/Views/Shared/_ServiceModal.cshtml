@@ -9,94 +9,96 @@
         <form id="serviceForm">
             <input type="hidden" id="serviceId">
             
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="serviceName">
-                        <i class="bi bi-tag"></i>
-                        Service Name
-                    </label>
-                    <input type="text" id="serviceName" class="form-control" placeholder="Enter service name" required>
+            <div class="form-section">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="serviceName">
+                            <i class="bi bi-tag"></i>
+                            Service Name
+                        </label>
+                        <input type="text" id="serviceName" class="form-control" placeholder="Enter service name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="serviceIcon">
+                            <i class="bi bi-emoji-smile"></i>
+                            Icon Class
+                        </label>
+                        <input type="text" id="serviceIcon" class="form-control" placeholder="bi-gear" value="bi-gear" required>
+                    </div>
                 </div>
 
                 <div class="form-group">
-                    <label for="serviceIcon">
-                        <i class="bi bi-emoji-smile"></i>
-                        Icon Class
+                    <label for="serviceDescription">
+                        <i class="bi bi-text-paragraph"></i>
+                        Description
                     </label>
-                    <input type="text" id="serviceIcon" class="form-control" placeholder="bi-gear" value="bi-gear" required>
+                    <textarea id="serviceDescription" class="form-control" rows="3" placeholder="Enter service description" required></textarea>
                 </div>
-            </div>
 
-            <div class="form-group">
-                <label for="serviceDescription">
-                    <i class="bi bi-text-paragraph"></i>
-                    Description
-                </label>
-                <textarea id="serviceDescription" class="form-control" rows="3" placeholder="Enter service description" required></textarea>
-            </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="serviceCategory">
+                            <i class="bi bi-folder"></i>
+                            Category
+                        </label>
+                        <select id="serviceCategory" class="form-control" required>
+                            <option value="AI Services">AI Services</option>
+                            <option value="Financial Analysis">Financial Analysis</option>
+                            <option value="Tax Services">Tax Services</option>
+                            <option value="Trading">Trading</option>
+                            <option value="Analytics">Analytics</option>
+                        </select>
+                    </div>
 
-            <div class="form-row">
+                    <div class="form-group">
+                        <label for="serviceStatus">
+                            <i class="bi bi-toggle-on"></i>
+                            Status
+                        </label>
+                        <select id="serviceStatus" class="form-control" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="servicePrice">
+                            <i class="bi bi-currency-dollar"></i>
+                            Price
+                        </label>
+                        <input type="number" id="servicePrice" class="form-control" placeholder="99.99" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="servicePricing">
+                            <i class="bi bi-calendar"></i>
+                            Pricing Model
+                        </label>
+                        <select id="servicePricing" class="form-control" required>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Yearly">Yearly</option>
+                            <option value="One-time">One-time</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="form-group">
-                    <label for="serviceCategory">
-                        <i class="bi bi-folder"></i>
-                        Category
+                    <label for="serviceFeatures">
+                        <i class="bi bi-list-check"></i>
+                        Features (one per line)
                     </label>
-                    <select id="serviceCategory" class="form-control" required>
-                        <option value="AI Services">AI Services</option>
-                        <option value="Financial Analysis">Financial Analysis</option>
-                        <option value="Tax Services">Tax Services</option>
-                        <option value="Trading">Trading</option>
-                        <option value="Analytics">Analytics</option>
-                    </select>
+                    <textarea id="serviceFeatures" class="form-control" rows="4" placeholder="Enter features, one per line"></textarea>
                 </div>
 
-                <div class="form-group">
-                    <label for="serviceStatus">
-                        <i class="bi bi-toggle-on"></i>
-                        Status
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="serviceIsFeatured">
+                        <span>Mark as Featured Service</span>
                     </label>
-                    <select id="serviceStatus" class="form-control" required>
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
-                    </select>
                 </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="servicePrice">
-                        <i class="bi bi-currency-dollar"></i>
-                        Price
-                    </label>
-                    <input type="number" id="servicePrice" class="form-control" placeholder="99.99" step="0.01" min="0" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="servicePricing">
-                        <i class="bi bi-calendar"></i>
-                        Pricing Model
-                    </label>
-                    <select id="servicePricing" class="form-control" required>
-                        <option value="Monthly">Monthly</option>
-                        <option value="Yearly">Yearly</option>
-                        <option value="One-time">One-time</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label for="serviceFeatures">
-                    <i class="bi bi-list-check"></i>
-                    Features (one per line)
-                </label>
-                <textarea id="serviceFeatures" class="form-control" rows="4" placeholder="Enter features, one per line"></textarea>
-            </div>
-
-            <div class="form-group checkbox-group">
-                <label class="checkbox-label">
-                    <input type="checkbox" id="serviceIsFeatured">
-                    <span>Mark as Featured Service</span>
-                </label>
             </div>
 
             <div class="modal-actions">

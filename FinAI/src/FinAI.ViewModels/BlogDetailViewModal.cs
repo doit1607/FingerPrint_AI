@@ -9,17 +9,17 @@ namespace FinAI.ViewModels
         public int TotalComments { get; set; }
 
         public bool IsAuthenticated { get; set; }
-        public string CurrentUserName { get; set; }
-        public string CurrentUserAvatar { get; set; }
+        public string? CurrentUserName { get; set; }
+        public string? CurrentUserAvatar { get; set; }
     }
 
     public class BlogPostDetailDto
     {
         public Guid Id { get; set; }
-        public string Title { get; set; }
-        public string Content { get; set; }
-        public string Excerpt { get; set; }
-        public string FeaturedImage { get; set; }
+        public string? Title { get; set; }
+        public string? Content { get; set; }
+        public string? Excerpt { get; set; }
+        public string? FeaturedImage { get; set; }
         public string Category { get; set; }
         public string AuthorName { get; set; }
         public DateTime? PublishedAt { get; set; }

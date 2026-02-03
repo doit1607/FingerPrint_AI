@@ -16,10 +16,16 @@
         <h1>Test Management</h1>
         <p>Quản lý và theo dõi tất cả các bài kiểm tra trên nền tảng FinAI.</p>
     </div>
-    <button class="btn-add-test" id="addTestBtn">
-        <i class="bi bi-plus-circle"></i>
-        Thêm Bài Test Mới
-    </button>
+    <div style="display: flex; gap: 1rem;">
+        <button class="btn-add-test" id="manageCategoriesBtn" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">
+            <i class="bi bi-folder-fill"></i>
+            Quản Lý Danh Mục
+        </button>
+        <button class="btn-add-test" id="addTestBtn">
+            <i class="bi bi-plus-circle"></i>
+            Thêm Bài Test Mới
+        </button>
+    </div>
 </div>
 
 <!-- Stats Cards -->
@@ -195,6 +201,9 @@
 
 <!-- Test Modal -->
 @await Html.PartialAsync("_TestManagementModal")
+
+<!-- Test Category Modal -->
+@await Html.PartialAsync("_TestCategoryModal")
 
 @section Scripts {
     <script src="~/js/test-management.js"></script>

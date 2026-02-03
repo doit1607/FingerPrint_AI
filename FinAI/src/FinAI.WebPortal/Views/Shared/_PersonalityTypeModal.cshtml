@@ -1,7 +1,6 @@
 ﻿<!-- Personality Type Modal -->
 <div class="modal" id="personalityTypeModal">
-	<div class="modal-overlay" onclick="closePersonalityTypeModal()"></div>
-	<div class="modal-container modal-large">
+	<div class="modal-content modal-large">
 		<div class="modal-header">
 			<h2 id="modalTitle">Thêm Loại Tính Cách Mới</h2>
 			<button type="button" class="modal-close" onclick="closePersonalityTypeModal()">
@@ -13,10 +12,10 @@
 			@Html.AntiForgeryToken()
 			<input type="hidden" id="typeId" name="TypeId" value="0" />
 
-			<div class="modal-body">
+			<div class="form-section">
 				<!-- Basic Information Section -->
-				<div class="form-section">
-					<h3>
+				<div style="margin-bottom: 2rem;">
+					<h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
 						<i class="bi bi-info-circle"></i>
 						Thông Tin Cơ Bản
 					</h3>
@@ -25,7 +24,7 @@
 						<div class="form-group">
 							<label for="categoryId">
 								<i class="bi bi-folder"></i>
-								Danh Mục <span class="required">*</span>
+								Danh Mục <span style="color: #dc3545;">*</span>
 							</label>
 							<select id="categoryId" name="CategoryId" class="form-control" required>
 								<option value="">-- Chọn danh mục --</option>
@@ -39,7 +38,7 @@
 						<div class="form-group">
 							<label for="typeCode">
 								<i class="bi bi-tag"></i>
-								Mã Loại Tính Cách <span class="required">*</span>
+								Mã Loại Tính Cách <span style="color: #dc3545;">*</span>
 							</label>
 							<input type="text"
 								   id="typeCode"
@@ -48,7 +47,7 @@
 								   placeholder="VD: INTJ, ESFP"
 								   maxlength="10"
 								   required>
-							<small class="form-text">Tối đa 10 ký tự</small>
+							<small style="color: var(--text-secondary); font-size: 0.85rem;">Tối đa 10 ký tự</small>
 						</div>
 					</div>
 
@@ -56,7 +55,7 @@
 						<div class="form-group">
 							<label for="typeName">
 								<i class="bi bi-person-badge"></i>
-								Tên Loại Tính Cách <span class="required">*</span>
+								Tên Loại Tính Cách <span style="color: #dc3545;">*</span>
 							</label>
 							<input type="text"
 								   id="typeName"
@@ -95,8 +94,8 @@
 				</div>
 
 				<!-- Characteristics Section -->
-				<div class="form-section">
-					<h3>
+				<div style="margin-bottom: 2rem;">
+					<h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
 						<i class="bi bi-list-ul"></i>
 						Đặc Điểm Tính Cách
 					</h3>
@@ -112,7 +111,7 @@
 									  class="form-control"
 									  rows="4"
 									  placeholder="Mỗi dòng 1 điểm mạnh&#10;VD:&#10;Tư duy logic&#10;Sáng tạo&#10;Độc lập"></textarea>
-							<small class="form-text">Mỗi dòng là một điểm mạnh</small>
+							<small style="color: var(--text-secondary); font-size: 0.85rem;">Mỗi dòng là một điểm mạnh</small>
 						</div>
 
 						<div class="form-group">
@@ -125,14 +124,14 @@
 									  class="form-control"
 									  rows="4"
 									  placeholder="Mỗi dòng 1 điểm yếu&#10;VD:&#10;Quá phê phán&#10;Thiếu kiên nhẫn&#10;Khó gần"></textarea>
-							<small class="form-text">Mỗi dòng là một điểm yếu</small>
+							<small style="color: var(--text-secondary); font-size: 0.85rem;">Mỗi dòng là một điểm yếu</small>
 						</div>
 					</div>
 				</div>
 
 				<!-- Career & Famous Persons Section -->
-				<div class="form-section" id="careerSection">
-					<h3>
+				<div style="margin-bottom: 2rem;" id="careerSection">
+					<h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
 						<i class="bi bi-briefcase"></i>
 						Nghề Nghiệp & Người Nổi Tiếng
 					</h3>
@@ -148,7 +147,7 @@
 									  class="form-control"
 									  rows="4"
 									  placeholder="Mỗi dòng 1 nghề nghiệp&#10;VD:&#10;Kỹ sư phần mềm&#10;Kiến trúc sư&#10;Nhà khoa học"></textarea>
-							<small class="form-text">Mỗi dòng là một nghề nghiệp</small>
+							<small style="color: var(--text-secondary); font-size: 0.85rem;">Mỗi dòng là một nghề nghiệp</small>
 						</div>
 
 						<div class="form-group">
@@ -161,14 +160,14 @@
 									  class="form-control"
 									  rows="4"
 									  placeholder="Mỗi dòng 1 người&#10;VD:&#10;Elon Musk&#10;Mark Zuckerberg&#10;Isaac Newton"></textarea>
-							<small class="form-text">Mỗi dòng là một người nổi tiếng</small>
+							<small style="color: var(--text-secondary); font-size: 0.85rem;">Mỗi dòng là một người nổi tiếng</small>
 						</div>
 					</div>
 				</div>
 
 				<!-- Development & Learning Section -->
-				<div class="form-section">
-					<h3>
+				<div style="margin-bottom: 2rem;">
+					<h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
 						<i class="bi bi-lightbulb"></i>
 						Lời Khuyên Phát Triển
 					</h3>
@@ -184,7 +183,7 @@
 									  class="form-control"
 									  rows="5"
 									  placeholder="Nhập lời khuyên phát triển hoặc mẹo học tập...&#10;&#10;VD cho VARK:&#10;- Sử dụng sơ đồ tư duy và biểu đồ&#10;- Ghi chú bằng màu sắc&#10;- Xem video hướng dẫn&#10;&#10;VD cho MBTI:&#10;- Phát triển kỹ năng giao tiếp&#10;- Luyện tập tư duy logic&#10;- Tham gia hoạt động nhóm"></textarea>
-							<small class="form-text">Mẹo học tập (cho VARK) hoặc lời khuyên phát triển (cho các test khác)</small>
+							<small style="color: var(--text-secondary); font-size: 0.85rem;">Mẹo học tập (cho VARK) hoặc lời khuyên phát triển (cho các test khác)</small>
 						</div>
 
 						<div class="form-group">
@@ -197,14 +196,14 @@
 									  class="form-control"
 									  rows="5"
 									  placeholder="Nhập lời khuyên phát triển hoặc mẹo học tập...&#10;&#10;VD cho VARK:&#10;- Sử dụng sơ đồ tư duy và biểu đồ&#10;- Ghi chú bằng màu sắc&#10;- Xem video hướng dẫn&#10;&#10;VD cho MBTI:&#10;- Phát triển kỹ năng giao tiếp&#10;- Luyện tập tư duy logic&#10;- Tham gia hoạt động nhóm"></textarea>
-							<small class="form-text">Mẹo học tập (cho VARK) hoặc lời khuyên phát triển (cho các test khác)</small>
+							<small style="color: var(--text-secondary); font-size: 0.85rem;">Mẹo học tập (cho VARK) hoặc lời khuyên phát triển (cho các test khác)</small>
 						</div>
 					</div>
 				</div>
 
 				<!-- Additional Traits Section -->
-				<div class="form-section">
-					<h3>
+				<div style="margin-bottom: 2rem;">
+					<h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
 						<i class="bi bi-code-square"></i>
 						Thuộc Tính Bổ Sung (JSON)
 					</h3>
@@ -219,26 +218,26 @@
 								  class="form-control"
 								  rows="6"
 								  placeholder='Nhập dữ liệu JSON cho các thuộc tính bổ sung...&#10;&#10;VD:&#10;{&#10;  "tools": ["Notion", "Trello", "Mind Map"],&#10;  "learningStyle": "Visual",&#10;  "chart": {&#10;    "type": "bar",&#10;    "data": [70, 80, 90]&#10;  },&#10;  "tags": ["creative", "analytical"]&#10;}'></textarea>
-						<small class="form-text">Dữ liệu JSON linh hoạt cho công cụ, biểu đồ, và các thuộc tính khác</small>
+						<small style="color: var(--text-secondary); font-size: 0.85rem;">Dữ liệu JSON linh hoạt cho công cụ, biểu đồ, và các thuộc tính khác</small>
 					</div>
 
-					<div class="alert alert-info" style="margin-top: 1rem;">
+					<div style="padding: 1rem; background: #d1ecf1; border-left: 4px solid #0c5460; border-radius: 4px; margin-top: 1rem;">
 						<i class="bi bi-info-circle"></i>
 						<span>TraitsJson phải là JSON hợp lệ. Để trống nếu không sử dụng.</span>
 					</div>
 				</div>
-				<div class="alert alert-info">
+				<div style="padding: 1rem; background: #d1ecf1; border-left: 4px solid #0c5460; border-radius: 4px;">
 					<i class="bi bi-info-circle"></i>
-					<span>Các trường có dấu <span class="required">*</span> là bắt buộc</span>
+					<span>Các trường có dấu <span style="color: #dc3545;">*</span> là bắt buộc</span>
 				</div>
 			</div>
 
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary" onclick="closePersonalityTypeModal()">
+			<div class="modal-actions">
+				<button type="button" class="btn-cancel" onclick="closePersonalityTypeModal()">
 					<i class="bi bi-x-circle"></i>
 					Hủy
 				</button>
-				<button type="submit" class="btn btn-primary">
+				<button type="submit" class="btn-save">
 					<i class="bi bi-check-circle"></i>
 					<span id="submitBtnText">Thêm Mới</span>
 				</button>

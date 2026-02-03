@@ -1,0 +1,217 @@
+<!-- Blog Category Management Modal -->
+<div class="modal" id="categoryManagementModal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2><i class="bi bi-folder-fill"></i> Manage Blog Categories</h2>
+            <button class="modal-close" onclick="closeCategoryManagementModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        
+        <div class="form-section">
+            <!-- Add/Edit Category Form -->
+            <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="bi bi-plus-circle"></i> <span id="categoryFormTitle">Add New Category</span>
+                </h3>
+                <form id="categoryForm">
+                    <input type="hidden" id="categoryId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="categoryName">
+                                <i class="bi bi-tag"></i>
+                                Category Name <span style="color: #dc3545;">*</span>
+                            </label>
+                            <input type="text" id="categoryName" class="form-control" placeholder="e.g., Technology, Finance" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="categorySlug">
+                                <i class="bi bi-link-45deg"></i>
+                                Slug
+                            </label>
+                            <input type="text" id="categorySlug" class="form-control" placeholder="auto-generated" readonly>
+                            <small style="color: var(--text-secondary); font-size: 0.85rem;">Auto-generated from name</small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="categoryDescription">
+                                <i class="bi bi-text-paragraph"></i>
+                                Description
+                            </label>
+                            <textarea id="categoryDescription" class="form-control" rows="2" placeholder="Brief description of this category..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="categoryDisplayOrder">
+                                <i class="bi bi-sort-numeric-down"></i>
+                                Display Order
+                            </label>
+                            <input type="number" id="categoryDisplayOrder" class="form-control" value="0" min="0">
+                        </div>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="categoryIsActive" checked>
+                            <span>Active (visible to users)</span>
+                        </label>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn-cancel" onclick="resetCategoryForm()">
+                            <i class="bi bi-x-circle"></i> Reset
+                        </button>
+                        <button type="submit" class="btn-save">
+                            <i class="bi bi-check-circle"></i> <span id="categorySubmitText">Add Category</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Categories List -->
+            <div>
+                <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="bi bi-list-ul"></i> Existing Categories
+                </h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Name</th>
+                                <th>Slug</th>
+                                <th>Posts</th>
+                                <th>Order</th>
+                                <th>Status</th>
+                                <th style="width: 150px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="categoriesTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">Loading categories...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="closeCategoryManagementModal()">
+                <i class="bi bi-x-circle"></i> Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Category Management Specific Styles */
+.checkbox-group {
+    margin: 0;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table thead {
+    background: var(--bg-light);
+}
+
+.data-table th {
+    padding: 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.data-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+}
+
+.data-table tbody tr:hover {
+    background: var(--bg-light);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Action buttons in table */
+.btn-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: rgba(102, 126, 234, 0.1);
+    color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background: rgba(102, 126, 234, 0.2);
+    transform: translateY(-2px);
+}
+
+.btn-danger {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.btn-danger:hover {
+    background: rgba(220, 53, 69, 0.2);
+    transform: translateY(-2px);
+}
+
+.badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.badge-secondary {
+    background: rgba(158, 158, 158, 0.2);
+    color: #9e9e9e;
+    border: 1px solid rgba(158, 158, 158, 0.4);
+}
+</style>

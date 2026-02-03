@@ -426,5 +426,150 @@ namespace FinAI.WebPortal.Controllers
                 });
             }
         }
+
+        // =====================================================
+        // TEST CATEGORY MANAGEMENT
+        // =====================================================
+
+        [HttpGet]
+        [Route("GetTestCategoriesManagement")]
+        public async Task<IActionResult> GetTestCategoriesManagement()
+        {
+            try
+            {
+                var categories = await _context.TestCategories
+                    .OrderBy(c => c.DisplayOrder)
+                    .ThenBy(c => c.CategoryName)
+                    .Select(c => new
+                    {
+                        c.CategoryId,
+                        c.CategoryName,
+                        c.CategoryCode,
+                        c.Description,
+                        c.DisplayOrder,
+                        c.IsActive,
+                        TestCount = c.Tests.Count
+                    })
+                    .ToListAsync();
+
+                return Json(new { success = true, data = categories });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Route("CreateTestCategory")]
+        public async Task<IActionResult> CreateTestCategory([FromBody] TestCategoryViewModel model)
+        {
+            try
+            {
+                if (model == null)
+                    return Json(new { success = false, message = "Dữ liệu không hợp lệ" });
+
+                if (string.IsNullOrWhiteSpace(model.CategoryName))
+                    return Json(new { success = false, message = "Tên danh mục không được để trống" });
+
+                // Check if code already exists
+                var codeExists = await _context.TestCategories
+                    .AnyAsync(c => c.CategoryCode == model.CategoryCode);
+
+                if (codeExists)
+                    return Json(new { success = false, message = "Mã danh mục đã tồn tại" });
+
+                var category = new Infrastructure.Models.TestCategory
+                {
+                    CategoryId = Guid.NewGuid(),
+                    CategoryName = model.CategoryName,
+                    CategoryCode = model.CategoryCode,
+                    Description = model.Description,
+                    DisplayOrder = model.DisplayOrder,
+                    IsActive = model.IsActive,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                _context.TestCategories.Add(category);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Tạo danh mục thành công" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Route("UpdateTestCategory")]
+        public async Task<IActionResult> UpdateTestCategory([FromBody] TestCategoryViewModel model)
+        {
+            try
+            {
+                if (model == null || model.CategoryId == Guid.Empty)
+                    return Json(new { success = false, message = "Dữ liệu không hợp lệ" });
+
+                var category = await _context.TestCategories
+                    .FindAsync(model.CategoryId);
+
+                if (category == null)
+                    return Json(new { success = false, message = "Không tìm thấy danh mục" });
+
+                // Check if code already exists (excluding current category)
+                var codeExists = await _context.TestCategories
+                    .AnyAsync(c => c.CategoryCode == model.CategoryCode && c.CategoryId != model.CategoryId);
+
+                if (codeExists)
+                    return Json(new { success = false, message = "Mã danh mục đã tồn tại" });
+
+                category.CategoryName = model.CategoryName;
+                category.CategoryCode = model.CategoryCode;
+                category.Description = model.Description;
+                category.DisplayOrder = model.DisplayOrder;
+                category.IsActive = model.IsActive;
+                category.UpdatedAt = DateTime.UtcNow;
+
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Cập nhật danh mục thành công" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Route("DeleteTestCategory/{id}")]
+        public async Task<IActionResult> DeleteTestCategory(Guid id)
+        {
+            try
+            {
+                if (id == Guid.Empty)
+                    return Json(new { success = false, message = "ID không hợp lệ" });
+
+                var category = await _context.TestCategories
+                    .Include(c => c.Tests)
+                    .FirstOrDefaultAsync(c => c.CategoryId == id);
+
+                if (category == null)
+                    return Json(new { success = false, message = "Không tìm thấy danh mục" });
+
+                // Check if category has tests
+                if (category.Tests.Any())
+                    return Json(new { success = false, message = "Không thể xóa danh mục có test" });
+
+                _context.TestCategories.Remove(category);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Xóa danh mục thành công" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
     }
 }

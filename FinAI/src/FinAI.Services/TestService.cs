@@ -206,12 +206,6 @@ namespace FinAI.Services
                         resultSummary = "Chưa đủ dữ liệu.";
                     }
                 }
-                else if (categoryCode == "IQ" || categoryCode == "INTELLIGENCE")
-                {
-                    int iqScore = CalculateIQScore(totalScore, questions.Count);
-                    resultTypeCode = GetIQCategory(iqScore);
-                    resultSummary = $"IQ Score: {iqScore} ({resultTypeCode})";
-                }
                 else
                 {
                     resultTypeCode = "GENERAL";
@@ -260,7 +254,6 @@ namespace FinAI.Services
              : "Bạn đã hoàn thành bài test. Vui lòng nâng cấp Premium để xem phân tích chi tiết.",
 
                     PersonalityType = personalityType,
-
                     DimensionScores = dimensionScores,
                     Answers = isPremium ? answerDetails : null,
                     IsLocked = !isPremium
@@ -410,31 +403,6 @@ namespace FinAI.Services
                 _logger.LogError(ex, "Error getting test history for user {UserId}", userId);
                 return new List<TestSessionViewModel>();
             }
-        }
-
-        private int CalculateIQScore(int totalScore, int totalQuestions)
-        {
-            // Simple IQ calculation: map score to IQ range
-            double percentage = (double)totalScore / (totalQuestions * 10) * 100;
-
-            // IQ formula: 100 + (percentage - 50) * 0.6
-            int iq = (int)(100 + (percentage - 50) * 0.6);
-
-            return Math.Clamp(iq, 70, 145); // IQ range: 70-145
-        }
-
-        private string GetIQCategory(int iqScore)
-        {
-            return iqScore switch
-            {
-                >= 130 => "Very Superior",
-                >= 120 => "Superior",
-                >= 110 => "High Average",
-                >= 90 => "Average",
-                >= 80 => "Low Average",
-                >= 70 => "Borderline",
-                _ => "Below Average"
-            };
         }
 
         private async Task<PersonalityTypeResultDto?> GetPersonalityTypeDetailsAsync(string? typeCode)

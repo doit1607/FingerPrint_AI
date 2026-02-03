@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using FinAI.Infrastructure.Data;
 using FinAI.Services;
@@ -173,6 +174,154 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = "Blog post not found" });
 
             return Json(new { success = true, data = post });
+        }
+
+        // =====================================================
+        // BLOG CATEGORY MANAGEMENT
+        // =====================================================
+
+        [HttpGet]
+        [Route("GetBlogCategories")]
+        public async Task<IActionResult> GetBlogCategories()
+        {
+            try
+            {
+                var categories = await _context.BlogCategories
+                    .OrderBy(c => c.DisplayOrder)
+                    .ThenBy(c => c.CategoryName)
+                    .Select(c => new
+                    {
+                        c.CategoryId,
+                        c.CategoryName,
+                        c.CategorySlug,
+                        c.Description,
+                        c.DisplayOrder,
+                        c.IsActive,
+                        PostCount = c.BlogPosts.Count
+                    })
+                    .ToListAsync();
+
+                return Json(new { success = true, data = categories });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Route("CreateBlogCategory")]
+        [IgnoreAntiforgeryToken]
+        public async Task<IActionResult> CreateBlogCategory([FromBody] BlogCategoryViewModel model)
+        {
+            try
+            {
+                if (model == null)
+                    return Json(new { success = false, message = "Invalid data" });
+
+                if (string.IsNullOrWhiteSpace(model.CategoryName))
+                    return Json(new { success = false, message = "Category name is required" });
+
+                // Check if slug already exists
+                var slugExists = await _context.BlogCategories
+                    .AnyAsync(c => c.CategorySlug == model.CategorySlug);
+
+                if (slugExists)
+                    return Json(new { success = false, message = "Slug already exists" });
+
+                var category = new Infrastructure.Models.BlogCategory
+                {
+                    CategoryId = Guid.NewGuid(),
+                    CategoryName = model.CategoryName,
+                    CategorySlug = model.CategorySlug,
+                    Description = model.Description,
+                    DisplayOrder = model.DisplayOrder,
+                    IsActive = model.IsActive,
+                    CreatedAt = DateTime.UtcNow,
+                    UpdatedAt = DateTime.UtcNow
+                };
+
+                _context.BlogCategories.Add(category);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Category created successfully" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Route("UpdateBlogCategory")]
+        [IgnoreAntiforgeryToken]
+        public async Task<IActionResult> UpdateBlogCategory([FromBody] BlogCategoryViewModel model)
+        {
+            try
+            {
+                if (model == null || model.CategoryId == Guid.Empty)
+                    return Json(new { success = false, message = "Invalid data" });
+
+                var category = await _context.BlogCategories
+                    .FindAsync(model.CategoryId);
+
+                if (category == null)
+                    return Json(new { success = false, message = "Category not found" });
+
+                // Check if slug already exists (excluding current category)
+                var slugExists = await _context.BlogCategories
+                    .AnyAsync(c => c.CategorySlug == model.CategorySlug && c.CategoryId != model.CategoryId);
+
+                if (slugExists)
+                    return Json(new { success = false, message = "Slug already exists" });
+
+                category.CategoryName = model.CategoryName;
+                category.CategorySlug = model.CategorySlug;
+                category.Description = model.Description;
+                category.DisplayOrder = model.DisplayOrder;
+                category.IsActive = model.IsActive;
+                category.UpdatedAt = DateTime.UtcNow;
+
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Category updated successfully" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Route("DeleteBlogCategory/{id}")]
+        [IgnoreAntiforgeryToken]
+        public async Task<IActionResult> DeleteBlogCategory(Guid id)
+        {
+            try
+            {
+                if (id == Guid.Empty)
+                    return Json(new { success = false, message = "Invalid id" });
+
+                var category = await _context.BlogCategories
+                    .Include(c => c.BlogPosts)
+                    .FirstOrDefaultAsync(c => c.CategoryId == id);
+
+                if (category == null)
+                    return Json(new { success = false, message = "Category not found" });
+
+                // Check if category has posts
+                if (category.BlogPosts.Any())
+                    return Json(new { success = false, message = "Cannot delete category with existing posts" });
+
+                _context.BlogCategories.Remove(category);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Category deleted successfully" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
         }
     }
 }

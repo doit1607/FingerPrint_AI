@@ -1,6 +1,5 @@
 ﻿<div class="modal" id="testModal">
-	<div class="modal-overlay" onclick="closeTestModal()"></div>
-	<div class="modal-container">
+	<div class="modal-content">
 		<div class="modal-header">
 			<h2 id="modalTitle">Thêm Bài Test Mới</h2>
 			<button class="modal-close" onclick="closeTestModal()">
@@ -11,62 +10,56 @@
 		<form id="testForm">
 			<input type="hidden" id="testId" name="testId">
 
-			<div class="modal-body">
-				<div class="form-section">
-					<h3>Thông Tin Cơ Bản</h3>
+			<div class="form-section">
+				<h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">Thông Tin Cơ Bản</h3>
 
-					<div class="form-group">
-						<label for="testTitle">Tiêu Đề <span class="required">*</span></label>
-						<input type="text" id="testTitle" name="title" class="form-control" required>
-					</div>
-
-					<div class="form-group">
-						<label for="testDescription">Mô Tả <span class="required">*</span></label>
-						<textarea id="testDescription" name="description" class="form-control" rows="4" required></textarea>
-					</div>
-
-					<div class="form-group">
-						<label for="testCategory">Danh Mục <span class="required">*</span></label>
-						<select id="testCategory" name="categoryId" class="form-control" required>
-							<option value="">Đang tải danh mục...</option>
-						</select>
-					</div>
-
-					<div class="form-row">
-						<div class="form-group">
-							<label for="testDuration">Thời Gian (phút) <span class="required">*</span></label>
-							<input type="number" id="testDuration" name="duration" class="form-control" min="1" required>
-						</div>
-
-						<div class="form-group">
-							<label for="testStatus">Trạng Thái <span class="required">*</span></label>
-							<select id="testStatus" name="status" class="form-control" required>
-								<option value="true">Đang Hoạt Động</option>
-								<option value="false">Ẩn</option>
-							</select>
-						</div>
-					</div>
-
-
+				<div class="form-group">
+					<label for="testTitle"><i class="bi bi-card-heading"></i> Tiêu Đề <span style="color: #dc3545;">*</span></label>
+					<input type="text" id="testTitle" name="title" class="form-control" required placeholder="Nhập tiêu đề bài test...">
 				</div>
 
-				<!-- Instructions Section -->
-				<div class="form-section">
-					<h3>Hướng Dẫn</h3>
+				<div class="form-group">
+					<label for="testDescription"><i class="bi bi-text-paragraph"></i> Mô Tả <span style="color: #dc3545;">*</span></label>
+					<textarea id="testDescription" name="description" class="form-control" rows="4" required placeholder="Nhập mô tả chi tiết..."></textarea>
+				</div>
+
+				<div class="form-group">
+					<label for="testCategory"><i class="bi bi-folder"></i> Danh Mục <span style="color: #dc3545;">*</span></label>
+					<select id="testCategory" name="categoryId" class="form-control" required>
+						<option value="">Đang tải danh mục...</option>
+					</select>
+				</div>
+
+				<div class="form-row">
 					<div class="form-group">
-						<label for="testInstructions">Hướng Dẫn Làm Bài</label>
-						<textarea id="testInstructions" name="instructions" class="form-control" rows="6"
-								  placeholder="Nhập hướng dẫn chi tiết cho người làm bài..."></textarea>
+						<label for="testDuration"><i class="bi bi-clock"></i> Thời Gian (phút) <span style="color: #dc3545;">*</span></label>
+						<input type="number" id="testDuration" name="duration" class="form-control" min="1" required placeholder="30">
+					</div>
+
+					<div class="form-group">
+						<label for="testStatus"><i class="bi bi-toggle-on"></i> Trạng Thái <span style="color: #dc3545;">*</span></label>
+						<select id="testStatus" name="status" class="form-control" required>
+							<option value="true">Đang Hoạt Động</option>
+							<option value="false">Ẩn</option>
+						</select>
 					</div>
 				</div>
 			</div>
 
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary" onclick="closeTestModal()">
+			<div class="form-section" style="margin-top: 1.5rem;">
+				<h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">Hướng Dẫn</h3>
+				<div class="form-group">
+					<label for="testInstructions"><i class="bi bi-info-circle"></i> Hướng Dẫn Làm Bài</label>
+					<textarea id="testInstructions" name="instructions" class="form-control" rows="6" placeholder="Nhập hướng dẫn chi tiết cho người làm bài..."></textarea>
+				</div>
+			</div>
+
+			<div class="modal-actions">
+				<button type="button" class="btn-cancel" onclick="closeTestModal()">
 					<i class="bi bi-x-circle"></i>
 					Hủy
 				</button>
-				<button type="submit" class="btn btn-primary">
+				<button type="submit" class="btn-save">
 					<i class="bi bi-check-circle"></i>
 					<span id="submitBtnText">Lưu Bài Test</span>
 				</button>

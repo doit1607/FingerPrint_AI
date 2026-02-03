@@ -189,73 +189,81 @@ async function loadServices() {
     }
 }
 
-// ===== RENDER SERVICES TABLE =====
+// ===== RENDER SERVICES GRID =====
 function renderServicesTable() {
-    const tbody = document.getElementById('servicesTableBody');
-    if (!tbody) {
-        console.warn('⚠️ Table body not found, skipping render');
+    const grid = document.getElementById('servicesGrid');
+    if (!grid) {
+        console.warn('⚠️ Services grid not found, skipping render');
         return;
     }
 
     if (filteredServices.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="8" class="text-center py-5">
-                    <div class="empty-state">
-                        <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
-                        <p class="text-muted">Không tìm thấy dịch vụ nào</p>
-                    </div>
-                </td>
-            </tr>
+        grid.innerHTML = `
+            <div style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+                <div class="empty-state">
+                    <i class="bi bi-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                    <p class="text-muted">Không tìm thấy dịch vụ nào</p>
+                </div>
+            </div>
         `;
         return;
     }
 
-    tbody.innerHTML = filteredServices.map((service, index) => `
-        <tr data-service-id="${service.serviceId}">
-            <td class="text-center">${index + 1}</td>
-            <td class="text-center">
-                <span style="font-size: 24px;">${service.iconClass || '⭐'}</span>
-            </td>
-            <td>
-                <div>
-                    <strong>${escapeHtml(service.serviceName)}</strong>
-                    <br>
-                    <small class="text-muted">${escapeHtml(service.serviceSlug)}</small>
-                </div>
-            </td>
-            <td>
-                <span class="text-truncate d-inline-block" style="max-width: 200px;">
-                    ${truncateText(service.description || 'Chưa có mô tả', 60)}
-                </span>
-            </td>
-            <td class="text-end">
-                <span class="badge bg-success">${service.formattedPrice}</span>
-            </td>
-            <td class="text-center">
-                <span class="badge bg-info">${service.featureCount} tính năng</span>
-            </td>
-            <td class="text-center">
-                ${service.isPopular ? '<span class="badge bg-warning mb-1">⭐ Phổ biến</span><br>' : ''}
-                ${service.isActive
-            ? '<span class="badge bg-success">Hoạt động</span>'
-            : '<span class="badge bg-secondary">Tạm dừng</span>'}
-            </td>
-            <td class="text-center">
-                <div class="btn-group">
-                    <button class="btn btn-sm btn-primary" onclick="editService(${service.serviceId})">
-                        <i class="bi bi-pencil"></i>
+    grid.innerHTML = filteredServices.map(service => `
+        <div class="service-card" data-service-id="${service.serviceId}">
+            <div class="service-header">
+                <div class="service-actions">
+                    <button class="btn-action btn-edit" onclick="editService('${service.serviceId}')" title="Edit Service">
+                        <i class="bi bi-pencil-fill"></i>
                     </button>
-                    <button class="btn btn-sm btn-${service.isActive ? 'warning' : 'success'}" 
-                            onclick="toggleServiceStatus(${service.serviceId})">
+                    <button class="btn-action btn-toggle" onclick="toggleServiceStatus('${service.serviceId}')" title="Toggle Status">
                         <i class="bi bi-power"></i>
                     </button>
-                    <button class="btn btn-sm btn-danger" onclick="deleteService(${service.serviceId})">
-                        <i class="bi bi-trash"></i>
+                    <button class="btn-action btn-delete" onclick="deleteService('${service.serviceId}')" title="Delete Service">
+                        <i class="bi bi-trash-fill"></i>
                     </button>
                 </div>
-            </td>
-        </tr>
+            </div>
+            <div class="service-body">
+                <h3>${escapeHtml(service.serviceName)}</h3>
+                <p class="service-description">${escapeHtml(service.description || 'Chưa có mô tả')}</p>
+                
+                <div class="service-meta">
+                    <span class="service-category">
+                        <i class="bi bi-tag"></i>
+                        ${service.serviceType || 'General'}
+                    </span>
+                    <span class="${service.isActive ? 'badge-success' : 'badge-warning'}">
+                        ${service.isActive ? 'Active' : 'Inactive'}
+                    </span>
+                </div>
+
+                <div class="service-features">
+                    ${(service.features || []).slice(0, 3).map(feature => `
+                        <span class="feature-tag">
+                            <i class="bi bi-check-circle"></i>
+                            ${escapeHtml(feature)}
+                        </span>
+                    `).join('')}
+                    ${(service.features || []).length > 3 ? `
+                        <span class="feature-tag">
+                            <i class="bi bi-three-dots"></i>
+                            +${(service.features || []).length - 3} more
+                        </span>
+                    ` : ''}
+                </div>
+
+                <div class="service-footer">
+                    <div class="service-price">
+                        <span class="price-amount">${service.formattedPrice || service.price + ' ' + service.currency}</span>
+                    </div>
+                    <div class="service-subscribers">
+                        <i class="bi bi-people"></i>
+                        <span>${service.totalSubscribers || 0} subscribers</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     `).join('');
 }
 
@@ -470,12 +478,18 @@ function applyFilters() {
 function updateStatistics() {
     const totalServices = allServices.length;
     const activeServices = allServices.filter(s => s.isActive).length;
+    const inactiveServices = allServices.filter(s => !s.isActive).length;
+    const totalSubscribers = allServices.reduce((sum, s) => sum + (s.totalSubscribers || 0), 0);
 
     const totalEl = document.getElementById('totalServices');
     const activeEl = document.getElementById('activeServices');
+    const inactiveEl = document.getElementById('inactiveServices');
+    const subscribersEl = document.getElementById('totalSubscribers');
 
     if (totalEl) totalEl.textContent = totalServices;
     if (activeEl) activeEl.textContent = activeServices;
+    if (inactiveEl) inactiveEl.textContent = inactiveServices;
+    if (subscribersEl) subscribersEl.textContent = totalSubscribers;
 }
 
 // ===== HELPER FUNCTIONS =====
@@ -501,14 +515,33 @@ function hideLoadingSpinner() {
 }
 
 function showNotification(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type}`;
+    
     const icons = {
-        success: '✅',
-        error: '❌',
-        warning: '⚠️',
-        info: 'ℹ️'
+        success: 'bi-check-circle-fill',
+        error: 'bi-exclamation-circle-fill',
+        warning: 'bi-exclamation-triangle-fill',
+        info: 'bi-info-circle-fill'
     };
-
-    alert(`${icons[type] || icons.info} ${message}`);
+    
+    toast.innerHTML = `
+        <i class="bi ${icons[type] || icons.info}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Show toast
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 100);
+    
+    // Hide and remove toast
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
 }
 
 // Make functions globally accessible
