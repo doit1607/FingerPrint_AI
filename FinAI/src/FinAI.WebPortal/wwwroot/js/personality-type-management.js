@@ -10,6 +10,100 @@ function jsonArrayToText(jsonString) {
     }
 }
 
+window.checkCategoryType = function() {
+    console.log('🔍 checkCategoryType called');
+    
+    const categorySelect = document.getElementById('categoryId');
+    if (!categorySelect) {
+        console.error('❌ categorySelect not found');
+        return;
+    }
+    
+    const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+    const categoryCode = selectedOption ? selectedOption.getAttribute('data-code') : '';
+    const categoryName = selectedOption ? selectedOption.text : '';
+    
+    console.log('📋 Category:', categoryName, '| Code:', categoryCode);
+    
+    // Get sections
+    const careerSection = document.getElementById('careerSection');
+    const famousPersonsText = document.getElementById('famousPersonsText');
+    const famousPersonsGroup = famousPersonsText ? famousPersonsText.parentElement.parentElement : null;
+    
+    console.log('🔎 Elements found:');
+    console.log('  - careerSection:', !!careerSection);
+    console.log('  - famousPersonsText:', !!famousPersonsText);
+    console.log('  - famousPersonsGroup:', !!famousPersonsGroup);
+    
+    // Reset visibility
+    if (careerSection) careerSection.style.display = '';
+    if (famousPersonsGroup) famousPersonsGroup.style.display = '';
+    
+    // Detect test type
+    const codeUpper = (categoryCode || '').toUpperCase();
+    const nameUpper = (categoryName || '').toUpperCase();
+    
+    let testType = 'OTHER';
+    if (codeUpper === 'VARK' || nameUpper.includes('VARK')) {
+        testType = 'VARK';
+    } else if (codeUpper === 'MBTI' || nameUpper.includes('MBTI')) {
+        testType = 'MBTI';
+    } else if (codeUpper === 'HOLLAND' || codeUpper === 'CAREER' || nameUpper.includes('HOLLAND')) {
+        testType = 'HOLLAND';
+    }
+    
+    console.log('✅ Test type detected:', testType);
+    
+    // Apply rules
+    if (testType === 'VARK') {
+        if (careerSection) {
+            careerSection.style.display = 'none';
+            console.log('✅ Hidden career section for VARK');
+        }
+        updateLabel('strengthsText', 'Cách học hiệu quả');
+        updateLabel('weaknessesText', 'Lưu ý khi học');
+        updateLabel('developmentAdvice', 'Công cụ gợi ý');
+        updateLabel('learningTip', 'Mẹo học tập');
+    } else if (testType === 'MBTI') {
+        console.log('✅ Show all for MBTI');
+        updateLabel('strengthsText', 'Điểm mạnh');
+        updateLabel('weaknessesText', 'Điểm yếu');
+        updateLabel('careerPathsText', 'Nghề nghiệp phù hợp');
+        updateLabel('famousPersonsText', 'Người nổi tiếng');
+        updateLabel('developmentAdvice', 'Lời khuyên phát triển');
+        updateLabel('learningTip', 'Mẹo phát triển bản thân');
+    } else if (testType === 'HOLLAND') {
+        console.log('🎯 HOLLAND - Hiding famous persons');
+        if (famousPersonsGroup) {
+            famousPersonsGroup.style.display = 'none';
+            console.log('✅ Set display = none');
+            console.log('   Current display:', famousPersonsGroup.style.display);
+        } else {
+            console.error('❌ famousPersonsGroup is NULL!');
+        }
+        updateLabel('strengthsText', 'Điểm mạnh');
+        updateLabel('weaknessesText', 'Điểm cần cải thiện');
+        updateLabel('careerPathsText', 'Nghề nghiệp phù hợp');
+        updateLabel('developmentAdvice', 'Lời khuyên phát triển sự nghiệp');
+        updateLabel('learningTip', 'Môi trường làm việc phù hợp');
+    }
+    
+    console.log('✅ checkCategoryType completed');
+};
+
+// Helper function to update label text
+function updateLabel(inputId, newText) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    
+    const label = input.closest('.form-group')?.querySelector('label');
+    if (label) {
+        const icon = label.querySelector('i');
+        const iconHtml = icon ? icon.outerHTML : '';
+        label.innerHTML = `${iconHtml} ${newText}`;
+    }
+}
+
 // Open modal for adding new personality type
 // Hàm mở modal Thêm Mới
 function openAddPersonalityTypeModal() {
@@ -107,6 +201,59 @@ function closePersonalityTypeModal() {
 // Close modal when clicking outside - DISABLED to prevent accidental data loss
 document.addEventListener('DOMContentLoaded', function () {
     const modal = document.getElementById('personalityTypeModal');
+    const categorySelect = document.getElementById('categoryId');
+    
+    console.log('🚀 DOMContentLoaded - personality-type-management.js loaded');
+    console.log('categorySelect found:', !!categorySelect);
+    
+    // Add event listener for category change
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            console.log('📢 Category changed - calling checkCategoryType');
+            
+            // Inline implementation to avoid caching issues
+            const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+            const categoryCode = selectedOption ? selectedOption.getAttribute('data-code') : '';
+            const categoryName = selectedOption ? selectedOption.text : '';
+            
+            console.log('Category:', categoryName, 'Code:', categoryCode);
+            
+            const careerSection = document.getElementById('careerSection');
+            const famousPersonsText = document.getElementById('famousPersonsText');
+            const famousPersonsGroup = famousPersonsText ? famousPersonsText.closest('.form-group') : null;
+            
+            console.log('Elements:', {
+                careerSection: !!careerSection,
+                famousPersonsText: !!famousPersonsText,
+                famousPersonsGroup: !!famousPersonsGroup
+            });
+            
+            // Reset
+            if (careerSection) careerSection.style.display = '';
+            if (famousPersonsGroup) famousPersonsGroup.style.display = '';
+            
+            // Detect type
+            const codeUpper = (categoryCode || '').toUpperCase();
+            const nameUpper = (categoryName || '').toUpperCase();
+            
+            if (codeUpper === 'VARK' || nameUpper.includes('VARK')) {
+                console.log('Type: VARK - hiding career section');
+                if (careerSection) careerSection.style.display = 'none';
+            } else if (codeUpper === 'HOLLAND' || codeUpper === 'CAREER' || nameUpper.includes('HOLLAND')) {
+                console.log('Type: HOLLAND - hiding famous persons');
+                if (famousPersonsGroup) {
+                    famousPersonsGroup.style.display = 'none';
+                    console.log('Famous persons hidden!');
+                }
+            } else {
+                console.log('Type: OTHER/MBTI - show all');
+            }
+        });
+        console.log('✅ Event listener attached to categorySelect');
+    } else {
+        console.error('❌ categorySelect not found in DOM');
+    }
+    
     // if (modal) {
     //     modal.addEventListener('click', function (e) {
     //         if (e.target === modal) {

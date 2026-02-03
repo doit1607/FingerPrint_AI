@@ -109,6 +109,11 @@ function displayResult(data) {
         case 'VARK':
             displayVARKResult(data);
             break;
+        case 'HOLLAND':
+        case 'CAREER':
+        case 'RIASEC':
+            displayHollandResult(data);
+            break;
         case 'IQ':
         case 'INTELLIGENCE':
             displayIQResult(data);
@@ -359,6 +364,207 @@ function displayVARKResult(data) {
 
         ${createAIInsightsSection()}
         ${createFooterActions()}
+    `;
+}
+
+// ===== HOLLAND (RIASEC) RESULT DISPLAY =====
+function displayHollandResult(data) {
+    let details = data.detailedResults || [];
+    const dimensions = data.dimensionScores || {};
+    const hollandCode = data.resultTypeCode || '';
+
+    // Nếu không có detailedResults, tạo từ dimensionScores
+    if (details.length === 0 && Object.keys(dimensions).length > 0) {
+        const hollandTypes = {
+            'R': { name: 'Realistic (Thực tế)', icon: '🔧', description: 'Thích làm việc với đồ vật, máy móc, công cụ' },
+            'I': { name: 'Investigative (Nghiên cứu)', icon: '🔬', description: 'Thích quan sát, học hỏi, phân tích, giải quyết vấn đề' },
+            'A': { name: 'Artistic (Nghệ thuật)', icon: '🎨', description: 'Thích sáng tạo, thể hiện bản thân qua nghệ thuật' },
+            'S': { name: 'Social (Xã hội)', icon: '👥', description: 'Thích làm việc với người, giúp đỡ, dạy dỗ, chăm sóc' },
+            'E': { name: 'Enterprising (Doanh nghiệp)', icon: '💼', description: 'Thích lãnh đạo, thuyết phục, quản lý' },
+            'C': { name: 'Conventional (Truyền thống)', icon: '📋', description: 'Thích làm việc với dữ liệu, tổ chức, hệ thống' }
+        };
+
+        const totalScore = Object.values(dimensions).reduce((sum, val) => sum + (val || 0), 0);
+        
+        if (totalScore > 0) {
+            details = Object.keys(dimensions).map(code => ({
+                typeCode: code,
+                typeName: hollandTypes[code]?.name || code,
+                icon: hollandTypes[code]?.icon || '📌',
+                description: hollandTypes[code]?.description || '',
+                score: dimensions[code] || 0,
+                percentage: Math.round(((dimensions[code] || 0) / totalScore) * 100)
+            }));
+            details.sort((a, b) => b.percentage - a.percentage);
+        }
+    }
+
+    const top3 = details.slice(0, 3);
+    const winner = details[0] || {};
+
+    const renderList = (items) => {
+        if (!items || !Array.isArray(items) || items.length === 0) {
+            return '<li style="color: var(--text-muted); list-style: none;">Đang cập nhật dữ liệu...</li>';
+        }
+        return items.map(item => `<li>${item}</li>`).join('');
+    };
+
+    const mainWrapper = document.querySelector('.result-main-wrapper');
+
+    mainWrapper.innerHTML = `
+        <div class="personality-type-card fade-in">
+            <div class="personality-header">
+                <div class="personality-icon">${winner.icon || '🎯'}</div>
+                <div class="personality-info">
+                    <h2>Mã Holland: ${hollandCode}</h2>
+                    <p>Định hướng nghề nghiệp của bạn</p>
+                </div>
+            </div>
+            <div class="personality-description">
+                <h3>📋 Tổng quan</h3>
+                <p>${data.resultSummary || winner.description || 'Mã Holland của bạn cho thấy xu hướng nghề nghiệp phù hợp nhất với tính cách và sở thích của bạn.'}</p>
+            </div>
+        </div>
+
+        <div class="result-two-columns">
+            <div class="definition-section fade-in">
+                <h3 class="section-title">
+                    <i class="bi bi-trophy"></i>
+                    Top 3 Nhóm Nghề Nghiệp
+                </h3>
+                <div class="section-content">
+                    ${top3.map((item, index) => `
+                        <div class="holland-top-item" style="margin-bottom: 1rem; padding: 1rem; background: var(--bg-secondary); border-radius: 8px;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+                                <span style="font-size: 2rem;">${item.icon}</span>
+                                <div>
+                                    <strong style="font-size: 1.1rem; color: var(--primary);">#${index + 1} ${item.typeCode} - ${item.typeName}</strong>
+                                    <div style="color: var(--text-secondary); font-size: 0.9rem;">${item.percentage}% phù hợp</div>
+                                </div>
+                            </div>
+                            <p style="margin: 0; color: var(--text-primary);">${item.description}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="breakdown-section fade-in" style="animation-delay: 0.1s;">
+                <h3 class="section-title">
+                    <i class="bi bi-pie-chart"></i>
+                    Phân tích RIASEC
+                </h3>
+                <div class="breakdown-list" id="breakdownList">
+                    ${details.map((item, index) => {
+                        const colors = { 
+                            'R': '#8b5cf6', 
+                            'I': '#3b82f6', 
+                            'A': '#ec4899', 
+                            'S': '#10b981', 
+                            'E': '#f59e0b', 
+                            'C': '#6366f1' 
+                        };
+                        const color = colors[item.typeCode] || '#718096';
+                        return `
+                            <div class="breakdown-item" style="animation-delay: ${0.1 + index * 0.1}s;">
+                                <span class="breakdown-label">${item.icon} ${item.typeName}</span>
+                                <span class="breakdown-value">${item.percentage}%</span>
+                                <div class="breakdown-bar">
+                                    <div class="breakdown-bar-fill" style="width: ${item.percentage}%; background: ${color};"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        </div>
+
+        <div class="action-cards-section">
+            <h3 class="action-cards-title">💼 Gợi ý nghề nghiệp</h3>
+            <div class="action-cards-grid">
+                <div class="action-card fade-in" onclick="scrollToSection('careers')">
+                    <div class="action-card-icon">🎯</div>
+                    <div class="action-card-content">
+                        <h3>Nghề nghiệp phù hợp</h3>
+                        <p>Danh sách gợi ý</p>
+                    </div>
+                    <i class="bi bi-chevron-right action-card-arrow"></i>
+                </div>
+                <div class="action-card fade-in" style="animation-delay: 0.1s;" onclick="scrollToSection('strengths')">
+                    <div class="action-card-icon">💪</div>
+                    <div class="action-card-content">
+                        <h3>Điểm mạnh</h3>
+                        <p>Khả năng nổi bật</p>
+                    </div>
+                    <i class="bi bi-chevron-right action-card-arrow"></i>
+                </div>
+                <div class="action-card fade-in" style="animation-delay: 0.2s;" onclick="scrollToSection('advice')">
+                    <div class="action-card-icon">💡</div>
+                    <div class="action-card-content">
+                        <h3>Lời khuyên</h3>
+                        <p>Phát triển sự nghiệp</p>
+                    </div>
+                    <i class="bi bi-chevron-right action-card-arrow"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="result-details-section" id="careers">
+            <div class="result-details-grid">
+                <div class="detail-card fade-in">
+                    <div class="detail-card-header">
+                        <div class="detail-card-icon">🎯</div>
+                        <h3 class="detail-card-title">Nghề nghiệp phù hợp</h3>
+                    </div>
+                    <ul class="detail-card-list">
+                        ${renderList(winner.careerPaths || winner.careers)}
+                    </ul>
+                </div>
+                <div class="detail-card fade-in" style="animation-delay: 0.1s;" id="strengths">
+                    <div class="detail-card-header">
+                        <div class="detail-card-icon">💪</div>
+                        <h3 class="detail-card-title">Điểm mạnh</h3>
+                    </div>
+                    <ul class="detail-card-list">
+                        ${renderList(winner.strengths)}
+                    </ul>
+                </div>
+                <div class="detail-card fade-in" style="animation-delay: 0.2s;">
+                    <div class="detail-card-header">
+                        <div class="detail-card-icon">📚</div>
+                        <h3 class="detail-card-title">Môi trường làm việc</h3>
+                    </div>
+                    <ul class="detail-card-list">
+                        ${renderList(winner.environment || winner.workEnvironment)}
+                    </ul>
+                </div>
+                <div class="detail-card fade-in" style="animation-delay: 0.3s;" id="advice">
+                    <div class="detail-card-header">
+                        <div class="detail-card-icon">💡</div>
+                        <h3 class="detail-card-title">Lời khuyên phát triển</h3>
+                    </div>
+                    <ul class="detail-card-list">
+                        ${renderList(winner.developmentAdvice || winner.advice)}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        ${createAIInsightsSection()}
+
+        <div class="action-buttons-section fade-in">
+            <button class="action-btn secondary" onclick="downloadResult()">
+                <i class="bi bi-download"></i>
+                Tải báo cáo
+            </button>
+            <button class="action-btn secondary" onclick="shareResult()">
+                <i class="bi bi-share"></i>
+                Chia sẻ
+            </button>
+            <button class="action-btn primary" onclick="retakeTest()">
+                <i class="bi bi-arrow-repeat"></i>
+                Làm lại
+            </button>
+        </div>
     `;
 }
 

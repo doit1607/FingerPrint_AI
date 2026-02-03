@@ -120,7 +120,7 @@ function animateServiceCards() {
 // ===== BOOK SERVICE =====
 function bookService(serviceId, isRenewal = false) {
     // Kiểm tra xem user đã đăng nhập chưa
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem('accessToken');
     if (!token) {
         // Chưa đăng nhập - chuyển đến trang login
         alert('Vui lòng đăng nhập để đăng ký dịch vụ');
