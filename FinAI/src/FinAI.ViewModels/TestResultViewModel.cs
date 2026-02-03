@@ -17,7 +17,7 @@ public class TestResultViewModel
     public PersonalityTypeResultDto? PersonalityType { get; set; }
     public List<DimensionDetailDto>? DetailedResults { get; set; }
     public Dictionary<string, int> DimensionScores { get; set; } = new();
-    public List<AnswerDetailDto> Answers { get; set; } = new();
+    public List<AnswerDetailDto>? Answers { get; set; } = new();
     public bool IsCompleted { get; set; }
     public string CategoryCode { get; set; } = string.Empty;
     public string ResultSummary { get; set; } = string.Empty;

@@ -10,12 +10,10 @@
 			   (currentAction?.Equals(action, StringComparison.OrdinalIgnoreCase) ?? false);
 	}
 
-	// ✅ FIXED: Include VARKStyles in active check
 	bool IsTestMenuActive()
 	{
-		return IsActive("Admin", "Tests") ||
-			   IsActive("Admin", "PersonalityTypes") ||
-			   IsActive("Admin", "VARKStyles");
+		return IsActive("TestManagement", "Tests") ||
+			   IsActive("PersonalityTypeManagement", "PersonalityTypes");
 	}
 }
 
@@ -31,27 +29,27 @@
 	</div>
 
 	<nav class="sidebar-nav">
-		<a href="@Url.Action("Dashboard", "Admin")" class="nav-item @(IsActive("Admin", "Dashboard") ? "active" : "")">
+		<a href="@Url.Action("Dashboard", "AdminDashboard")" class="nav-item @(IsActive("AdminDashboard", "Dashboard") ? "active" : "")">
 			<i class="bi bi-speedometer2"></i>
 			<span>Dashboard</span>
 		</a>
-		<a href="@Url.Action("Messages", "Admin")" class="nav-item @(IsActive("Admin", "Messages") ? "active" : "")">
+		<a href="@Url.Action("Messages", "Message")" class="nav-item @(IsActive("Message", "Messages") ? "active" : "")">
 			<i class="bi bi-chat-dots"></i>
 			<span>Messages</span>
 		</a>
-		<a href="@Url.Action("Users", "Admin")" class="nav-item @(IsActive("Admin", "Users") ? "active" : "")">
+		<a href="@Url.Action("Users", "UserManagement")" class="nav-item @(IsActive("UserManagement", "Users") ? "active" : "")">
 			<i class="bi bi-people"></i>
 			<span>Users</span>
 		</a>
-		<a href="@Url.Action("Services", "Admin")" class="nav-item @(IsActive("Admin", "Services") ? "active" : "")">
+		<a href="@Url.Action("Services", "ServiceManagement")" class="nav-item @(IsActive("ServiceManagement", "Services") ? "active" : "")">
 			<i class="bi bi-gear"></i>
 			<span>Services</span>
 		</a>
-		<a href="@Url.Action("Subscriptions", "Admin")" class="nav-item @(IsActive("Admin", "Subscriptions") ? "active" : "")">
+		<a href="@Url.Action("Subscriptions", "SubscriptionManagement")" class="nav-item @(IsActive("SubscriptionManagement", "Subscriptions") ? "active" : "")">
 			<i class="bi bi-credit-card"></i>
 			<span>Subscriptions</span>
 		</a>
-		<a href="@Url.Action("Blogs", "Admin")" class="nav-item @(IsActive("Admin", "Blogs") ? "active" : "")">
+		<a href="@Url.Action("Blogs", "BlogManagement")" class="nav-item @(IsActive("BlogManagement", "Blogs") ? "active" : "")">
 			<i class="bi bi-journal-text"></i>
 			<span>Blog Posts</span>
 		</a>
@@ -64,11 +62,11 @@
 				<i class="bi bi-chevron-down dropdown-icon"></i>
 			</a>
 			<div class="dropdown-menu @(IsTestMenuActive() ? "show" : "")">
-				<a href="@Url.Action("Tests", "Admin")" class="dropdown-item @(IsActive("Admin", "Tests") ? "active" : "")">
+				<a href="@Url.Action("Tests", "TestManagement")" class="dropdown-item @(IsActive("TestManagement", "Tests") ? "active" : "")">
 					<i class="bi bi-question-circle"></i>
 					<span>Tests & Questions</span>
 				</a>
-				<a href="@Url.Action("PersonalityTypes", "Admin")" class="dropdown-item @(IsActive("Admin", "PersonalityTypes") ? "active" : "")">
+				<a href="@Url.Action("PersonalityTypes", "PersonalityTypeManagement")" class="dropdown-item @(IsActive("PersonalityTypeManagement", "PersonalityTypes") ? "active" : "")">
 					<i class="bi bi-person-badge"></i>
 					<span>Personality Types</span>
 				</a>
@@ -150,7 +148,6 @@
 			border-left: 3px solid #a78bfa;
 		}
 
-	/* Light theme adjustments */
 	body.light-theme .dropdown-menu {
 		background: rgba(102, 126, 234, 0.05);
 		border-left-color: rgba(102, 126, 234, 0.3);
@@ -171,7 +168,6 @@
 			border-left-color: #667eea;
 		}
 
-	/* Responsive */
 	@@media (max-width: 768px) {
 		.dropdown-menu {
 			margin-left: 0.5rem;

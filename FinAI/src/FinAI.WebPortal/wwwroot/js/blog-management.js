@@ -628,18 +628,36 @@ function hideLoading() {
 }
 
 /**
- * Show notification (improved version)
+ * Show notification (toast notification)
  */
 function showNotification(message, type = 'info') {
-    // Simple alert for now - can be replaced with toast library
-    const icon = {
-        'success': '✅',
-        'error': '❌',
-        'warning': '⚠️',
-        'info': 'ℹ️'
-    }[type] || 'ℹ️';
+    // Remove existing toasts
+    const existingToasts = document.querySelectorAll('.toast');
+    existingToasts.forEach(toast => toast.remove());
+
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type} show`;
     
-    alert(`${icon} ${message}`);
+    const icon = {
+        'success': 'bi-check-circle-fill',
+        'error': 'bi-x-circle-fill',
+        'warning': 'bi-exclamation-triangle-fill',
+        'info': 'bi-info-circle-fill'
+    }[type] || 'bi-info-circle-fill';
+    
+    toast.innerHTML = `
+        <i class="bi ${icon}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
 }
 
 // =====================================================
@@ -663,3 +681,262 @@ window.addEventListener('beforeunload', function() {
 
 
 window.showNotification = showNotification;
+
+// =====================================================
+// BLOG CATEGORY MANAGEMENT
+// =====================================================
+
+const categoryModal = document.getElementById('categoryManagementModal');
+const manageCategoriesBtn = document.getElementById('manageCategoriesBtn');
+const categoryForm = document.getElementById('categoryForm');
+const categoryNameInput = document.getElementById('categoryName');
+const categorySlugInput = document.getElementById('categorySlug');
+
+// Open category management modal
+if (manageCategoriesBtn) {
+    manageCategoriesBtn.addEventListener('click', () => {
+        openCategoryManagementModal();
+    });
+}
+
+/**
+ * Open category management modal
+ */
+function openCategoryManagementModal() {
+    if (categoryModal) {
+        categoryModal.classList.add('active');
+        loadCategories();
+        resetCategoryForm();
+    }
+}
+
+/**
+ * Close category management modal
+ */
+function closeCategoryManagementModal() {
+    if (categoryModal) {
+        categoryModal.classList.remove('active');
+        resetCategoryForm();
+    }
+}
+
+/**
+ * Load all categories
+ */
+async function loadCategories() {
+    try {
+        const response = await fetch('/Admin/GetBlogCategories');
+        const result = await response.json();
+
+        if (result.success && result.data) {
+            renderCategoriesTable(result.data);
+        } else {
+            document.getElementById('categoriesTableBody').innerHTML = 
+                '<tr><td colspan="7" class="text-center">Failed to load categories</td></tr>';
+        }
+    } catch (error) {
+        console.error('Error loading categories:', error);
+        document.getElementById('categoriesTableBody').innerHTML = 
+            '<tr><td colspan="7" class="text-center">Error loading categories</td></tr>';
+    }
+}
+
+/**
+ * Render categories table
+ */
+function renderCategoriesTable(categories) {
+    const tbody = document.getElementById('categoriesTableBody');
+    
+    if (!categories || categories.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center">No categories found</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = categories.map((cat, index) => `
+        <tr>
+            <td>${index + 1}</td>
+            <td><strong>${cat.categoryName}</strong></td>
+            <td><code>${cat.categorySlug}</code></td>
+            <td>${cat.postCount || 0}</td>
+            <td>${cat.displayOrder}</td>
+            <td>
+                ${cat.isActive 
+                    ? '<span class="badge badge-success">Active</span>' 
+                    : '<span class="badge badge-secondary">Inactive</span>'}
+            </td>
+            <td>
+                <div class="btn-group">
+                    <button class="btn-sm btn-primary" onclick="editCategory('${cat.categoryId}')">
+                        <i class="bi bi-pencil"></i> Edit
+                    </button>
+                    <button class="btn-sm btn-danger" onclick="deleteCategory('${cat.categoryId}', ${cat.postCount})">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+/**
+ * Reset category form
+ */
+function resetCategoryForm() {
+    if (categoryForm) {
+        categoryForm.reset();
+        document.getElementById('categoryId').value = '';
+        document.getElementById('categorySlug').value = '';
+        document.getElementById('categoryFormTitle').textContent = 'Add New Category';
+        document.getElementById('categorySubmitText').textContent = 'Add Category';
+        document.getElementById('categoryIsActive').checked = true;
+        document.getElementById('categoryDisplayOrder').value = '0';
+    }
+}
+
+/**
+ * Auto-generate slug from category name
+ */
+if (categoryNameInput) {
+    categoryNameInput.addEventListener('input', function() {
+        const name = this.value.trim();
+        const slug = name
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '') // Remove diacritics
+            .replace(/đ/g, 'd')
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, '');
+        
+        categorySlugInput.value = slug;
+    });
+}
+
+/**
+ * Edit category
+ */
+async function editCategory(categoryId) {
+    try {
+        const response = await fetch('/Admin/GetBlogCategories');
+        const result = await response.json();
+
+        if (result.success && result.data) {
+            const category = result.data.find(c => c.categoryId === categoryId);
+            
+            if (category) {
+                document.getElementById('categoryId').value = category.categoryId;
+                document.getElementById('categoryName').value = category.categoryName;
+                document.getElementById('categorySlug').value = category.categorySlug;
+                document.getElementById('categoryDescription').value = category.description || '';
+                document.getElementById('categoryDisplayOrder').value = category.displayOrder;
+                document.getElementById('categoryIsActive').checked = category.isActive;
+                
+                document.getElementById('categoryFormTitle').textContent = 'Edit Category';
+                document.getElementById('categorySubmitText').textContent = 'Update Category';
+                
+                // Scroll to form
+                document.querySelector('.form-section').scrollTop = 0;
+            }
+        }
+    } catch (error) {
+        console.error('Error loading category:', error);
+        showNotification('Failed to load category data', 'error');
+    }
+}
+
+/**
+ * Delete category
+ */
+async function deleteCategory(categoryId, postCount) {
+    if (postCount > 0) {
+        showNotification(`Cannot delete category with ${postCount} existing posts`, 'error');
+        return;
+    }
+
+    if (!confirm('⚠️ Are you sure you want to delete this category?\n\nThis action cannot be undone!')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/Admin/DeleteBlogCategory/${categoryId}`, {
+            method: 'POST'
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            showNotification(result.message, 'success');
+            loadCategories();
+        } else {
+            showNotification(result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting category:', error);
+        showNotification('Failed to delete category', 'error');
+    }
+}
+
+/**
+ * Submit category form (Create or Update)
+ */
+if (categoryForm) {
+    categoryForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const categoryId = document.getElementById('categoryId').value;
+        const isEdit = categoryId !== '';
+
+        const data = {
+            categoryId: categoryId || '00000000-0000-0000-0000-000000000000',
+            categoryName: document.getElementById('categoryName').value.trim(),
+            categorySlug: document.getElementById('categorySlug').value.trim(),
+            description: document.getElementById('categoryDescription').value.trim(),
+            displayOrder: parseInt(document.getElementById('categoryDisplayOrder').value) || 0,
+            isActive: document.getElementById('categoryIsActive').checked
+        };
+
+        // Validation
+        if (!data.categoryName || data.categoryName.length < 2) {
+            showNotification('Category name must be at least 2 characters', 'error');
+            return;
+        }
+
+        if (!data.categorySlug || data.categorySlug.length < 2) {
+            showNotification('Category slug must be at least 2 characters', 'error');
+            return;
+        }
+
+        const url = isEdit ? '/Admin/UpdateBlogCategory' : '/Admin/CreateBlogCategory';
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                showNotification(result.message, 'success');
+                resetCategoryForm();
+                loadCategories();
+            } else {
+                showNotification(result.message, 'error');
+            }
+        } catch (error) {
+            console.error('Error saving category:', error);
+            showNotification('Failed to save category', 'error');
+        }
+    });
+}
+
+// Make functions globally accessible
+window.openCategoryManagementModal = openCategoryManagementModal;
+window.closeCategoryManagementModal = closeCategoryManagementModal;
+window.editCategory = editCategory;
+window.deleteCategory = deleteCategory;
+window.resetCategoryForm = resetCategoryForm;

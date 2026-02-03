@@ -16,10 +16,16 @@
         <h1>Blog Management</h1>
         <p>Create, manage, and publish blog posts on your FinAI platform.</p>
     </div>
-    <button class="btn-add-post" id="addPostBtn">
-        <i class="bi bi-plus-circle"></i>
-        Create New Post
-    </button>
+    <div style="display: flex; gap: 1rem;">
+        <button class="btn-add-post" id="manageCategoriesBtn" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">
+            <i class="bi bi-folder-fill"></i>
+            Manage Categories
+        </button>
+        <button class="btn-add-post" id="addPostBtn">
+            <i class="bi bi-plus-circle"></i>
+            Create New Post
+        </button>
+    </div>
 </div>
 
 <!-- Stats Cards -->
@@ -217,6 +223,9 @@
 
 <!-- Blog Post Modal -->
 @await Html.PartialAsync("_BlogPostModal")
+
+<!-- Blog Category Modal -->
+@await Html.PartialAsync("_BlogCategoryModal")
 
 @section Scripts {
     <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js"></script>

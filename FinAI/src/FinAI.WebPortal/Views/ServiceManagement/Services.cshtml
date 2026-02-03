@@ -29,7 +29,7 @@
             <i class="bi bi-grid-fill"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.TotalServices</h3>
+            <h3 id="totalServices">0</h3>
             <p>Total Services</p>
         </div>
     </div>
@@ -39,7 +39,7 @@
             <i class="bi bi-check-circle-fill"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.Services.Count(s => s.IsActive == true)</h3>
+            <h3 id="activeServices">0</h3>
             <p>Active Services</p>
         </div>
     </div>
@@ -49,7 +49,7 @@
             <i class="bi bi-pause-circle-fill"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.Services.Count(s => s.IsActive == false)</h3>
+            <h3 id="inactiveServices">0</h3>
             <p>Inactive Services</p>
         </div>
     </div>
@@ -59,7 +59,7 @@
             <i class="bi bi-people-fill"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.Services.Sum(s => s.TotalSubscribers)</h3>
+            <h3 id="totalSubscribers">0</h3>
             <p>Total Subscribers</p>
         </div>
     </div>
@@ -96,64 +96,8 @@
 </div>
 
 <!-- Services Grid -->
-<div class="services-grid">
-    @foreach (var service in Model.Services)
-    {
-        <div class="service-card" data-service-id="@service.Id">
-            <div class="service-header">
-                @* <div class="service-icon">
-                    <i class="bi "></i>
-                </div> *@
-                <div >
-                </div>
-                <div class="service-actions">
-                    <button class="btn-action btn-edit" data-id="@service.Id" title="Edit Service">
-                        <i class="bi bi-pencil-fill"></i>
-                    </button>
-                    <button class="btn-action btn-toggle" data-id="@service.Id" title="Toggle Status">
-                        <i class="bi bi-power"></i>
-                    </button>
-                    <button class="btn-action btn-delete" data-id="@service.Id" title="Delete Service">
-                        <i class="bi bi-trash-fill"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="service-body">
-                <h3>@service.ServiceName</h3>
-                <p class="service-description">@service.Description</p>
-                
-                <div class="service-meta">
-                    <span class="service-category">
-                        @* <i class="bi bi-tag"></i> *@
-                        @* @service *@
-                    </span>
-                    <span class="@(service.IsActive ? "badge-success" : "badge-warning")">
-                        @(service.IsActive ? "Active" : "Inactive")
-                    </span>
-                </div>
-
-                <div class="service-features">
-                    @foreach (var feature in service.Features.Take(3))
-                    {
-                        <span class="feature-tag">
-                            <i class="bi bi-check-circle"></i>
-                            @feature
-                        </span>
-                    }
-                </div>
-
-                <div class="service-footer">
-                    <div class="service-price">
-                        <span class="price-amount">@service.FormattedPrice</span>
-                    </div>
-                    <div class="service-subscribers">
-                        <i class="bi bi-people"></i>
-                        <span>@service.TotalSubscribers subscribers</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
+<div class="services-grid" id="servicesGrid">
+    <!-- Services will be rendered here by JavaScript -->
 </div>
 
 <!-- Pagination -->
@@ -186,6 +130,11 @@
 
 <!-- Service Modal -->
 @await Html.PartialAsync("_ServiceModal")
+
+<!-- Loading Spinner -->
+<div id="loadingSpinner">
+    <div class="spinner"></div>
+</div>
 
 @section Scripts {
     <script src="~/js/service-management.js"></script>

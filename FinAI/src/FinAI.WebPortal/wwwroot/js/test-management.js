@@ -789,3 +789,289 @@ document.addEventListener('keydown', e => {
         else if (testModal?.classList.contains('active')) closeTestModal();
     }
 });
+
+
+// =====================================================
+// TEST CATEGORY MANAGEMENT
+// =====================================================
+
+const testCategoryModal = document.getElementById('testCategoryManagementModal');
+const manageCategoriesBtn = document.getElementById('manageCategoriesBtn');
+const testCategoryForm = document.getElementById('testCategoryForm');
+const testCategoryNameInput = document.getElementById('testCategoryName');
+
+// Open test category management modal
+if (manageCategoriesBtn) {
+    manageCategoriesBtn.addEventListener('click', () => {
+        openTestCategoryManagementModal();
+    });
+}
+
+/**
+ * Open test category management modal
+ */
+function openTestCategoryManagementModal() {
+    if (testCategoryModal) {
+        testCategoryModal.classList.add('active');
+        loadTestCategoriesManagement();
+        resetTestCategoryForm();
+    }
+}
+
+/**
+ * Close test category management modal
+ */
+function closeTestCategoryManagementModal() {
+    if (testCategoryModal) {
+        testCategoryModal.classList.remove('active');
+        resetTestCategoryForm();
+    }
+}
+
+/**
+ * Load all test categories for management
+ */
+async function loadTestCategoriesManagement() {
+    try {
+        const response = await fetch('/Admin/GetTestCategoriesManagement');
+        const result = await response.json();
+
+        if (result.success && result.data) {
+            renderTestCategoriesTable(result.data);
+        } else {
+            document.getElementById('testCategoriesTableBody').innerHTML = 
+                '<tr><td colspan="7" class="text-center">Không thể tải danh mục</td></tr>';
+        }
+    } catch (error) {
+        console.error('Error loading test categories:', error);
+        document.getElementById('testCategoriesTableBody').innerHTML = 
+            '<tr><td colspan="7" class="text-center">Lỗi khi tải danh mục</td></tr>';
+    }
+}
+
+/**
+ * Render test categories table
+ */
+function renderTestCategoriesTable(categories) {
+    const tbody = document.getElementById('testCategoriesTableBody');
+    
+    if (!categories || categories.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center">Chưa có danh mục nào</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = categories.map((cat, index) => `
+        <tr>
+            <td>${index + 1}</td>
+            <td><strong>${cat.categoryName}</strong></td>
+            <td>${cat.description || '<em>Không có mô tả</em>'}</td>
+            <td>${cat.testCount || 0}</td>
+            <td>${cat.displayOrder}</td>
+            <td>
+                ${cat.isActive 
+                    ? '<span class="badge badge-success">Hoạt động</span>' 
+                    : '<span class="badge badge-secondary">Không hoạt động</span>'}
+            </td>
+            <td>
+                <div class="btn-group">
+                    <button class="btn-sm btn-primary" onclick="editTestCategory('${cat.categoryId}')">
+                        <i class="bi bi-pencil"></i> Sửa
+                    </button>
+                    <button class="btn-sm btn-danger" onclick="deleteTestCategory('${cat.categoryId}', ${cat.testCount})">
+                        <i class="bi bi-trash"></i> Xóa
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+/**
+ * Reset test category form
+ */
+function resetTestCategoryForm() {
+    if (testCategoryForm) {
+        testCategoryForm.reset();
+        document.getElementById('testCategoryId').value = '';
+        document.getElementById('testCategoryFormTitle').textContent = 'Thêm Danh Mục Mới';
+        document.getElementById('testCategorySubmitText').textContent = 'Thêm Danh Mục';
+        document.getElementById('testCategoryIsActive').checked = true;
+        document.getElementById('testCategoryDisplayOrder').value = '0';
+    }
+}
+
+/**
+ * Auto-generate category code from name
+ */
+if (testCategoryNameInput) {
+    testCategoryNameInput.addEventListener('input', function() {
+        // Category code is auto-generated on backend, no need to do it here
+    });
+}
+
+/**
+ * Edit test category
+ */
+async function editTestCategory(categoryId) {
+    try {
+        const response = await fetch('/Admin/GetTestCategoriesManagement');
+        const result = await response.json();
+
+        if (result.success && result.data) {
+            const category = result.data.find(c => c.categoryId === categoryId);
+            
+            if (category) {
+                document.getElementById('testCategoryId').value = category.categoryId;
+                document.getElementById('testCategoryName').value = category.categoryName;
+                document.getElementById('testCategoryDescription').value = category.description || '';
+                document.getElementById('testCategoryDisplayOrder').value = category.displayOrder;
+                document.getElementById('testCategoryIsActive').checked = category.isActive;
+                
+                document.getElementById('testCategoryFormTitle').textContent = 'Chỉnh Sửa Danh Mục';
+                document.getElementById('testCategorySubmitText').textContent = 'Cập Nhật';
+                
+                // Scroll to form
+                document.querySelector('.form-section').scrollTop = 0;
+            }
+        }
+    } catch (error) {
+        console.error('Error loading category:', error);
+        showTestToast('Không thể tải dữ liệu danh mục', 'error');
+    }
+}
+
+/**
+ * Delete test category
+ */
+async function deleteTestCategory(categoryId, testCount) {
+    if (testCount > 0) {
+        showTestToast(`Không thể xóa danh mục có ${testCount} test`, 'error');
+        return;
+    }
+
+    if (!confirm('⚠️ Bạn có chắc chắn muốn xóa danh mục này?\n\nHành động này không thể hoàn tác!')) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/Admin/DeleteTestCategory/${categoryId}`, {
+            method: 'POST'
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            showTestToast(result.message, 'success');
+            loadTestCategoriesManagement();
+        } else {
+            showTestToast(result.message, 'error');
+        }
+    } catch (error) {
+        console.error('Error deleting category:', error);
+        showTestToast('Không thể xóa danh mục', 'error');
+    }
+}
+
+/**
+ * Submit test category form (Create or Update)
+ */
+if (testCategoryForm) {
+    testCategoryForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const categoryId = document.getElementById('testCategoryId').value;
+        const isEdit = categoryId !== '';
+        const categoryName = document.getElementById('testCategoryName').value.trim();
+
+        // Generate category code from name
+        const categoryCode = categoryName
+            .toUpperCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/gi, 'D')
+            .replace(/[^A-Z0-9\s]/g, '')
+            .replace(/\s+/g, '_')
+            .substring(0, 50);
+
+        const data = {
+            categoryId: categoryId || '00000000-0000-0000-0000-000000000000',
+            categoryName: categoryName,
+            categoryCode: categoryCode,
+            description: document.getElementById('testCategoryDescription').value.trim(),
+            displayOrder: parseInt(document.getElementById('testCategoryDisplayOrder').value) || 0,
+            isActive: document.getElementById('testCategoryIsActive').checked
+        };
+
+        // Validation
+        if (!data.categoryName || data.categoryName.length < 2) {
+            showTestToast('Tên danh mục phải có ít nhất 2 ký tự', 'error');
+            return;
+        }
+
+        const url = isEdit ? '/Admin/UpdateTestCategory' : '/Admin/CreateTestCategory';
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                showTestToast(result.message, 'success');
+                resetTestCategoryForm();
+                loadTestCategoriesManagement();
+            } else {
+                showTestToast(result.message, 'error');
+            }
+        } catch (error) {
+            console.error('Error saving category:', error);
+            showTestToast('Không thể lưu danh mục', 'error');
+        }
+    });
+}
+
+/**
+ * Show toast notification for test management
+ */
+function showTestToast(message, type = 'info') {
+    // Remove existing toasts
+    const existingToasts = document.querySelectorAll('.toast');
+    existingToasts.forEach(toast => toast.remove());
+
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `toast toast-${type} show`;
+    
+    const icon = {
+        'success': 'bi-check-circle-fill',
+        'error': 'bi-x-circle-fill',
+        'warning': 'bi-exclamation-triangle-fill',
+        'info': 'bi-info-circle-fill'
+    }[type] || 'bi-info-circle-fill';
+    
+    toast.innerHTML = `
+        <i class="bi ${icon}"></i>
+        <span>${message}</span>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// Make functions globally accessible
+window.openTestCategoryManagementModal = openTestCategoryManagementModal;
+window.closeTestCategoryManagementModal = closeTestCategoryManagementModal;
+window.editTestCategory = editTestCategory;
+window.deleteTestCategory = deleteTestCategory;
+window.resetTestCategoryForm = resetTestCategoryForm;
+window.showTestToast = showTestToast;

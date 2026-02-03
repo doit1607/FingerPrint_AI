@@ -1,0 +1,152 @@
+<!-- Subscription Detail Modal -->
+<div class="modal" id="subscriptionDetailModal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2>Subscription Details</h2>
+            <button class="modal-close" onclick="closeSubscriptionDetailModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="form-section" id="subscriptionDetailBody">
+            <!-- Content will be loaded dynamically -->
+        </div>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal" id="updateStatusModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Update Subscription Status</h2>
+            <button class="modal-close" onclick="closeUpdateStatusModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form id="updateStatusForm">
+            <input type="hidden" id="updateSubscriptionId">
+            
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="newStatus">
+                        <i class="bi bi-toggle-on"></i>
+                        New Status
+                    </label>
+                    <select id="newStatus" class="form-control" required>
+                        <option value="Active">Active</option>
+                        <option value="Expired">Expired</option>
+                        <option value="Cancelled">Cancelled</option>
+                        <option value="Pending">Pending</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="statusReason">
+                        <i class="bi bi-chat-text"></i>
+                        Reason (Optional)
+                    </label>
+                    <textarea id="statusReason" class="form-control" rows="3" placeholder="Enter reason for status change..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeUpdateStatusModal()">
+                    <i class="bi bi-x-circle"></i> Cancel
+                </button>
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-check-circle"></i> Update Status
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Payment Detail Modal -->
+<div id="paymentDetailModal" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2><i class="bi bi-credit-card"></i> Payment Details</h2>
+            <button class="modal-close" onclick="closePaymentDetailModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="form-section">
+            <div class="detail-grid">
+                <div class="detail-section">
+                    <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                        <i class="bi bi-info-circle"></i> Payment Information
+                    </h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment ID:</span>
+                        <span class="detail-value" id="paymentDetailId"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Amount:</span>
+                        <span class="detail-value" id="paymentDetailAmount"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment Method:</span>
+                        <span class="detail-value" id="paymentDetailMethod"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value" id="paymentDetailStatus"></span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                        <i class="bi bi-person"></i> User Information
+                    </h3>
+                    <div class="detail-row">
+                        <span class="detail-label">User:</span>
+                        <span class="detail-value" id="paymentDetailUser"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Service:</span>
+                        <span class="detail-value" id="paymentDetailService"></span>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                        <i class="bi bi-receipt"></i> Transaction Details
+                    </h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Transaction ID:</span>
+                        <span class="detail-value" id="paymentDetailTransactionId"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Payment Gateway:</span>
+                        <span class="detail-value" id="paymentDetailGateway"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Created At:</span>
+                        <span class="detail-value" id="paymentDetailCreatedAt"></span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Completed At:</span>
+                        <span class="detail-value" id="paymentDetailCompletedAt"></span>
+                    </div>
+                </div>
+
+                <div class="detail-section" id="paymentFailureSection" style="display: none;">
+                    <h3 style="font-size: 1.1rem; color: #dc3545; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                        <i class="bi bi-exclamation-triangle"></i> Failure Information
+                    </h3>
+                    <div class="detail-row">
+                        <span class="detail-label">Failure Reason:</span>
+                        <span class="detail-value" id="paymentDetailFailureReason"></span>
+                    </div>
+                </div>
+
+                <div class="detail-section full-width">
+                    <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                        <i class="bi bi-file-text"></i> Notes
+                    </h3>
+                    <div class="detail-row">
+                        <span class="detail-value" id="paymentDetailNotes"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
