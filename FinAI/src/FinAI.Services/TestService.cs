@@ -59,7 +59,6 @@ namespace FinAI.Services
                 _context.TestSessions.Add(session);
                 await _context.SaveChangesAsync();
 
-                // 5. Process answers
                 var dimensionScores = new Dictionary<string, int>();
                 var answerDetails = new List<AnswerDetailDto>();
                 int totalScore = 0;
@@ -99,7 +98,7 @@ namespace FinAI.Services
                     }
                     else
                     {
-                        _logger.LogWarning("⚠️ Question {QuestionId}, Option {OptionId} has NULL ScoreDimension!",
+                        _logger.LogWarning("Question {QuestionId}, Option {OptionId} has NULL ScoreDimension!",
                             questionId, optionId);
                     }
 
@@ -121,7 +120,7 @@ namespace FinAI.Services
                 }
                 else
                 {
-                    _logger.LogWarning("⚠️ NO dimension scores! Cannot calculate MBTI type!");
+                    _logger.LogWarning("NO dimension scores! Cannot calculate MBTI type!");
                 }
 
                 string? resultTypeCode = null;
@@ -139,12 +138,82 @@ namespace FinAI.Services
 
                     if (personalityType == null)
                     {
-                        _logger.LogWarning("⚠️ PersonalityType '{TypeCode}' not found in database!", resultTypeCode);
+                        _logger.LogWarning("PersonalityType '{TypeCode}' not found in database!", resultTypeCode);
                         resultSummary = $"Type: {resultTypeCode} (Data not available)";
                     }
                     else
                     {
                         resultSummary = $"Personality Type: {resultTypeCode} - {personalityType.TypeName}";
+                    }
+                }
+                else if ((categoryCode == "HOLLAND" || categoryCode == "CAREER") && dimensionScores.Any())
+                {
+                    // Tính mã Holland (lấy 3 chiều có điểm cao nhất)
+                    resultTypeCode = CalculateHollandCode(dimensionScores);
+                    _logger.LogInformation("Calculated Holland Code: {TypeCode}", resultTypeCode);
+
+                    // Tạo detailed results cho 6 chiều RIASEC
+                    detailedResults = new List<DimensionDetailDto>();
+
+                    // Danh sách 6 chiều Holland với tên tiếng Việt
+                    var hollandDimensions = new Dictionary<string, string>
+                    {
+                        { "R", "Realistic - Thực tế" },
+                        { "I", "Investigative - Nghiên cứu" },
+                        { "A", "Artistic - Nghệ thuật" },
+                        { "S", "Social - Xã hội" },
+                        { "E", "Enterprising - Doanh nghiệp" },
+                        { "C", "Conventional - Truyền thống" }
+                    };
+
+                    int totalPoints = dimensionScores.Sum(x => x.Value);
+                    if (totalPoints == 0) totalPoints = 1;
+
+                    foreach (var dimension in hollandDimensions)
+                    {
+                        string code = dimension.Key;
+                        string name = dimension.Value;
+                        int score = dimensionScores.GetValueOrDefault(code, 0);
+                        double percent = Math.Round((double)score / totalPoints * 100, 1);
+
+                        var typeInfo = await _context.PersonalityTypes
+                            .FirstOrDefaultAsync(p => p.TypeCode == code && p.Category.CategoryCode == "HOLLAND");
+
+                        detailedResults.Add(new DimensionDetailDto
+                        {
+                            TypeCode = code,
+                            TypeName = name,
+                            Description = typeInfo?.Description ?? GetHollandDescription(code),
+                            Score = score,
+                            Percentage = percent,
+                            Strengths = typeInfo != null ? ParseJsonArray(typeInfo.Strengths) : GetHollandStrengths(code),
+                            Weaknesses = typeInfo != null ? ParseJsonArray(typeInfo.Weaknesses) : new List<string>(),
+                            Methods = typeInfo != null ? ParseJsonArray(typeInfo.Advice) : new List<string>(),
+                            Tools = typeInfo != null ? ParseJsonArray(typeInfo.LearningTips) : GetHollandCareerPaths(code)
+                        });
+                    }
+
+                    detailedResults = detailedResults.OrderByDescending(x => x.Score).ToList();
+                    var top3 = detailedResults.Take(3).ToList();
+                    var top3Codes = string.Join("", top3.Select(x => x.TypeCode));
+                    var top3Names = string.Join(", ", top3.Select(x => x.TypeName.Split('-')[0].Trim()));
+
+                    resultSummary = $"Mã Holland: {resultTypeCode} ({top3Names})";
+
+                    // Tạo PersonalityType từ chiều cao nhất
+                    if (detailedResults.Any())
+                    {
+                        var dominant = detailedResults.First();
+                        personalityType = new PersonalityTypeResultDto
+                        {
+                            TypeCode = resultTypeCode,
+                            TypeName = $"Mã Holland: {resultTypeCode}",
+                            Description = $"Bạn có xu hướng mạnh nhất ở nhóm {dominant.TypeName} ({dominant.Percentage}%)",
+                            Strengths = dominant.Strengths,
+                            Weaknesses = dominant.Weaknesses,
+                            CareerPaths = dominant.Tools,
+                            DevelopmentAdvice = dominant.Methods
+                        };
                     }
                 }
                 else if (categoryCode == "VARK")
@@ -247,7 +316,9 @@ namespace FinAI.Services
                     TotalScore = totalScore,
                     ResultTypeCode = resultTypeCode,
                     CategoryCode = categoryCode,
-                    DetailedResults = (categoryCode == "VARK") ? detailedResults : null,
+                    DetailedResults = (categoryCode == "VARK" || categoryCode == "HOLLAND" || categoryCode == "CAREER") 
+                        ? detailedResults 
+                        : null,
                     IsCompleted = true,
                     ResultSummary = isPremium
              ? resultSummary
@@ -355,6 +426,56 @@ namespace FinAI.Services
                     }
                     result.DetailedResults = result.DetailedResults.OrderByDescending(x => x.Score).ToList();
                 }
+                // ==================== HOLLAND (RIASEC) TEST - XEM LẠI KẾT QUẢ ====================
+                else if ((result.CategoryCode.ToUpper() == "HOLLAND" || result.CategoryCode.ToUpper() == "CAREER") 
+                         && dimensionScores != null && dimensionScores.Any())
+                {
+                    result.DetailedResults = new List<DimensionDetailDto>();
+
+                    // Danh sách 6 chiều Holland
+                    var hollandDimensions = new Dictionary<string, string>
+                    {
+                        { "R", "Realistic - Thực tế" },
+                        { "I", "Investigative - Nghiên cứu" },
+                        { "A", "Artistic - Nghệ thuật" },
+                        { "S", "Social - Xã hội" },
+                        { "E", "Enterprising - Doanh nghiệp" },
+                        { "C", "Conventional - Truyền thống" }
+                    };
+
+                    // Tính tổng điểm
+                    int totalPoints = dimensionScores.Sum(x => x.Value);
+                    if (totalPoints == 0) totalPoints = 1;
+
+                    // Tạo detailed results cho 6 chiều
+                    foreach (var dimension in hollandDimensions)
+                    {
+                        string code = dimension.Key;
+                        string name = dimension.Value;
+                        int score = dimensionScores.GetValueOrDefault(code, 0);
+                        double percent = Math.Round((double)score / totalPoints * 100, 1);
+
+                        // Lấy thông tin từ database (nếu có)
+                        var typeInfo = await _context.PersonalityTypes
+                            .FirstOrDefaultAsync(p => p.TypeCode == code && p.Category.CategoryCode == "HOLLAND");
+
+                        result.DetailedResults.Add(new DimensionDetailDto
+                        {
+                            TypeCode = code,
+                            TypeName = name,
+                            Description = typeInfo?.Description ?? GetHollandDescription(code),
+                            Score = score,
+                            Percentage = percent,
+                            Strengths = typeInfo != null ? ParseJsonArray(typeInfo.Strengths) : GetHollandStrengths(code),
+                            Weaknesses = typeInfo != null ? ParseJsonArray(typeInfo.Weaknesses) : new List<string>(),
+                            Tools = typeInfo != null ? ParseJsonArray(typeInfo.LearningTips) : GetHollandCareerPaths(code),
+                            Methods = typeInfo != null ? ParseJsonArray(typeInfo.Advice) : new List<string>()
+                        });
+                    }
+
+                    // Sắp xếp theo điểm từ cao xuống thấp
+                    result.DetailedResults = result.DetailedResults.OrderByDescending(x => x.Score).ToList();
+                }
 
                 return result;
             }
@@ -430,6 +551,9 @@ namespace FinAI.Services
             };
         }
 
+        /// <summary>
+        /// Tính mã MBTI từ điểm các chiều (E/I, S/N, T/F, J/P)
+        /// </summary>
         private string CalculateMBTIType(Dictionary<string, int> dimensionScores)
         {
             var mbtiType = "";
@@ -455,6 +579,174 @@ namespace FinAI.Services
             mbtiType += jScore > pScore ? "J" : "P";
 
             return mbtiType;
+        }
+
+        /// <summary>
+        /// Tính mã Holland (RIASEC) từ điểm 6 chiều
+        /// Lấy 3 chiều có điểm cao nhất để tạo mã 3 chữ cái
+        /// Ví dụ: RIA, SAE, IAS, AES...
+        /// </summary>
+        private string CalculateHollandCode(Dictionary<string, int> dimensionScores)
+        {
+            // Danh sách 6 chiều Holland
+            var hollandDimensions = new[] { "R", "I", "A", "S", "E", "C" };
+
+            // Lấy điểm của từng chiều và sắp xếp từ cao xuống thấp
+            var sortedDimensions = hollandDimensions
+                .Select(dim => new
+                {
+                    Code = dim,
+                    Score = dimensionScores.GetValueOrDefault(dim, 0)
+                })
+                .OrderByDescending(x => x.Score)
+                .ThenBy(x => x.Code) // Nếu điểm bằng nhau thì sắp xếp theo alphabet
+                .ToList();
+
+            // Lấy 3 chiều cao nhất
+            var top3 = sortedDimensions.Take(3).Select(x => x.Code);
+
+            // Ghép thành mã Holland (ví dụ: RIA, SAE, IAS...)
+            var hollandCode = string.Join("", top3);
+
+            _logger.LogInformation("Holland scores: {Scores}", 
+                string.Join(", ", sortedDimensions.Select(x => $"{x.Code}={x.Score}")));
+
+            return hollandCode;
+        }
+
+        /// <summary>
+        /// Mô tả mặc định cho các chiều Holland (dùng khi không có trong database)
+        /// </summary>
+        private string GetHollandDescription(string code)
+        {
+            return code switch
+            {
+                "R" => "Người thực tế, thích làm việc với tay, máy móc, công cụ. Thích các hoạt động ngoài trời và công việc kỹ thuật.",
+                "I" => "Người nghiên cứu, thích tư duy, phân tích, giải quyết vấn đề. Thích khám phá và tìm hiểu kiến thức mới.",
+                "A" => "Người nghệ thuật, sáng tạo, thích thể hiện bản thân qua nghệ thuật, âm nhạc, văn học. Đánh giá cao tính độc đáo.",
+                "S" => "Người xã hội, thích giúp đỡ, dạy dạy, chăm sóc người khác. Thích làm việc trong môi trường hợp tác.",
+                "E" => "Người doanh nghiệp, thích lãnh đạo, thuyết phục, bán hàng. Thích môi trường cạnh tranh và đạt được mục tiêu.",
+                "C" => "Người truyền thống, thích tổ chức, sắp xếp, làm việc với dữ liệu và con số. Thích môi trường có cấu trúc rõ ràng.",
+                _ => "Không có mô tả"
+            };
+        }
+
+        /// <summary>
+        /// Điểm mạnh mặc định cho các chiều Holland
+        /// </summary>
+        private List<string> GetHollandStrengths(string code)
+        {
+            return code switch
+            {
+                "R" => new List<string> 
+                { 
+                    "Kỹ năng thực hành tốt",
+                    "Khéo léo với công cụ và máy móc",
+                    "Thích làm việc ngoài trời",
+                    "Giải quyết vấn đề kỹ thuật"
+                },
+                "I" => new List<string> 
+                { 
+                    "Tư duy phân tích mạnh",
+                    "Khả năng nghiên cứu sâu",
+                    "Tò mò và ham học hỏi",
+                    "Giải quyết vấn đề phức tạp"
+                },
+                "A" => new List<string> 
+                { 
+                    "Sáng tạo và độc đáo",
+                    "Thẩm mỹ cao",
+                    "Tự do trong suy nghĩ",
+                    "Khả năng biểu đạt tốt"
+                },
+                "S" => new List<string> 
+                { 
+                    "Kỹ năng giao tiếp tốt",
+                    "Đồng cảm và quan tâm người khác",
+                    "Làm việc nhóm hiệu quả",
+                    "Khả năng lắng nghe"
+                },
+                "E" => new List<string> 
+                { 
+                    "Kỹ năng lãnh đạo",
+                    "Tự tin và thuyết phục",
+                    "Định hướng mục tiêu",
+                    "Khả năng đàm phán"
+                },
+                "C" => new List<string> 
+                { 
+                    "Tổ chức và sắp xếp tốt",
+                    "Chính xác và tỉ mỉ",
+                    "Làm việc có hệ thống",
+                    "Quản lý dữ liệu hiệu quả"
+                },
+                _ => new List<string>()
+            };
+        }
+
+        /// <summary>
+        /// Gợi ý nghề nghiệp mặc định cho các chiều Holland
+        /// </summary>
+        private List<string> GetHollandCareerPaths(string code)
+        {
+            return code switch
+            {
+                "R" => new List<string> 
+                { 
+                    "Kỹ sư cơ khí",
+                    "Thợ điện",
+                    "Kiến trúc sư xây dựng",
+                    "Phi công",
+                    "Thợ mộc",
+                    "Kỹ thuật viên"
+                },
+                "I" => new List<string> 
+                { 
+                    "Nhà khoa học",
+                    "Nhà nghiên cứu",
+                    "Bác sĩ",
+                    "Dược sĩ",
+                    "Nhà phân tích dữ liệu",
+                    "Kỹ sư phần mềm"
+                },
+                "A" => new List<string> 
+                { 
+                    "Họa sĩ",
+                    "Nhạc sĩ",
+                    "Nhà thiết kế",
+                    "Nhà văn",
+                    "Diễn viên",
+                    "Nhiếp ảnh gia"
+                },
+                "S" => new List<string> 
+                { 
+                    "Giáo viên",
+                    "Tư vấn viên",
+                    "Nhân viên xã hội",
+                    "Y tá",
+                    "Huấn luyện viên",
+                    "Nhà tâm lý học"
+                },
+                "E" => new List<string> 
+                { 
+                    "Doanh nhân",
+                    "Nhà quản lý",
+                    "Nhân viên bán hàng",
+                    "Luật sư",
+                    "Chính trị gia",
+                    "Giám đốc marketing"
+                },
+                "C" => new List<string> 
+                { 
+                    "Kế toán",
+                    "Thư ký",
+                    "Nhân viên ngân hàng",
+                    "Quản trị viên",
+                    "Thủ quỹ",
+                    "Nhân viên hành chính"
+                },
+                _ => new List<string>()
+            };
         }
 
         private List<string> ParseJsonArray(string? json)

@@ -166,6 +166,9 @@
 								}
 							</div>
 							<div class="question-actions">
+								<button class="btn-action btn-toggle-answers" title="Thu gọn/Mở rộng">
+									<i class="bi bi-chevron-down"></i>
+								</button>
 								<button class="btn-action btn-edit" data-id="@question.QuestionId" title="Sửa">
 									<i class="bi bi-pencil-fill"></i>
 								</button>
@@ -184,7 +187,7 @@
 							</div>
 						</div>
 
-						<div class="answer-options">
+						<div class="answer-options collapsed">
 							<h4>Đáp Án:</h4>
 							<div class="options-list">
 								@foreach (var option in question.AnswerOptions.OrderBy(a => a.DisplayOrder))
@@ -298,7 +301,8 @@
 			}
 		});
 		document.getElementById('downloadCsvTemplateBtn').addEventListener('click', function () {
-			window.location.href = '/Admin/Tests/DownloadCsvTemplate';
+			const testId = document.getElementById('currentTestId').value;
+			window.location.href = '/Admin/Tests/DownloadCsvTemplate?testId=' + testId;
 		});
 	</script>
 }

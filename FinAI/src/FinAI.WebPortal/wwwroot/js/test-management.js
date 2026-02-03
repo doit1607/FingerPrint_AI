@@ -764,7 +764,7 @@ notificationStyles.textContent = `
     .notification {
         position: fixed; top: 20px; right: 20px; padding: 1rem 1.5rem;
         border-radius: 10px; background: white; box-shadow: 0 5px 20px rgba(0,0,0,0.15);
-        z-index: 9999; opacity: 0; transform: translateX(400px); transition: all 0.3s ease;
+        z-index: 99999; opacity: 0; transform: translateX(400px); transition: all 0.3s ease;
     }
     .notification.show { opacity: 1; transform: translateX(0); }
     .notification-success { border-left: 4px solid #06d6a0; }
@@ -864,7 +864,7 @@ function renderTestCategoriesTable(categories) {
         <tr>
             <td>${index + 1}</td>
             <td><strong>${cat.categoryName}</strong></td>
-            <td>${cat.description || '<em>Không có mô tả</em>'}</td>
+            <td><code style="background: rgba(102, 126, 234, 0.1); padding: 0.25rem 0.5rem; border-radius: 4px; color: var(--primary-color); font-weight: 600;">${cat.categoryCode}</code></td>
             <td>${cat.testCount || 0}</td>
             <td>${cat.displayOrder}</td>
             <td>
@@ -893,6 +893,7 @@ function resetTestCategoryForm() {
     if (testCategoryForm) {
         testCategoryForm.reset();
         document.getElementById('testCategoryId').value = '';
+        document.getElementById('testCategoryCode').value = '';
         document.getElementById('testCategoryFormTitle').textContent = 'Thêm Danh Mục Mới';
         document.getElementById('testCategorySubmitText').textContent = 'Thêm Danh Mục';
         document.getElementById('testCategoryIsActive').checked = true;
@@ -905,7 +906,19 @@ function resetTestCategoryForm() {
  */
 if (testCategoryNameInput) {
     testCategoryNameInput.addEventListener('input', function() {
-        // Category code is auto-generated on backend, no need to do it here
+        const categoryCodeInput = document.getElementById('testCategoryCode');
+        // Only auto-generate if code field is empty or when adding new category
+        if (categoryCodeInput && !document.getElementById('testCategoryId').value) {
+            const categoryCode = this.value
+                .toUpperCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/gi, 'D')
+                .replace(/[^A-Z0-9\s]/g, '')
+                .replace(/\s+/g, '_')
+                .substring(0, 50);
+            categoryCodeInput.value = categoryCode;
+        }
     });
 }
 
@@ -923,6 +936,7 @@ async function editTestCategory(categoryId) {
             if (category) {
                 document.getElementById('testCategoryId').value = category.categoryId;
                 document.getElementById('testCategoryName').value = category.categoryName;
+                document.getElementById('testCategoryCode').value = category.categoryCode;
                 document.getElementById('testCategoryDescription').value = category.description || '';
                 document.getElementById('testCategoryDisplayOrder').value = category.displayOrder;
                 document.getElementById('testCategoryIsActive').checked = category.isActive;
@@ -982,16 +996,7 @@ if (testCategoryForm) {
         const categoryId = document.getElementById('testCategoryId').value;
         const isEdit = categoryId !== '';
         const categoryName = document.getElementById('testCategoryName').value.trim();
-
-        // Generate category code from name
-        const categoryCode = categoryName
-            .toUpperCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/đ/gi, 'D')
-            .replace(/[^A-Z0-9\s]/g, '')
-            .replace(/\s+/g, '_')
-            .substring(0, 50);
+        const categoryCode = document.getElementById('testCategoryCode').value.trim().toUpperCase();
 
         const data = {
             categoryId: categoryId || '00000000-0000-0000-0000-000000000000',
@@ -1005,6 +1010,17 @@ if (testCategoryForm) {
         // Validation
         if (!data.categoryName || data.categoryName.length < 2) {
             showTestToast('Tên danh mục phải có ít nhất 2 ký tự', 'error');
+            return;
+        }
+
+        if (!data.categoryCode || data.categoryCode.length < 2) {
+            showTestToast('Mã danh mục phải có ít nhất 2 ký tự', 'error');
+            return;
+        }
+
+        // Validate category code format (only uppercase letters, numbers, underscore)
+        if (!/^[A-Z0-9_]+$/.test(data.categoryCode)) {
+            showTestToast('Mã danh mục chỉ được chứa chữ cái viết hoa, số và dấu gạch dưới', 'error');
             return;
         }
 

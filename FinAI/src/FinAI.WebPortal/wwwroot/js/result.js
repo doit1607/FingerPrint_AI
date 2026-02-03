@@ -420,6 +420,84 @@ function createResultDetailsSection(cards) {
 }
 
 function createAIInsightsSection() {
+    // Kiểm tra subscription status từ currentResultData
+    const hasSubscription = currentResultData?.hasActiveSubscription ?? false;
+    const isAuthenticated = currentResultData?.isAuthenticated ?? false;
+    const hasAIReport = currentResultData?.aiReport != null;
+
+    // Nếu đã có AI report, hiển thị luôn
+    if (hasAIReport) {
+        return `
+            <div class="ai-insights-card fade-in">
+                <div class="ai-insights-header">
+                    <div class="ai-badge">
+                        <i class="bi bi-stars"></i>
+                        AI Analysis
+                    </div>
+                    <h3 class="ai-insights-title">Phân tích thông minh</h3>
+                </div>
+                <div class="ai-insights-content" id="aiContent">
+                    <p style="color: var(--text-muted); text-align: center; padding: 1.5rem 0;">
+                        Đang tải phân tích AI...
+                    </p>
+                </div>
+            </div>
+        `;
+    }
+
+    // Nếu chưa đăng nhập
+    if (!isAuthenticated) {
+        return `
+            <div class="ai-insights-card fade-in">
+                <div class="ai-insights-header">
+                    <div class="ai-badge">
+                        <i class="bi bi-stars"></i>
+                        AI Analysis
+                    </div>
+                    <h3 class="ai-insights-title">Phân tích thông minh</h3>
+                </div>
+                <div class="ai-insights-content" id="aiContent">
+                    <div class="subscription-required">
+                        <div class="subscription-icon">🔐</div>
+                        <h3>Yêu cầu đăng nhập</h3>
+                        <p>Vui lòng đăng nhập để sử dụng tính năng Phân tích AI</p>
+                        <button class="action-btn primary" onclick="window.location.href='/Authentication/Login'">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            Đăng nhập ngay
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Nếu chưa có subscription
+    if (!hasSubscription) {
+        return `
+            <div class="ai-insights-card fade-in">
+                <div class="ai-insights-header">
+                    <div class="ai-badge">
+                        <i class="bi bi-stars"></i>
+                        AI Analysis
+                    </div>
+                    <h3 class="ai-insights-title">Phân tích thông minh</h3>
+                </div>
+                <div class="ai-insights-content" id="aiContent">
+                    <div class="subscription-required">
+                        <div class="subscription-icon">🔒</div>
+                        <h3>Tính năng Premium</h3>
+                        <p>Bạn cần đăng ký gói dịch vụ để sử dụng tính năng Phân tích AI</p>
+                        <button class="action-btn primary" onclick="window.location.href='/Service'">
+                            <i class="bi bi-star-fill"></i>
+                            Đăng ký gói dịch vụ
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Có subscription, hiển thị nút generate
     return `
         <div class="ai-insights-card fade-in">
             <div class="ai-insights-header">
@@ -538,6 +616,46 @@ async function generateAIAnalysis() {
             `;
             generateBtn.textContent = '🔄 Phân tích lại';
         } else {
+            // Kiểm tra nếu cần đăng ký dịch vụ
+            if (result.requireSubscription) {
+                aiContent.innerHTML = `
+                    <div class="subscription-required">
+                        <div class="subscription-icon">🔒</div>
+                        <h3>Tính năng Premium</h3>
+                        <p>${result.message}</p>
+                        <button class="action-btn primary" onclick="window.location.href='/Service'">
+                            <i class="bi bi-star-fill"></i>
+                            Đăng ký gói dịch vụ
+                        </button>
+                    </div>
+                `;
+                // Ẩn nút generate
+                if (generateBtn) {
+                    generateBtn.style.display = 'none';
+                }
+                return;
+            }
+            
+            // Kiểm tra nếu cần đăng nhập
+            if (result.requireLogin) {
+                aiContent.innerHTML = `
+                    <div class="subscription-required">
+                        <div class="subscription-icon">🔐</div>
+                        <h3>Yêu cầu đăng nhập</h3>
+                        <p>${result.message}</p>
+                        <button class="action-btn primary" onclick="window.location.href='/Authentication/Login'">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            Đăng nhập ngay
+                        </button>
+                    </div>
+                `;
+                // Ẩn nút generate
+                if (generateBtn) {
+                    generateBtn.style.display = 'none';
+                }
+                return;
+            }
+            
             throw new Error(result.message);
         }
 
@@ -550,7 +668,6 @@ async function generateAIAnalysis() {
             </div>
         `;
         generateBtn.textContent = 'Thử lại';
-    } finally {
         generateBtn.disabled = false;
     }
 }

@@ -275,13 +275,13 @@ cancelBtn.addEventListener('click', () => {
     resetEditor();
 });
 
-// Close modal on outside click
-modal.addEventListener('click', (e) => {
-    if (e.target === modal) {
-        modal.classList.remove('active');
-        resetEditor();
-    }
-});
+// Close modal on outside click - DISABLED to prevent accidental data loss
+// modal.addEventListener('click', (e) => {
+//     if (e.target === modal) {
+//         modal.classList.remove('active');
+//         resetEditor();
+//     }
+// });
 
 // Show/hide schedule date based on status
 postStatus.addEventListener('change', function() {

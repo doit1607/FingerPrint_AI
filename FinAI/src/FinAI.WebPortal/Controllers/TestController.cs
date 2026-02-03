@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using FinAI.Services;
 using FinAI.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FinAI.WebPortal.Controllers
 {
@@ -129,6 +130,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
+        [Authorize] // Yêu cầu đăng nhập để làm bài test
         public async Task<IActionResult> Index(Guid? testId)
         {
             if (!testId.HasValue || testId.Value == Guid.Empty)

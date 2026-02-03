@@ -31,14 +31,14 @@ if (cancelBtn) {
     });
 }
 
-// Close modal on outside click
-if (modal) {
-    modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-            modal.classList.remove('active');
-        }
-    });
-}
+// Close modal on outside click - DISABLED to prevent accidental data loss
+// if (modal) {
+//     modal.addEventListener('click', (e) => {
+//         if (e.target === modal) {
+//             modal.classList.remove('active');
+//         }
+//     });
+// }
 
 // Edit user - FIX LOAD DATA
 document.querySelectorAll('.btn-edit').forEach(btn => {

@@ -25,7 +25,12 @@ async function loadServicesFromAPI() {
                 features: features,
                 price: formatPrice(service.price),
                 unit: service.currency || 'VNĐ',
-                popular: service.isPopular
+                popular: service.isPopular,
+                durationDay: service.durationDay,
+                // Subscription info
+                hasActiveSubscription: service.hasActiveSubscription,
+                currentEndDate: service.currentEndDate,
+                daysRemaining: service.daysRemaining
             };
         });
         
@@ -58,6 +63,15 @@ function renderServices() {
             ? service.features.map(feature => `<li>${feature}</li>`).join('')
             : '<li>Đang cập nhật...</li>';
         
+        // Button text based on subscription status
+        let buttonText = 'Đăng Ký Ngay';
+        let buttonClass = 'service-button';
+        
+        if (service.hasActiveSubscription) {
+            buttonText = 'Gia Hạn';
+            buttonClass = 'service-button renew';
+        }
+        
         return `
         <div class="service-card">
             ${service.popular ? '<span class="popular-badge">🔥 PHỔ BIẾN NHẤT</span>' : ''}
@@ -75,8 +89,8 @@ function renderServices() {
                     <div class="price-amount">${service.price}</div>
                     <div class="price-unit">${service.unit}</div>
                 </div>
-                <button class="service-button" onclick="bookService('${service.id}')">
-                    Đăng Ký Ngay
+                <button class="${buttonClass}" onclick="bookService('${service.id}', ${service.hasActiveSubscription})">
+                    ${buttonText}
                 </button>
             </div>
         </div>
@@ -104,8 +118,26 @@ function animateServiceCards() {
 }
 
 // ===== BOOK SERVICE =====
-function bookService(serviceId) {
-    window.location.href = `/Payment/Index?serviceId=${serviceId}`;
+function bookService(serviceId, isRenewal = false) {
+    // Kiểm tra xem user đã đăng nhập chưa
+    const token = localStorage.getItem('token');
+    if (!token) {
+        // Chưa đăng nhập - chuyển đến trang login
+        alert('Vui lòng đăng nhập để đăng ký dịch vụ');
+        const returnUrl = encodeURIComponent(`/Payment/Index?serviceId=${serviceId}${isRenewal ? '&renewal=true' : ''}`);
+        window.location.href = `/Authentication/Login?returnUrl=${returnUrl}`;
+        return;
+    }
+    
+    // Đã đăng nhập - tiếp tục
+    if (isRenewal) {
+        // Confirm renewal
+        if (confirm('Bạn muốn gia hạn gói dịch vụ này?')) {
+            window.location.href = `/Payment/Index?serviceId=${serviceId}&renewal=true`;
+        }
+    } else {
+        window.location.href = `/Payment/Index?serviceId=${serviceId}`;
+    }
 }
 
 // ===== HEADER SCROLL EFFECT =====

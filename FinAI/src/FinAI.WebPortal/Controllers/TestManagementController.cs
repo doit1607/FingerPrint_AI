@@ -321,18 +321,88 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpGet]
         [Route("Tests/DownloadCsvTemplate")]
-        public IActionResult DownloadCsvTemplate()
+        public async Task<IActionResult> DownloadCsvTemplate(Guid? testId)
         {
-            var csv =
-                "QuestionText,QuestionType,IsRequired,QuestionCategory,OptionA,OptionB,OptionC,OptionD,OptionValueA,OptionValueB,OptionValueC,OptionValueD,PointValueA,PointValueB,PointValueC,PointValueD,ScoreDimensionA,ScoreDimensionB,ScoreDimensionC,ScoreDimensionD\r\n" +
-                "Bạn là người Thanh Hóa?,SingleChoice,true,VARK,A,B,C,D,V,A,R,K,1,1,1,1,V,A,R,K\r\n" +
-                "Nói rằng mình là người Thanh Hóa?,SingleChoice,true,VARK,A,B,C,D,V,A,R,K,1,1,1,1,V,A,R,K";
+            string csv;
+            string fileName;
+
+            // Nếu có testId, kiểm tra loại test để tạo template phù hợp
+            if (testId.HasValue && testId.Value != Guid.Empty)
+            {
+                var test = await _context.Tests
+                    .Include(t => t.Category)
+                    .FirstOrDefaultAsync(t => t.TestId == testId.Value);
+
+                if (test != null && test.Category != null && !string.IsNullOrWhiteSpace(test.Category.CategoryCode))
+                {
+                    var categoryCode = test.Category.CategoryCode.Trim().ToUpperInvariant();
+                    
+                    // Debug: Log category code
+                    Console.WriteLine($"[DEBUG] Test: {test.TestName}, CategoryCode: '{categoryCode}'");
+
+                    // Template cho HOLLAND (5 đáp án, thang Likert 1-5)
+                    if (categoryCode.Contains("HOLLAND") || categoryCode.Contains("CAREER") || categoryCode.Contains("NGHỀ NGHIỆP"))
+                    {
+                        csv =
+                            "QuestionText,QuestionType,IsRequired,QuestionCategory,OptionA,OptionValueA,PointValueA,ScoreDimensionA,OptionB,OptionValueB,PointValueB,ScoreDimensionB,OptionC,OptionValueC,PointValueC,ScoreDimensionC,OptionD,OptionValueD,PointValueD,ScoreDimensionD,OptionE,OptionValueE,PointValueE,ScoreDimensionE\r\n" +
+                            "Tôi thích làm việc với máy móc và công cụ,SingleChoice,true,R,Hoàn toàn không đồng ý,,1,R,Không đồng ý,,2,R,Trung lập,,3,R,Đồng ý,,4,R,Hoàn toàn đồng ý,,5,R\r\n" +
+                            "Tôi thích nghiên cứu và tìm hiểu kiến thức mới,SingleChoice,true,I,Hoàn toàn không đồng ý,,1,I,Không đồng ý,,2,I,Trung lập,,3,I,Đồng ý,,4,I,Hoàn toàn đồng ý,,5,I\r\n" +
+                            "Tôi thích vẽ tranh và sáng tạo nghệ thuật,SingleChoice,true,A,Hoàn toàn không đồng ý,,1,A,Không đồng ý,,2,A,Trung lập,,3,A,Đồng ý,,4,A,Hoàn toàn đồng ý,,5,A";
+                        fileName = "template_holland_questions.csv";
+                    }
+                    // Template cho VARK (4 đáp án)
+                    else if (categoryCode.Contains("VARK") || categoryCode.Contains("HỌC TẬP"))
+                    {
+                        csv =
+                            "QuestionText,QuestionType,IsRequired,QuestionCategory,OptionA,OptionValueA,PointValueA,ScoreDimensionA,OptionB,OptionValueB,PointValueB,ScoreDimensionB,OptionC,OptionValueC,PointValueC,ScoreDimensionC,OptionD,OptionValueD,PointValueD,ScoreDimensionD\r\n" +
+                            "Khi học một kỹ năng mới bạn thích,SingleChoice,true,VARK,Xem video hướng dẫn,V,1,V,Nghe giảng viên giải thích,A,1,A,Đọc tài liệu chi tiết,R,1,R,Thực hành trực tiếp,K,1,K\r\n" +
+                            "Khi ghi nhớ thông tin bạn thường,SingleChoice,true,VARK,Hình dung hình ảnh,V,1,V,Lặp lại thành tiếng,A,1,A,Viết ra giấy,R,1,R,Thực hành nhiều lần,K,1,K";
+                        fileName = "template_vark_questions.csv";
+                    }
+                    // Template cho MBTI (2 đáp án đối lập)
+                    else if (categoryCode.Contains("MBTI") || categoryCode.Contains("PERSONALITY") || categoryCode.Contains("TÍNH CÁCH"))
+                    {
+                        csv =
+                            "QuestionText,QuestionType,IsRequired,QuestionCategory,OptionA,OptionValueA,PointValueA,ScoreDimensionA,OptionB,OptionValueB,PointValueB,ScoreDimensionB\r\n" +
+                            "Bạn thích,SingleChoice,true,E/I,Giao tiếp với nhiều người,E,1,E,Làm việc một mình,I,1,I\r\n" +
+                            "Bạn thường,SingleChoice,true,S/N,Tập trung vào chi tiết cụ thể,S,1,S,Nghĩ về ý tưởng lớn,N,1,N";
+                        fileName = "template_mbti_questions.csv";
+                    }
+                    else
+                    {
+                        // Template mặc định khi không khớp
+                        Console.WriteLine($"[DEBUG] CategoryCode '{categoryCode}' không khớp với bất kỳ template nào");
+                        csv =
+                            "QuestionText,QuestionType,IsRequired,QuestionCategory,OptionA,OptionValueA,PointValueA,ScoreDimensionA,OptionB,OptionValueB,PointValueB,ScoreDimensionB,OptionC,OptionValueC,PointValueC,ScoreDimensionC,OptionD,OptionValueD,PointValueD,ScoreDimensionD\r\n" +
+                            "Câu hỏi mẫu,SingleChoice,true,CUSTOM,Đáp án A,,1,,Đáp án B,,1,,Đáp án C,,1,,Đáp án D,,1,";
+                        fileName = "template_import_questions.csv";
+                    }
+                }
+                else
+                {
+                    // Test không tồn tại hoặc không có Category
+                    Console.WriteLine($"[DEBUG] Test không tìm thấy hoặc không có Category. TestId: {testId}");
+                    csv =
+                        "QuestionText,QuestionType,IsRequired,QuestionCategory,OptionA,OptionValueA,PointValueA,ScoreDimensionA,OptionB,OptionValueB,PointValueB,ScoreDimensionB,OptionC,OptionValueC,PointValueC,ScoreDimensionC,OptionD,OptionValueD,PointValueD,ScoreDimensionD\r\n" +
+                        "Câu hỏi mẫu,SingleChoice,true,VARK,Đáp án A,V,1,V,Đáp án B,A,1,A,Đáp án C,R,1,R,Đáp án D,K,1,K";
+                    fileName = "template_import_questions.csv";
+                }
+            }
+            else
+            {
+                // Không có testId, dùng template VARK mặc định
+                Console.WriteLine("[DEBUG] Không có testId");
+                csv =
+                    "QuestionText,QuestionType,IsRequired,QuestionCategory,OptionA,OptionValueA,PointValueA,ScoreDimensionA,OptionB,OptionValueB,PointValueB,ScoreDimensionB,OptionC,OptionValueC,PointValueC,ScoreDimensionC,OptionD,OptionValueD,PointValueD,ScoreDimensionD\r\n" +
+                    "Khi học một kỹ năng mới bạn thích,SingleChoice,true,VARK,Xem video hướng dẫn,V,1,V,Nghe giảng viên giải thích,A,1,A,Đọc tài liệu chi tiết,R,1,R,Thực hành trực tiếp,K,1,K";
+                fileName = "template_vark_questions.csv";
+            }
 
             var bytes = Encoding.UTF8.GetPreamble()
                 .Concat(Encoding.UTF8.GetBytes(csv))
                 .ToArray();
 
-            return File(bytes, "text/csv", "template_import_questions.csv");
+            return File(bytes, "text/csv", fileName);
         }
 
         [HttpPost]
@@ -370,24 +440,39 @@ namespace FinAI.WebPortal.Controllers
                     {
                         csv.Read();
                         csv.ReadHeader();
+                        
+                        // Lấy danh sách header để kiểm tra cột nào tồn tại
+                        var headers = csv.HeaderRecord;
+                        
                         while (csv.Read())
                         {
                             var answerOptions = new List<CreateAnswerOptionViewModel>();
-                            for (int i = 0; i < 4; i++)
+                            
+                            // Đọc tối đa 5 đáp án (A, B, C, D, E)
+                            for (int i = 0; i < 5; i++)
                             {
-                                var optionText = csv.GetField($"Option{(char)('A' + i)}");
+                                var optionLetter = (char)('A' + i); // A, B, C, D, E
+                                var optionColumnName = $"Option{optionLetter}";
+                                
+                                // Kiểm tra xem cột có tồn tại không
+                                if (!headers.Contains(optionColumnName))
+                                    continue;
+                                
+                                var optionText = csv.GetField(optionColumnName);
+                                
                                 if (!string.IsNullOrWhiteSpace(optionText))
                                 {
                                     answerOptions.Add(new CreateAnswerOptionViewModel
                                     {
                                         OptionText = optionText.Trim(),
-                                        OptionValue = csv.GetField($"OptionValue{(char)('A' + i)}")?.Trim(),
-                                        PointValue = int.TryParse(csv.GetField($"PointValue{(char)('A' + i)}"), out var pv) ? pv : 0,
-                                        ScoreDimension = csv.GetField($"ScoreDimension{(char)('A' + i)}")?.Trim(),
+                                        OptionValue = csv.GetField($"OptionValue{optionLetter}")?.Trim(),
+                                        PointValue = int.TryParse(csv.GetField($"PointValue{optionLetter}"), out var pv) ? pv : 0,
+                                        ScoreDimension = csv.GetField($"ScoreDimension{optionLetter}")?.Trim(),
                                         DisplayOrder = i + 1
                                     });
                                 }
                             }
+                            
                             if (!answerOptions.Any())
                                 continue;
 
@@ -552,6 +637,7 @@ namespace FinAI.WebPortal.Controllers
 
                 var category = await _context.TestCategories
                     .Include(c => c.Tests)
+                    .Include(c => c.PersonalityTypes)
                     .FirstOrDefaultAsync(c => c.CategoryId == id);
 
                 if (category == null)
@@ -559,7 +645,11 @@ namespace FinAI.WebPortal.Controllers
 
                 // Check if category has tests
                 if (category.Tests.Any())
-                    return Json(new { success = false, message = "Không thể xóa danh mục có test" });
+                    return Json(new { success = false, message = $"Không thể xóa danh mục có {category.Tests.Count} test" });
+
+                // Check if category has personality types
+                if (category.PersonalityTypes.Any())
+                    return Json(new { success = false, message = $"Không thể xóa danh mục có {category.PersonalityTypes.Count} personality type" });
 
                 _context.TestCategories.Remove(category);
                 await _context.SaveChangesAsync();

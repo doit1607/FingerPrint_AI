@@ -2055,3 +2055,440 @@ body.light-theme .add-test-desc {
 body.light-theme .test-result-footer {
     border-top-color: rgba(167, 139, 250, 0.2);
 }
+
+/* ==================== SUBSCRIPTION TAB STYLES ==================== */
+
+/* ✨ SUBSCRIPTION SECTION */
+.subscription-section {
+    margin-bottom: 3rem;
+}
+
+.subscription-section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+    .subscription-section-title i {
+        font-size: 1.3rem;
+    }
+
+    .subscription-section-title .text-success {
+        color: #10b981 !important;
+    }
+
+    .subscription-section-title .text-muted {
+        color: rgba(255, 255, 255, 0.5) !important;
+    }
+
+/* ✨ SUBSCRIPTION GRID */
+.subscription-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 2rem;
+}
+
+/* ✨ SUBSCRIPTION CARD */
+.subscription-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.05));
+    border: 2px solid rgba(167, 139, 250, 0.3);
+    border-radius: 25px;
+    padding: 2rem;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+    .subscription-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.1), transparent);
+        transition: left 0.8s ease;
+    }
+
+    .subscription-card:hover::before {
+        left: 100%;
+    }
+
+    .subscription-card:hover {
+        border-color: rgba(167, 139, 250, 0.6);
+        box-shadow: 0 20px 50px rgba(167, 139, 250, 0.4), 0 10px 25px rgba(236, 72, 153, 0.2);
+        transform: translateY(-8px) scale(1.02);
+    }
+
+/* ✨ EXPIRING SOON CARD */
+.subscription-card.expiring-soon {
+    border-color: rgba(245, 158, 11, 0.5);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(217, 119, 6, 0.05));
+}
+
+    .subscription-card.expiring-soon:hover {
+        border-color: rgba(245, 158, 11, 0.8);
+        box-shadow: 0 20px 50px rgba(245, 158, 11, 0.4);
+    }
+
+/* ✨ EXPIRED CARD */
+.subscription-card.expired {
+    border-color: rgba(148, 163, 184, 0.3);
+    background: linear-gradient(135deg, rgba(148, 163, 184, 0.08), rgba(148, 163, 184, 0.05));
+    opacity: 0.7;
+}
+
+    .subscription-card.expired:hover {
+        border-color: rgba(148, 163, 184, 0.5);
+        box-shadow: 0 15px 40px rgba(148, 163, 184, 0.2);
+        opacity: 1;
+    }
+
+/* ✨ SUBSCRIPTION HEADER */
+.subscription-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.subscription-icon {
+    font-size: 3rem;
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.25), rgba(236, 72, 153, 0.2));
+    border-radius: 20px;
+    border: 2px solid rgba(167, 139, 250, 0.5);
+    flex-shrink: 0;
+    box-shadow: 0 8px 25px rgba(167, 139, 250, 0.3);
+    transition: all 0.4s ease;
+}
+
+.subscription-card:hover .subscription-icon {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 12px 35px rgba(167, 139, 250, 0.5);
+}
+
+.subscription-card.expired .subscription-icon {
+    background: linear-gradient(135deg, rgba(148, 163, 184, 0.25), rgba(148, 163, 184, 0.2));
+    border-color: rgba(148, 163, 184, 0.5);
+}
+
+.subscription-info {
+    flex: 1;
+}
+
+.subscription-name {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+}
+
+.subscription-card.expired .subscription-name {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.subscription-status {
+    margin: 0;
+}
+
+/* ✨ STATUS BADGES */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.2rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.status-active {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.2));
+    border: 2px solid rgba(16, 185, 129, 0.5);
+    color: #6ee7b7;
+}
+
+.status-expired {
+    background: linear-gradient(135deg, rgba(148, 163, 184, 0.25), rgba(148, 163, 184, 0.2));
+    border: 2px solid rgba(148, 163, 184, 0.5);
+    color: #cbd5e1;
+}
+
+/* ✨ SUBSCRIPTION DETAILS */
+.subscription-details {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.03));
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(167, 139, 250, 0.1);
+}
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+.detail-label {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.95rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    .detail-label i {
+        color: #a78bfa;
+        font-size: 0.9rem;
+    }
+
+.detail-value {
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.text-warning {
+    color: #fbbf24 !important;
+}
+
+.text-success {
+    color: #10b981 !important;
+}
+
+/* ✨ SUBSCRIPTION ACTIONS */
+.subscription-actions {
+    display: flex;
+    gap: 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+/* ✨ EXPIRING NOTICE */
+.expiring-notice {
+    margin-top: 1.5rem;
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.15));
+    border: 2px solid rgba(245, 158, 11, 0.5);
+    border-radius: 15px;
+    color: #fcd34d;
+    font-size: 0.95rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    position: relative;
+    z-index: 1;
+}
+
+    .expiring-notice i {
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+/* ✨ NO SUBSCRIPTION STATE */
+.no-subscription {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.03));
+    border-radius: 25px;
+    border: 2px dashed rgba(167, 139, 250, 0.3);
+}
+
+.no-subscription-icon {
+    font-size: 5rem;
+    color: rgba(167, 139, 250, 0.5);
+    margin-bottom: 1.5rem;
+}
+
+    .no-subscription-icon i {
+        filter: drop-shadow(0 5px 15px rgba(167, 139, 250, 0.3));
+    }
+
+.no-subscription h4 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 1rem;
+}
+
+.no-subscription p {
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 2rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ✨ LIGHT THEME OVERRIDES */
+body.light-theme .subscription-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.9));
+    border-color: rgba(167, 139, 250, 0.2);
+}
+
+body.light-theme .subscription-name {
+    color: #1e293b;
+}
+
+body.light-theme .subscription-card.expired .subscription-name {
+    color: #64748b;
+}
+
+body.light-theme .detail-label {
+    color: #64748b;
+}
+
+body.light-theme .detail-value {
+    color: #1e293b;
+}
+
+body.light-theme .subscription-details {
+    background: rgba(248, 250, 252, 0.6);
+}
+
+body.light-theme .no-subscription {
+    background: rgba(248, 250, 252, 0.6);
+}
+
+body.light-theme .no-subscription h4 {
+    color: #1e293b;
+}
+
+body.light-theme .no-subscription p {
+    color: #64748b;
+}
+
+/* ✨ RESPONSIVE DESIGN */
+@media (max-width: 768px) {
+    .subscription-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .subscription-card {
+        padding: 1.5rem;
+    }
+
+    .subscription-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 2.5rem;
+    }
+
+    .subscription-name {
+        font-size: 1.2rem;
+    }
+
+    .subscription-section-title {
+        font-size: 1.3rem;
+    }
+
+    .detail-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .subscription-actions {
+        flex-direction: column;
+    }
+
+        .subscription-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+    .no-subscription {
+        padding: 3rem 1.5rem;
+    }
+
+    .no-subscription-icon {
+        font-size: 4rem;
+    }
+
+    .no-subscription h4 {
+        font-size: 1.5rem;
+    }
+
+    .no-subscription p {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .subscription-card {
+        padding: 1.2rem;
+        border-radius: 20px;
+    }
+
+    .subscription-header {
+        gap: 1rem;
+    }
+
+    .subscription-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 2rem;
+    }
+
+    .subscription-name {
+        font-size: 1.1rem;
+    }
+
+    .status-badge {
+        padding: 0.4rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    .subscription-details {
+        padding: 1.2rem;
+    }
+
+    .detail-label,
+    .detail-value {
+        font-size: 0.9rem;
+    }
+
+    .expiring-notice {
+        padding: 0.8rem 1.2rem;
+        font-size: 0.85rem;
+    }
+
+    .no-subscription {
+        padding: 2.5rem 1rem;
+    }
+
+    .no-subscription-icon {
+        font-size: 3.5rem;
+    }
+
+    .no-subscription h4 {
+        font-size: 1.3rem;
+    }
+
+    .no-subscription p {
+        font-size: 0.95rem;
+    }
+}

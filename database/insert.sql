@@ -8,14 +8,9 @@ GO
 
 -- Insert Test Categories
 INSERT INTO TestCategories (CategoryName, CategoryCode, Description, DisplayOrder) VALUES
-(N'MBTI - Phân Tích Tính Cách', 'mbti', N'Trắc nghiệm tính cách MBTI 16 nhóm dựa trên lý thuyết của Carl Jung', 1),
-(N'Não Trái - Não Phải', 'brain', N'Phân tích xu hướng tư duy và xử lý thông tin của bộ não', 2),
-(N'EQ - Trí Tuệ Cảm Xúc', 'eq', N'Đánh giá khả năng nhận biết, quản lý và sử dụng cảm xúc',  3),
-(N'IQ - Chỉ Số Thông Minh', 'iq', N'Đo lường khả năng tư duy logic và giải quyết vấn đề',  4),
-(N'Phong Cách Học Tập', 'learning', N'Xác định phương pháp học tập hiệu quả nhất cho bạn',  5),
-(N'Định Hướng Nghề Nghiệp', 'career', N'Khám phá nghề nghiệp phù hợp với năng lực và đam mê',  6),
-(N'Trí Thông Minh Đa Dạng', 'multiple', N'Phân tích 8 loại trí thông minh theo Howard Gardner', 7),
-(N'VARK', 'vark', N'VARK', 8);
+(N'MBTI - Phân Tích Tính Cách', 'MBTI', N'Trắc nghiệm tính cách MBTI 16 nhóm dựa trên lý thuyết của Carl Jung', 1),
+(N'Holland-Định Hướng Nghề Nghiệp', 'HOLLAND', N'Khám phá nghề nghiệp phù hợp với năng lực và đam mê',  2),
+(N'VARK', 'VARK', N'VARK', 3);
 
 GO
 
@@ -25,9 +20,7 @@ DECLARE @BrainCategoryId UNIQUEIDENTIFIER = (SELECT CategoryId FROM TestCategori
 DECLARE @EQCategoryId UNIQUEIDENTIFIER = (SELECT CategoryId FROM TestCategories WHERE CategoryCode = 'eq');
 
 INSERT INTO Tests (CategoryId, TestName, TestSlug, Description, DurationMinutes, TotalQuestions) VALUES
-(@MBTICategoryId, N'Trắc Nghiệm MBTI Cơ Bản', 'mbti-basic', N'Bài test MBTI tiêu chuẩn 20 câu hỏi giúp xác định tính cách của bạn', 15, 20),
-(@BrainCategoryId, N'Bài Test Não Trái - Não Phải', 'brain-dominance', N'Phân tích xu hướng sử dụng não trái hay não phải trong tư duy', 10, 15),
-(@EQCategoryId, N'Đánh Giá Chỉ Số EQ', 'eq-assessment', N'Đo lường trí tuệ cảm xúc của bạn qua 25 câu hỏi', 15, 25);
+(@MBTICategoryId, N'Trắc Nghiệm VARK', 'vark', N'Bài test VARK tiêu chuẩn 16', 15, 20),
 GO
 
 -- ============================================= 
@@ -42,17 +35,6 @@ INSERT INTO PersonalityTypes (CategoryId, TypeCode, TypeName, TypeNickname, Desc
 (@MBTICatId, 'ENTJ', N'Người Chỉ Huy', N'The Commander', N'Lãnh đạo tự nhiên, quyết đoán và tham vọng. Giỏi tổ chức và điều phối mọi người.', N'Khả năng lãnh đạo mạnh mẽ, Tư duy chiến lược, Quyết đoán và tự tin, Hiệu quả trong tổ chức', N'Có thể quá độc đoán, Thiếu kiên nhẫn, Khó chấp nhận cảm xúc, Có thể quá khắt khe', N'Giám đốc điều hành, Doanh nhân, Luật sư, Quản lý dự án, Nhà tư vấn, Chuyên gia chiến lược', N'Steve Jobs, Margaret Thatcher, Napoleon Bonaparte'),
 (@MBTICatId, 'ENTP', N'Người Tranh Luận', N'The Debater', N'Người đổi mới sáng tạo, thích thách thức và tranh luận. Luôn tìm kiếm cơ hội mới.', N'Sáng tạo và đổi mới, Khả năng giao tiếp xuất sắc, Linh hoạt và thích nghi, Tư duy nhanh nhạy', N'Thiếu tính kiên trì, Có thể gây tranh cãi, Khó tập trung lâu dài, Thiếu tính thực tế', N'Doanh nhân, Nhà sáng tạo nội dung, Marketing, Nhà tư vấn, Luật sư, Nhà phát minh', N'Mark Twain, Thomas Edison, Leonardo da Vinci');
 -- ... (Thêm 12 type còn lại tương tự)
-GO
-
--- ============================================= 
--- Insert Brain Dominance Types
--- ============================================= 
-DECLARE @BrainCatId UNIQUEIDENTIFIER = (SELECT CategoryId FROM TestCategories WHERE CategoryCode = 'brain');
-
-INSERT INTO PersonalityTypes (CategoryId, TypeCode, TypeName, TypeNickname, Description, Strengths, Weaknesses, CareerPaths) VALUES
-(@BrainCatId, 'LEFT', N'Não Trái Dominant', N'The Analyst', N'Bạn có xu hướng sử dụng não trái nhiều hơn, tư duy logic, có hệ thống và phân tích.', N'Tư duy logic mạnh mẽ, Phân tích chi tiết, Lập kế hoạch tốt, Giải quyết vấn đề hiệu quả', N'Thiếu tính sáng tạo, Cứng nhắc với quy tắc, Khó thích nghi linh hoạt', N'Kỹ sư, Kế toán, Luật sư, Nhà khoa học, Lập trình viên'),
-(@BrainCatId, 'RIGHT', N'Não Phải Dominant', N'The Creative', N'Bạn có xu hướng sử dụng não phải nhiều hơn, sáng tạo, trực quan và giàu cảm xúc.', N'Sáng tạo xuất sắc, Trực giác nhạy bén, Nghệ thuật và thẩm mỹ, Tư duy tổng thể', N'Thiếu tính logic, Khó tổ chức hệ thống, Dễ bị phân tâm', N'Nghệ sĩ, Nhà thiết kế, Nhạc sĩ, Nhà văn, Marketing sáng tạo'),
-(@BrainCatId, 'BALANCED', N'Cân Bằng Hai Bán Cầu', N'The Integrator', N'Bạn sử dụng cân bằng cả hai bán cầu não, kết hợp logic và sáng tạo.', N'Linh hoạt trong tư duy, Cân bằng logic và sáng tạo, Thích nghi tốt, Đa năng', N'Có thể thiếu chuyên sâu, Đôi khi phân vân giữa hai hướng', N'Quản lý dự án, Giáo dục, Tư vấn, Kinh doanh, R&D');
 GO
 
 INSERT INTO Services 

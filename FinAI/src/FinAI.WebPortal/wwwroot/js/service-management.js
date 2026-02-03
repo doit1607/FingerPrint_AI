@@ -75,16 +75,16 @@ function initializeEventListeners() {
         });
     }
 
-    // Close on outside click
-    const modal = document.getElementById('serviceModal');
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                console.log('🖱️ Clicked outside modal');
-                closeModal();
-            }
-        });
-    }
+    // Close on outside click - DISABLED to prevent accidental data loss
+    // const modal = document.getElementById('serviceModal');
+    // if (modal) {
+    //     modal.addEventListener('click', (e) => {
+    //         if (e.target === modal) {
+    //             console.log('🖱️ Clicked outside modal');
+    //             closeModal();
+    //         }
+    //     });
+    // }
 
     // Search
     const searchInput = document.getElementById('searchInput');

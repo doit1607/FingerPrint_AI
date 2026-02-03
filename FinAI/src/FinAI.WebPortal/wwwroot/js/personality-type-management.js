@@ -104,23 +104,25 @@ function closePersonalityTypeModal() {
     document.body.style.overflow = '';
 }
 
-// Close modal when clicking outside
+// Close modal when clicking outside - DISABLED to prevent accidental data loss
 document.addEventListener('DOMContentLoaded', function () {
     const modal = document.getElementById('personalityTypeModal');
+    // if (modal) {
+    //     modal.addEventListener('click', function (e) {
+    //         if (e.target === modal) {
+    //             closePersonalityTypeModal();
+    //         }
+    //     });
+    // }
+
+    // Handle escape key
     if (modal) {
-        modal.addEventListener('click', function (e) {
-            if (e.target === modal) {
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
                 closePersonalityTypeModal();
             }
         });
     }
-
-    // Handle escape key
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && modal && modal.classList.contains('active')) {
-            closePersonalityTypeModal();
-        }
-    });
 
     // Attach event listeners to edit buttons
     document.querySelectorAll('[data-edit-id]').forEach(button => {

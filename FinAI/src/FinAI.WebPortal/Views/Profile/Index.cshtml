@@ -48,6 +48,11 @@
 					</button>
 				</li>
 				<li class="nav-item">
+					<button class="nav-link" data-tab="subscription" onclick="switchTab('subscription', this)">
+						<i class="bi bi-star-fill"></i> Gói dịch vụ
+					</button>
+				</li>
+				<li class="nav-item">
 					<button class="nav-link" data-tab="test-results" onclick="switchTab('test-results', this)">
 						<i class="bi bi-clipboard-data"></i> Kết quả bài test
 					</button>
@@ -112,6 +117,146 @@
 						</button>
 					</div>
 				</form>
+			</div>
+
+			<!-- Subscription Tab -->
+			<div id="subscription" class="tab-content">
+				<h3 class="section-title">
+					<i class="bi bi-star-fill"></i>
+					Gói dịch vụ của bạn
+				</h3>
+
+				@{
+					var subscriptions = ViewBag.Subscriptions as List<FinAI.Infrastructure.Models.UserSubscription>;
+					var activeSubscriptions = subscriptions?.Where(s => s.Status == "Active" && s.ExpiresAt.HasValue && s.ExpiresAt.Value > DateTime.UtcNow).ToList();
+					var expiredSubscriptions = subscriptions?.Where(s => s.Status == "Expired" || (s.ExpiresAt.HasValue && s.ExpiresAt.Value <= DateTime.UtcNow)).ToList();
+				}
+
+				@if (activeSubscriptions != null && activeSubscriptions.Any())
+				{
+					<div class="subscription-section">
+						<h4 class="subscription-section-title">
+							<i class="bi bi-check-circle-fill text-success"></i> Đang hoạt động
+						</h4>
+						<div class="subscription-grid">
+							@foreach (var sub in activeSubscriptions)
+							{
+								var daysRemaining = sub.ExpiresAt.HasValue ? (int)(sub.ExpiresAt.Value - DateTime.UtcNow).TotalDays : 0;
+								var isExpiringSoon = daysRemaining <= 7;
+
+								<div class="subscription-card @(isExpiringSoon ? "expiring-soon" : "")">
+									<div class="subscription-header">
+										<div class="subscription-icon">⭐</div>
+										<div class="subscription-info">
+											<h5 class="subscription-name">@sub.Service.ServiceName</h5>
+											<p class="subscription-status">
+												<span class="status-badge status-active">
+													<i class="bi bi-check-circle-fill"></i> Đang hoạt động
+												</span>
+											</p>
+										</div>
+									</div>
+
+									<div class="subscription-details">
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-calendar-check"></i> Ngày đăng ký:</span>
+											<span class="detail-value">@sub.SubscribedAt.ToString("dd/MM/yyyy")</span>
+										</div>
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-calendar-x"></i> Ngày hết hạn:</span>
+											<span class="detail-value">@(sub.ExpiresAt.HasValue ? sub.ExpiresAt.Value.ToString("dd/MM/yyyy") : "N/A")</span>
+										</div>
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-hourglass-split"></i> Còn lại:</span>
+											<span class="detail-value @(isExpiringSoon ? "text-warning" : "text-success")">
+												@daysRemaining ngày
+												@if (isExpiringSoon)
+												{
+													<i class="bi bi-exclamation-triangle-fill"></i>
+												}
+											</span>
+										</div>
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-cash-coin"></i> Đã thanh toán:</span>
+											<span class="detail-value">@sub.PaidAmount.ToString("N0") @sub.Service.Currency</span>
+										</div>
+									</div>
+
+									<div class="subscription-actions">
+										<a href="/Payment/Index?serviceId=@sub.ServiceId" class="btn btn-gradient btn-sm">
+											<i class="bi bi-arrow-repeat"></i> Gia hạn ngay
+										</a>
+									</div>
+
+									@if (isExpiringSoon)
+									{
+										<div class="expiring-notice">
+											<i class="bi bi-exclamation-triangle-fill"></i>
+											Gói dịch vụ sắp hết hạn! Gia hạn ngay để tiếp tục sử dụng.
+										</div>
+									}
+								</div>
+							}
+						</div>
+					</div>
+				}
+				else
+				{
+					<div class="no-subscription">
+						<div class="no-subscription-icon">
+							<i class="bi bi-inbox"></i>
+						</div>
+						<h4>Bạn chưa có gói dịch vụ nào</h4>
+						<p>Đăng ký gói Premium để trải nghiệm đầy đủ tính năng của FinAI</p>
+						<a href="/Service" class="btn btn-gradient">
+							<i class="bi bi-star-fill"></i> Xem các gói dịch vụ
+						</a>
+					</div>
+				}
+
+				@if (expiredSubscriptions != null && expiredSubscriptions.Any())
+				{
+					<div class="subscription-section mt-4">
+						<h4 class="subscription-section-title">
+							<i class="bi bi-clock-history text-muted"></i> Đã hết hạn
+						</h4>
+						<div class="subscription-grid">
+							@foreach (var sub in expiredSubscriptions)
+							{
+								<div class="subscription-card expired">
+									<div class="subscription-header">
+										<div class="subscription-icon">⏰</div>
+										<div class="subscription-info">
+											<h5 class="subscription-name">@sub.Service.ServiceName</h5>
+											<p class="subscription-status">
+												<span class="status-badge status-expired">
+													<i class="bi bi-x-circle-fill"></i> Đã hết hạn
+												</span>
+											</p>
+										</div>
+									</div>
+
+									<div class="subscription-details">
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-calendar-check"></i> Ngày đăng ký:</span>
+											<span class="detail-value">@sub.SubscribedAt.ToString("dd/MM/yyyy")</span>
+										</div>
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-calendar-x"></i> Ngày hết hạn:</span>
+											<span class="detail-value">@(sub.ExpiresAt.HasValue ? sub.ExpiresAt.Value.ToString("dd/MM/yyyy") : "N/A")</span>
+										</div>
+									</div>
+
+									<div class="subscription-actions">
+										<a href="/Payment/Index?serviceId=@sub.ServiceId" class="btn btn-outline-custom btn-sm">
+											<i class="bi bi-arrow-clockwise"></i> Đăng ký lại
+										</a>
+									</div>
+								</div>
+							}
+						</div>
+					</div>
+				}
 			</div>
 
 			<!-- Test Results Tab -->

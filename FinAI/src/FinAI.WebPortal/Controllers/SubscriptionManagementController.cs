@@ -226,7 +226,9 @@ namespace FinAI.WebPortal.Controllers
         {
             try
             {
-                var subscription = await _context.UserSubscriptions.FindAsync(model.SubscriptionId);
+                var subscription = await _context.UserSubscriptions
+                    .FirstOrDefaultAsync(s => s.SubscriptionId == model.SubscriptionId);
+                    
                 if (subscription == null)
                 {
                     return Json(new { success = false, message = "Không tìm thấy subscription" });
@@ -241,20 +243,33 @@ namespace FinAI.WebPortal.Controllers
                     subscription.CancelledAt = DateTime.UtcNow;
                 }
 
-                // Get current user ID
+                // Get current user ID and validate it exists
                 Guid? performedByUserId = null;
                 var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
                 if (userIdClaim != null && Guid.TryParse(userIdClaim.Value, out Guid userId))
                 {
-                    performedByUserId = userId;
+                    // Verify user exists in database
+                    var userExists = await _context.Users.AnyAsync(u => u.UserId == userId);
+                    if (userExists)
+                    {
+                        performedByUserId = userId;
+                    }
                 }
+
+                string action = model.NewStatus switch
+                {
+                    "Active" => "Activated",
+                    "Cancelled" => "Cancelled",
+                    "Expired" => "Expired",
+                    _ => "Activated" // Default fallback
+                };
 
                 // Create history record
                 var history = new SubscriptionHistory
                 {
                     HistoryId = Guid.NewGuid(),
                     SubscriptionId = subscription.SubscriptionId,
-                    Action = "StatusChanged",
+                    Action = action,
                     OldStatus = oldStatus,
                     NewStatus = model.NewStatus,
                     Reason = model.Reason,
@@ -263,9 +278,17 @@ namespace FinAI.WebPortal.Controllers
                 };
 
                 _context.SubscriptionHistories.Add(history);
+                
+                // Save changes
                 await _context.SaveChangesAsync();
 
                 return Json(new { success = true, message = "Cập nhật trạng thái thành công!" });
+            }
+            catch (DbUpdateException dbEx)
+            {
+                _logger.LogError(dbEx, "Database error updating subscription status");
+                var innerMessage = dbEx.InnerException?.Message ?? dbEx.Message;
+                return Json(new { success = false, message = $"Lỗi database: {innerMessage}" });
             }
             catch (Exception ex)
             {

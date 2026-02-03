@@ -29,10 +29,11 @@
                             <option value="">-- Chọn loại bài test --</option>
                             <option value="VARK">VARK - Phong cách học tập</option>
                             <option value="MBTI">MBTI - Tính cách</option>
-                            <option value="DISC">DISC - Hành vi</option>
-                            <option value="EQ">EQ - Trí tuệ cảm xúc</option>
-                            <option value="CUSTOM">Tùy chỉnh</option>
+                            <option value="HOLLAND">HOLLAND - Định hướng nghề nghiệp</option>
                         </select>
+                        <small style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem; display: block;">
+                            Hệ thống hỗ trợ 3 loại test: VARK (4 chiều), MBTI (8 chiều), HOLLAND (6 chiều)
+                        </small>
                     </div>
 
                     <div class="form-group">
@@ -48,7 +49,7 @@
                 <div class="form-group" id="mbtiDimensionConfig" style="display: none;">
                     <label for="questionDimension">
                         <i class="bi bi-diagram-3"></i>
-                        Thang Đo MBTI
+                        Thang Đo MBTI (8 chiều)
                     </label>
                     <select id="questionDimension" class="form-control">
                         <optgroup label="E vs I - Hướng ngoại vs Hướng nội">
@@ -68,6 +69,28 @@
                             <option value="P/J">P/J - Ưu tiên Linh hoạt</option>
                         </optgroup>
                     </select>
+                    <small style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem; display: block;">
+                        MBTI có 8 chiều: E, I, S, N, T, F, J, P. Mỗi câu hỏi đo 1 cặp đối lập.
+                    </small>
+                </div>
+
+                <!-- HOLLAND Dimension Config -->
+                <div class="form-group" id="hollandDimensionConfig" style="display: none;">
+                    <label for="hollandDimension">
+                        <i class="bi bi-briefcase"></i>
+                        Chiều HOLLAND (RIASEC)
+                    </label>
+                    <select id="hollandDimension" class="form-control">
+                        <option value="R">R - Realistic (Thực tế)</option>
+                        <option value="I">I - Investigative (Nghiên cứu)</option>
+                        <option value="A">A - Artistic (Nghệ thuật)</option>
+                        <option value="S">S - Social (Xã hội)</option>
+                        <option value="E">E - Enterprising (Doanh nghiệp)</option>
+                        <option value="C">C - Conventional (Truyền thống)</option>
+                    </select>
+                    <small style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem; display: block;">
+                        HOLLAND có 6 chiều RIASEC. Mỗi câu hỏi thuộc 1 chiều, có 5 đáp án (1-5 điểm).
+                    </small>
                 </div>
 
                 <div class="form-group">
@@ -88,17 +111,42 @@
 
                     <!-- Score Groups Legend -->
                     <div class="score-groups-legend" id="scoreGroupsLegend" style="display: none;">
-                        <span class="legend-item vark-v">V - Visual</span>
-                        <span class="legend-item vark-a">A - Aural</span>
-                        <span class="legend-item vark-r">R - Read/Write</span>
-                        <span class="legend-item vark-k">K - Kinesthetic</span>
+                        <!-- VARK Legend -->
+                        <div id="varkLegend" style="display: none;">
+                            <span class="legend-item vark-v">V - Visual</span>
+                            <span class="legend-item vark-a">A - Aural</span>
+                            <span class="legend-item vark-r">R - Read/Write</span>
+                            <span class="legend-item vark-k">K - Kinesthetic</span>
+                        </div>
+                        <!-- MBTI Legend -->
+                        <div id="mbtiLegend" style="display: none;">
+                            <span class="legend-item mbti-e">E - Hướng ngoại</span>
+                            <span class="legend-item mbti-i">I - Hướng nội</span>
+                            <span class="legend-item mbti-s">S - Cảm giác</span>
+                            <span class="legend-item mbti-n">N - Trực giác</span>
+                            <span class="legend-item mbti-t">T - Lý trí</span>
+                            <span class="legend-item mbti-f">F - Cảm xúc</span>
+                            <span class="legend-item mbti-j">J - Nguyên tắc</span>
+                            <span class="legend-item mbti-p">P - Linh hoạt</span>
+                        </div>
+                        <!-- HOLLAND Legend -->
+                        <div id="hollandLegend" style="display: none;">
+                            <span class="legend-item holland-r">R - Realistic</span>
+                            <span class="legend-item holland-i">I - Investigative</span>
+                            <span class="legend-item holland-a">A - Artistic</span>
+                            <span class="legend-item holland-s">S - Social</span>
+                            <span class="legend-item holland-e">E - Enterprising</span>
+                            <span class="legend-item holland-c">C - Conventional</span>
+                        </div>
                     </div>
 
                     <div class="answers-list" id="answersList">
                         <!-- Answers will be dynamically added here -->
                     </div>
                     <small style="color: var(--text-secondary); font-size: 0.85rem;" id="answerHelpText">
-                        Tối thiểu 2 đáp án, tối đa 10 đáp án. Mỗi đáp án chọn = +1 điểm cho nhóm tương ứng.
+                        <span id="varkHelp" style="display: none;">VARK: Mỗi đáp án thuộc 1 trong 4 nhóm (V, A, R, K). Người dùng chọn nhiều đáp án.</span>
+                        <span id="mbtiHelp" style="display: none;">MBTI: Mỗi câu có 2 đáp án (cặp đối lập). Chọn đáp án 1 = +1 điểm cho chiều đầu, chọn đáp án 2 = +1 điểm cho chiều sau.</span>
+                        <span id="hollandHelp" style="display: none;">HOLLAND: Mỗi câu có 5 đáp án theo thang Likert (1-5 điểm). Tất cả đáp án cùng chiều RIASEC.</span>
                     </small>
                 </div>
 
