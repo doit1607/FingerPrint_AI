@@ -318,7 +318,7 @@ async function saveQuestion() {
         const questionId = document.getElementById('questionId').value;
         const isEdit = questionId && questionId !== "";
         const url = isEdit ? `/Admin/Questions/Update/${questionId}` : '/Admin/Questions/Create';
-        const method = isEdit ? 'PUT' : 'POST';
+        const method = 'POST';
 
         if (isEdit) questionData.questionId = questionId;
 
@@ -572,7 +572,7 @@ async function handleFormSubmit(e) {
     try {
         const testId = document.getElementById('testId').value;
         const url = testId ? `/Admin/Tests/Update/${testId}` : '/Admin/CreateTest';
-        const method = testId ? 'PUT' : 'POST';
+        const method = 'POST';
 
         const response = await fetch(url, {
             method: method,
@@ -672,7 +672,7 @@ async function handleDeleteTest(e) {
 
     if (confirm('Bạn có chắc muốn xóa bài test này?')) {
         try {
-            const response = await fetch(`/Admin/Tests/Delete/${testId}`, { method: 'DELETE' });
+            const response = await fetch(`/Admin/Tests/Delete/${testId}`, { method: 'POST' });
             const result = await response.json();           
 
             if (response.ok && result.success) {

@@ -17,6 +17,32 @@
 <!-- Profile Container -->
 <div class="profile-container">
 	<div class="container">
+		@* Hiển thị thông báo Success/Warning/Error *@
+		@if (TempData["Success"] != null)
+		{
+			<div class="alert alert-success alert-dismissible fade show" role="alert">
+				<i class="bi bi-check-circle-fill me-2"></i>
+				@TempData["Success"]
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+		}
+		@if (TempData["Warning"] != null)
+		{
+			<div class="alert alert-warning alert-dismissible fade show" role="alert">
+				<i class="bi bi-exclamation-triangle-fill me-2"></i>
+				@TempData["Warning"]
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+		}
+		@if (TempData["Error"] != null)
+		{
+			<div class="alert alert-danger alert-dismissible fade show" role="alert">
+				<i class="bi bi-x-circle-fill me-2"></i>
+				@TempData["Error"]
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+		}
+
 		<!-- Profile Header -->
 		<div class="glass-card">
 			<div class="profile-header">

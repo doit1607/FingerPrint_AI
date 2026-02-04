@@ -36,6 +36,21 @@ namespace FinAI.WebPortal.Controllers
 
             var user = await _context.Users.FindAsync(userId);
 
+            // ✅ KIỂM TRA XEM NGƯỜI DÙNG ĐÃ CÓ GÓI ĐANG HOẠT ĐỘNG CHƯA
+            var activeSubscription = await _context.UserSubscriptions
+                .Where(s => s.UserId == userId 
+                         && s.ServiceId == serviceId 
+                         && s.Status == "Active" 
+                         && s.ExpiresAt.HasValue 
+                         && s.ExpiresAt.Value > DateTime.UtcNow)
+                .FirstOrDefaultAsync();
+
+            if (activeSubscription != null)
+            {
+                TempData["Warning"] = $"Bạn đang sử dụng gói {service.ServiceName}. Gói sẽ hết hạn vào {activeSubscription.ExpiresAt.Value.ToString("dd/MM/yyyy")}. Vui lòng đợi hết hạn hoặc liên hệ admin để gia hạn.";
+                return RedirectToAction("Index", "Profile");
+            }
+
             // 2. CHECK IDEMPOTENCY (Chống Spam)
             var existingPayment = await _context.Payments
                 .Include(p => p.Subscription)
@@ -146,10 +161,13 @@ namespace FinAI.WebPortal.Controllers
 
             if (payment == null)
             {
+                TempData["Error"] = "Không tìm thấy thông tin thanh toán";
                 return RedirectToAction("Index", "Home");
             }
 
-            return View(payment);
+            // Hiển thị thông báo thành công và redirect về Profile
+            TempData["Success"] = $"Thanh toán thành công! Bạn đã đăng ký gói {payment.Subscription?.Service?.ServiceName}. Mã giao dịch: {payment.TransactionId}";
+            return RedirectToAction("Index", "Profile");
         }
     }
 }

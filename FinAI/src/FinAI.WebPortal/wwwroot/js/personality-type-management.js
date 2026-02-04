@@ -221,27 +221,70 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Form validation
 document.getElementById('personalityTypeForm')?.addEventListener('submit', function (e) {
+    e.preventDefault(); // Prevent default form submission
+    
+    const typeId = document.getElementById('typeId').value;
     const typeCode = document.getElementById('typeCode').value.trim();
     const typeName = document.getElementById('typeName').value.trim();
     const categoryId = document.getElementById('categoryId').value;
 
     if (!categoryId) {
-        e.preventDefault();
         alert('Vui lòng chọn danh mục!');
         return false;
     }
 
     if (!typeCode) {
-        e.preventDefault();
         alert('Vui lòng nhập mã loại tính cách!');
         return false;
     }
 
     if (!typeName) {
-        e.preventDefault();
         alert('Vui lòng nhập tên loại tính cách!');
         return false;
     }
 
-    return true;
+    // Prepare data
+    const data = {
+        TypeId: typeId !== "0" ? typeId : null,
+        CategoryId: categoryId,
+        TypeCode: typeCode,
+        TypeName: typeName,
+        TypeNickname: document.getElementById('typeNickname').value.trim(),
+        Description: document.getElementById('description').value.trim(),
+        StrengthsText: document.getElementById('strengthsText').value.trim(),
+        WeaknessesText: document.getElementById('weaknessesText').value.trim(),
+        CareerPathsText: document.getElementById('careerPathsText').value.trim(),
+        FamousPersonsText: document.getElementById('famousPersonsText').value.trim(),
+        LearningTip: document.getElementById('learningTip').value.trim(),
+        DevelopmentAdvice: document.getElementById('developmentAdvice').value.trim()
+    };
+
+    // Determine URL and method
+    const isEdit = typeId !== "0";
+    const url = isEdit ? `/Admin/EditPersonalityType/${typeId}` : '/Admin/CreatePersonalityType';
+
+    // Send request
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            alert(result.message || 'Lưu thành công!');
+            closePersonalityTypeModal();
+            location.reload(); // Reload to see changes
+        } else {
+            alert('Lỗi: ' + (result.message || 'Không thể lưu dữ liệu'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Có lỗi xảy ra khi lưu dữ liệu');
+    });
+
+    return false;
 });
