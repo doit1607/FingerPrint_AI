@@ -52,6 +52,17 @@ namespace FinAI.WebPortal.Controllers
 
                 var aiReport = await _context.AnalysisReports.FirstOrDefaultAsync(a => a.TestSessionId == sessionId);
 
+                // Kiểm tra subscription status
+                bool hasActiveSubscription = false;
+                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+                if (userIdClaim != null && Guid.TryParse(userIdClaim.Value, out Guid userId))
+                {
+                    hasActiveSubscription = await _context.UserSubscriptions
+                        .AnyAsync(s => s.UserId == userId && 
+                                      s.Status == "Active" && 
+                                      s.ExpiresAt > DateTime.UtcNow);
+                }
+
                 return Json(new
                 {
                     success = true,
@@ -74,6 +85,8 @@ namespace FinAI.WebPortal.Controllers
                         dimensionScores = result.DimensionScores,
                         detailedResults = result.DetailedResults,
                         personalityType = result.PersonalityType,
+                        hasActiveSubscription = hasActiveSubscription,
+                        isAuthenticated = User.Identity?.IsAuthenticated ?? false,
                         aiReport = aiReport != null ? new
                         {
                             reportId = aiReport.ReportId,
@@ -96,6 +109,28 @@ namespace FinAI.WebPortal.Controllers
         [HttpPost]
         public async Task<IActionResult> GetAIAnalysis([FromBody] GenerateAIRequest request)
         {
+            // Kiểm tra user đã đăng nhập chưa
+            var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+            if (userIdClaim == null || !Guid.TryParse(userIdClaim.Value, out Guid userId))
+            {
+                return Json(new { success = false, message = "Vui lòng đăng nhập để sử dụng tính năng này", requireLogin = true });
+            }
+
+            // Kiểm tra user có subscription active không
+            var hasActiveSubscription = await _context.UserSubscriptions
+                .AnyAsync(s => s.UserId == userId && 
+                              s.Status == "Active" && 
+                              s.ExpiresAt > DateTime.UtcNow);
+
+            if (!hasActiveSubscription)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = "Bạn cần đăng ký gói dịch vụ để sử dụng tính năng Phân tích AI", 
+                    requireSubscription = true 
+                });
+            }
+
             var existingReport = await _context.AnalysisReports
                 .FirstOrDefaultAsync(r => r.TestSessionId == request.SessionId);
             if (existingReport != null)

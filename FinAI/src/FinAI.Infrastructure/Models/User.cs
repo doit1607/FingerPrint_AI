@@ -34,7 +34,9 @@ public partial class User
     public DateTime UpdatedAt { get; set; }
 
     public DateTime? LastLoginAt { get; set; }
+
     public string? ResetPasswordToken { get; set; }
+
     public DateTime? ResetPasswordExpiry { get; set; }
 
     public virtual ICollection<AnalysisReport> AnalysisReports { get; set; } = new List<AnalysisReport>();

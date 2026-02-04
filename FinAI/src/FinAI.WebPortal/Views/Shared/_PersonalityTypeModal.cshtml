@@ -30,7 +30,7 @@
 								<option value="">-- Chọn danh mục --</option>
 								@foreach (var category in Model.Categories)
 								{
-									<option value="@category.CategoryId">@category.CategoryName</option>
+									<option value="@category.CategoryId" data-code="@category.CategoryCode">@category.CategoryName</option>
 								}
 							</select>
 						</div>

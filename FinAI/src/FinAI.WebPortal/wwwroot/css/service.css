@@ -297,3 +297,76 @@ body.light-theme .price-label {
     }
 }
 
+
+
+/* ===== SUBSCRIPTION STATUS ===== */
+.subscription-status {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(5, 150, 105, 0.1) 100%);
+    border: 2px solid rgba(16, 185, 129, 0.3);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    animation: fadeIn 0.5s ease;
+}
+
+.subscription-status.active {
+    border-color: rgba(16, 185, 129, 0.5);
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    color: #10b981;
+    font-size: 0.95rem;
+    margin-bottom: 0.5rem;
+}
+
+.status-badge i {
+    font-size: 1.2rem;
+}
+
+.status-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.status-info strong {
+    color: #10b981;
+    font-weight: 700;
+}
+
+.status-date {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.service-card.has-subscription {
+    border-color: rgba(16, 185, 129, 0.3);
+    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1);
+}
+
+.service-button.renew {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.service-button.renew:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

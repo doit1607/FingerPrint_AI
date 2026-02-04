@@ -22,17 +22,6 @@
 	</div>
 </section>
 
-<!-- Filter Section -->
-<section class="filter-section">
-	<div class="filter-tabs">
-		<button class="filter-tab active" data-category="all">Tất cả</button>
-		<button class="filter-tab" data-category="personality">Tính cách</button>
-		<button class="filter-tab" data-category="career">Nghề nghiệp</button>
-		<button class="filter-tab" data-category="intelligence">Trí thông minh</button>
-		<button class="filter-tab" data-category="emotional">Cảm xúc</button>
-	</div>
-</section>
-
 <!-- Tests Grid -->
 <section class="tests-container">
 	<div class="tests-grid" id="testsGrid">
@@ -127,15 +116,12 @@
 		// Load tests on page load
 		document.addEventListener('DOMContentLoaded', async () => {
 			await loadTests();
-			await loadCategories();
 		});
 
 		// Load tests from API
 		async function loadTests(category = null) {
 			try {
-				const url = category
-					? `/Test/GetTests?category=${category}`
-					: '/Test/GetTests';
+				const url = '/Test/GetTests';
 
 				const response = await fetch(url);
 				const result = await response.json();
@@ -149,20 +135,6 @@
 			} catch (error) {
 				console.error('Error loading tests:', error);
 				showEmptyState();
-			}
-		}
-
-		async function loadCategories() {
-			try {
-				const response = await fetch('/Test/GetCategories');
-				const result = await response.json();
-
-				if (result.success && result.data) {
-					// TODO: Render dynamic category tabs
-					console.log('Categories:', result.data);
-				}
-			} catch (error) {
-				console.error('Error loading categories:', error);
 			}
 		}
 
@@ -206,7 +178,7 @@
 						</div>
 
 						<button class="test-button ${test.completed ? 'completed' : test.progress > 0 ? 'in-progress' : ''}"
-								onclick="startTest('${test.id}')">
+								onclick="openTestModal('${test.id}', ${JSON.stringify(test).replace(/"/g, '&quot;')})">
 							${test.completed ? '✓ Xem Kết Quả' : test.progress > 0 ? '↻ Tiếp Tục' : '▶ Làm ngay'}
 						</button>
 					</div>
@@ -218,24 +190,6 @@
 				animateTestCards();
 			}, 100);
 		}
-
-		// Filter tests
-		document.querySelectorAll('.filter-tab').forEach(tab => {
-			tab.addEventListener('click', async function () {
-				// Update active state
-				document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-				this.classList.add('active');
-
-				const category = this.dataset.category;
-				currentCategory = category;
-
-				if (category === 'all') {
-					await loadTests();
-				} else {
-					await loadTests(category);
-				}
-			});
-		});
 
 		// Start test
 		function startTest(testId) {
@@ -281,9 +235,18 @@
 		}
 
 		// Confirm and start test
-				function confirmStartTest() {
+		function confirmStartTest() {
 			if (currentTestId) {
-				// Chuyển hướng luôn, không cần gọi closeTestModal()
+				// Kiểm tra xem user đã đăng nhập chưa
+				const token = localStorage.getItem('accessToken');
+				if (!token) {
+					// Chưa đăng nhập - chuyển đến trang login
+					alert('Vui lòng đăng nhập để làm bài test');
+					window.location.href = `/Authentication/Login?returnUrl=${encodeURIComponent('/Test/Index?testId=' + currentTestId)}`;
+					return;
+				}
+				
+				// Đã đăng nhập - chuyển đến trang làm bài test
 				window.location.href = `/Test/Index?testId=${currentTestId}`;
 			}
 		}

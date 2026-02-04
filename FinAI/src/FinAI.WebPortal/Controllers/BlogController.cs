@@ -22,6 +22,7 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
+        [Route("Blog/GetPosts")]
         public async Task<IActionResult> GetPosts(
             int page = 1,
             int pageSize = 10,
@@ -35,6 +36,26 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpGet]
+        [Route("Blog/GetCategories")]
+        public async Task<IActionResult> GetCategories()
+        {
+            var categories = await _context.BlogCategories
+                .Where(c => c.IsActive)
+                .OrderBy(c => c.CategoryName)
+                .Select(c => new
+                {
+                    categoryId = c.CategoryId,
+                    categoryName = c.CategoryName,
+                    slug = c.CategorySlug,
+                    description = c.Description
+                })
+                .ToListAsync();
+
+            return Ok(categories);
+        }
+
+        [HttpGet]
+        [Route("Blog/GetFeaturedPost")]
         public async Task<IActionResult> GetFeaturedPost()
         {
             var post = await _context.BlogPosts

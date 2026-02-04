@@ -15,17 +15,6 @@ const testTypeConfigs = {
         ],
         legendClass: 'vark'
     },
-    DISC: {
-        scoreGroups: ['D', 'I', 'S', 'C'],
-        groupLabels: { 'D': 'Dominance', 'I': 'Influence', 'S': 'Steadiness', 'C': 'Conscientiousness' },
-        defaultAnswers: [
-            { text: 'Quyết đoán, thẳng thắn', group: 'D' },
-            { text: 'Nhiệt tình, thuyết phục', group: 'I' },
-            { text: 'Kiên nhẫn, hỗ trợ', group: 'S' },
-            { text: 'Cẩn thận, chính xác', group: 'C' }
-        ],
-        legendClass: 'disc'
-    },
     MBTI: {
         useLikertScale: true,
         defaultAnswers: [
@@ -35,14 +24,15 @@ const testTypeConfigs = {
             { text: 'Rất không đồng ý', point: 1 }
         ]
     },
-    EQ: {
+    HOLLAND: {
         useLikertScale: true,
+        isHolland: true, // Flag để xác định là Holland test
         defaultAnswers: [
-            { text: 'Luôn luôn', point: 5 },
-            { text: 'Thường xuyên', point: 4 },
-            { text: 'Thỉnh thoảng', point: 3 },
-            { text: 'Hiếm khi', point: 2 },
-            { text: 'Không bao giờ', point: 1 }
+            { text: 'Hoàn toàn không đồng ý', point: 1 },
+            { text: 'Không đồng ý', point: 2 },
+            { text: 'Trung lập', point: 3 },
+            { text: 'Đồng ý', point: 4 },
+            { text: 'Hoàn toàn đồng ý', point: 5 }
         ]
     },
     CUSTOM: {
@@ -143,22 +133,30 @@ function initializeEventListeners() {
         btn.addEventListener('click', handleDeleteQuestion);
     });
 
-    // Close modal on outside click
+    // Toggle answer options buttons
+    document.querySelectorAll('.btn-toggle-answers').forEach(btn => {
+        btn.addEventListener('click', handleToggleAnswers);
+    });
+
+    // Close modal on outside click - DISABLED to prevent accidental data loss
+    // const modal = document.getElementById('questionModal');
+    // if (modal) {
+    //     modal.addEventListener('click', function(e) {
+    //         if (e.target === modal) {
+    //             closeQuestionModal();
+    //         }
+    //     });
+    // }
+
+    // Close modal on Escape key
     const modal = document.getElementById('questionModal');
     if (modal) {
-        modal.addEventListener('click', function(e) {
-            if (e.target === modal) {
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
                 closeQuestionModal();
             }
         });
     }
-
-    // Close modal on Escape key
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            closeQuestionModal();
-        }
-    });
 }
 
 // =============================================
@@ -171,6 +169,7 @@ function onTestTypeChange() {
     const config = testTypeConfigs[currentTestType];
     const legend = document.getElementById('scoreGroupsLegend');
     const mbtiConfig = document.getElementById('mbtiDimensionConfig');
+    const hollandConfig = document.getElementById('hollandDimensionConfig');
     const helpText = document.getElementById('answerHelpText');
     
     // Toggle MBTI dimension selector
@@ -178,21 +177,43 @@ function onTestTypeChange() {
         mbtiConfig.style.display = (currentTestType === 'MBTI') ? 'block' : 'none';
     }
     
-    // Update legend
+    // Toggle HOLLAND dimension selector
+    if (hollandConfig) {
+        hollandConfig.style.display = (currentTestType === 'HOLLAND') ? 'block' : 'none';
+    }
+    
+    // Update legend and help text
     if (legend && helpText) {
-        if (config && config.scoreGroups && config.scoreGroups.length > 0) {
-            const legendHtml = config.scoreGroups.map(g => 
-                `<span class="legend-item ${config.legendClass}-${g.toLowerCase()}">${g} - ${config.groupLabels[g]}</span>`
-            ).join('');
-            legend.innerHTML = legendHtml;
+        // Hide all legend sections first
+        const varkLegend = document.getElementById('varkLegend');
+        const mbtiLegend = document.getElementById('mbtiLegend');
+        const hollandLegend = document.getElementById('hollandLegend');
+        const varkHelp = document.getElementById('varkHelp');
+        const mbtiHelp = document.getElementById('mbtiHelp');
+        const hollandHelp = document.getElementById('hollandHelp');
+        
+        if (varkLegend) varkLegend.style.display = 'none';
+        if (mbtiLegend) mbtiLegend.style.display = 'none';
+        if (hollandLegend) hollandLegend.style.display = 'none';
+        if (varkHelp) varkHelp.style.display = 'none';
+        if (mbtiHelp) mbtiHelp.style.display = 'none';
+        if (hollandHelp) hollandHelp.style.display = 'none';
+        
+        // Show appropriate legend and help
+        if (currentTestType === 'VARK') {
             legend.style.display = 'flex';
-            helpText.textContent = 'Mỗi đáp án chọn = +1 điểm cho nhóm tương ứng. Tối thiểu 2, tối đa 10 đáp án.';
-        } else if (config && config.useLikertScale) {
-            legend.style.display = 'none';
-            helpText.textContent = 'Điểm số từ cao → thấp theo thứ tự đáp án.';
+            if (varkLegend) varkLegend.style.display = 'flex';
+            if (varkHelp) varkHelp.style.display = 'block';
+        } else if (currentTestType === 'MBTI') {
+            legend.style.display = 'flex';
+            if (mbtiLegend) mbtiLegend.style.display = 'flex';
+            if (mbtiHelp) mbtiHelp.style.display = 'block';
+        } else if (currentTestType === 'HOLLAND') {
+            legend.style.display = 'flex';
+            if (hollandLegend) hollandLegend.style.display = 'flex';
+            if (hollandHelp) hollandHelp.style.display = 'block';
         } else {
             legend.style.display = 'none';
-            helpText.textContent = 'Nhập nhóm điểm tùy chỉnh cho mỗi đáp án.';
         }
     }
     
@@ -365,7 +386,18 @@ function collectAnswerOptionsWithGroups() {
             
             if (config && config.useLikertScale && pointInput) {
                 answer.pointValue = parseInt(pointInput.value) || 1;
-                answer.scoreDimension = document.getElementById('questionDimension')?.value || '';
+                
+                // Lấy ScoreDimension từ dropdown tương ứng
+                if (currentTestType === 'HOLLAND') {
+                    // HOLLAND: Lấy từ hollandDimension (R, I, A, S, E, C)
+                    answer.scoreDimension = document.getElementById('hollandDimension')?.value || 'R';
+                } else if (currentTestType === 'MBTI') {
+                    // MBTI: Lấy từ questionDimension (E/I, S/N, T/F, J/P)
+                    answer.scoreDimension = document.getElementById('questionDimension')?.value || 'E/I';
+                } else {
+                    // Fallback
+                    answer.scoreDimension = document.getElementById('questionDimension')?.value || '';
+                }
             } else if (scoreGroupInput) {
                 answer.optionValue = scoreGroupInput.value;
                 answer.scoreDimension = scoreGroupInput.value;
@@ -440,12 +472,15 @@ async function openEditQuestionModal(questionId) {
         // Set test type/category
         const categorySelect = document.getElementById('questionCategory');
         if (categorySelect && question.questionCategory) {
-            const testType = detectTestType(question.questionCategory);
+            const answerCount = question.answerOptions ? question.answerOptions.length : 0;
+            const testType = detectTestType(question.questionCategory, answerCount);
             categorySelect.value = testType;
             onTestTypeChange();
             
             if (testType === 'MBTI') {
                 document.getElementById('questionDimension').value = question.questionCategory;
+            } else if (testType === 'HOLLAND') {
+                document.getElementById('hollandDimension').value = question.questionCategory;
             }
         }
         
@@ -469,16 +504,51 @@ function closeQuestionModal() {
     }
 }
 
-function detectTestType(category) {
+function detectTestType(category, answerCount = 0) {
     if (!category) return 'CUSTOM';
     
-    const varkGroups = ['V', 'A', 'R', 'K', 'VARK'];
-    const discGroups = ['D', 'I', 'S', 'C', 'DISC'];
-    const mbtiDimensions = ['E/I', 'I/E', 'S/N', 'N/S', 'T/F', 'F/T', 'J/P', 'P/J'];
+    const categoryUpper = category.toUpperCase();
     
-    if (varkGroups.includes(category.toUpperCase())) return 'VARK';
-    if (discGroups.includes(category.toUpperCase())) return 'DISC';
+    // Check MBTI first (has specific format with /)
+    const mbtiDimensions = ['E/I', 'I/E', 'S/N', 'N/S', 'T/F', 'F/T', 'J/P', 'P/J'];
     if (mbtiDimensions.includes(category)) return 'MBTI';
+    
+    // Check for full test names
+    if (categoryUpper === 'VARK') return 'VARK';
+    if (categoryUpper === 'HOLLAND' || categoryUpper === 'RIASEC') return 'HOLLAND';
+    
+    // For single letter dimensions, use answer count to determine test type
+    if (categoryUpper.length === 1 && answerCount > 0) {
+        if (answerCount === 5) return 'HOLLAND';  // Holland has 5 Likert scale answers
+        if (answerCount === 4) return 'VARK';     // VARK has 4 answers
+        if (answerCount === 2) return 'MBTI';     // MBTI has 2 answers
+    }
+    
+    // Fallback: check by unique letters
+    if (categoryUpper.length === 1) {
+        // Letters unique to VARK
+        if (categoryUpper === 'V' || categoryUpper === 'K') return 'VARK';
+        
+        // Letters unique to HOLLAND
+        if (categoryUpper === 'I' || categoryUpper === 'E' || categoryUpper === 'C') return 'HOLLAND';
+        
+        // For overlapping letters (A, R, S), check test category from page
+        const testCategoryElement = document.querySelector('.test-category-badge');
+        if (testCategoryElement) {
+            const testCategory = testCategoryElement.textContent.toUpperCase();
+            if (testCategory.includes('HOLLAND') || testCategory.includes('CAREER') || testCategory.includes('NGHỀ NGHIỆP')) {
+                return 'HOLLAND';
+            }
+            if (testCategory.includes('VARK') || testCategory.includes('HỌC TẬP')) {
+                return 'VARK';
+            }
+        }
+        
+        // Default: assume HOLLAND for A, R, S (more common)
+        if (categoryUpper === 'A' || categoryUpper === 'R' || categoryUpper === 'S') {
+            return 'HOLLAND';
+        }
+    }
     
     return 'CUSTOM';
 }
@@ -527,6 +597,9 @@ async function handleQuestionSubmit(e) {
 
     if (testType === 'MBTI') {
         category = document.getElementById('questionDimension')?.value || 'E/I';
+    } else if (testType === 'HOLLAND') {
+        // HOLLAND: Category là chiều RIASEC (R, I, A, S, E, C)
+        category = document.getElementById('hollandDimension')?.value || 'R';
     } else {
         category = testType;
     }
@@ -655,6 +728,25 @@ async function handleDeleteQuestion(e) {
     }
 }
 
+function handleToggleAnswers(e) {
+    const btn = e.currentTarget;
+    const questionItem = btn.closest('.question-item');
+    const answerOptions = questionItem.querySelector('.answer-options');
+    const icon = btn.querySelector('i');
+    
+    if (answerOptions.classList.contains('collapsed')) {
+        // Mở rộng
+        answerOptions.classList.remove('collapsed');
+        btn.classList.add('expanded');
+        icon.style.transform = 'rotate(180deg)';
+    } else {
+        // Thu gọn
+        answerOptions.classList.add('collapsed');
+        btn.classList.remove('expanded');
+        icon.style.transform = 'rotate(0deg)';
+    }
+}
+
 // =============================================
 // UTILITY FUNCTIONS
 // =============================================
@@ -695,7 +787,7 @@ notificationStyles.textContent = `
     .notification {
         position: fixed; top: 20px; right: 20px; padding: 1rem 1.5rem;
         border-radius: 10px; background: white; box-shadow: 0 5px 20px rgba(0,0,0,0.15);
-        z-index: 9999; opacity: 0; transform: translateX(400px); transition: all 0.3s ease;
+        z-index: 99999; opacity: 0; transform: translateX(400px); transition: all 0.3s ease;
     }
     .notification.show { opacity: 1; transform: translateX(0); }
     .notification-success { border-left: 4px solid #06d6a0; }

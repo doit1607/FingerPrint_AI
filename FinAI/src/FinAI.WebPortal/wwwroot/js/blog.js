@@ -66,11 +66,91 @@ function goToBlogDetail(id) {
     window.location.href = `/Blog/Detail/id=${id}`;
 }
 
+async function loadCategories() {
+    try {
+        console.log('Loading categories...');
+        const response = await fetch('/Blog/GetCategories');
+        
+        if (!response.ok) {
+            console.error('Lỗi tải danh mục, status:', response.status);
+            return;
+        }
+
+        const categories = await response.json();
+        console.log('Categories loaded:', categories);
+        
+        renderCategoryTabs(categories);
+        attachFilterListeners();
+    } catch (error) {
+        console.error('Lỗi tải danh mục:', error);
+    }
+}
+
+function renderCategoryTabs(categories) {
+    const filterTabs = document.getElementById('filterTabs');
+    if (!filterTabs) {
+        console.error('filterTabs element not found!');
+        return;
+    }
+
+    console.log('Rendering category tabs...');
+    
+    // Keep "Tất cả" button and add dynamic categories
+    const categoryButtons = categories.map(cat => `
+        <button class="filter-tab" data-category="${cat.slug}">${cat.categoryName}</button>
+    `).join('');
+
+    filterTabs.innerHTML = `
+        <button class="filter-tab active" data-category="all">Tất cả</button>
+        ${categoryButtons}
+    `;
+    
+    console.log('Category tabs rendered');
+}
+
+function attachFilterListeners() {
+    const tabs = document.querySelectorAll('.filter-tab');
+    console.log('Attaching listeners to', tabs.length, 'tabs');
+    
+    tabs.forEach(tab => {
+        tab.addEventListener('click', async function () {
+            document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+
+            const category = this.dataset.category;
+            console.log('Filter by category:', category);
+            await loadPosts(category);
+        });
+    });
+}
+
+async function loadPosts(categoryFilter = 'all') {
+    try {
+        let url = '/Blog/GetPosts';
+        if (categoryFilter !== 'all') {
+            url += `?categoryFilter=${encodeURIComponent(categoryFilter)}`;
+        }
+        
+        console.log('Loading posts from:', url);
+        const response = await fetch(url);
+        
+        if (!response.ok) {
+            console.error('Lỗi tải bài viết, status:', response.status);
+            return;
+        }
+
+        const posts = await response.json();
+        console.log('Posts loaded:', posts.length);
+        renderBlogPosts(posts);
+    } catch (error) {
+        console.error('Lỗi tải bài viết:', error);
+    }
+}
+
 async function fetchBlogPosts(excludeId = null) {
     try {
         const response = await fetch('/Blog/GetPosts');
         let posts = await response.json();
-
 
         if (excludeId) {
             posts = posts.filter(post =>
@@ -83,25 +163,6 @@ async function fetchBlogPosts(excludeId = null) {
         console.error("Lỗi tải danh sách bài viết:", error);
     }
 }
-
-fetchBlogPosts();
-
-// Filter functionality (gọi lại API nếu muốn filter phía server)
-document.querySelectorAll('.filter-tab').forEach(tab => {
-    tab.addEventListener('click', async function () {
-        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-        this.classList.add('active');
-
-        const category = this.dataset.category;
-        let url = '/Blog/GetPosts';
-        if (category !== 'all') {
-            url += `?categoryFilter=${encodeURIComponent(category)}`;
-        }
-        const response = await fetch(url);
-        const posts = await response.json();
-        renderBlogPosts(posts);
-    });
-});
 
 window.addEventListener('scroll', () => {
     const header = document.getElementById('header');
@@ -244,6 +305,7 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 });
 
 window.addEventListener('DOMContentLoaded', async () => {
+    await loadCategories();
     const featuredId = await loadFeaturedPost();
     await fetchBlogPosts(featuredId);
     const savedTheme = localStorage.getItem('theme');

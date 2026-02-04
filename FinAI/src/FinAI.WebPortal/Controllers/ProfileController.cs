@@ -44,8 +44,16 @@ namespace FinAI.WebPortal.Controllers
 
             var testHistory = await _testService.GetUserTestHistoryAsync(userId);
 
+            // Get user's subscriptions
+            var subscriptions = await _context.UserSubscriptions
+                .Include(s => s.Service)
+                .Where(s => s.UserId == userId)
+                .OrderByDescending(s => s.SubscribedAt)
+                .ToListAsync();
+
             var viewModel = BuildProfilePageViewModel(user);
             viewModel.TestHistory = testHistory;
+            ViewBag.Subscriptions = subscriptions;
 
             return View(viewModel);
         }
