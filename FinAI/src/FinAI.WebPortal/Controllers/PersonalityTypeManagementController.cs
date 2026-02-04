@@ -151,8 +151,7 @@ namespace FinAI.WebPortal.Controllers
                     WeaknessesText = Helper.ConvertJsonArrayToText(personalityType.Weaknesses),
                     CareerPathsText = Helper.ConvertJsonArrayToText(personalityType.CareerPaths),
                     FamousPersonsText = Helper.ConvertJsonArrayToText(personalityType.FamousPersons),
-                    DevelopmentAdvice = Helper.ConvertJsonArrayToText(personalityType.DevelopmentAdvice),
-                    TraitsJson = personalityType.TraitsJson
+                    DevelopmentAdvice = Helper.ConvertJsonArrayToText(personalityType.DevelopmentAdvice)
                 };
 
                 var categories = await _testManagementService.GetTestCategoriesAsync();
