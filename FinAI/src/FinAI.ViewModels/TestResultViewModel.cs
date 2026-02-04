@@ -51,6 +51,10 @@ public class PersonalityTypeResultDto
     public List<string> FamousPersons { get; set; } = new();
     public List<string> DevelopmentAdvice { get; set; } = new();
     public List<string> LearningTip { get; set; } = new();
+    
+    // Text fields for Holland test (not parsed as JSON arrays)
+    public string? Advice { get; set; }
+    public string? LearningTips { get; set; }
 }
 
 public class AnswerDetailDto

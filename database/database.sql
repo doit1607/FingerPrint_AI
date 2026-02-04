@@ -300,7 +300,6 @@ CREATE TABLE PersonalityTypes (
     Weaknesses NVARCHAR(MAX),
     CareerPaths NVARCHAR(MAX),
 	Advice NVARCHAR(MAX), 
-    TraitsJson NVARCHAR(MAX),     
     FamousPersons NVARCHAR(500),
     CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
     UpdatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),

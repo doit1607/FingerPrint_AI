@@ -27,8 +27,6 @@ public partial class PersonalityType
 
     public string? Advice { get; set; }
 
-    public string? TraitsJson { get; set; }
-
     public string? FamousPersons { get; set; }
 
     public DateTime CreatedAt { get; set; }

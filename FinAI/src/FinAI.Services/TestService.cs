@@ -369,7 +369,8 @@ namespace FinAI.Services
                     catch { /* Ignore */ }
                 }
 
-                var personalityType = await GetPersonalityTypeDetailsAsync(session.ResultTypeCode);
+                var categoryCode = session.Test.Category?.CategoryCode ?? "GENERAL";
+                var personalityType = await GetPersonalityTypeDetailsAsync(session.ResultTypeCode, categoryCode);
 
                 var totalQuestions = await _context.Questions.CountAsync(q => q.TestId == session.TestId);
                 var answeredQuestions = await _context.UserAnswers.CountAsync(a => a.SessionId == sessionId);
@@ -388,7 +389,7 @@ namespace FinAI.Services
                     TimeSpent = timeSpent,
                     TotalQuestions = totalQuestions, 
                     AnsweredQuestions = answeredQuestions,
-                    CategoryCode = session.Test.Category?.CategoryCode ?? "GENERAL",
+                    CategoryCode = categoryCode,
                     ResultSummary = session.ResultTypeCode != null ? $"Kết quả: {session.ResultTypeCode}" : "Hoàn thành",
                     DimensionScores = dimensionScores ?? new Dictionary<string, int>(),
                     PersonalityType = personalityType,
@@ -526,12 +527,30 @@ namespace FinAI.Services
             }
         }
 
-        private async Task<PersonalityTypeResultDto?> GetPersonalityTypeDetailsAsync(string? typeCode)
+        private async Task<PersonalityTypeResultDto?> GetPersonalityTypeDetailsAsync(string? typeCode, string? categoryCode = null)
         {
             if (string.IsNullOrEmpty(typeCode)) return null;
 
-            var personalityTypeEntity = await _context.PersonalityTypes
-                .FirstOrDefaultAsync(p => p.TypeCode == typeCode);
+            // Với Holland test, ResultTypeCode là "RAC" (3 chữ cái), lấy chữ đầu tiên
+            if (!string.IsNullOrEmpty(categoryCode) && 
+                (categoryCode.ToUpper() == "HOLLAND" || categoryCode.ToUpper() == "CAREER"))
+            {
+                typeCode = typeCode.Substring(0, 1); // Lấy chữ cái đầu tiên (R, I, A, S, E, C)
+            }
+
+            // Query với filter theo CategoryCode để tránh xung đột TypeCode
+            var query = _context.PersonalityTypes.AsQueryable();
+            
+            if (!string.IsNullOrEmpty(categoryCode))
+            {
+                query = query.Where(p => p.TypeCode == typeCode && p.Category.CategoryCode == categoryCode.ToUpper());
+            }
+            else
+            {
+                query = query.Where(p => p.TypeCode == typeCode);
+            }
+
+            var personalityTypeEntity = await query.FirstOrDefaultAsync();
 
             if (personalityTypeEntity == null) return null;
 
@@ -548,6 +567,8 @@ namespace FinAI.Services
                 FamousPersons = ParseJsonArray(personalityTypeEntity.FamousPersons),
                 DevelopmentAdvice = ParseJsonArray(personalityTypeEntity.Advice),
                 LearningTip = ParseJsonArray(personalityTypeEntity.LearningTips),
+                Advice = personalityTypeEntity.Advice,
+                LearningTips = personalityTypeEntity.LearningTips
             };
         }
 

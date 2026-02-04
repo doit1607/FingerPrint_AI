@@ -42,7 +42,6 @@ namespace FinAI.Services
                     FamousPersons = ConvertTextToJsonArray(model.FamousPersonsText),
                     Advice = ConvertTextToJsonArray(model.DevelopmentAdvice),
                     LearningTips = ConvertTextToJsonArray(model.LearningTip),
-                    TraitsJson = model.TraitsJson,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };
@@ -108,7 +107,6 @@ namespace FinAI.Services
                         FamousPersons = p.FamousPersons,
                         DevelopmentAdvice = p.Advice,
                         LearningTip = p.LearningTips,
-                        TraitsJson = p.TraitsJson,
                         CreatedAt = p.CreatedAt,
                         UpdatedAt = p.UpdatedAt
                     })
@@ -231,7 +229,6 @@ namespace FinAI.Services
                 personalityType.FamousPersons = ConvertTextToJsonArray(model.FamousPersonsText);
                 personalityType.Advice = ConvertTextToJsonArray(model.DevelopmentAdvice);
                 personalityType.LearningTips = ConvertTextToJsonArray(model.LearningTip);
-                personalityType.TraitsJson = model.TraitsJson;
                 personalityType.UpdatedAt = DateTime.UtcNow;
 
                 await _context.SaveChangesAsync();
