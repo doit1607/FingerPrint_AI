@@ -16,17 +16,27 @@ namespace FinAI.WebPortal.Controllers
         {
             _userManagementService = userManagementService;
         }
+        [HttpGet]
         [Route("Users")]
-        public async Task<IActionResult> Users(int page = 1, string searchTerm = "",
-                    string roleFilter = "All", string statusFilter = "All")
+        public async Task<IActionResult> Users(
+        int page = 1,
+        int pageSize = 5,
+        string searchTerm = "",
+        string roleFilter = "All",
+        string statusFilter = "All")
         {
-
-            // Lấy ID admin đang đăng nhập
-            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var currentUserGuid = Guid.Parse(currentUserId!);
+            var currentUserId = Guid.Parse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier)!
+            );
 
             var model = await _userManagementService.GetUsersAsync(
-                page, 10, searchTerm, roleFilter, statusFilter, currentUserGuid);
+                page,
+                pageSize,
+                searchTerm,
+                roleFilter,
+                statusFilter,
+                currentUserId
+            );
 
             return View(model);
         }

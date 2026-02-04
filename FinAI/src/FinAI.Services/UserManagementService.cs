@@ -206,5 +206,22 @@ namespace FinAI.Services
         //    await _context.SaveChangesAsync();
         //    return true;
         //}
+        public async Task<PagedResult<User>> GetUserAsync(int page, int pageSize)
+        {
+            var query = _context.Users.AsQueryable();
+            int totalItems = await query.CountAsync();
+            var users = await query
+                .OrderByDescending(u => u.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+            return new PagedResult<User>
+            {
+                Items = users,
+                CurrentPage = page,
+                PageSize = pageSize,
+                TotalItems = totalItems
+            };
+        }
     }
 }
