@@ -370,7 +370,7 @@ async function handleFormSubmit(e) {
     }
 
     const url = isEdit ? `/Admin/UpdateExistingService/${serviceId}` : '/Admin/CreateNewService';
-    const method = isEdit ? 'PUT' : 'POST';
+    const method = 'POST';
 
     try {
         showLoadingSpinner();
@@ -407,7 +407,7 @@ async function deleteService(id) {
     try {
         showLoadingSpinner();
         const response = await fetch(`/Admin/DeleteExistingService/${id}`, {
-            method: 'DELETE'
+            method: 'POST'
         });
 
         const result = await response.json();
