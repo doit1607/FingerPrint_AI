@@ -4,16 +4,24 @@ const maxFiles = 10;
 const maxFileSize = 5 * 1024 * 1024; // 5MB
 const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png'];
 
-const fingerNames = [
-    'Ngón cái trái', 'Ngón trỏ trái', 'Ngón giữa trái', 'Ngón áp út trái', 'Ngón út trái',
-    'Ngón cái phải', 'Ngón trỏ phải', 'Ngón giữa phải', 'Ngón áp út phải', 'Ngón út phải'
+const fingerOptions = [
+    { code: 'thumb_left', name: 'Ngón cái trái', hand: 'left' },
+    { code: 'index_left', name: 'Ngón trỏ trái', hand: 'left' },
+    { code: 'middle_left', name: 'Ngón giữa trái', hand: 'left' },
+    { code: 'ring_left', name: 'Ngón áp út trái', hand: 'left' },
+    { code: 'pinky_left', name: 'Ngón út trái', hand: 'left' },
+    { code: 'thumb_right', name: 'Ngón cái phải', hand: 'right' },
+    { code: 'index_right', name: 'Ngón trỏ phải', hand: 'right' },
+    { code: 'middle_right', name: 'Ngón giữa phải', hand: 'right' },
+    { code: 'ring_right', name: 'Ngón áp út phải', hand: 'right' },
+    { code: 'pinky_right', name: 'Ngón út phải', hand: 'right' }
 ];
 
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
-    initializeUploadArea();
-    loadHistory();
-    initScrollReveal();
+    // Show development warning and redirect
+    alert('Tính năng này đang trong giai đoạn phát triển.\n\nDữ liệu hiện tại chỉ mang tính chất demo.\n\nVui lòng quay lại sau!');
+    window.location.href = '/';
 });
 
 // Scroll Reveal Animation
@@ -41,15 +49,29 @@ function initScrollReveal() {
 function initializeUploadArea() {
     const uploadArea = document.getElementById('uploadArea');
     const fileInput = document.getElementById('fileInput');
+    const btnSelectFiles = document.querySelector('.btn-select-files');
 
-    // Click to select files
-    uploadArea.addEventListener('click', () => {
-        fileInput.click();
+    // Click on upload area (but not on button)
+    uploadArea.addEventListener('click', (e) => {
+        // Don't trigger if clicking on the button itself
+        if (!e.target.closest('.btn-select-files')) {
+            fileInput.click();
+        }
     });
+
+    // Button click - prevent event bubbling
+    if (btnSelectFiles) {
+        btnSelectFiles.addEventListener('click', (e) => {
+            e.stopPropagation(); // Prevent uploadArea click event
+            fileInput.click();
+        });
+    }
 
     // File input change
     fileInput.addEventListener('change', (e) => {
         handleFiles(e.target.files);
+        // Reset input so same file can be selected again
+        e.target.value = '';
     });
 
     // Drag and drop
@@ -94,7 +116,11 @@ function handleFiles(files) {
             return;
         }
 
-        selectedFiles.push(file);
+        selectedFiles.push({
+            file: file,
+            fingerCode: null, // Will be selected by user
+            fingerName: null
+        });
     });
 
     updatePreview();
@@ -106,20 +132,69 @@ function updatePreview() {
     const previewGrid = document.getElementById('previewGrid');
     previewGrid.innerHTML = '';
 
-    selectedFiles.forEach((file, index) => {
+    if (selectedFiles.length === 0) {
+        return;
+    }
+
+    selectedFiles.forEach((item, index) => {
         const reader = new FileReader();
         reader.onload = (e) => {
             const previewItem = document.createElement('div');
             previewItem.className = 'preview-item';
+            
+            // Get available finger options (exclude already selected)
+            const usedFingerCodes = selectedFiles
+                .filter((f, i) => i !== index && f.fingerCode)
+                .map(f => f.fingerCode);
+            const availableOptions = fingerOptions.filter(opt => !usedFingerCodes.includes(opt.code));
+            
+            // Build select options
+            let optionsHtml = '<option value="">-- Chọn ngón tay --</option>';
+            
+            // Group by hand
+            optionsHtml += '<optgroup label="Tay trái">';
+            availableOptions.filter(opt => opt.hand === 'left').forEach(opt => {
+                const selected = item.fingerCode === opt.code ? 'selected' : '';
+                optionsHtml += `<option value="${opt.code}" ${selected}>${opt.name}</option>`;
+            });
+            optionsHtml += '</optgroup>';
+            
+            optionsHtml += '<optgroup label="Tay phải">';
+            availableOptions.filter(opt => opt.hand === 'right').forEach(opt => {
+                const selected = item.fingerCode === opt.code ? 'selected' : '';
+                optionsHtml += `<option value="${opt.code}" ${selected}>${opt.name}</option>`;
+            });
+            optionsHtml += '</optgroup>';
+            
             previewItem.innerHTML = `
                 <img src="${e.target.result}" alt="Fingerprint ${index + 1}">
-                <button class="preview-remove" onclick="removeFile(${index})">×</button>
-                <div class="preview-label">${fingerNames[index] || `Ngón ${index + 1}`}</div>
+                <button class="preview-remove" onclick="removeFile(${index})" type="button">×</button>
+                <div class="preview-select">
+                    <select class="finger-select" onchange="selectFinger(${index}, this.value)">
+                        ${optionsHtml}
+                    </select>
+                </div>
             `;
             previewGrid.appendChild(previewItem);
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(item.file);
     });
+}
+
+// Select finger for a file
+function selectFinger(index, fingerCode) {
+    if (!fingerCode) {
+        selectedFiles[index].fingerCode = null;
+        selectedFiles[index].fingerName = null;
+    } else {
+        const finger = fingerOptions.find(f => f.code === fingerCode);
+        selectedFiles[index].fingerCode = fingerCode;
+        selectedFiles[index].fingerName = finger ? finger.name : fingerCode;
+    }
+    
+    // Refresh preview to update available options
+    updatePreview();
+    updateUploadButton();
 }
 
 // Remove file from selection
@@ -132,13 +207,21 @@ function removeFile(index) {
 // Update upload button state
 function updateUploadButton() {
     const btnUpload = document.getElementById('btnUpload');
-    btnUpload.disabled = selectedFiles.length === 0;
+    const allSelected = selectedFiles.length > 0 && selectedFiles.every(f => f.fingerCode);
+    btnUpload.disabled = !allSelected;
 }
 
 // Upload fingerprints
 async function uploadFingerprints() {
     if (selectedFiles.length === 0) {
         showToast('Vui lòng chọn ít nhất một ảnh vân tay', 'error');
+        return;
+    }
+
+    // Check if all fingers are selected
+    const unselected = selectedFiles.filter(f => !f.fingerCode);
+    if (unselected.length > 0) {
+        showToast('Vui lòng chọn ngón tay cho tất cả các ảnh', 'error');
         return;
     }
 
@@ -152,8 +235,10 @@ async function uploadFingerprints() {
 
     try {
         const formData = new FormData();
-        selectedFiles.forEach(file => {
-            formData.append('files', file);
+        
+        selectedFiles.forEach(item => {
+            formData.append('files', item.file);
+            formData.append('fingerCodes', item.fingerCode);
         });
         formData.append('submissionType', 'manual');
 
@@ -254,6 +339,12 @@ function getStatusText(status) {
     return statusMap[status] || status;
 }
 
+// Get finger name from code
+function getFingerName(fingerCode) {
+    const finger = fingerOptions.find(f => f.code === fingerCode);
+    return finger ? finger.name : fingerCode;
+}
+
 // Analyze submission
 async function analyzeSubmission(submissionId) {
     try {
@@ -300,17 +391,18 @@ function showResultModal(data) {
     let imagesHtml = '';
     if (data.images && data.images.length > 0) {
         imagesHtml = '<div class="result-images">';
-        data.images.forEach((img, index) => {
+        data.images.forEach((img) => {
+            const fingerName = getFingerName(img.fingerCode);
             const patternType = img.patternType || 'Chưa phân tích';
             const confidence = img.confidenceScore ? (img.confidenceScore * 100).toFixed(1) + '%' : 'N/A';
             const quality = img.qualityScore || 'N/A';
 
             imagesHtml += `
                 <div class="result-image-item">
-                    <img src="${img.imageUrl}" alt="${img.fingerCode}">
+                    <img src="${img.imageUrl}" alt="${fingerName}">
                     <div class="result-image-info">
-                        <p><strong>${fingerNames[index] || img.fingerCode}</strong></p>
-                        <p>Loại: ${patternType}</p>
+                        <p><strong>${fingerName}</strong></p>
+                        <p>Loại vân: ${patternType}</p>
                         <p>Độ tin cậy: ${confidence}</p>
                         <p>Chất lượng: ${quality}</p>
                     </div>
@@ -381,8 +473,9 @@ function showToast(message, type = 'info') {
 
 // Close modal on outside click
 window.onclick = function(event) {
-    const modal = document.getElementById('resultModal');
-    if (event.target === modal) {
+    const resultModal = document.getElementById('resultModal');
+    
+    if (event.target === resultModal) {
         closeResultModal();
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using FinAI.ViewModels;
+using FinAI.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
@@ -13,15 +14,18 @@ namespace FinAI.WebPortal.Controllers
         private readonly FinAIDbContext _context;
         private readonly IWebHostEnvironment _environment;
         private readonly ILogger<FingerprintController> _logger;
+        private readonly IFingerprintService _fingerprintService;
 
         public FingerprintController(
             FinAIDbContext context,
             IWebHostEnvironment environment,
-            ILogger<FingerprintController> logger)
+            ILogger<FingerprintController> logger,
+            IFingerprintService fingerprintService)
         {
             _context = context;
             _environment = environment;
             _logger = logger;
+            _fingerprintService = fingerprintService;
         }
 
         public IActionResult Index()
@@ -31,7 +35,7 @@ namespace FinAI.WebPortal.Controllers
 
         [HttpPost]
         [Authorize]
-        public async Task<IActionResult> UploadFingerprints([FromForm] List<IFormFile> files, [FromForm] string submissionType = "manual")
+        public async Task<IActionResult> UploadFingerprints([FromForm] List<IFormFile> files, [FromForm] List<string> fingerCodes, [FromForm] string submissionType = "manual")
         {
             try
             {
@@ -49,6 +53,11 @@ namespace FinAI.WebPortal.Controllers
                 if (files.Count > 10)
                 {
                     return BadRequest(new { message = "Chỉ được upload tối đa 10 ảnh vân tay" });
+                }
+
+                if (fingerCodes == null || fingerCodes.Count != files.Count)
+                {
+                    return BadRequest(new { message = "Vui lòng chọn ngón tay cho mỗi ảnh" });
                 }
 
                 // Validate file types and sizes
@@ -69,6 +78,13 @@ namespace FinAI.WebPortal.Controllers
                     }
                 }
 
+                // Check for duplicate finger codes
+                var duplicates = fingerCodes.GroupBy(x => x).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+                if (duplicates.Any())
+                {
+                    return BadRequest(new { message = "Không thể upload nhiều ảnh cho cùng một ngón tay" });
+                }
+
                 // Create submission
                 var submission = new FingerprintSubmission
                 {
@@ -86,13 +102,10 @@ namespace FinAI.WebPortal.Controllers
                 var uploadPath = Path.Combine(_environment.WebRootPath, "uploads", "fingerprints", submission.SubmissionId.ToString());
                 Directory.CreateDirectory(uploadPath);
 
-                var fingerCodes = new[] { "thumb_left", "index_left", "middle_left", "ring_left", "pinky_left",
-                                         "thumb_right", "index_right", "middle_right", "ring_right", "pinky_right" };
-
                 for (int i = 0; i < files.Count; i++)
                 {
                     var file = files[i];
-                    var fingerCode = i < fingerCodes.Length ? fingerCodes[i] : $"finger_{i + 1}";
+                    var fingerCode = fingerCodes[i];
                     var fileName = $"{fingerCode}_{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
                     var filePath = Path.Combine(uploadPath, fileName);
 
@@ -246,7 +259,6 @@ namespace FinAI.WebPortal.Controllers
 
                 var submission = await _context.FingerprintSubmissions
                     .Where(s => s.SubmissionId == submissionId && s.UserId == userId)
-                    .Include(s => s.FingerprintImages)
                     .FirstOrDefaultAsync();
 
                 if (submission == null)
@@ -254,27 +266,22 @@ namespace FinAI.WebPortal.Controllers
                     return NotFound(new { message = "Không tìm thấy dữ liệu" });
                 }
 
-                // TODO: Implement AI analysis logic here
-                // For now, just simulate analysis
-                submission.Status = "completed";
-                submission.UpdatedAt = DateTime.UtcNow;
+                // Use service to analyze fingerprints
+                var success = await _fingerprintService.AnalyzeFingerprintsAsync(submissionId);
 
-                // Update fingerprint images with mock analysis results
-                foreach (var image in submission.FingerprintImages)
+                if (success)
                 {
-                    image.PatternType = GetRandomPatternType();
-                    image.ConfidenceScore = (decimal)(new Random().NextDouble() * 0.3 + 0.7); // 0.7-1.0
-                    image.QualityScore = new Random().Next(70, 100);
+                    return Ok(new
+                    {
+                        message = "Phân tích hoàn tất!",
+                        submissionId = submission.SubmissionId,
+                        status = "completed"
+                    });
                 }
-
-                await _context.SaveChangesAsync();
-
-                return Ok(new
+                else
                 {
-                    message = "Phân tích hoàn tất!",
-                    submissionId = submission.SubmissionId,
-                    status = submission.Status
-                });
+                    return StatusCode(500, new { message = "Có lỗi xảy ra khi phân tích" });
+                }
             }
             catch (Exception ex)
             {

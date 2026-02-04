@@ -19,7 +19,6 @@ namespace FinAI.Services
             var query = _context.BlogPosts
                 .Include(x => x.Author)
                 .Include(x => x.Category)
-                .Include(x => x.BlogComments)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -77,7 +76,6 @@ namespace FinAI.Services
                     Status = x.Status,
                     ViewCount = x.ViewCount,
                     LikeCount = x.LikeCount,
-                    CommentCount = x.BlogComments.Count,
                     IsFeatured = x.IsFeatured,
                     PublishedAt = x.PublishedAt,
                     CreatedAt = x.CreatedAt,
@@ -153,7 +151,6 @@ namespace FinAI.Services
             var post = await _context.BlogPosts
                 .Include(x => x.Author)
                 .Include(x => x.Category)
-                .Include(x => x.BlogComments)
                 .FirstOrDefaultAsync(x => x.PostId == id);
 
             if (post == null)
@@ -175,7 +172,6 @@ namespace FinAI.Services
                 Status = post.Status,
                 ViewCount = post.ViewCount,
                 LikeCount = post.LikeCount,
-                CommentCount = post.BlogComments.Count,
                 IsFeatured = post.IsFeatured,
                 PublishedAt = post.PublishedAt,
                 CreatedAt = post.CreatedAt,
@@ -303,42 +299,16 @@ namespace FinAI.Services
 
         public async Task<BlogDetailViewModel> GetBlogPostDetailAsync(Guid id, Guid? currentUserId)
         {
-            // 1. Lấy bài viết (Khớp với Entity bạn gửi)
             var post = await _context.BlogPosts
                 .Include(p => p.Category)
                 .Include(p => p.Author)
-                .Include(p => p.BlogComments)
-                    .ThenInclude(c => c.User)
                 .FirstOrDefaultAsync(p => p.PostId == id);
 
             if (post == null) return null;
 
-            // 2. Tăng lượt xem (Entity có ViewCount -> OK)
             post.ViewCount += 1;
             await _context.SaveChangesAsync();
 
-            // 3. Xử lý Comment
-            var allComments = post.BlogComments.Select(c => new BlogCommentDto
-            {
-                Id = c.CommentId,
-                ParentCommentId = c.ParentCommentId,
-                Content = c.Content,
-                UserName = c.User != null ? $"{c.User.FirstName} {c.User.LastName}" : "Ẩn danh",
-                UserAvatar = c.User?.AvatarUrl,
-                CreatedAt = c.CreatedAt,
-                Likes = 0, // Bảng Comment chưa có Likes, tạm để 0
-                IsAuthor = c.UserId == post.AuthorId,
-                CanEdit = currentUserId.HasValue && c.UserId == currentUserId.Value,
-                CanDelete = currentUserId.HasValue && (c.UserId == currentUserId.Value)
-            }).OrderByDescending(c => c.CreatedAt).ToList();
-
-            var rootComments = allComments.Where(c => c.ParentCommentId == null).ToList();
-            foreach (var root in rootComments)
-            {
-                root.Replies = allComments.Where(c => c.ParentCommentId == root.Id).OrderBy(c => c.CreatedAt).ToList();
-            }
-
-            // 4. Lấy bài liên quan
             var relatedPosts = await _context.BlogPosts
                 .Where(p => p.CategoryId == post.CategoryId && p.PostId != id && p.Status == "Published")
                 .OrderByDescending(p => p.PublishedAt)
@@ -348,11 +318,10 @@ namespace FinAI.Services
                     Id = p.PostId,
                     Title = p.Title,
                     Category = p.Category.CategoryName,
-                    FeaturedImage = p.FeaturedImageUrl, // Map: Entity.FeaturedImageUrl -> DTO.FeaturedImage
+                    FeaturedImage = p.FeaturedImageUrl,
                     PublishedAt = p.PublishedAt
                 }).ToListAsync();
 
-            // 5. Đóng gói ViewModel
             return new BlogDetailViewModel
             {
                 Post = new BlogPostDetailDto
@@ -368,8 +337,6 @@ namespace FinAI.Services
                     UpdatedAt = post.UpdatedAt,
                     Views = post.ViewCount, 
                 },
-                Comments = rootComments,
-                TotalComments = allComments.Count,
                 RelatedPosts = relatedPosts
             };
         }

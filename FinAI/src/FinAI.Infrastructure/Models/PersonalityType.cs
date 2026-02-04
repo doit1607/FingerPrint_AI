@@ -26,7 +26,6 @@ public partial class PersonalityType
     public string? CareerPaths { get; set; }
 
     public string? Advice { get; set; }
-
     public string? FamousPersons { get; set; }
 
     public DateTime CreatedAt { get; set; }

@@ -22,8 +22,6 @@ public partial class FinAIDbContext : DbContext
 
     public virtual DbSet<BlogCategory> BlogCategories { get; set; }
 
-    public virtual DbSet<BlogComment> BlogComments { get; set; }
-
     public virtual DbSet<BlogPost> BlogPosts { get; set; }
 
     public virtual DbSet<Career> Careers { get; set; }
@@ -65,8 +63,9 @@ public partial class FinAIDbContext : DbContext
     public virtual DbSet<UserSubscription> UserSubscriptions { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=.;Initial Catalog=FinAi_DB; Trusted_Connection=SSPI;Encrypt=false;TrustServerCertificate=true");
+    {
+
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -126,29 +125,6 @@ public partial class FinAIDbContext : DbContext
             entity.Property(e => e.Description).HasMaxLength(500);
             entity.Property(e => e.IsActive).HasDefaultValue(true);
             entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getdate())");
-        });
-
-        modelBuilder.Entity<BlogComment>(entity =>
-        {
-            entity.HasKey(e => e.CommentId).HasName("PK__BlogComm__C3B4DFCA74A06607");
-
-            entity.Property(e => e.CommentId).HasDefaultValueSql("(newsequentialid())");
-            entity.Property(e => e.Content).HasMaxLength(2000);
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getdate())");
-            entity.Property(e => e.UpdatedAt).HasDefaultValueSql("(getdate())");
-
-            entity.HasOne(d => d.ParentComment).WithMany(p => p.InverseParentComment)
-                .HasForeignKey(d => d.ParentCommentId)
-                .HasConstraintName("FK_BlogComments_ParentComment");
-
-            entity.HasOne(d => d.Post).WithMany(p => p.BlogComments)
-                .HasForeignKey(d => d.PostId)
-                .HasConstraintName("FK_BlogComments_Posts");
-
-            entity.HasOne(d => d.User).WithMany(p => p.BlogComments)
-                .HasForeignKey(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_BlogComments_Users");
         });
 
         modelBuilder.Entity<BlogPost>(entity =>

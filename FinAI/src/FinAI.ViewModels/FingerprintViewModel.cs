@@ -4,7 +4,14 @@ namespace FinAI.ViewModels
     {
         public Guid UserId { get; set; }
         public string SubmissionType { get; set; } = "manual"; // manual, auto
-        // IFormFile will be handled directly in Controller, not in ViewModel
+        public List<FingerprintUploadItemViewModel> Items { get; set; } = new();
+    }
+
+    public class FingerprintUploadItemViewModel
+    {
+        public string FingerCode { get; set; } = null!; // thumb_left, index_right, etc.
+        public string FingerName { get; set; } = null!; // Display name
+        // IFormFile will be handled separately
     }
 
     public class FingerprintImageViewModel
