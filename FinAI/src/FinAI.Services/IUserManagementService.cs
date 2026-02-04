@@ -1,3 +1,4 @@
+using FinAI.Infrastructure.Models;
 using FinAI.ViewModels;
 
 namespace FinAI.Services
@@ -10,6 +11,7 @@ namespace FinAI.Services
         Task<bool> CreateUserAsync(CreateUserViewModel model);
         Task<bool> UpdateUserAsync(EditUserViewModel model);
         Task<bool> DeleteUserAsync(Guid id);
+        Task<PagedResult<User>> GetUserAsync(int page, int pageSize);
         //Task<bool> ToggleUserStatusAsync(Guid id);
     }
 }
