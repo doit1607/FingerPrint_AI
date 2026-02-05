@@ -58,7 +58,21 @@ function renderServices() {
     
     console.log(`✅ Rendering ${services.length} services`);
     
-    servicesGrid.innerHTML = services.map(service => {
+    // Sort services: Featured in the middle
+    const featuredServices = services.filter(s => s.popular);
+    const nonFeaturedServices = services.filter(s => !s.popular);
+    
+    // Arrange: non-featured, featured, non-featured
+    let sortedServices = [];
+    const halfNonFeatured = Math.floor(nonFeaturedServices.length / 2);
+    
+    sortedServices = [
+        ...nonFeaturedServices.slice(0, halfNonFeatured),
+        ...featuredServices,
+        ...nonFeaturedServices.slice(halfNonFeatured)
+    ];
+    
+    servicesGrid.innerHTML = sortedServices.map(service => {
         const featuresHtml = service.features && service.features.length > 0
             ? service.features.map(feature => `<li>${feature}</li>`).join('')
             : '<li>Đang cập nhật...</li>';
@@ -72,11 +86,12 @@ function renderServices() {
             buttonClass = 'service-button renew';
         }
         
+        const featuredClass = service.popular ? 'featured' : '';
+        
         return `
-        <div class="service-card">
-            ${service.popular ? '<span class="popular-badge">🔥 PHỔ BIẾN NHẤT</span>' : ''}
+        <div class="service-card ${featuredClass}">
+            ${service.popular ? '<span class="popular-badge">⭐ PHỔ BIẾN NHẤT</span>' : ''}
             <div class="service-header">
-                <div class="service-icon">${service.icon}</div>
                 <h2 class="service-title">${service.title}</h2>
                 <p class="service-description">${service.description}</p>
             </div>

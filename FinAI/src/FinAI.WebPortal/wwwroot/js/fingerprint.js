@@ -19,9 +19,9 @@ const fingerOptions = [
 
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
-    // Show development warning and redirect
-    alert('Tính năng này đang trong giai đoạn phát triển.\n\nDữ liệu hiện tại chỉ mang tính chất demo.\n\nVui lòng quay lại sau!');
-    window.location.href = '/';
+    initScrollReveal();
+    initializeUploadArea();
+    loadHistory();
 });
 
 // Scroll Reveal Animation
@@ -242,12 +242,17 @@ async function uploadFingerprints() {
         });
         formData.append('submissionType', 'manual');
 
+        console.log('Uploading files:', selectedFiles.length);
+
         const response = await fetch('/Fingerprint/UploadFingerprints', {
             method: 'POST',
             body: formData
         });
 
+        console.log('Response status:', response.status);
+
         const data = await response.json();
+        console.log('Response data:', data);
 
         if (response.ok) {
             showToast(data.message, 'success');
@@ -261,11 +266,20 @@ async function uploadFingerprints() {
                 analyzeSubmission(data.submissionId);
             }, 1000);
         } else {
-            showToast(data.message || 'Có lỗi xảy ra khi upload', 'error');
+            // Handle validation errors
+            if (data.errors && Array.isArray(data.errors)) {
+                let errorMessage = data.message + ':\n\n';
+                data.errors.forEach(err => {
+                    errorMessage += '• ' + err + '\n';
+                });
+                showToast(errorMessage, 'error', 6000);
+            } else {
+                showToast(data.message || 'Có lỗi xảy ra khi upload', 'error');
+            }
         }
     } catch (error) {
         console.error('Upload error:', error);
-        showToast('Có lỗi xảy ra. Vui lòng thử lại', 'error');
+        showToast('Có lỗi xảy ra. Vui lòng thử lại. Chi tiết: ' + error.message, 'error');
     } finally {
         btnUpload.disabled = false;
         btnText.style.display = 'inline';
@@ -444,7 +458,7 @@ function viewFullReport(submissionId) {
 }
 
 // Toast notification
-function showToast(message, type = 'info') {
+function showToast(message, type = 'info', duration = 3000) {
     // Check if toast container exists
     let toastContainer = document.querySelector('.toast-container');
     if (!toastContainer) {
@@ -455,7 +469,13 @@ function showToast(message, type = 'info') {
 
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
-    toast.textContent = message;
+    
+    // Handle multi-line messages
+    if (message.includes('\n')) {
+        toast.innerHTML = message.replace(/\n/g, '<br>');
+    } else {
+        toast.textContent = message;
+    }
 
     toastContainer.appendChild(toast);
 
@@ -468,7 +488,7 @@ function showToast(message, type = 'info') {
         setTimeout(() => {
             toast.remove();
         }, 300);
-    }, 3000);
+    }, duration);
 }
 
 // Close modal on outside click

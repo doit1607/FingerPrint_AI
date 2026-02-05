@@ -82,7 +82,9 @@ namespace FinAI.WebPortal.Controllers
                         s.CreatedAt,
                         s.UpdatedAt,
                         TotalPayments = s.Payments.Count,
-                        LastPaymentDate = s.Payments.OrderByDescending(p => p.CreatedAt).FirstOrDefault().CreatedAt
+                        LastPaymentDate = s.Payments.OrderByDescending(p => p.CreatedAt).FirstOrDefault() != null 
+                            ? (DateTime?)s.Payments.OrderByDescending(p => p.CreatedAt).FirstOrDefault().CreatedAt 
+                            : null
                     })
                     .ToListAsync();
 
@@ -216,6 +218,31 @@ namespace FinAI.WebPortal.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting subscription stats");
+                return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
+            }
+        }
+
+        [HttpGet]
+        [Route("GetServicesForFilter")]
+        public async Task<IActionResult> GetServicesForFilter()
+        {
+            try
+            {
+                var services = await _context.Services
+                    .Where(s => s.IsActive)
+                    .OrderBy(s => s.ServiceName)
+                    .Select(s => new
+                    {
+                        s.ServiceId,
+                        s.ServiceName
+                    })
+                    .ToListAsync();
+
+                return Json(new { success = true, data = services });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting services");
                 return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
             }
         }
