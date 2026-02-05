@@ -112,9 +112,8 @@ namespace FinAI.WebPortal
             app.UseStaticFiles();
 
             app.UseRouting();
-            app.UseJwtRefresh();
-
-            app.UseAuthentication();
+            app.UseAuthentication();   // ✅ phải chạy trước
+            app.UseJwtRefresh();       // ✅ refresh dựa trên user đã auth
             app.UseAuthorization();
             app.MapControllers();
 
@@ -192,6 +191,12 @@ namespace FinAI.WebPortal
                 }
             }
             // --- end seed ---
+
+            using (var scope = app.Services.CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<FinAIDbContext>();
+                db.Database.CanConnect(); // ép DB connect ngay khi start
+            }
 
             app.Run();
         }
