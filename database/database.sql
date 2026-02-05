@@ -85,21 +85,6 @@ CREATE TABLE BlogPosts (
 );
 GO
 
-CREATE TABLE BlogComments (
-    CommentId UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWSEQUENTIALID(),
-    PostId UNIQUEIDENTIFIER NOT NULL,
-    UserId UNIQUEIDENTIFIER NOT NULL,
-    ParentCommentId UNIQUEIDENTIFIER, 
-    Content NVARCHAR(2000) NOT NULL,
-    IsApproved BIT NOT NULL DEFAULT 0,
-    CreatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
-    UpdatedAt DATETIME2 NOT NULL DEFAULT GETDATE(),
-    CONSTRAINT FK_BlogComments_Posts FOREIGN KEY (PostId) REFERENCES BlogPosts(PostId) ON DELETE CASCADE,
-    CONSTRAINT FK_BlogComments_Users FOREIGN KEY (UserId) REFERENCES Users(UserId),
-    CONSTRAINT FK_BlogComments_ParentComment FOREIGN KEY (ParentCommentId) REFERENCES BlogComments(CommentId)
-);
-GO
-
 -- ============================================= 
 -- 3. SERVICES & PAYMENT MODULE
 -- ============================================= 

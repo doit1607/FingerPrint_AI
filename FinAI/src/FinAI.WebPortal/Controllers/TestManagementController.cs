@@ -85,7 +85,7 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        [HttpPut]
+        [HttpPost]
         [Route("Tests/Update/{id}")]
         public async Task<IActionResult> UpdateTest(Guid id, [FromBody] UpdateTestViewModel model)
         {
@@ -114,7 +114,7 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        [HttpDelete]
+        [HttpPost]
         [Route("Tests/Delete/{id}")]
         public async Task<IActionResult> DeleteTest(Guid id)
         {
@@ -229,7 +229,7 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        [HttpPut]
+        [HttpPost]
         [Route("Questions/Update/{id}")]
         public async Task<IActionResult> UpdateQuestion(Guid id, [FromBody] UpdateQuestionViewModel model)
         {
@@ -265,7 +265,7 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        [HttpDelete]
+        [HttpPost]
         [Route("Questions/Delete/{id}")]
         public async Task<IActionResult> DeleteQuestion(Guid id)
         {

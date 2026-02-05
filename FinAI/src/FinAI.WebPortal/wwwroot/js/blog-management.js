@@ -114,7 +114,11 @@ async function initCKEditor() {
                         'imageStyle:block',
                         'imageStyle:side',
                         'linkImage'
-                    ]
+                    ],
+                    // Cho phép paste ảnh và convert sang base64
+                    upload: {
+                        types: ['jpeg', 'png', 'gif', 'bmp', 'webp', 'svg+xml']
+                    }
                 },
                 table: {
                     contentToolbar: [
@@ -133,7 +137,7 @@ async function initCKEditor() {
                         { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' }
                     ]
                 },
-                placeholder: 'Nhập nội dung bài viết ở đây...',
+                placeholder: 'Nhập nội dung bài viết ở đây... (Có thể paste ảnh trực tiếp)',
                 link: {
                     decorators: {
                         openInNewTab: {
@@ -152,8 +156,13 @@ async function initCKEditor() {
             }
         );
         
+        // Thêm Base64 Upload Adapter để paste ảnh
+        editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
+            return new Base64UploadAdapter(loader);
+        };
+        
         editorInstance = editor;
-        console.log('✅ CKEditor initialized successfully');
+        console.log('✅ CKEditor initialized successfully with image paste support');
         return editor;
         
     } catch (error) {
@@ -163,6 +172,36 @@ async function initCKEditor() {
             'warning'
         );
         return null;
+    }
+}
+
+/**
+ * Base64 Upload Adapter - Cho phép paste ảnh trực tiếp
+ */
+class Base64UploadAdapter {
+    constructor(loader) {
+        this.loader = loader;
+    }
+
+    upload() {
+        return this.loader.file
+            .then(file => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+
+                reader.onload = function() {
+                    resolve({ default: reader.result });
+                };
+
+                reader.onerror = function(error) {
+                    reject(error);
+                };
+
+                reader.readAsDataURL(file);
+            }));
+    }
+
+    abort() {
+        // Không cần xử lý gì
     }
 }
 

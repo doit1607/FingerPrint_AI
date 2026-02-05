@@ -41,13 +41,6 @@
             <span class="article-date">📅 @Model.Post.PublishedAt?.ToString("dd/MM/yyyy")</span>
         </div>
         <h1 class="article-title">@Model.Post.Title</h1>
-        <div class="article-author-info">
-            <div class="author-avatar-large">@Model.Post.AuthorName.Substring(0, 2).ToUpper()</div>
-            <div class="author-details">
-                <h3>@Model.Post.AuthorName</h3>
-                @* <p>Chuyên gia Sinh Trắc Học • 15 năm kinh nghiệm</p> *@
-            </div>
-        </div>
     </div>
 </section>
 
@@ -56,27 +49,10 @@
     <div class="article-main">
         <!-- Article Body -->
         <article class="article-body">
-            <!-- Featured Image -->
-            <div class="article-featured-image">
-                <img src="@Model.Post.FeaturedImage" alt="@Model.Post.Title" />
-                <p class="image-caption">@Model.Post.Excerpt</p>
-            </div>
-
-            <!-- Content -->
+            <!-- Content with embedded images -->
             <div class="article-content">
                 @Html.Raw(Model.Post.Content)
             </div>
-
-            <!-- Tags -->
-            @* <div class="article-tags">
-                <h4>🏷️ Thẻ liên quan:</h4>
-                <div class="tags-list">
-                    @foreach (var tag in Model.Post.Tags)
-                    {
-                        <span class="tag">#@tag</span>
-                    }
-                </div>
-            </div> *@
 
             <!-- Share Buttons -->
             <div class="article-share">
@@ -97,236 +73,6 @@
                 </div>
             </div>
         </article>
-
-        <!-- Author Bio -->
-        <div class="author-bio">
-            <div class="author-bio-avatar">@Model.Post.AuthorName.Substring(0, 2).ToUpper()</div>
-            <div class="author-bio-content">
-                <h3>Về Tác Giả</h3>
-                <h4>@Model.Post.AuthorName</h4>
-                <p>
-                    Tiến sĩ Tâm lý học với hơn 15 năm kinh nghiệm trong lĩnh vực sinh trắc học 
-                    vân tay. Đã tư vấn cho hơn 10,000 khách hàng và công bố nhiều nghiên cứu 
-                    quốc tế về chủ đề này.
-                </p>
-                <button class="follow-btn">+ Theo Dõi</button>
-            </div>
-        </div>
-
-        <!-- ===== COMMENTS SECTION ===== -->
-        <div class="comments-section">
-            <div class="comments-header">
-                <h3>💬 Bình Luận (@Model.TotalComments)</h3>
-                <div class="comments-sort">
-                    <button class="sort-btn active" data-sort="latest">Mới nhất</button>
-                    <button class="sort-btn" data-sort="oldest">Cũ nhất</button>
-                    <button class="sort-btn" data-sort="popular">Phổ biến</button>
-                </div>
-            </div>
-
-            <!-- Comment Form -->
-            @if (Model.IsAuthenticated)
-            {
-                <div class="comment-form-container">
-                    <div class="comment-avatar">
-                        <span class="avatar-placeholder">@GetInitials(Model.CurrentUserName)</span>
-                    </div>
-                    <form class="comment-form" id="mainCommentForm">
-                        <textarea class="comment-input" id="mainCommentInput" placeholder="Viết bình luận của bạn..." rows="3"></textarea>
-                        <div class="comment-actions">
-                            <div class="comment-tools">
-                                <button type="button" class="tool-btn" title="Emoji">
-                                    <i class="bi bi-emoji-smile"></i>
-                                </button>
-                                <button type="button" class="tool-btn" title="Hình ảnh">
-                                    <i class="bi bi-image"></i>
-                                </button>
-                            </div>
-                            <button type="submit" class="comment-submit-btn">
-                                <i class="bi bi-send"></i> Gửi bình luận
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            }
-            else
-            {
-                <div class="login-prompt">
-                    <p>
-                        <i class="bi bi-lock"></i>
-                        Bạn cần <a asp-controller="Authentication" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">đăng nhập</a> 
-                        để bình luận
-                    </p>
-                </div>
-            }
-
-            <!-- Comments List -->
-            <div class="comments-list" id="commentsList">
-                @if (Model.Comments.Any())
-                {
-                    @foreach (var comment in Model.Comments.Where(c => c.ParentCommentId == null))
-                    {
-                        <div class="comment-item" data-comment-id="@comment.Id">
-                            <div class="comment-avatar">
-                                @if (!string.IsNullOrEmpty(comment.UserAvatar))
-                                {
-                                    <img src="@comment.UserAvatar" alt="@comment.UserName">
-                                }
-                                else
-                                {
-                                    <span class="avatar-placeholder">@comment.UserName.Substring(0, 1).ToUpper()</span>
-                                }
-                            </div>
-                            <div class="comment-content">
-                                <div class="comment-header">
-                                    <div class="comment-user-info">
-                                        <h4 class="comment-user-name">
-                                            @comment.UserName
-                                            @if (comment.IsAuthor)
-                                            {
-                                                <span class="author-badge">Tác giả</span>
-                                            }
-                                        </h4>
-                                        <span class="comment-time">@GetTimeAgo(comment.CreatedAt)</span>
-                                    </div>
-                                    @if (comment.CanEdit || comment.CanDelete)
-                                    {
-                                        <div class="comment-menu">
-                                            <button class="menu-btn" onclick="toggleCommentMenu(@comment.Id)">
-                                                <i class="bi bi-three-dots"></i>
-                                            </button>
-                                            <div class="menu-dropdown" id="menu-@comment.Id">
-                                                @if (comment.CanEdit)
-                                                {
-                                                    <button onclick="editComment(@comment.Id)">
-                                                        <i class="bi bi-pencil"></i> Sửa
-                                                    </button>
-                                                }
-                                                @if (comment.CanDelete)
-                                                {
-                                                    <button onclick="deleteComment(@comment.Id)">
-                                                        <i class="bi bi-trash"></i> Xóa
-                                                    </button>
-                                                }
-                                            </div>
-                                        </div>
-                                    }
-                                </div>
-                                <div class="comment-text">@comment.Content</div>
-                                <div class="comment-actions-bar">
-                                    <button class="action-btn like-btn" onclick="likeComment(@comment.Id)">
-                                        <i class="bi bi-hand-thumbs-up"></i>
-                                        <span class="like-count">@comment.Likes</span>
-                                    </button>
-                                    @if (Model.IsAuthenticated)
-                                    {
-                                        <button class="action-btn reply-btn" onclick="showReplyForm(@comment.Id)">
-                                            <i class="bi bi-reply"></i> Trả lời
-                                        </button>
-                                    }
-                                </div>
-
-                                <!-- Reply Form -->
-                                <div class="reply-form-container" id="replyForm-@comment.Id" style="display: none;">
-                                    <div class="comment-avatar">
-                                        <span class="avatar-placeholder">@GetInitials(Model.CurrentUserName)</span>
-                                    </div>
-                                    <form class="comment-form" onsubmit="submitReply(event, @comment.Id)">
-                                        <textarea class="comment-input" placeholder="Viết câu trả lời..." rows="2"></textarea>
-                                        <div class="comment-actions">
-                                            <button type="button" class="cancel-btn" onclick="hideReplyForm(@comment.Id)">Hủy</button>
-                                            <button type="submit" class="comment-submit-btn">Gửi</button>
-                                        </div>
-                                    </form>
-                                </div>
-
-                                <!-- Replies -->
-                                @if (comment.Replies.Any())
-                                {
-                                    <div class="replies-list">
-                                        @foreach (var reply in comment.Replies)
-                                        {
-                                            <div class="comment-item reply" data-comment-id="@reply.Id">
-                                                <div class="comment-avatar">
-                                                    @if (!string.IsNullOrEmpty(reply.UserAvatar))
-                                                    {
-                                                        <img src="@reply.UserAvatar" alt="@reply.UserName">
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="avatar-placeholder">@reply.UserName.Substring(0, 1).ToUpper()</span>
-                                                    }
-                                                </div>
-                                                <div class="comment-content">
-                                                    <div class="comment-header">
-                                                        <div class="comment-user-info">
-                                                            <h4 class="comment-user-name">
-                                                                @reply.UserName
-                                                                @if (reply.IsAuthor)
-                                                                {
-                                                                    <span class="author-badge">Tác giả</span>
-                                                                }
-                                                            </h4>
-                                                            <span class="comment-time">@GetTimeAgo(reply.CreatedAt)</span>
-                                                        </div>
-                                                        @if (reply.CanEdit || reply.CanDelete)
-                                                        {
-                                                            <div class="comment-menu">
-                                                                <button class="menu-btn" onclick="toggleCommentMenu(@reply.Id)">
-                                                                    <i class="bi bi-three-dots"></i>
-                                                                </button>
-                                                                <div class="menu-dropdown" id="menu-@reply.Id">
-                                                                    @if (reply.CanEdit)
-                                                                    {
-                                                                        <button onclick="editComment(@reply.Id)">
-                                                                            <i class="bi bi-pencil"></i> Sửa
-                                                                        </button>
-                                                                    }
-                                                                    @if (reply.CanDelete)
-                                                                    {
-                                                                        <button onclick="deleteComment(@reply.Id)">
-                                                                            <i class="bi bi-trash"></i> Xóa
-                                                                        </button>
-                                                                    }
-                                                                </div>
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                    <div class="comment-text">@reply.Content</div>
-                                                    <div class="comment-actions-bar">
-                                                        <button class="action-btn like-btn" onclick="likeComment(@reply.Id)">
-                                                            <i class="bi bi-hand-thumbs-up"></i>
-                                                            <span class="like-count">@reply.Likes</span>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        }
-                                    </div>
-                                }
-                            </div>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <div class="no-comments">
-                        <i class="bi bi-chat-dots"></i>
-                        <p>Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
-                    </div>
-                }
-            </div>
-
-            <!-- Load More Button -->
-            @if (Model.Comments.Count > 5)
-            {
-                <div class="load-more-container">
-                    <button class="load-more-btn" onclick="loadMoreComments()">
-                        <i class="bi bi-arrow-down-circle"></i> Xem thêm bình luận
-                    </button>
-                </div>
-            }
-        </div>
 
         <!-- Related Articles -->
         <div class="related-articles">
@@ -351,10 +97,10 @@
     <aside class="article-sidebar">
         <!-- CTA -->
         <div class="sidebar-cta">
-            <h4>🎁 Ưu Đãi Đặc Biệt</h4>
-            <p>Đăng ký ngay để nhận <strong>GIẢM 30%</strong> cho dịch vụ phân tích vân tay!</p>
-            <button class="sidebar-cta-btn" onclick="alert('Liên hệ: 0123-456-789')">
-                Đăng Ký Ngay
+            <h4>🎁 Khám Phá Dịch Vụ Ngay</h4>
+            <p>Trải nghiệm các dịch vụ phân tích sinh trắc học vân tay chuyên nghiệp của chúng tôi!</p>
+            <button class="sidebar-cta-btn" onclick="location.href='@Url.Action("Index", "Service")'">
+                Xem Dịch Vụ
             </button>
         </div>
     </aside>

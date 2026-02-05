@@ -2492,3 +2492,106 @@ body.light-theme .no-subscription p {
         font-size: 0.95rem;
     }
 }
+
+/* ✨ ALERT STYLES */
+.alert {
+    padding: 1.5rem 2rem;
+    border-radius: 20px;
+    margin-bottom: 1.5rem;
+    border: 2px solid;
+    display: flex;
+    align-items: center;
+    animation: slideInDown 0.5s ease;
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.1));
+    border-color: rgba(16, 185, 129, 0.5);
+    color: #6ee7b7;
+    box-shadow: 0 5px 20px rgba(16, 185, 129, 0.2);
+}
+
+.alert-warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(217, 119, 6, 0.1));
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fcd34d;
+    box-shadow: 0 5px 20px rgba(245, 158, 11, 0.2);
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.15), rgba(220, 38, 38, 0.1));
+    border-color: rgba(220, 38, 38, 0.5);
+    color: #fca5a5;
+    box-shadow: 0 5px 20px rgba(220, 38, 38, 0.2);
+}
+
+.alert i {
+    font-size: 1.5rem;
+    margin-right: 0.5rem;
+}
+
+.alert-success i {
+    color: #10b981;
+}
+
+.alert-warning i {
+    color: #f59e0b;
+}
+
+.alert-danger i {
+    color: #dc2626;
+}
+
+.btn-close {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: inherit;
+    opacity: 0.7;
+    cursor: pointer;
+    margin-left: auto;
+    padding: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+}
+
+.btn-close:hover {
+    opacity: 1;
+}
+
+.btn-close::before {
+    content: "×";
+    font-size: 2rem;
+    line-height: 1;
+}
+
+/* Light theme overrides for alerts */
+body.light-theme .alert-success {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.15));
+    color: #059669;
+}
+
+body.light-theme .alert-warning {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.15));
+    color: #d97706;
+}
+
+body.light-theme .alert-danger {
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(220, 38, 38, 0.15));
+    color: #dc2626;
+}

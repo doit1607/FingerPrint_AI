@@ -41,8 +41,6 @@ public partial class User
 
     public virtual ICollection<AnalysisReport> AnalysisReports { get; set; } = new List<AnalysisReport>();
 
-    public virtual ICollection<BlogComment> BlogComments { get; set; } = new List<BlogComment>();
-
     public virtual ICollection<BlogPost> BlogPosts { get; set; } = new List<BlogPost>();
 
     public virtual ICollection<FingerprintSubmission> FingerprintSubmissions { get; set; } = new List<FingerprintSubmission>();

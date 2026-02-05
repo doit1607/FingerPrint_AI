@@ -179,7 +179,7 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        [HttpPut]
+        [HttpPost]
         [Route("UpdateExistingService/{id}")]
         public async Task<IActionResult> UpdateExistingService(Guid id, [FromBody] UpdateServiceDto model)
         {
@@ -219,7 +219,7 @@ namespace FinAI.WebPortal.Controllers
             }
         }
 
-        [HttpDelete]
+        [HttpPost]
         [Route("DeleteExistingService/{id}")]
         public async Task<IActionResult> DeleteExistingService(Guid id)
         {

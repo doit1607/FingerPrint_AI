@@ -61,40 +61,34 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         [Route("CreatePersonalityType")]
-        public async Task<IActionResult> CreatePersonalityType(CreatePersonalityTypeViewModel model)
+        public async Task<IActionResult> CreatePersonalityType([FromBody] CreatePersonalityTypeViewModel model)
         {
             try
             {
                 if (!ModelState.IsValid)
                 {
-                    var categories = await _testManagementService.GetTestCategoriesAsync();
-                    ViewBag.Categories = categories;
-                    return View(model);
+                    var errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList();
+                    return Json(new { success = false, message = string.Join(", ", errors) });
                 }
 
                 var success = await _personalityTypeService.CreatePersonalityTypeAsync(model);
 
                 if (success)
                 {
-                    TempData["Success"] = $"Đã tạo loại tính cách {model.TypeCode} thành công!";
-                    return RedirectToAction("PersonalityTypes");
+                    return Json(new { success = true, message = $"Đã tạo loại tính cách {model.TypeCode} thành công!" });
                 }
                 else
                 {
-                    ModelState.AddModelError("", "Mã loại tính cách đã tồn tại hoặc có lỗi xảy ra");
-                    var categories = await _testManagementService.GetTestCategoriesAsync();
-                    ViewBag.Categories = categories;
-                    return View(model);
+                    return Json(new { success = false, message = "Mã loại tính cách đã tồn tại hoặc có lỗi xảy ra" });
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                ModelState.AddModelError("", "Có lỗi xảy ra khi tạo loại tính cách");
-                var categories = await _testManagementService.GetTestCategoriesAsync();
-                ViewBag.Categories = categories;
-                return View(model);
+                return Json(new { success = false, message = "Có lỗi xảy ra khi tạo loại tính cách", error = ex.Message });
             }
         }
 
@@ -167,46 +161,40 @@ namespace FinAI.WebPortal.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         [Route("EditPersonalityType/{id}")]
-        public async Task<IActionResult> EditPersonalityType(UpdatePersonalityTypeViewModel model)
+        public async Task<IActionResult> EditPersonalityType(Guid id, [FromBody] UpdatePersonalityTypeViewModel model)
         {
             try
             {
                 if (!ModelState.IsValid)
                 {
-                    var categories = await _testManagementService.GetTestCategoriesAsync();
-                    ViewBag.Categories = categories;
-                    return View(model);
+                    var errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList();
+                    return Json(new { success = false, message = string.Join(", ", errors) });
                 }
 
+                model.TypeId = id; // Ensure ID is set from route
                 var success = await _personalityTypeService.UpdatePersonalityTypeAsync(model);
 
                 if (success)
                 {
-                    TempData["Success"] = $"Đã cập nhật loại tính cách {model.TypeCode} thành công!";
-                    return RedirectToAction("PersonalityTypes");
+                    return Json(new { success = true, message = $"Đã cập nhật loại tính cách {model.TypeCode} thành công!" });
                 }
                 else
                 {
-                    ModelState.AddModelError("", "Không tìm thấy loại tính cách hoặc có lỗi xảy ra");
-                    var categories = await _testManagementService.GetTestCategoriesAsync();
-                    ViewBag.Categories = categories;
-                    return View(model);
+                    return Json(new { success = false, message = "Không tìm thấy loại tính cách hoặc có lỗi xảy ra" });
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                ModelState.AddModelError("", "Có lỗi xảy ra khi cập nhật");
-                var categories = await _testManagementService.GetTestCategoriesAsync();
-                ViewBag.Categories = categories;
-                return View(model);
+                return Json(new { success = false, message = "Có lỗi xảy ra khi cập nhật", error = ex.Message });
             }
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Route("DeletePersonalityType")]
+        [Route("DeletePersonalityType/{id}")]
         public async Task<IActionResult> DeletePersonalityType(Guid id)
         {
             try
@@ -215,19 +203,17 @@ namespace FinAI.WebPortal.Controllers
 
                 if (success)
                 {
-                    TempData["Success"] = "Đã xóa loại tính cách thành công!";
+                    return Json(new { success = true, message = "Đã xóa loại tính cách thành công!" });
                 }
                 else
                 {
-                    TempData["Error"] = "Không tìm thấy loại tính cách";
+                    return Json(new { success = false, message = "Không tìm thấy loại tính cách" });
                 }
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Có lỗi xảy ra khi xóa loại tính cách";
+                return Json(new { success = false, message = "Có lỗi xảy ra khi xóa loại tính cách", error = ex.Message });
             }
-
-            return RedirectToAction("PersonalityTypes");
         }
     }
 }
