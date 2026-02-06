@@ -107,6 +107,7 @@
                         <th>User</th>
                         <th>Email</th>
                         <th>Role</th>
+                        <th>Phone number</th>
                         <th>Status</th>
                         <th>Subscription</th>
                         <th>Tests</th>
@@ -138,6 +139,16 @@
                                 else
                                 {
                                     <span class="badge-success">@user.Role</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(user.PhoneNumber))
+                                {
+                                    @user.PhoneNumber
+                                }
+                                else
+                                {
+                                    <span class="text-muted">N/A</span>
                                 }
                             </td>
                             <td>
