@@ -108,6 +108,7 @@
                         <th>Email</th>
                         <th>Role</th>
                         <th>Status</th>
+                        <th>Subscription</th>
                         <th>Created</th>
                         <th>Last Login</th>
                         <th>Actions</th>
@@ -146,6 +147,18 @@
                                 else
                                 {
                                     <span class="badge-warning">@user.Status</span>
+                                }
+                            </td>
+                            <td>
+                                @if (user.SubscriptionStatus == "Premium")
+                                {
+                                    <span class="badge-premium" title="@(user.SubscriptionExpiresAt.HasValue ? $"Expires: {user.SubscriptionExpiresAt.Value:MMM dd, yyyy}" : "Active")">
+                                        <i class="bi bi-star-fill"></i> Premium
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-free">Free</span>
                                 }
                             </td>
                             <td>@user.CreatedAt.ToString("MMM dd, yyyy")</td>
@@ -192,7 +205,7 @@
                            roleFilter = Model.RoleFilter,
                            statusFilter = Model.StatusFilter
                        })">
-                        «
+                        ï¿½
                     </a>
                 </li> *@
 
@@ -205,7 +218,7 @@
                            roleFilter = Model.RoleFilter,
                            statusFilter = Model.StatusFilter
                        })">
-                        ‹
+                        ï¿½
                     </a>
                 </li>
 
@@ -238,7 +251,7 @@
                            roleFilter = Model.RoleFilter,
                            statusFilter = Model.StatusFilter
                        })">
-                        ›
+                        ï¿½
                     </a>
                 </li>
 
@@ -251,7 +264,7 @@
                            roleFilter = Model.RoleFilter,
                            statusFilter = Model.StatusFilter
                        })">
-                        »
+                        ï¿½
                     </a>
                 </li> *@
 

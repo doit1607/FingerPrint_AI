@@ -78,10 +78,20 @@
                             Pricing Model
                         </label>
                         <select id="servicePricing" class="form-control" required>
-                            <option value="Monthly">Monthly</option>
-                            <option value="Yearly">Yearly</option>
-                            <option value="One-time">One-time</option>
+                            <option value="30">1 Month (30 days)</option>
+                            <option value="90">3 Months (90 days)</option>
+                            <option value="180">6 Months (180 days)</option>
                         </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="displayOrder">
+                            <i class="bi bi-sort-numeric-down"></i>
+                            Display Order
+                        </label>
+                        <input type="number" id="displayOrder" class="form-control" placeholder="0" min="0" value="0">
                     </div>
                 </div>
 

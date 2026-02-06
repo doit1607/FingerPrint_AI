@@ -323,16 +323,16 @@
 /* ✅ NÚT XEM KẾT QUẢ TRONG SIDEBAR */
 .btn-submit-sidebar {
     width: 100%;
-    background: linear-gradient(135deg, #10b981, #059669);
-    color: white;
+    background: linear-gradient(135deg, #6b7280, #4b5563);
+    color: rgba(255, 255, 255, 0.6);
     padding: 1.2rem 2rem;
     border: none;
     border-radius: 18px;
     font-size: 1.1rem;
     font-weight: 700;
-    cursor: pointer;
+    cursor: not-allowed;
     transition: all 0.4s ease;
-    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+    box-shadow: 0 10px 30px rgba(107, 114, 128, 0.2);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -340,13 +340,32 @@
     margin-bottom: 1.5rem;
 }
 
-.btn-submit-sidebar:hover {
+/* Ready state - when all questions answered */
+.btn-submit-sidebar.ready {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+    animation: pulse 2s infinite;
+}
+
+.btn-submit-sidebar.ready:hover {
     transform: translateY(-3px);
     box-shadow: 0 15px 40px rgba(16, 185, 129, 0.5);
 }
 
 .btn-submit-sidebar i {
     font-size: 1.3rem;
+}
+
+/* Pulse animation for ready button */
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+    }
+    50% {
+        box-shadow: 0 10px 40px rgba(16, 185, 129, 0.6);
+    }
 }
 
 /* ✅ NÚT XEM KẾT QUẢ - NỔI BẬT HƠN */

@@ -22,6 +22,8 @@ namespace FinAI.ViewModels
         public DateTime CreatedAt { get; set; }
         public DateTime? LastLogin { get; set; }
         public string AvatarUrl { get; set; } = "/images/default-avatar.png";
+        public string SubscriptionStatus { get; set; } = "Free"; // "Premium" or "Free"
+        public DateTime? SubscriptionExpiresAt { get; set; }
     }
 
     public class CreateUserViewModel

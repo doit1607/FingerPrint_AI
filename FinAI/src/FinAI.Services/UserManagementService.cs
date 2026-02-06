@@ -25,6 +25,7 @@ namespace FinAI.Services
         {
             var query = _context.Users
                 .Include(u => u.Role)
+                .Include(u => u.UserSubscriptions)
                 // ❌ LOẠI ADMIN ĐANG ĐĂNG NHẬP
                 .Where(u => u.UserId != currentUserId)
                 .AsQueryable();
@@ -66,7 +67,16 @@ namespace FinAI.Services
                     Status = u.IsActive ? "Active" : "Inactive",
                     CreatedAt = u.CreatedAt,
                     LastLogin = u.LastLoginAt,
-                    AvatarUrl = u.AvatarUrl ?? "/images/default-avatar.png"
+                    AvatarUrl = u.AvatarUrl ?? "/images/default-avatar.png",
+                    SubscriptionStatus = u.UserSubscriptions.Any(s => 
+                        s.Status == "Active" && 
+                        (s.ExpiresAt == null || s.ExpiresAt > DateTime.UtcNow)) 
+                        ? "Premium" : "Free",
+                    SubscriptionExpiresAt = u.UserSubscriptions
+                        .Where(s => s.Status == "Active" && (s.ExpiresAt == null || s.ExpiresAt > DateTime.UtcNow))
+                        .OrderByDescending(s => s.ExpiresAt)
+                        .Select(s => s.ExpiresAt)
+                        .FirstOrDefault()
                 })
                 .ToListAsync();
 
