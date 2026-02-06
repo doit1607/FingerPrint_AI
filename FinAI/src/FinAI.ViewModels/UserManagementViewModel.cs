@@ -19,7 +19,6 @@ namespace FinAI.ViewModels
         public string Email { get; set; } = string.Empty;
         public string? PhoneNumber { get; set; }
         public string Role { get; set; } = string.Empty;
-        public string PhoneNumber { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public DateTime? LastLogin { get; set; }

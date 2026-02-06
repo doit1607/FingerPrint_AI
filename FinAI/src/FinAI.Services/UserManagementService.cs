@@ -111,7 +111,6 @@ namespace FinAI.Services
                 Email = user.Email,
                 PhoneNumber = user.PhoneNumber,
                 Role = user.Role.RoleName,
-                PhoneNumber = user.PhoneNumber,
                 Status = user.IsActive ? "Active" : "Inactive",
                 CreatedAt = user.CreatedAt,
                 LastLogin = user.LastLoginAt,
