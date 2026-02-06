@@ -282,7 +282,8 @@ async function editService(id) {
             const serviceDescInput = document.getElementById('serviceDescription');
             const serviceIconInput = document.getElementById('serviceIcon');
             const servicePriceInput = document.getElementById('servicePrice');
-            const serviceCurrencyInput = document.getElementById('serviceCurrency');
+            const servicePricingInput = document.getElementById('servicePricing');
+            const serviceCategoryInput = document.getElementById('serviceCategory');
             const displayOrderInput = document.getElementById('displayOrder');
             const isPopularInput = document.getElementById('serviceIsFeatured');
             const serviceFeaturesInput = document.getElementById('serviceFeatures');
@@ -294,7 +295,8 @@ async function editService(id) {
             if (serviceDescInput) serviceDescInput.value = service.description || '';
             if (serviceIconInput) serviceIconInput.value = service.iconClass || '⭐';
             if (servicePriceInput) servicePriceInput.value = service.price || 0;
-            if (serviceCurrencyInput) serviceCurrencyInput.value = service.currency || 'VNĐ';
+            if (servicePricingInput) servicePricingInput.value = service.durationDay || 30;
+            if (serviceCategoryInput) serviceCategoryInput.value = service.serviceType || 'AI Services';
             if (displayOrderInput) displayOrderInput.value = service.displayOrder || 0;
             if (isPopularInput) isPopularInput.checked = service.isPopular || false;
             if (serviceStatusInput) {
@@ -333,11 +335,13 @@ async function handleFormSubmit(e) {
     const serviceDesc = document.getElementById('serviceDescription')?.value.trim() || '';
     const serviceIcon = document.getElementById('serviceIcon')?.value.trim() || '⭐';
     const servicePrice = parseFloat(document.getElementById('servicePrice')?.value) || 0;
-    const serviceCurrency = document.getElementById('serviceCurrency')?.value.trim() || 'VNĐ';
+    const servicePricing = parseInt(document.getElementById('servicePricing')?.value) || 30; // DurationDay
+    const serviceCurrency = 'VND'; // Fixed currency
     const displayOrder = parseInt(document.getElementById('displayOrder')?.value) || 0;
     const isPopular = document.getElementById('serviceIsFeatured')?.checked || false;
     const featuresText = document.getElementById('serviceFeatures')?.value || '';
     const serviceStatus = document.getElementById('serviceStatus')?.value || 'Active';
+    const serviceCategory = document.getElementById('serviceCategory')?.value || 'AI Services';
     const isActive = serviceStatus === 'Active';
     const isEdit = serviceId !== '';
     const features = featuresText.split('\n').filter(f => f.trim() !== '');
@@ -353,6 +357,8 @@ async function handleFormSubmit(e) {
         IconClass: serviceIcon,
         Price: servicePrice,
         Currency: serviceCurrency,
+        DurationDay: servicePricing,
+        ServiceType: serviceCategory,
         Features: features,
         IsPopular: isPopular,
         DisplayOrder: displayOrder,

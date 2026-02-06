@@ -6,6 +6,80 @@ let startTime = null;
 let timerInterval = null;
 let testId = null;
 
+// ===== LOCAL STORAGE KEYS =====
+const STORAGE_PREFIX = 'test_session_';
+const getStorageKey = (testId) => `${STORAGE_PREFIX}${testId}`;
+
+// ===== LOCAL STORAGE FUNCTIONS =====
+function saveProgress() {
+    if (!testId) return;
+    
+    const sessionData = {
+        testId: testId,
+        currentQuestion: currentQuestion,
+        answers: answers,
+        startTime: startTime ? startTime.getTime() : null,
+        lastSaved: new Date().getTime()
+    };
+    
+    try {
+        localStorage.setItem(getStorageKey(testId), JSON.stringify(sessionData));
+        console.log('💾 Progress saved to localStorage');
+    } catch (error) {
+        console.error('Failed to save progress:', error);
+    }
+}
+
+function loadProgress() {
+    if (!testId) return null;
+    
+    try {
+        const savedData = localStorage.getItem(getStorageKey(testId));
+        if (savedData) {
+            const sessionData = JSON.parse(savedData);
+            console.log('📂 Progress loaded from localStorage:', sessionData);
+            return sessionData;
+        }
+    } catch (error) {
+        console.error('Failed to load progress:', error);
+    }
+    
+    return null;
+}
+
+function clearProgress() {
+    if (!testId) return;
+    
+    try {
+        localStorage.removeItem(getStorageKey(testId));
+        console.log('🗑️ Progress cleared from localStorage');
+    } catch (error) {
+        console.error('Failed to clear progress:', error);
+    }
+}
+
+function showRestorePrompt(savedData) {
+    const answeredCount = Object.keys(savedData.answers).length;
+    const lastSaved = new Date(savedData.lastSaved);
+    const timeAgo = getTimeAgo(lastSaved);
+    
+    return confirm(
+        `📝 Bạn có một phiên làm bài chưa hoàn thành!\n\n` +
+        `• Đã trả lời: ${answeredCount}/${questions.length} câu\n` +
+        `• Lưu lần cuối: ${timeAgo}\n\n` +
+        `Bạn có muốn tiếp tục làm bài?`
+    );
+}
+
+function getTimeAgo(date) {
+    const seconds = Math.floor((new Date() - date) / 1000);
+    
+    if (seconds < 60) return 'vừa xong';
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} phút trước`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)} giờ trước`;
+    return `${Math.floor(seconds / 86400)} ngày trước`;
+}
+
 // ===== HELPER FUNCTIONS =====
 function showError(message) {
     const container = document.querySelector('.test-container');
@@ -108,10 +182,35 @@ async function initTest() {
 
     console.log(`✅ Test initialized with ${questions.length} questions`);
 
+    // Check for saved progress
+    const savedProgress = loadProgress();
+    if (savedProgress && savedProgress.answers && Object.keys(savedProgress.answers).length > 0) {
+        if (showRestorePrompt(savedProgress)) {
+            // Restore progress
+            currentQuestion = savedProgress.currentQuestion || 0;
+            answers = savedProgress.answers || {};
+            
+            // Restore timer
+            if (savedProgress.startTime) {
+                startTime = new Date(savedProgress.startTime);
+            }
+            
+            console.log('✅ Progress restored');
+        } else {
+            // Start fresh
+            clearProgress();
+        }
+    }
+
     initQuestionsGrid();
     loadQuestion();
     startTimer();
     updateStats();
+    
+    // Auto-save every 5 seconds
+    setInterval(() => {
+        saveProgress();
+    }, 5000);
 }
 
 // ===== QUESTION NAVIGATION =====
@@ -235,6 +334,9 @@ function selectAnswer(answerIndex) {
 
     updateQuestionsGrid();
     updateStats();
+    
+    // Save progress immediately when answer is selected
+    saveProgress();
 }
 
 function nextQuestion() {
@@ -264,6 +366,18 @@ function updateStats() {
 
     if (answeredEl) answeredEl.textContent = answeredCount;
     if (remainingEl) remainingEl.textContent = remainingCount;
+    
+    // Update submit button state
+    const btnSubmit = document.getElementById('btnSubmit');
+    if (btnSubmit) {
+        if (answeredCount === questions.length) {
+            btnSubmit.classList.add('ready');
+            btnSubmit.innerHTML = '<i class="bi bi-check-circle-fill"></i> Xem kết quả';
+        } else {
+            btnSubmit.classList.remove('ready');
+            btnSubmit.innerHTML = `<i class="bi bi-lock-fill"></i> Trả lời hết ${remainingCount} câu còn lại`;
+        }
+    }
 }
 
 // ===== TIMER FUNCTIONS =====
@@ -306,15 +420,38 @@ async function submitTest() {
 
     const unanswered = questions.length - Object.keys(answers).length;
 
+    // ✅ VALIDATION: Bắt buộc trả lời hết câu hỏi
     if (unanswered > 0) {
-        const confirmSubmit = confirm(
-            `⚠️ Bạn còn ${unanswered} câu chưa trả lời.\n\n` +
-            `Kết quả có thể không chính xác.\n\n` +
-            `Bạn có chắc muốn xem kết quả?`
+        // Tìm câu hỏi đầu tiên chưa trả lời
+        let firstUnanswered = -1;
+        for (let i = 0; i < questions.length; i++) {
+            if (answers[i] === undefined) {
+                firstUnanswered = i;
+                break;
+            }
+        }
+        
+        alert(
+            `⚠️ Bạn phải trả lời hết ${questions.length} câu hỏi!\n\n` +
+            `Còn ${unanswered} câu chưa trả lời.\n\n` +
+            `Vui lòng hoàn thành tất cả câu hỏi trước khi xem kết quả.`
         );
-
-        if (!confirmSubmit) return;
+        
+        // Chuyển đến câu hỏi đầu tiên chưa trả lời
+        if (firstUnanswered !== -1) {
+            goToQuestion(firstUnanswered);
+        }
+        
+        return;
     }
+
+    // Confirm submit
+    const confirmSubmit = confirm(
+        `✅ Bạn đã trả lời đủ ${questions.length} câu hỏi!\n\n` +
+        `Bạn có chắc muốn xem kết quả?`
+    );
+
+    if (!confirmSubmit) return;
 
     stopTimer();
 
@@ -358,6 +495,9 @@ async function submitTest() {
             btnSubmit.disabled = false;
 
             if (result.success && result.data) {
+                // Clear saved progress after successful submission
+                clearProgress();
+                
                 const sessionId = result.data.sessionId;
                 window.location.href = `/Result/Index?sessionId=${sessionId}`;
             } else {
@@ -380,4 +520,14 @@ async function submitTest() {
 document.addEventListener('DOMContentLoaded', async () => {
     console.log('🚀 Test Page Loaded');
     await initTest();
+});
+
+// ===== PREVENT ACCIDENTAL PAGE LEAVE =====
+window.addEventListener('beforeunload', (e) => {
+    // Only warn if test is in progress and not all questions answered
+    if (questions.length > 0 && Object.keys(answers).length < questions.length) {
+        e.preventDefault();
+        e.returnValue = ''; // Chrome requires returnValue to be set
+        return 'Bạn có chắc muốn rời khỏi? Tiến trình làm bài của bạn đã được lưu.';
+    }
 });
