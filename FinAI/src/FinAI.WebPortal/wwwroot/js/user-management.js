@@ -81,12 +81,14 @@ document.querySelectorAll('.btn-edit').forEach(btn => {
             const id = user.id ?? user.Id ?? user.userId ?? user.UserId;
             const fullName = user.fullName ?? user.FullName ?? '';
             const email = user.email ?? user.Email ?? '';
+            const phoneNumber = user.phoneNumber ?? user.PhoneNumber ?? '';
             const role = user.role ?? user.Role ?? 'User';
             const status = user.status ?? user.Status ?? 'Active';
 
             document.getElementById('userId').value = id;
             document.getElementById('userName').value = fullName;
             document.getElementById('userEmail').value = email;
+            document.getElementById('userPhone').value = phoneNumber;
             document.getElementById('userRole').value = role;
             document.getElementById('userStatus').value = status;
 
@@ -109,6 +111,7 @@ if (userForm) {
         const data = {
             fullName: document.getElementById('userName').value.trim(),
             email: document.getElementById('userEmail').value.trim(),
+            phoneNumber: document.getElementById('userPhone').value.trim(),
             role: document.getElementById('userRole').value,
             status: document.getElementById('userStatus').value
         };

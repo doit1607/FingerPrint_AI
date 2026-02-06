@@ -26,7 +26,7 @@ namespace FinAI.Services
             var query = _context.Users
                 .Include(u => u.Role)
                 .Include(u => u.UserSubscriptions)
-                // ❌ LOẠI ADMIN ĐANG ĐĂNG NHẬP
+                .Include(u => u.TestSessions) 
                 .Where(u => u.UserId != currentUserId)
                 .AsQueryable();
 
@@ -76,7 +76,8 @@ namespace FinAI.Services
                         .Where(s => s.Status == "Active" && (s.ExpiresAt == null || s.ExpiresAt > DateTime.UtcNow))
                         .OrderByDescending(s => s.ExpiresAt)
                         .Select(s => s.ExpiresAt)
-                        .FirstOrDefault()
+                        .FirstOrDefault(),
+                    CompletedTestsCount = u.TestSessions.Count(ts => ts.IsCompleted)
                 })
                 .ToListAsync();
 
@@ -107,6 +108,7 @@ namespace FinAI.Services
                 Id = user.UserId,
                 FullName = $"{user.FirstName} {user.LastName}",
                 Email = user.Email,
+                PhoneNumber = user.PhoneNumber,
                 Role = user.Role.RoleName,
                 Status = user.IsActive ? "Active" : "Inactive",
                 CreatedAt = user.CreatedAt,
@@ -137,6 +139,7 @@ namespace FinAI.Services
                 PasswordHash = passwordHash,
                 FirstName = firstName,
                 LastName = lastName,
+                PhoneNumber = model.PhoneNumber,
                 RoleId = role.RoleId,
                 IsActive = model.Status == "Active",
                 EmailConfirmed = false,
@@ -148,17 +151,6 @@ namespace FinAI.Services
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
             return true;
-            // tra ve UserDto sau khi tao
-            //return newUser = new UserDto
-            //{
-            //    Id = _context.Users.Max(u => u.UserId) + 1,
-            //    FullName = model.FullName,
-            //    Email = model.Email,
-            //    Role = model.Role,
-            //    Status = model.Status,
-            //    CreatedAt = DateTime.Now,
-            //    LastLogin = null
-            //};
         }
 
         public async Task<bool> UpdateUserAsync(EditUserViewModel model)
@@ -178,6 +170,7 @@ namespace FinAI.Services
             user.LastName = parts.Length > 1 ? parts[1] : "";
 
             user.Email = model.Email;
+            user.PhoneNumber = model.PhoneNumber;
 
             var role = await _context.Roles.FirstOrDefaultAsync(r => r.RoleName == model.Role);
             if (role == null) return false;

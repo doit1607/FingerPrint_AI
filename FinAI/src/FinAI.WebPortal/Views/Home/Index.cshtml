@@ -10,6 +10,41 @@
 @section Header {
 	@await Html.PartialAsync("_Header")
 }
+
+<!-- Notifications -->
+@if (TempData["Success"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert" style="position: fixed; top: 80px; right: 20px; z-index: 9999; max-width: 400px;">
+		<i class="bi bi-check-circle-fill me-2"></i>
+		@TempData["Success"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+@if (TempData["Info"] != null)
+{
+	<div class="alert alert-info alert-dismissible fade show" role="alert" style="position: fixed; top: 80px; right: 20px; z-index: 9999; max-width: 400px;">
+		<i class="bi bi-info-circle-fill me-2"></i>
+		@TempData["Info"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+@if (TempData["Warning"] != null)
+{
+	<div class="alert alert-warning alert-dismissible fade show" role="alert" style="position: fixed; top: 80px; right: 20px; z-index: 9999; max-width: 400px;">
+		<i class="bi bi-exclamation-triangle-fill me-2"></i>
+		@TempData["Warning"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+@if (TempData["Error"] != null)
+{
+	<div class="alert alert-danger alert-dismissible fade show" role="alert" style="position: fixed; top: 80px; right: 20px; z-index: 9999; max-width: 400px;">
+		<i class="bi bi-x-circle-fill me-2"></i>
+		@TempData["Error"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+
 <!-- Hero Section -->
 <section class="hero" id="home">
 	<div class="particles" id="particles"></div>
@@ -63,7 +98,7 @@
 		</p>
 	</div>
 	<div class="feature-grid">
-		<div class="feature-card" onclick="window.location.href='@Url.Action("Index", "Fingerprint")'" style="cursor: pointer;">
+		<div class="feature-card" onclick="showFingerprintDevModal()" style="cursor: pointer;">
 			<div class="feature-icon">🧬</div>
 			<h3>Phân Tích Vân Tay</h3>
 			<p>

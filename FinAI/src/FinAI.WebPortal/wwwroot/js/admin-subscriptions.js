@@ -152,11 +152,14 @@ function displaySubscriptions(subscriptions) {
             </td>
             <td>
                 <div class="action-btns">
-                    <button class="btn-action btn-view" onclick="viewSubscriptionDetail('${sub.subscriptionId}')">
-                        <i class="bi bi-eye"></i> View
+                    <button class="btn-action btn-view" onclick="viewSubscriptionDetail('${sub.subscriptionId}')" title="View Details">
+                        <i class="bi bi-eye"></i>
                     </button>
-                    <button class="btn-action btn-edit" onclick="openUpdateStatusModal('${sub.subscriptionId}', '${sub.status}')">
-                        <i class="bi bi-pencil"></i> Status
+                    <button class="btn-action btn-edit" onclick="openUpdateStatusModal('${sub.subscriptionId}', '${sub.status}')" title="Update Status">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn-action btn-delete" onclick="deleteSubscription('${sub.subscriptionId}', '${sub.userName}')" title="Delete Permanently">
+                        <i class="bi bi-trash"></i>
                     </button>
                 </div>
             </td>
@@ -416,6 +419,101 @@ function openUpdateStatusModal(subscriptionId, currentStatus) {
 // Close Update Status Modal
 function closeUpdateStatusModal() {
     document.getElementById('updateStatusModal').classList.remove('active');
+}
+
+// Delete Subscription Permanently
+async function deleteSubscription(subscriptionId, userName) {
+    // Confirm deletion
+    const confirmDelete = confirm(
+        `⚠️ XÓA VĨNH VIỄN SUBSCRIPTION\n\n` +
+        `Bạn có chắc chắn muốn xóa subscription của "${userName}"?\n\n` +
+        `⚠️ CẢNH BÁO:\n` +
+        `• Subscription sẽ bị xóa vĩnh viễn khỏi database\n` +
+        `• Không thể khôi phục sau khi xóa\n` +
+        `• Lịch sử thanh toán liên quan có thể bị ảnh hưởng\n\n` +
+        `Nhấn OK để xác nhận xóa vĩnh viễn.`
+    );
+
+    if (!confirmDelete) return;
+
+    // Double confirm for safety
+    const doubleConfirm = confirm(
+        `🚨 XÁC NHẬN LẦN CUỐI\n\n` +
+        `Bạn THỰC SỰ muốn xóa vĩnh viễn subscription này?\n\n` +
+        `Hành động này KHÔNG THỂ HOÀN TÁC!`
+    );
+
+    if (!doubleConfirm) return;
+
+    try {
+        showLoadingOverlay('Đang xóa subscription...');
+
+        const response = await fetch(`/Admin/DeleteSubscription/${subscriptionId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (result.success) {
+            showSuccess(result.message || 'Subscription đã được xóa vĩnh viễn');
+            loadSubscriptions(currentSubscriptionPage);
+            loadStats();
+        } else {
+            showError(result.message || 'Không thể xóa subscription');
+        }
+    } catch (error) {
+        console.error('Error deleting subscription:', error);
+        showError('Lỗi khi xóa subscription: ' + error.message);
+    } finally {
+        hideLoadingOverlay();
+    }
+}
+
+// Loading overlay helpers
+function showLoadingOverlay(message = 'Đang xử lý...') {
+    let overlay = document.getElementById('loadingOverlay');
+    if (!overlay) {
+        overlay = document.createElement('div');
+        overlay.id = 'loadingOverlay';
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(5px);
+        `;
+        overlay.innerHTML = `
+            <div style="background: white; padding: 2rem 3rem; border-radius: 15px; text-align: center;">
+                <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem; margin-bottom: 1rem;">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p style="margin: 0; font-size: 1.1rem; color: #333;">${message}</p>
+            </div>
+        `;
+        document.body.appendChild(overlay);
+    }
+    overlay.style.display = 'flex';
+}
+
+function hideLoadingOverlay() {
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) {
+        overlay.style.display = 'none';
+    }
 }
 
 // Setup Event Listeners

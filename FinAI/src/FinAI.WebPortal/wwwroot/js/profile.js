@@ -223,3 +223,87 @@ document.querySelectorAll('.form-check-input').forEach(checkbox => {
     });
 });
 
+// Send Verification Email
+async function sendVerificationEmail() {
+    const button = event.target;
+    const originalText = button.innerHTML;
+    
+    // Disable button and show loading
+    button.disabled = true;
+    button.innerHTML = '<i class="bi bi-hourglass-split"></i> Đang gửi...';
+
+    try {
+        const response = await fetch('/Profile/SendVerificationEmail', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            // Show success message
+            showToast('success', result.message);
+            
+            // Optionally disable button for a period to prevent spam
+            setTimeout(() => {
+                button.innerHTML = '<i class="bi bi-check-circle-fill"></i> Đã gửi';
+            }, 1000);
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }, 60000); // Re-enable after 1 minute
+        } else {
+            showToast('error', result.message);
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+    } catch (error) {
+        console.error('Error sending verification email:', error);
+        showToast('error', 'Có lỗi xảy ra khi gửi email. Vui lòng thử lại.');
+        button.innerHTML = originalText;
+        button.disabled = false;
+    }
+}
+
+// Toast notification helper
+function showToast(type, message) {
+    // Check if Bootstrap toast container exists
+    let toastContainer = document.querySelector('.toast-container');
+    if (!toastContainer) {
+        toastContainer = document.createElement('div');
+        toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+        toastContainer.style.zIndex = '9999';
+        document.body.appendChild(toastContainer);
+    }
+
+    const toastId = 'toast-' + Date.now();
+    const bgClass = type === 'success' ? 'bg-success' : type === 'error' ? 'bg-danger' : 'bg-info';
+    const icon = type === 'success' ? 'check-circle-fill' : type === 'error' ? 'x-circle-fill' : 'info-circle-fill';
+
+    const toastHTML = `
+        <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="bi bi-${icon} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    `;
+
+    toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+    
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement, { delay: 5000 });
+    toast.show();
+
+    // Remove toast element after it's hidden
+    toastElement.addEventListener('hidden.bs.toast', () => {
+        toastElement.remove();
+    });
+}

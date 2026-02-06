@@ -438,6 +438,71 @@ namespace FinAI.WebPortal.Controllers
                 return Json(new { success = false, message = $"Lỗi: {ex.Message}" });
             }
         }
+
+        [HttpPost]
+        [Route("DeleteSubscription/{id}")]
+        public async Task<IActionResult> DeleteSubscription(Guid id)
+        {
+            try
+            {
+                var subscription = await _context.UserSubscriptions
+                    .Include(s => s.Payments)
+                    .Include(s => s.SubscriptionHistories)
+                    .FirstOrDefaultAsync(s => s.SubscriptionId == id);
+
+                if (subscription == null)
+                {
+                    return Json(new { success = false, message = "Không tìm thấy subscription" });
+                }
+
+                // Delete related records first (due to foreign key constraints)
+                
+                // 1. Delete subscription histories
+                if (subscription.SubscriptionHistories.Any())
+                {
+                    _context.SubscriptionHistories.RemoveRange(subscription.SubscriptionHistories);
+                }
+
+                // 2. Delete related payments
+                if (subscription.Payments.Any())
+                {
+                    _context.Payments.RemoveRange(subscription.Payments);
+                }
+
+                // 3. Delete the subscription itself
+                _context.UserSubscriptions.Remove(subscription);
+
+                // Save all changes
+                await _context.SaveChangesAsync();
+
+                _logger.LogInformation($"Subscription {id} deleted permanently by admin");
+
+                return Json(new 
+                { 
+                    success = true, 
+                    message = "Subscription đã được xóa vĩnh viễn khỏi hệ thống!" 
+                });
+            }
+            catch (DbUpdateException dbEx)
+            {
+                _logger.LogError(dbEx, $"Database error deleting subscription {id}");
+                var innerMessage = dbEx.InnerException?.Message ?? dbEx.Message;
+                return Json(new 
+                { 
+                    success = false, 
+                    message = $"Lỗi database khi xóa: {innerMessage}" 
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Error deleting subscription {id}");
+                return Json(new 
+                { 
+                    success = false, 
+                    message = $"Lỗi khi xóa subscription: {ex.Message}" 
+                });
+            }
+        }
     }
     public class UpdateSubscriptionStatusDto
     {

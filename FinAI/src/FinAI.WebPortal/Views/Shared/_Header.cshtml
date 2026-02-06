@@ -299,7 +299,7 @@
 			<li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li>
 			<li><a asp-controller="Blog" asp-action="Index" onclick="closeMobileMenu()">Tin tức</a></li>
 			<li><a asp-controller="Test" asp-action="Tests" onclick="closeMobileMenu()">Bài Test</a></li>
-			<li><a asp-controller="Fingerprint" asp-action="Index" onclick="closeMobileMenu()">Phân Tích Vân Tay</a></li>
+			<li><a href="javascript:void(0)" onclick="showFingerprintDevModal(); closeMobileMenu();">Phân Tích Vân Tay</a></li>
 			@if (isAuthenticated)
 			{
 				<li class="mobile-menu-divider mobile-only"></li>

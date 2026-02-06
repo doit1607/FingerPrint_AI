@@ -108,6 +108,39 @@
     </div>
 </div>
 
+<!-- Under Development Modal -->
+<div class="modal" id="developmentModal" style="display: none;">
+    <div class="modal-content" style="max-width: 500px; text-align: center;">
+        <span class="modal-close" onclick="closeDevelopmentModal()">&times;</span>
+        <div class="modal-body" style="padding: 40px 20px;">
+            <div style="font-size: 80px; margin-bottom: 20px;">🚧</div>
+            <h2 style="color: #667eea; margin-bottom: 15px;">Tính năng đang phát triển</h2>
+            <p style="color: #6b7280; font-size: 16px; line-height: 1.6; margin-bottom: 25px;">
+                Chúng tôi đang nỗ lực hoàn thiện tính năng phân tích vân tay bằng AI. 
+                Tính năng này sẽ sớm được ra mắt trong thời gian tới.
+            </p>
+            <div style="background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); 
+                        border-radius: 10px; padding: 20px; margin-bottom: 25px;">
+                <p style="color: #667eea; font-weight: 600; margin: 0;">
+                    <i class="bi bi-info-circle-fill"></i> Cảm ơn bạn đã quan tâm!
+                </p>
+            </div>
+            <button onclick="closeDevelopmentModal()" 
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                           color: white;
+                           border: none;
+                           padding: 12px 30px;
+                           border-radius: 8px;
+                           font-size: 16px;
+                           font-weight: 600;
+                           cursor: pointer;
+                           transition: transform 0.2s;">
+                Đã hiểu
+            </button>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script src="~/js/common.js" asp-append-version="true"></script>
     <script src="~/js/fingerprint.js" asp-append-version="true"></script>

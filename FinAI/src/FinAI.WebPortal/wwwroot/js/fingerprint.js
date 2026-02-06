@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', function() {
     initScrollReveal();
     initializeUploadArea();
     loadHistory();
+    
+    // Show development modal on page load
+    showDevelopmentModal();
 });
 
 // Scroll Reveal Animation
@@ -213,6 +216,11 @@ function updateUploadButton() {
 
 // Upload fingerprints
 async function uploadFingerprints() {
+    // Show development modal instead of uploading
+    showDevelopmentModal();
+    return;
+    
+    /* Original upload code - disabled for now
     if (selectedFiles.length === 0) {
         showToast('Vui lòng chọn ít nhất một ảnh vân tay', 'error');
         return;
@@ -285,6 +293,7 @@ async function uploadFingerprints() {
         btnText.style.display = 'inline';
         btnLoader.style.display = 'none';
     }
+    */
 }
 
 // Load history
@@ -494,8 +503,38 @@ function showToast(message, type = 'info', duration = 3000) {
 // Close modal on outside click
 window.onclick = function(event) {
     const resultModal = document.getElementById('resultModal');
+    const developmentModal = document.getElementById('developmentModal');
     
     if (event.target === resultModal) {
         closeResultModal();
+    }
+    
+    if (event.target === developmentModal) {
+        closeDevelopmentModal();
+    }
+}
+
+// Show development modal
+function showDevelopmentModal() {
+    const modal = document.getElementById('developmentModal');
+    if (modal) {
+        modal.style.display = 'flex';
+        // Add animation
+        setTimeout(() => {
+            modal.querySelector('.modal-content').style.transform = 'scale(1)';
+            modal.querySelector('.modal-content').style.opacity = '1';
+        }, 10);
+    }
+}
+
+// Close development modal
+function closeDevelopmentModal() {
+    const modal = document.getElementById('developmentModal');
+    if (modal) {
+        modal.querySelector('.modal-content').style.transform = 'scale(0.7)';
+        modal.querySelector('.modal-content').style.opacity = '0';
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300);
     }
 }

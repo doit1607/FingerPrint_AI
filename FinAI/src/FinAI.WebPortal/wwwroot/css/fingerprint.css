@@ -1164,3 +1164,41 @@ body.light-theme .dev-note {
         padding: 1rem 2rem;
     }
 }
+
+/* Development Modal Specific Styles */
+#developmentModal {
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+#developmentModal .modal-content {
+    transform: scale(0.7);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+#developmentModal button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+#developmentModal button:active {
+    transform: translateY(0);
+}
+
+/* Responsive adjustments for development modal */
+@media (max-width: 768px) {
+    #developmentModal .modal-content {
+        max-width: 90%;
+        padding: 30px 15px;
+    }
+    
+    #developmentModal h2 {
+        font-size: 1.5rem;
+    }
+    
+    #developmentModal p {
+        font-size: 14px;
+    }
+}

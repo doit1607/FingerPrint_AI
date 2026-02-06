@@ -57,7 +57,16 @@
 				<h1 class="profile-name" id="profileName">@Model.Profile.FullName</h1>
 				<p class="profile-role">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
 				<div class="profile-badges">
-					<span class="badge-custom"><i class="bi bi-shield-check"></i> Đã xác thực</span>
+					@if (Model.Profile.EmailConfirmed)
+					{
+						<span class="badge-custom"><i class="bi bi-shield-check"></i> Email đã xác thực</span>
+					}
+					else
+					{
+						<span class="badge-custom" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24;">
+							<i class="bi bi-exclamation-triangle"></i> Email chưa xác thực
+						</span>
+					}
 					<span class="badge-custom"><i class="bi bi-star-fill"></i> Thành viên từ @Model.Profile.CreatedAt.Year</span>
 					<span class="badge-custom"><i class="bi bi-trophy"></i> 5 buổi tư vấn</span>
 				</div>
@@ -123,7 +132,27 @@
 						<div class="col-md-6">
 							<div class="mb-3">
 								<label class="form-label">Email</label>
-								<input type="email" class="form-control" value="@Model.Profile.Email" disabled readonly>
+								<div class="d-flex align-items-center gap-2">
+									<input type="email" class="form-control" value="@Model.Profile.Email" disabled readonly>
+									@if (Model.Profile.EmailConfirmed)
+									{
+										<span class="badge bg-success" style="white-space: nowrap;">
+											<i class="bi bi-check-circle-fill"></i> Đã xác thực
+										</span>
+									}
+									else
+									{
+										<span class="badge bg-warning text-dark" style="white-space: nowrap;">
+											<i class="bi bi-exclamation-circle-fill"></i> Chưa xác thực
+										</span>
+									}
+								</div>
+								@if (!Model.Profile.EmailConfirmed)
+								{
+									<button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="sendVerificationEmail()">
+										<i class="bi bi-envelope-fill"></i> Gửi email xác thực
+									</button>
+								}
 							</div>
 							<div class="mb-3">
 								<label class="form-label">Ngày sinh</label>
@@ -382,16 +411,6 @@
 			<div id="settings" class="tab-content @(ViewData["ActiveTab"] as string == "settings" ? "active" : "")">
 				<h3 class="section-title"><i class="bi bi-shield-lock"></i> Bảo mật</h3>
 
-				@* ĐOẠN HIỂN THỊ THÔNG BÁO THÀNH CÔNG *@
-				@if (TempData["Success"] != null)
-				{
-					<div class="alert alert-success alert-dismissible fade show" role="alert" id="successAlert">
-						<i class="bi bi-check-circle-fill me-2"></i>
-						@TempData["Success"]
-						<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-					</div>
-				}
-
 				<form asp-action="ChangePassword" method="post" class="mb-4">
 					@Html.AntiForgeryToken()
 
@@ -519,23 +538,6 @@
 			} else if (tabFromUrl) {
 				if (typeof switchTab === 'function') switchTab(tabFromUrl);
 			}
-
-			// 2. Hiển thị thông báo "Cập nhật mật khẩu thành công"
-		@if (TempData["Success"] != null)
-		{
-			<text>
-					// Nếu bạn dùng Bootstrap Alert thủ công thì code tự ẩn ở đây:
-					const alertElement = document.querySelector('.alert-success');
-					if (alertElement) {
-						setTimeout(() => {
-							alertElement.style.display = 'none';
-						}, 5000);
-					}
-
-					// Hoặc nếu bạn muốn dùng Popup cho đẹp (cần cài SweetAlert2):
-					// Swal.fire('Thành công!', '@TempData["Success"]', 'success');
-			</text>
-		}
 		});
 	</script>
 }

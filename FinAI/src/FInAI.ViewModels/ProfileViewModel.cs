@@ -20,5 +20,6 @@ namespace FinAI.ViewModels
 
         public string? AvatarUrl { get; set; }
         public DateTime CreatedAt { get; set; }
+        public bool EmailConfirmed { get; set; }
     }
 }

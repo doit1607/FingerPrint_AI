@@ -30,7 +30,9 @@ namespace FinAI.WebPortal.Controllers
 
         public IActionResult Index()
         {
-            return View();
+            // Redirect to home with message - feature under development
+            TempData["Info"] = "Tính năng phân tích vân tay đang được phát triển. Vui lòng quay lại sau!";
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpPost]

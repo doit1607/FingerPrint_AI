@@ -44,13 +44,13 @@
         </div>
     </div>
 
-    <div class="stat-card stat-warning">
+    <div class="stat-card stat-info">
         <div class="stat-icon">
-            <i class="bi bi-person-x-fill"></i>
+            <i class="bi bi-clipboard-check-fill"></i>
         </div>
         <div class="stat-content">
-            <h3>@Model.Users.Count(u => u.Status == "Inactive")</h3>
-            <p>Inactive Users</p>
+            <h3>@Model.Users.Sum(u => u.CompletedTestsCount)</h3>
+            <p>Total Tests Completed</p>
         </div>
     </div>
 
@@ -109,6 +109,7 @@
                         <th>Role</th>
                         <th>Status</th>
                         <th>Subscription</th>
+                        <th>Tests</th>
                         <th>Created</th>
                         <th>Last Login</th>
                         <th>Actions</th>
@@ -160,6 +161,11 @@
                                 {
                                     <span class="badge-free">Free</span>
                                 }
+                            </td>
+                            <td>
+                                <div class="test-count-badge">
+                                    <span>@user.CompletedTestsCount</span>
+                                </div>
                             </td>
                             <td>@user.CreatedAt.ToString("MMM dd, yyyy")</td>
                             <td>@(user.LastLogin?.ToString("MMM dd, yyyy") ?? "Never")</td>
