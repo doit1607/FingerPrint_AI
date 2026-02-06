@@ -20,7 +20,7 @@ namespace FinAI.WebPortal.Controllers
         [Route("Users")]
         public async Task<IActionResult> Users(
         int page = 1,
-        int pageSize = 5,
+        int pageSize = 15,
         string searchTerm = "",
         string roleFilter = "All",
         string statusFilter = "All")

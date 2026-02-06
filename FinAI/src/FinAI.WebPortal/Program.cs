@@ -107,14 +107,15 @@ namespace FinAI.WebPortal
                     await next();
                 });
             }
-            
+
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();
-
+            
             app.UseRouting();
-            app.UseAuthentication();   // ✅ phải chạy trước
-            app.UseJwtRefresh();       // ✅ refresh dựa trên user đã auth
+            app.UseJwtRefresh();
+            app.UseAuthentication();
+            
             app.UseAuthorization();
             app.MapControllers();
 
