@@ -61,7 +61,19 @@ async function loadStats() {
 // Load Services for Filter
 async function loadServices() {
     try {
-        const response = await fetch('/Admin/GetAllServices');
+        const response = await fetch('/Admin/GetServicesForFilter');
+        
+        if (!response.ok) {
+            console.error('Failed to load services:', response.status, response.statusText);
+            return;
+        }
+        
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            console.error('Response is not JSON:', contentType);
+            return;
+        }
+        
         const result = await response.json();
 
         if (result.success) {
@@ -72,9 +84,12 @@ async function loadServices() {
                 option.textContent = service.serviceName;
                 serviceFilter.appendChild(option);
             });
+        } else {
+            console.error('Failed to load services:', result.message);
         }
     } catch (error) {
         console.error('Error loading services:', error);
+        // Don't show error to user, just log it
     }
 }
 

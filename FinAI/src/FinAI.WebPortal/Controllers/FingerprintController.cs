@@ -63,6 +63,10 @@ namespace FinAI.WebPortal.Controllers
                 // Validate file types and sizes
                 var allowedExtensions = new[] { ".jpg", ".jpeg", ".png" };
                 var maxFileSize = 5 * 1024 * 1024; // 5MB
+                var invalidFiles = new List<string>();
+
+                // TEMPORARY: Disable strict validation for testing
+                bool enableStrictValidation = false;
 
                 foreach (var file in files)
                 {
@@ -76,6 +80,40 @@ namespace FinAI.WebPortal.Controllers
                     {
                         return BadRequest(new { message = $"File {file.FileName} vượt quá kích thước cho phép (5MB)" });
                     }
+
+                    // Validate if file is actually a fingerprint image
+                    if (enableStrictValidation)
+                    {
+                        try
+                        {
+                            using (var stream = file.OpenReadStream())
+                            {
+                                var (isFingerprint, message, confidence) = await _fingerprintService.ValidateFingerprintImageAsync(stream);
+                                
+                                if (!isFingerprint)
+                                {
+                                    invalidFiles.Add($"{file.FileName}: {message}");
+                                }
+                                
+                                _logger.LogInformation($"Fingerprint validation for {file.FileName}: {isFingerprint}, confidence: {confidence:P0}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, $"Error validating {file.FileName}");
+                            invalidFiles.Add($"{file.FileName}: Không thể xác thực ảnh");
+                        }
+                    }
+                }
+
+                // If any files failed validation, return error
+                if (invalidFiles.Any())
+                {
+                    return BadRequest(new 
+                    { 
+                        message = "Một số ảnh không hợp lệ",
+                        errors = invalidFiles
+                    });
                 }
 
                 // Check for duplicate finger codes

@@ -15,9 +15,14 @@ namespace FinAI.Services
         Task<AnalysisReport?> GenerateCareerReportAsync(Guid submissionId);
 
         /// <summary>
-        /// Validate fingerprint image quality
+        /// Validate fingerprint image quality and authenticity
         /// </summary>
         Task<(bool isValid, string message, int qualityScore)> ValidateImageQualityAsync(string imagePath);
+
+        /// <summary>
+        /// Validate if uploaded file is actually a fingerprint image
+        /// </summary>
+        Task<(bool isFingerprint, string message, decimal confidence)> ValidateFingerprintImageAsync(Stream imageStream);
 
         /// <summary>
         /// Get fingerprint pattern type from image
