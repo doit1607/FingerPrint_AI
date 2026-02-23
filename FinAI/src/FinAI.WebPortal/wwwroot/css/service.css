@@ -177,6 +177,14 @@
     margin-bottom: 0.5rem;
 }
 
+.price-original {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 1.2rem;
+    text-decoration: line-through;
+    margin-bottom: 0.3rem;
+    font-weight: 500;
+}
+
 .price-amount {
     font-size: 2.5rem;
     font-weight: 900;
@@ -265,6 +273,36 @@
     padding: 0.7rem 1.4rem;
     box-shadow: 0 8px 30px rgba(251, 191, 36, 0.6);
     top: 15px;
+}
+
+.discount-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: 0 5px 20px rgba(239, 68, 68, 0.5);
+    z-index: 20;
+    animation: pulse 2s infinite;
+}
+
+.service-card.featured .discount-badge {
+    font-size: 1rem;
+    padding: 0.6rem 1.2rem;
+    box-shadow: 0 8px 30px rgba(239, 68, 68, 0.6);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
 }
 
 /* Animations */

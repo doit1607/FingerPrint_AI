@@ -282,6 +282,7 @@ async function editService(id) {
             const serviceDescInput = document.getElementById('serviceDescription');
             const serviceIconInput = document.getElementById('serviceIcon');
             const servicePriceInput = document.getElementById('servicePrice');
+            const serviceOriginalPriceInput = document.getElementById('serviceOriginalPrice');
             const servicePricingInput = document.getElementById('servicePricing');
             const serviceCategoryInput = document.getElementById('serviceCategory');
             const displayOrderInput = document.getElementById('displayOrder');
@@ -295,6 +296,7 @@ async function editService(id) {
             if (serviceDescInput) serviceDescInput.value = service.description || '';
             if (serviceIconInput) serviceIconInput.value = service.iconClass || '⭐';
             if (servicePriceInput) servicePriceInput.value = service.price || 0;
+            if (serviceOriginalPriceInput) serviceOriginalPriceInput.value = service.originalPrice || '';
             if (servicePricingInput) servicePricingInput.value = service.durationDay || 30;
             if (serviceCategoryInput) serviceCategoryInput.value = service.serviceType || 'AI Services';
             if (displayOrderInput) displayOrderInput.value = service.displayOrder || 0;
@@ -335,6 +337,7 @@ async function handleFormSubmit(e) {
     const serviceDesc = document.getElementById('serviceDescription')?.value.trim() || '';
     const serviceIcon = document.getElementById('serviceIcon')?.value.trim() || '⭐';
     const servicePrice = parseFloat(document.getElementById('servicePrice')?.value) || 0;
+    const serviceOriginalPrice = document.getElementById('serviceOriginalPrice')?.value ? parseFloat(document.getElementById('serviceOriginalPrice')?.value) : null;
     const servicePricing = parseInt(document.getElementById('servicePricing')?.value) || 30; // DurationDay
     const serviceCurrency = 'VND'; // Fixed currency
     const displayOrder = parseInt(document.getElementById('displayOrder')?.value) || 0;
@@ -356,6 +359,7 @@ async function handleFormSubmit(e) {
         Description: serviceDesc,
         IconClass: serviceIcon,
         Price: servicePrice,
+        OriginalPrice: serviceOriginalPrice,
         Currency: serviceCurrency,
         DurationDay: servicePricing,
         ServiceType: serviceCategory,

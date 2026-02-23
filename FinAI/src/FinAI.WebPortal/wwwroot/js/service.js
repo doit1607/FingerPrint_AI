@@ -24,6 +24,7 @@ async function loadServicesFromAPI() {
                 description: service.description || '',
                 features: features,
                 price: formatPrice(service.price),
+                originalPrice: service.originalPrice ? formatPrice(service.originalPrice) : null,
                 unit: service.currency || 'VNĐ',
                 popular: service.isPopular,
                 durationDay: service.durationDay,
@@ -88,9 +89,21 @@ function renderServices() {
         
         const featuredClass = service.popular ? 'featured' : '';
         
+        // Calculate discount percentage if original price exists
+        let discountBadge = '';
+        if (service.originalPrice) {
+            const originalPriceNum = parseFloat(service.originalPrice.replace(/\./g, ''));
+            const currentPriceNum = parseFloat(service.price.replace(/\./g, ''));
+            const discountPercent = Math.round(((originalPriceNum - currentPriceNum) / originalPriceNum) * 100);
+            if (discountPercent > 0) {
+                discountBadge = `<span class="discount-badge">-${discountPercent}%</span>`;
+            }
+        }
+        
         return `
         <div class="service-card ${featuredClass}">
             ${service.popular ? '<span class="popular-badge">⭐ PHỔ BIẾN NHẤT</span>' : ''}
+            ${discountBadge}
             <div class="service-header">
                 <h2 class="service-title">${service.title}</h2>
                 <p class="service-description">${service.description}</p>
@@ -101,6 +114,7 @@ function renderServices() {
                 </ul>
                 <div class="service-price">
                     <div class="price-label">Chỉ từ</div>
+                    ${service.originalPrice ? `<div class="price-original">${service.originalPrice} ${service.unit}</div>` : ''}
                     <div class="price-amount">${service.price}</div>
                     <div class="price-unit">${service.unit}</div>
                 </div>

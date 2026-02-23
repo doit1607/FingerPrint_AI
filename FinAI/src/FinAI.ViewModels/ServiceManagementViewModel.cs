@@ -69,6 +69,7 @@
         public string? Description { get; set; }
         public string? IconClass { get; set; }
         public decimal Price { get; set; }
+        public decimal? OriginalPrice { get; set; }
         public string? Currency { get; set; }
         public int? DurationDay { get; set; }
         public string? ServiceType { get; set; }
@@ -83,6 +84,7 @@
         public string? Description { get; set; }
         public string? IconClass { get; set; }
         public decimal Price { get; set; }
+        public decimal? OriginalPrice { get; set; }
         public string? Currency { get; set; }
         public int? DurationDay { get; set; }
         public string? ServiceType { get; set; }

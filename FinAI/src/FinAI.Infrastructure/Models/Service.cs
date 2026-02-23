@@ -15,6 +15,8 @@ public partial class Service
 
     public decimal Price { get; set; }
 
+    public decimal? OriginalPrice { get; set; }
+
     public int? DurationDay { get; set; }
 
     public string? ServiceType { get; set; }

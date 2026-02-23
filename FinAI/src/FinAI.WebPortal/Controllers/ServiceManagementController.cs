@@ -49,6 +49,7 @@ namespace FinAI.WebPortal.Controllers
                     ServiceSlug = s.ServiceSlug,
                     Description = s.Description,
                     Price = s.Price,
+                    OriginalPrice = s.OriginalPrice,
                     Currency = s.Currency,
                     ServiceType = s.ServiceType,
                     DurationDay = s.DurationDay,
@@ -98,6 +99,7 @@ namespace FinAI.WebPortal.Controllers
                     ServiceSlug = service.ServiceSlug,
                     Description = service.Description,
                     Price = service.Price,
+                    OriginalPrice = service.OriginalPrice,
                     Currency = service.Currency,
                     ServiceType = service.ServiceType,
                     DurationDay = service.DurationDay,
@@ -147,6 +149,7 @@ namespace FinAI.WebPortal.Controllers
                     ServiceSlug = slug,
                     Description = model.Description,
                     Price = model.Price,
+                    OriginalPrice = model.OriginalPrice,
                     Currency = model.Currency ?? "VND",
                     ServiceType = model.ServiceType,
                     DurationDay = model.DurationDay,
@@ -195,6 +198,7 @@ namespace FinAI.WebPortal.Controllers
                 service.ServiceSlug = Helper.GenerateSlug(model.ServiceName);
                 service.Description = model.Description;
                 service.Price = model.Price;
+                service.OriginalPrice = model.OriginalPrice;
                 service.Currency = model.Currency ?? service.Currency;
                 service.ServiceType = model.ServiceType;
                 service.DurationDay = model.DurationDay;
