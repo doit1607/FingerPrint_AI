@@ -1,8 +1,8 @@
-﻿function renderBlogPosts(posts) {
+function renderBlogPosts(posts) {
     const blogGrid = document.getElementById('blogGrid');
 
     blogGrid.innerHTML = posts.map(post => `
-        <div class="blog-card" data-category="${post.category}" onclick="goToBlogDetail(${post.postId})">
+        <div class="blog-card" data-category="${post.category}" onclick="goToBlogDetail('${post.postId}')">
             <img src="${post.featuredImageUrl}" alt="${post.title}" class="blog-image">
             <div class="blog-content">
                 <span class="blog-category">${post.categoryName}</span>
@@ -53,6 +53,8 @@ async function loadFeaturedPost() {
                     <a href="/Blog/Detail/${post.postId}" class="read-more-btn">Đọc→</a>
                 </div>
             `;
+            featuredCard.onclick = () => goToBlogDetail(post.postId);
+            featuredCard.style.cursor = 'pointer';
             featuredCard.style.display = 'flex';
         }
         return post.postId;
@@ -63,14 +65,14 @@ async function loadFeaturedPost() {
 }
 
 function goToBlogDetail(id) {
-    window.location.href = `/Blog/Detail/id=${id}`;
+    window.location.href = `/Blog/Detail/${id}`;
 }
 
 async function loadCategories() {
     try {
         console.log('Loading categories...');
         const response = await fetch('/Blog/GetCategories');
-        
+
         if (!response.ok) {
             console.error('Lỗi tải danh mục, status:', response.status);
             return;
@@ -78,7 +80,7 @@ async function loadCategories() {
 
         const categories = await response.json();
         console.log('Categories loaded:', categories);
-        
+
         renderCategoryTabs(categories);
         attachFilterListeners();
     } catch (error) {
@@ -94,7 +96,7 @@ function renderCategoryTabs(categories) {
     }
 
     console.log('Rendering category tabs...');
-    
+
     // Keep "Tất cả" button and add dynamic categories
     const categoryButtons = categories.map(cat => `
         <button class="filter-tab" data-category="${cat.slug}">${cat.categoryName}</button>
@@ -104,14 +106,14 @@ function renderCategoryTabs(categories) {
         <button class="filter-tab active" data-category="all">Tất cả</button>
         ${categoryButtons}
     `;
-    
+
     console.log('Category tabs rendered');
 }
 
 function attachFilterListeners() {
     const tabs = document.querySelectorAll('.filter-tab');
     console.log('Attaching listeners to', tabs.length, 'tabs');
-    
+
     tabs.forEach(tab => {
         tab.addEventListener('click', async function () {
             document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
@@ -130,10 +132,10 @@ async function loadPosts(categoryFilter = 'all') {
         if (categoryFilter !== 'all') {
             url += `?categoryFilter=${encodeURIComponent(categoryFilter)}`;
         }
-        
+
         console.log('Loading posts from:', url);
         const response = await fetch(url);
-        
+
         if (!response.ok) {
             console.error('Lỗi tải bài viết, status:', response.status);
             return;

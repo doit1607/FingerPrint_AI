@@ -1,4 +1,4 @@
-﻿using FinAI.Infrastructure.Data;
+using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using FinAI.Services;
 using FinAI.ViewModels;
@@ -38,7 +38,6 @@ namespace FinAI.WebPortal.Controllers
             {
                 var services = await _context.Services
                     .Include(s => s.UserSubscriptions)
-                    .Where(s => s.IsActive)
                     .OrderBy(s => s.DisplayOrder)
                     .ToListAsync();
 

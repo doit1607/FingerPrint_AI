@@ -1,0 +1,258 @@
+@model FinAI.Infrastructure.Models.FingerprintSubmission
+@{
+    ViewData["Title"] = "Báo Cáo Chi Tiết Vân Tay";
+    
+    // Get the analysis report if exists
+    var analysisReport = Model.AnalysisReports?.FirstOrDefault();
+    
+    string GetFingerName(string code)
+    {
+        var names = new Dictionary<string, string>
+        {
+            {"thumb_left", "Ngón cái trái"},
+            {"index_left", "Ngón trỏ trái"},
+            {"middle_left", "Ngón giữa trái"},
+            {"ring_left", "Ngón áp út trái"},
+            {"pinky_left", "Ngón út trái"},
+            {"thumb_right", "Ngón cái phải"},
+            {"index_right", "Ngón trỏ phải"},
+            {"middle_right", "Ngón giữa phải"},
+            {"ring_right", "Ngón áp út phải"},
+            {"pinky_right", "Ngón út phải"}
+        };
+        return names.ContainsKey(code) ? names[code] : code;
+    }
+    
+    string GetPatternTypeDisplay(string? patternType)
+    {
+        if (string.IsNullOrEmpty(patternType)) return "Chưa phân tích";
+        
+        var patterns = new Dictionary<string, string>
+        {
+            {"Loop", "Vân Khoen (Loop)"},
+            {"Whorl", "Vân Xoáy (Whorl)"},
+            {"Arch", "Vân Cung (Arch)"},
+            {"Composite", "Vân Hỗn Hợp"}
+        };
+        
+        return patterns.ContainsKey(patternType) ? patterns[patternType] : patternType;
+    }
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/fingerprint.css" asp-append-version="true">
+}
+
+@section Header {
+    @await Html.PartialAsync("_Header")
+}
+
+<div class="animated-bg">
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+</div>
+
+<section class="hero" style="min-height: 40vh; padding-top: 150px;">
+    <div class="hero-content text-center">
+        <h1>📊 Báo Cáo Phân Tích Vân Tay</h1>
+        <p>Phiên phân tích ngày @(Model.CreatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</p>
+        @if (!string.IsNullOrEmpty(Model.Status))
+        {
+            var statusClass = Model.Status == "completed" ? "status-completed" : 
+                             Model.Status == "processing" ? "status-processing" : "status-failed";
+            var statusText = Model.Status == "completed" ? "Hoàn thành" : 
+                            Model.Status == "processing" ? "Đang xử lý" : "Lỗi";
+            <span class="status-badge @statusClass">@statusText</span>
+        }
+    </div>
+</section>
+
+<section class="upload-section">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
+        
+        @* Fingerprint Images Section *@
+        <div class="upload-card reveal">
+            <div style="text-align: center;">
+                <div style="font-size: 60px; margin-bottom: 10px;">🧬</div>
+                <h2 style="color: #667eea; margin-bottom: 10px;">Dữ Liệu Vân Tay Đã Thu Thập</h2>
+                
+                @if (Model.FingerprintImages != null && Model.FingerprintImages.Any())
+                {
+                    <p style="color: rgba(255, 255, 255, 0.7); font-size: 16px; margin-bottom: 30px;">
+                        Hệ thống đã phân tích @Model.FingerprintImages.Count mẫu vân tay của bạn.
+                    </p>
+                }
+            </div>
+            
+            @if (Model.FingerprintImages != null && Model.FingerprintImages.Any())
+            {
+                <div class="report-grid">
+                    @foreach(var img in Model.FingerprintImages)
+                    {
+                        <div class="report-card">
+                            <img src="@img.ImageUrl" alt="@GetFingerName(img.FingerCode)" class="report-img" onerror="this.src='/assets/img/fingerprint-placeholder.png'"/>
+                            <div class="report-details">
+                                <h4>@GetFingerName(img.FingerCode)</h4>
+                                <p><strong>Loại vân:</strong> <span style="color: #ec4899;">@GetPatternTypeDisplay(img.PatternType)</span></p>
+                                <p><strong>Độ tin cậy:</strong> @((img.ConfidenceScore.HasValue ? (img.ConfidenceScore.Value * 100).ToString("0.0") + "%" : "N/A"))</p>
+                                <p><strong>Chất lượng:</strong> @(img.QualityScore?.ToString() ?? "N/A")</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color: #ef4444; text-align: center; margin-top: 20px;">Không có dữ liệu vân tay.</p>
+            }
+        </div>
+
+        @* AI Analysis Report Section *@
+        <div class="analysis-section reveal">
+            @if (analysisReport != null)
+            {
+                <div class="analysis-header">
+                    <div class="analysis-icon">🤖</div>
+                    <div>
+                        <h2>@(analysisReport.ReportTitle ?? "Phân Tích AI")</h2>
+                        <p>Được tạo ngày @(analysisReport.CreatedAt?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</p>
+                    </div>
+                </div>
+                
+                <div class="analysis-content">
+                    @if (!string.IsNullOrEmpty(analysisReport.ExecutiveSummary))
+                    {
+                        <h3>📋 Tóm tắt tổng quan</h3>
+                        <div style="white-space: pre-wrap;">@analysisReport.ExecutiveSummary</div>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(analysisReport.PersonalityAnalysis))
+                    {
+                        <h3>🎭 Phân tích tính cách</h3>
+                        @Html.Raw(Markdig.Markdown.ToHtml(analysisReport.PersonalityAnalysis ?? ""))
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(analysisReport.StrengthWeaknessAnalysis))
+                    {
+                        <h3>💪 Điểm mạnh và điểm cần phát triển</h3>
+                        @Html.Raw(Markdig.Markdown.ToHtml(analysisReport.StrengthWeaknessAnalysis ?? ""))
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(analysisReport.DevelopmentAdvice))
+                    {
+                        <h3>💡 Lời khuyên phát triển</h3>
+                        @Html.Raw(Markdig.Markdown.ToHtml(analysisReport.DevelopmentAdvice ?? ""))
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="no-analysis">
+                    <div class="no-analysis-icon">🤔</div>
+                    <h3>Chưa có báo cáo phân tích AI</h3>
+                    <p>Nhấn nút bên dưới để tạo báo cáo phân tích chi tiết từ AI</p>
+                    
+                    @if (Model.Status == "completed")
+                    {
+                        <button class="generate-report-btn" onclick="generateAIReport('@Model.SubmissionId')">
+                            <i class="bi bi-stars"></i> Tạo Báo Cáo AI
+                        </button>
+                    }
+                    else if (Model.Status == "processing")
+                    {
+                        <p style="color: #fbbf24; margin-top: 20px;">
+                            <i class="bi bi-hourglass-split"></i>
+                            Hệ thống đang phân tích vân tay của bạn. Vui lòng chờ trong giây lát...
+                        </p>
+                    }
+                    else
+                    {
+                        <p style="color: #ef4444; margin-top: 20px;">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Có lỗi xảy ra trong quá trình phân tích. Vui lòng thử lại sau.
+                        </p>
+                    }
+                </div>
+            }
+        </div>
+
+        @* Action Buttons *@
+        <div style="margin-top: 40px; text-align: center;">
+            <button onclick="window.location.href='/Fingerprint'" 
+                    style="background: transparent; color: #a78bfa; border: 1px solid #a78bfa; 
+                           padding: 12px 30px; border-radius: 8px; font-weight: 600; cursor: pointer; 
+                           transition: all 0.3s ease; margin-right: 10px;"
+                    onmouseover="this.style.background='rgba(167, 139, 250, 0.1)'"
+                    onmouseout="this.style.background='transparent'">
+                <i class="bi bi-arrow-left"></i> Quay lại Lịch Sử
+            </button>
+            
+            @if (analysisReport != null)
+            {
+                <button onclick="downloadReport()" 
+                        style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; 
+                               border: none; padding: 12px 30px; border-radius: 8px; font-weight: 600; 
+                               cursor: pointer; transition: all 0.3s ease;"
+                        onmouseover="this.style.transform='translateY(-2px)'"
+                        onmouseout="this.style.transform='translateY(0)'">
+                    <i class="bi bi-download"></i> Tải Báo Cáo
+                </button>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/common.js" asp-append-version="true"></script>
+    <script>
+        // Trigger reveal animations on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const revealElements = document.querySelectorAll('.reveal');
+            revealElements.forEach((el, index) => {
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        });
+
+        // Generate AI Report Function
+        async function generateAIReport(submissionId) {
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang tạo báo cáo...';
+            
+            try {
+                const response = await fetch(`/Fingerprint/GenerateAIReport?submissionId=${submissionId}`, {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    // Reload page to show the report
+                    window.location.reload();
+                } else {
+                    alert(data.message || 'Có lỗi xảy ra khi tạo báo cáo AI');
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            } catch (error) {
+                console.error('Error generating AI report:', error);
+                alert('Có lỗi xảy ra. Vui lòng thử lại sau.');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+        
+        // Download Report Function (placeholder)
+        function downloadReport() {
+            alert('Tính năng tải báo cáo sẽ được phát triển trong phiên bản tiếp theo!');
+        }
+    </script>
+}

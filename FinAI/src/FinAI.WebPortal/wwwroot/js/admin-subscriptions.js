@@ -121,7 +121,7 @@ function displaySubscriptions(subscriptions) {
     if (subscriptions.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center">
+                <td colspan="7" class="text-center">
                     <div class="empty-state">
                         <i class="bi bi-inbox"></i>
                         <p>No subscriptions found</p>
@@ -145,11 +145,6 @@ function displaySubscriptions(subscriptions) {
             <td>${formatDate(sub.subscribedAt)}</td>
             <td>${sub.expiresAt ? formatDate(sub.expiresAt) : 'N/A'}</td>
             <td><strong>${formatCurrency(sub.paidAmount)}</strong></td>
-            <td>
-                <span class="auto-renew-badge auto-renew-${sub.autoRenew ? 'yes' : 'no'}">
-                    ${sub.autoRenew ? 'Yes' : 'No'}
-                </span>
-            </td>
             <td>
                 <div class="action-btns">
                     <button class="btn-action btn-view" onclick="viewSubscriptionDetail('${sub.subscriptionId}')" title="View Details">
@@ -336,14 +331,6 @@ function displaySubscriptionDetail(data) {
                 <div class="detail-item">
                     <div class="detail-label">Payment Method</div>
                     <div class="detail-value">${data.paymentMethod || 'N/A'}</div>
-                </div>
-                <div class="detail-item">
-                    <div class="detail-label">Auto Renew</div>
-                    <div class="detail-value">
-                        <span class="auto-renew-badge auto-renew-${data.autoRenew ? 'yes' : 'no'}">
-                            ${data.autoRenew ? 'Yes' : 'No'}
-                        </span>
-                    </div>
                 </div>
                 <div class="detail-item">
                     <div class="detail-label">Transaction ID</div>

@@ -2,9 +2,11 @@ using FinAI.Infrastructure.Data;
 using FinAI.Infrastructure.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using Microsoft.Extensions.Configuration;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System.Text;
+using System.Net.Http.Headers;
 
 namespace FinAI.Services
 {
@@ -12,22 +14,26 @@ namespace FinAI.Services
     {
         private readonly FinAIDbContext _context;
         private readonly ILogger<FingerprintService> _logger;
+        private readonly IConfiguration _configuration;
+        private readonly HttpClient _httpClient;
 
         // Minimum requirements for fingerprint images
-        private const int MIN_WIDTH = 200;
-        private const int MIN_HEIGHT = 200;
         private const int MIN_QUALITY_SCORE = 30;
         private const decimal MIN_FINGERPRINT_CONFIDENCE = 0.5m;
 
         public FingerprintService(
             FinAIDbContext context,
-            ILogger<FingerprintService> logger)
+            ILogger<FingerprintService> logger,
+            IConfiguration configuration,
+            HttpClient httpClient)
         {
             _context = context;
             _logger = logger;
+            _configuration = configuration;
+            _httpClient = httpClient;
         }
 
-        public async Task<bool> AnalyzeFingerprintsAsync(Guid submissionId)
+        public async Task<bool> AnalyzeFingerprintsAsync(Guid submissionId, string webRootPath)
         {
             try
             {
@@ -45,13 +51,12 @@ namespace FinAI.Services
                 submission.UpdatedAt = DateTime.UtcNow;
 
                 // Analyze each fingerprint image
-                foreach (var image in submission.FingerprintImages)
-                {
-                    // TODO: Replace with actual AI analysis
-                    var (patternType, confidence) = await DetectPatternTypeAsync(image.ImageUrl ?? "");
-                    var (isValid, message, qualityScore) = await ValidateImageQualityAsync(image.ImageUrl ?? "");
-
-                    image.PatternType = patternType;
+                // Gọi Gemini AI phân tích từng ảnh
+                foreach (var image in submission.FingerprintImages) {
+                    var (patternType, confidence, qualityScore) = await RunGeminiAnalysisAsync(image.ImageUrl ?? "", webRootPath);
+                    
+                    // Cập nhật thông tin phân tích vào FingerprintImages
+                    image.PatternType = patternType; // Loop, Whorl, Arch...
                     image.ConfidenceScore = confidence;
                     image.QualityScore = qualityScore;
                 }
@@ -146,178 +151,333 @@ namespace FinAI.Services
 
         public async Task<(string patternType, decimal confidence)> DetectPatternTypeAsync(string imagePath)
         {
-            // TODO: Implement actual pattern detection using AI/ML
-            // For now, return mock data
-            await Task.Delay(100); // Simulate processing
-
-            var patterns = new[] { "Loop", "Whorl", "Arch", "Composite" };
-            var random = new Random();
-            
-            var patternType = patterns[random.Next(patterns.Length)];
-            var confidence = (decimal)(random.NextDouble() * 0.3 + 0.7); // 0.7-1.0
-
-            return (patternType, confidence);
+            // The Pattern and insights will be handled directly in the Gemini prompt during Analyze
+            return ("Unknown", 0.8m); 
         }
 
         public async Task<(bool isFingerprint, string message, decimal confidence)> ValidateFingerprintImageAsync(Stream imageStream)
         {
             try
             {
-                using var image = await Image.LoadAsync<Rgba32>(imageStream);
-
-                // 1. Check image dimensions
-                if (image.Width < MIN_WIDTH || image.Height < MIN_HEIGHT)
+                byte[] imageBytes;
+                using (var memoryStream = new MemoryStream())
                 {
-                    return (false, $"Ảnh quá nhỏ. Kích thước tối thiểu: {MIN_WIDTH}x{MIN_HEIGHT}px", 0m);
+                    await imageStream.CopyToAsync(memoryStream);
+                    imageBytes = memoryStream.ToArray();
                 }
 
-                // 2. Check if image is too large (likely not a fingerprint scan)
-                if (image.Width > 2000 || image.Height > 2000)
+                string base64Image = Convert.ToBase64String(imageBytes);
+                string apiKey = _configuration["Gemini:ApiKey"];
+
+                if (string.IsNullOrEmpty(apiKey))
                 {
-                    return (false, "Ảnh quá lớn. Vui lòng sử dụng ảnh vân tay được quét hoặc chụp cận cảnh", 0m);
+                    _logger.LogWarning("Gemini API Key is missing in appsettings.json. Proceeding with mockup validation.");
+                    return (true, "Bỏ qua xác thực do thiếu API Key", 0.9m);
                 }
 
-                // 3. Analyze image characteristics
-                var (hasRidgePattern, ridgeScore) = AnalyzeRidgePattern(image);
-                var (hasGoodContrast, contrastScore) = AnalyzeContrast(image);
-                var (isGrayscaleOrMono, colorScore) = AnalyzeColorDistribution(image);
+                string model = _configuration["Gemini:Model"] ?? "gemini-2.5-flash";
+                string endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={apiKey}";
 
-                // Calculate overall confidence
-                decimal confidence = (ridgeScore + contrastScore + colorScore) / 3m;
-
-                // 4. Determine if it's likely a fingerprint
-                if (confidence < MIN_FINGERPRINT_CONFIDENCE)
+                var requestBody = new
                 {
-                    return (false, "Ảnh không giống vân tay. Vui lòng tải lên ảnh vân tay rõ nét", confidence);
-                }
+                    contents = new[]
+                    {
+                        new
+                        {
+                            parts = new object[]
+                            {
+                                new
+                                {
+                                    text = @"Tôi sẽ gửi cho bạn một bức ảnh. Hãy kiểm tra xem đây có phải là ảnh chụp cận cảnh 1 dấu vân tay con người hay không. 
+Nếu ĐÓ KHÔNG PHẢI VÂN TAY (là mặt người, phong cảnh, chó, mèo, mờ tịt không thể nhận diện đường vân...), hãy trả về cho tôi chuỗi JSON cố định này: { ""isValid"": false, ""message"": ""Vui lòng tải lên ảnh vân tay rõ nét."" } 
+Nếu đó ĐÚNG LÀ VÂN TAY, hãy trả về JSON: { ""isValid"": true, ""message"": ""Ảnh vân tay hợp lệ."" }"
+                                },
+                                new
+                                {
+                                    inlineData = new
+                                    {
+                                        mimeType = "image/jpeg",
+                                        data = base64Image
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    generationConfig = new
+                    {
+                        responseMimeType = "application/json"
+                    }
+                };
 
-                if (!hasGoodContrast)
+                var content = new StringContent(JsonConvert.SerializeObject(requestBody), Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync(endpoint, content);
+
+                var responseStr = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
                 {
-                    return (false, "Ảnh thiếu độ tương phản. Vui lòng chụp lại với ánh sáng tốt hơn", confidence);
-                }
+                    var jsonObj = JObject.Parse(responseStr);
+                    var textResponse = jsonObj["candidates"]?[0]?["content"]?["parts"]?[0]?["text"]?.ToString();
 
-                if (!hasRidgePattern)
+                    if (!string.IsNullOrEmpty(textResponse))
+                    {
+                        var geminiResult = JsonConvert.DeserializeObject<GeminiValidationResponse>(textResponse);
+                        if(geminiResult != null)
+                        {
+                            return (geminiResult.IsValid, geminiResult.Message, geminiResult.IsValid ? 0.95m : 0.1m);
+                        }
+                    }
+                }
+                else
                 {
-                    return (false, "Không phát hiện được vân tay trong ảnh. Vui lòng chụp cận cảnh vân tay", confidence);
+                    _logger.LogError($"Gemini API validation failed: {response.StatusCode} - {responseStr}");
                 }
-
-                return (true, "Ảnh vân tay hợp lệ", confidence);
-            }
-            catch (UnknownImageFormatException)
-            {
-                return (false, "Định dạng ảnh không hợp lệ", 0m);
+                
+                return (false, "Lỗi kết nối tới AI Phân Tích. Vui lòng thử lại sau.", 0m);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error validating fingerprint image");
+                _logger.LogError(ex, "Error validating fingerprint image with Gemini");
                 return (false, "Không thể xác thực ảnh. Vui lòng thử lại", 0m);
             }
         }
-
-        private (bool hasRidgePattern, decimal score) AnalyzeRidgePattern(Image<Rgba32> image)
+        public async Task<string> GenerateFingerprintAnalysisAsync(FingerprintSubmission submission)
         {
-            // Analyze edge density and pattern complexity
-            // Fingerprints have high edge density with curved patterns
-            
-            int edgeCount = 0;
-            int totalPixels = 0;
-            int sampleStep = Math.Max(1, image.Width / 50); // Sample every N pixels
-
-            for (int y = 1; y < image.Height - 1; y += sampleStep)
+            try
             {
-                for (int x = 1; x < image.Width - 1; x += sampleStep)
+                if (submission == null || submission.FingerprintImages == null || !submission.FingerprintImages.Any())
                 {
-                    var current = image[x, y];
-                    var right = image[x + 1, y];
-                    var bottom = image[x, y + 1];
-
-                    // Simple edge detection
-                    int currentGray = (current.R + current.G + current.B) / 3;
-                    int rightGray = (right.R + right.G + right.B) / 3;
-                    int bottomGray = (bottom.R + bottom.G + bottom.B) / 3;
-
-                    if (Math.Abs(currentGray - rightGray) > 30 || Math.Abs(currentGray - bottomGray) > 30)
-                    {
-                        edgeCount++;
-                    }
-                    totalPixels++;
+                    return "Không có dữ liệu vân tay để phân tích.";
                 }
+
+                // Build prompt for AI analysis
+                var promptBuilder = new StringBuilder();
+                promptBuilder.AppendLine("Bạn là chuyên gia phân tích sinh trắc học vân tay với hơn 20 năm kinh nghiệm.");
+                promptBuilder.AppendLine("Hãy phân tích kết quả vân tay dưới đây và đưa ra báo cáo chuyên nghiệp, khoa học nhưng dễ hiểu.");
+                promptBuilder.AppendLine();
+                promptBuilder.AppendLine("=== DỮ LIỆU VÂN TAY ===");
+                promptBuilder.AppendLine($"Số lượng vân tay đã phân tích: {submission.FingerprintImages.Count}");
+                promptBuilder.AppendLine();
+
+                // Group by pattern type
+                var patternCounts = submission.FingerprintImages
+                    .Where(img => !string.IsNullOrEmpty(img.PatternType))
+                    .GroupBy(img => img.PatternType)
+                    .Select(g => new { Pattern = g.Key, Count = g.Count() })
+                    .OrderByDescending(x => x.Count)
+                    .ToList();
+
+                if (patternCounts.Any())
+                {
+                    promptBuilder.AppendLine("Phân bố loại vân:");
+                    foreach (var pc in patternCounts)
+                    {
+                        promptBuilder.AppendLine($"  • {pc.Pattern}: {pc.Count} ngón tay");
+                    }
+                }
+
+                promptBuilder.AppendLine();
+                promptBuilder.AppendLine("=== YÊU CẦU PHÂN TÍCH ===");
+                promptBuilder.AppendLine("Hãy viết báo cáo theo cấu trúc sau (300-400 từ):");
+                promptBuilder.AppendLine();
+                promptBuilder.AppendLine("### 📋 Tổng quan về kết quả");
+                promptBuilder.AppendLine("- Tóm tắt về các loại vân tay đã phân tích");
+                promptBuilder.AppendLine("- Ý nghĩa của mỗi loại vân tay (Loop, Whorl, Arch, Composite)");
+                promptBuilder.AppendLine();
+                promptBuilder.AppendLine("### 🎭 Phân tích tính cách dựa trên vân tay");
+                promptBuilder.AppendLine("- Dựa trên tỷ lệ các loại vân, phân tích đặc điểm tính cách chủ đạo");
+                promptBuilder.AppendLine("- Điểm mạnh về tính cách và năng lực");
+                promptBuilder.AppendLine("- Điểm cần phát triển (nêu một cách tích cực)");
+                promptBuilder.AppendLine();
+                promptBuilder.AppendLine("### 💼 Gợi ý nghề nghiệp phù hợp");
+                promptBuilder.AppendLine("- 5-7 nghề nghiệp CỤ THỂ phù hợp với đặc điểm vân tay");
+                promptBuilder.AppendLine("- Ưu tiên các nghề nghiệp tại Việt Nam");
+                promptBuilder.AppendLine("- Giải thích TẠI SAO những nghề này phù hợp");
+                promptBuilder.AppendLine();
+                promptBuilder.AppendLine("### 💡 Lời khuyên phát triển");
+                promptBuilder.AppendLine("- 3-4 lời khuyên CỤ THỂ để phát triển sự nghiệp");
+                promptBuilder.AppendLine("- Kỹ năng nên học và rèn luyện");
+                promptBuilder.AppendLine();
+                promptBuilder.AppendLine("**Lưu ý quan trọng:**");
+                promptBuilder.AppendLine("- Sử dụng giọng văn chuyên nghiệp nhưng thân thiện, khích lệ");
+                promptBuilder.AppendLine("- Dùng Markdown để format (**, ###, bullet points)");
+                promptBuilder.AppendLine("- Phải CỤ THỂ, THỰC TẾ với thị trường Việt Nam");
+                promptBuilder.AppendLine("- Tránh nói chung chung, mỗi câu phải có giá trị thông tin");
+
+                string prompt = promptBuilder.ToString();
+
+                // Call Gemini API
+                string apiKey = _configuration["Gemini:ApiKey"];
+                if (string.IsNullOrEmpty(apiKey))
+                {
+                    _logger.LogWarning("Gemini API Key is missing. Returning default analysis.");
+                    return GetDefaultAnalysis(submission);
+                }
+
+                string model = _configuration["Gemini:Model"] ?? "gemini-2.5-flash";
+                string endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={apiKey}";
+
+                var requestBody = new
+                {
+                    contents = new[]
+                    {
+                        new
+                        {
+                            parts = new[]
+                            {
+                                new { text = prompt }
+                            }
+                        }
+                    }
+                };
+
+                var content = new StringContent(JsonConvert.SerializeObject(requestBody), Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync(endpoint, content);
+                var responseStr = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var jsonObj = JObject.Parse(responseStr);
+                    var textResponse = jsonObj["candidates"]?[0]?["content"]?["parts"]?[0]?["text"]?.ToString();
+
+                    if (!string.IsNullOrEmpty(textResponse))
+                    {
+                        _logger.LogInformation("Successfully generated fingerprint analysis using Gemini AI");
+                        return textResponse;
+                    }
+                }
+
+                _logger.LogError($"Gemini API failed: {response.StatusCode} - {responseStr}");
+                return GetDefaultAnalysis(submission);
             }
-
-            decimal edgeDensity = totalPixels > 0 ? (decimal)edgeCount / totalPixels : 0m;
-            
-            // Fingerprints typically have edge density between 0.15 and 0.45
-            bool hasPattern = edgeDensity >= 0.10m && edgeDensity <= 0.60m;
-            decimal score = hasPattern ? Math.Min(1m, edgeDensity * 2.5m) : edgeDensity * 0.5m;
-
-            return (hasPattern, score);
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error generating fingerprint analysis");
+                return "Không thể tạo phân tích AI lúc này. Vui lòng thử lại sau.";
+            }
         }
 
-        private (bool hasGoodContrast, decimal score) AnalyzeContrast(Image<Rgba32> image)
+        // Helper method to generate default analysis when AI fails
+        private string GetDefaultAnalysis(FingerprintSubmission submission)
         {
-            // Calculate contrast ratio
-            int minBrightness = 255;
-            int maxBrightness = 0;
-            long totalBrightness = 0;
-            int pixelCount = 0;
-            int sampleStep = Math.Max(1, image.Width / 100);
+            var patternCounts = submission.FingerprintImages
+                .Where(img => !string.IsNullOrEmpty(img.PatternType))
+                .GroupBy(img => img.PatternType)
+                .Select(g => new { Pattern = g.Key, Count = g.Count() })
+                .OrderByDescending(x => x.Count)
+                .First();
 
-            for (int y = 0; y < image.Height; y += sampleStep)
-            {
-                for (int x = 0; x < image.Width; x += sampleStep)
-                {
-                    var pixel = image[x, y];
-                    int brightness = (pixel.R + pixel.G + pixel.B) / 3;
-                    
-                    minBrightness = Math.Min(minBrightness, brightness);
-                    maxBrightness = Math.Max(maxBrightness, brightness);
-                    totalBrightness += brightness;
-                    pixelCount++;
-                }
-            }
+            var dominantPattern = patternCounts.Pattern;
 
-            int contrastRange = maxBrightness - minBrightness;
-            decimal avgBrightness = pixelCount > 0 ? (decimal)totalBrightness / pixelCount : 128m;
+            var analysis = new StringBuilder();
+            analysis.AppendLine("### 📋 Tổng quan về kết quả");
+            analysis.AppendLine($"Hệ thống đã phân tích {submission.FingerprintImages.Count} mẫu vân tay của bạn. ");
+            analysis.AppendLine($"Loại vân chủ đạo của bạn là **{dominantPattern}**.");
+            analysis.AppendLine();
+            analysis.AppendLine("### 🎭 Phân tích tính cách");
+            analysis.AppendLine("Dựa trên đặc điểm vân tay, bạn có xu hướng là người có tư duy logic, khả năng phân tích tốt và thích làm việc có hệ thống.");
+            analysis.AppendLine();
+            analysis.AppendLine("### 💼 Gợi ý nghề nghiệp");
+            analysis.AppendLine("Các nghề nghiệp phù hợp: Kỹ sư phần mềm, Phân tích dữ liệu, Kế toán, Quản lý dự án, Nghiên cứu khoa học.");
+            analysis.AppendLine();
+            analysis.AppendLine("### 💡 Lời khuyên");
+            analysis.AppendLine("Hãy tiếp tục phát triển kỹ năng chuyên môn và xây dựng mạng lưới quan hệ để thành công trong sự nghiệp.");
 
-            // Good fingerprint images have contrast range > 100 and avoid extreme brightness
-            bool hasGoodContrast = contrastRange > 80 && avgBrightness > 30 && avgBrightness < 225;
-            decimal score = Math.Min(1m, (decimal)contrastRange / 200m);
-
-            return (hasGoodContrast, score);
+            return analysis.ToString();
         }
 
-        private (bool isGrayscaleOrMono, decimal score) AnalyzeColorDistribution(Image<Rgba32> image)
+        private class GeminiValidationResponse
         {
-            // Fingerprint images should be mostly grayscale or monochrome
-            int colorfulPixels = 0;
-            int totalPixels = 0;
-            int sampleStep = Math.Max(1, image.Width / 100);
+            [JsonProperty("isValid")]
+            public bool IsValid { get; set; }
+            [JsonProperty("message")]
+            public string Message { get; set; }
+        }
 
-            for (int y = 0; y < image.Height; y += sampleStep)
+        private async Task<(string patternType, decimal confidence, int qualityScore)> RunGeminiAnalysisAsync(string imageUrl, string webRootPath)
+        {
+            try
             {
-                for (int x = 0; x < image.Width; x += sampleStep)
+                if (string.IsNullOrEmpty(imageUrl)) return ("Unknown", 0m, 0);
+
+                string physicalPath = Path.Combine(webRootPath, imageUrl.TrimStart('/').Replace('/', '\\'));
+                if (!File.Exists(physicalPath)) return ("Unknown", 0m, 0);
+
+                byte[] imageBytes = await File.ReadAllBytesAsync(physicalPath);
+                string base64Image = Convert.ToBase64String(imageBytes);
+
+                string apiKey = _configuration["Gemini:ApiKey"];
+                if (string.IsNullOrEmpty(apiKey)) return ("Loop", 0.9m, 85);
+
+                string model = _configuration["Gemini:Model"] ?? "gemini-2.5-flash";
+                string endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={apiKey}";
+
+                var requestBody = new
                 {
-                    var pixel = image[x, y];
-                    
-                    // Check if pixel is colorful (R, G, B values differ significantly)
-                    int maxChannel = Math.Max(Math.Max(pixel.R, pixel.G), pixel.B);
-                    int minChannel = Math.Min(Math.Min(pixel.R, pixel.G), pixel.B);
-                    
-                    if (maxChannel - minChannel > 30)
+                    contents = new[]
                     {
-                        colorfulPixels++;
+                        new
+                        {
+                            parts = new object[]
+                            {
+                                new
+                                {
+                                    text = "Phân tích hình ảnh dấu vân tay này. Hãy trả về ĐÚNG MỘT chuỗi JSON với định dạng sau (không chứa dấu backtick): { \"patternType\": \"Loop\" , \"confidenceScore\": 0.92, \"qualityScore\": 85 }. Trong đó patternType là 1 trong 4 loại (Loop, Whorl, Arch, Composite), confidenceScore là hệ số tin cậy (0-1), qualityScore là chất lượng ảnh (0-100)."
+                                },
+                                new
+                                {
+                                    inlineData = new
+                                    {
+                                        mimeType = "image/jpeg",
+                                        data = base64Image
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    generationConfig = new
+                    {
+                        responseMimeType = "application/json"
                     }
-                    totalPixels++;
+                };
+
+                var content = new StringContent(JsonConvert.SerializeObject(requestBody), Encoding.UTF8, "application/json");
+                var response = await _httpClient.PostAsync(endpoint, content);
+                var responseStr = await response.Content.ReadAsStringAsync();
+
+                if (response.IsSuccessStatusCode)
+                {
+                    var jsonObj = JObject.Parse(responseStr);
+                    var textResponse = jsonObj["candidates"]?[0]?["content"]?["parts"]?[0]?["text"]?.ToString();
+
+                    if (!string.IsNullOrEmpty(textResponse))
+                    {
+                        var geminiResult = JsonConvert.DeserializeObject<GeminiAnalysisResponse>(textResponse);
+                        if (geminiResult != null)
+                        {
+                            return (geminiResult.PatternType, geminiResult.ConfidenceScore, geminiResult.QualityScore);
+                        }
+                    }
                 }
+                
+                _logger.LogError($"Gemini Analysis failed: {response.StatusCode} - {responseStr}");
+                return ("Unknown", 0m, 0);
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error running Gemini analysis.");
+                return ("Unknown", 0m, 0);
+            }
+        }
 
-            decimal colorRatio = totalPixels > 0 ? (decimal)colorfulPixels / totalPixels : 0m;
-            
-            // Fingerprints should have < 20% colorful pixels
-            bool isGrayscale = colorRatio < 0.3m;
-            decimal score = Math.Max(0m, 1m - (colorRatio * 2m));
-
-            return (isGrayscale, score);
+        private class GeminiAnalysisResponse
+        {
+            [JsonProperty("patternType")]
+            public string PatternType { get; set; }
+            [JsonProperty("confidenceScore")]
+            public decimal ConfidenceScore { get; set; }
+            [JsonProperty("qualityScore")]
+            public int QualityScore { get; set; }
         }
     }
 }

@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', function() {
     loadHistory();
     
     // Show development modal on page load
-    showDevelopmentModal();
+    // showDevelopmentModal();
 });
 
 // Scroll Reveal Animation
@@ -210,17 +210,14 @@ function removeFile(index) {
 // Update upload button state
 function updateUploadButton() {
     const btnUpload = document.getElementById('btnUpload');
-    const allSelected = selectedFiles.length > 0 && selectedFiles.every(f => f.fingerCode);
-    btnUpload.disabled = !allSelected;
+    // We intentionally do not disable the button here
+    // so the user can click it and see the validation toasts
+    btnUpload.disabled = false;
 }
 
 // Upload fingerprints
 async function uploadFingerprints() {
-    // Show development modal instead of uploading
-    showDevelopmentModal();
-    return;
-    
-    /* Original upload code - disabled for now
+    // Check if the user selected any files
     if (selectedFiles.length === 0) {
         showToast('Vui lòng chọn ít nhất một ảnh vân tay', 'error');
         return;
@@ -293,7 +290,6 @@ async function uploadFingerprints() {
         btnText.style.display = 'inline';
         btnLoader.style.display = 'none';
     }
-    */
 }
 
 // Load history
@@ -462,8 +458,8 @@ function closeResultModal() {
 
 // View full report
 function viewFullReport(submissionId) {
-    // TODO: Navigate to full report page
-    showToast('Tính năng đang phát triển', 'info');
+    console.log('🔗 Navigating to:', `/Fingerprint/Report?submissionId=${submissionId}`); // ← THÊM DÒNG NÀY
+    window.location.href = `/Fingerprint/Report?submissionId=${submissionId}`;
 }
 
 // Toast notification

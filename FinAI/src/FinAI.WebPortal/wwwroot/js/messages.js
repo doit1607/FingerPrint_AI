@@ -1,4 +1,4 @@
-﻿// ==========================================
+// ==========================================
 // 1. CẤU HÌNH SIGNALR
 // ==========================================
 const connection = new signalR.HubConnectionBuilder()
@@ -163,6 +163,22 @@ function selectConversation(element) {
 
     const type = element.dataset.type;
     const id = element.dataset.id;
+
+    // Cập nhật giao diện Header + User Info
+    const userName = element.querySelector('h4')?.textContent;
+    const userAvatar = element.querySelector('.conversation-avatar img')?.src;
+
+    // Thay đổi Header
+    const headerName = document.querySelector('.chat-header .chat-user-details h3');
+    const headerAvatar = document.querySelector('.chat-header .chat-avatar img');
+    if (headerName) headerName.textContent = userName;
+    if (headerAvatar) headerAvatar.src = userAvatar;
+
+    // Thay đổi Panel Info
+    const panelName = document.querySelector('.user-info-panel .user-profile h3');
+    const panelAvatar = document.querySelector('.user-info-panel .user-profile img');
+    if (panelName) panelName.textContent = userName;
+    if (panelAvatar) panelAvatar.src = userAvatar;
 
     joinActiveConversation();
     loadChatHistory(type, id);

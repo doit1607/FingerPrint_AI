@@ -1,4 +1,4 @@
-﻿using FinAI.Infrastructure.Data;
+using FinAI.Infrastructure.Data;
 using FinAI.ViewModels;
 using FinAI.WebPortal.Middleware;
 using FinAI.WebPortal.Services;
@@ -75,7 +75,7 @@ namespace FinAI.WebPortal
             builder.Services.AddScoped<IPersonalityTypeService, PersonalityTypeService>();
             builder.Services.AddScoped<IQuestionManagementService, QuestionManagementService>();
             builder.Services.AddScoped<IMessageService, MessageService>();
-            builder.Services.AddScoped<IFingerprintService, FingerprintService>();
+            builder.Services.AddHttpClient<IFingerprintService, FingerprintService>();
             builder.Services.AddHttpClient<IAIService, GeminiService>();
             builder.Services.AddScoped<IEmailService, EmailService>();
 
