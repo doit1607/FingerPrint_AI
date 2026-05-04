@@ -1,0 +1,210 @@
+﻿@model FinAI.ViewModels.TestManagementViewModel
+@{
+    ViewData["Title"] = "Test Management";
+    ViewData["PageTitle"] = "Test Management";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-common.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/test-management.css" />
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>Test Management</h1>
+        <p>Quản lý và theo dõi tất cả các bài kiểm tra trên nền tảng FinAI.</p>
+    </div>
+    <div style="display: flex; gap: 1rem;">
+        <button class="btn-add-test" id="manageCategoriesBtn" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">
+            <i class="bi bi-folder-fill"></i>
+            Quản Lý Danh Mục
+        </button>
+        <button class="btn-add-test" id="addTestBtn">
+            <i class="bi bi-plus-circle"></i>
+            Thêm Bài Test Mới
+        </button>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="bi bi-clipboard-check"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.TotalTests</h3>
+            <p>Tổng Số Test</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Tests.Count(t => t.IsActive)</h3>
+            <p>Test Đang Hoạt Động</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="bi bi-pause-circle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Tests.Count(t => !t.IsActive)</h3>
+            <p>Test Không Hoạt Động</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Tests.Sum(t => t.TotalAttempts)</h3>
+            <p>Lượt Làm Test</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3>Lọc Bài Test</h3>
+    </div>
+    <div class="card-body">
+        <div class="filter-section">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput" placeholder="Tìm kiếm theo tên hoặc mô tả..." value="@Model.SearchTerm">
+            </div>
+            <div class="filter-group">
+                <select id="categoryFilter" class="filter-select">
+                    <option value="All" selected="@(Model.CategoryFilter == "All")">Tất Cả Danh Mục</option>
+                    <option value="Personality" selected="@(Model.CategoryFilter == "Personality")">Tính Cách</option>
+                    <option value="Career" selected="@(Model.CategoryFilter == "Career")">Nghề Nghiệp</option>
+                    <option value="IQ" selected="@(Model.CategoryFilter == "IQ")">IQ</option>
+                    <option value="EQ" selected="@(Model.CategoryFilter == "EQ")">EQ</option>
+                    <option value="Skills" selected="@(Model.CategoryFilter == "Skills")">Kỹ Năng</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tests Grid -->
+<div class="tests-grid">
+    @foreach (var test in Model.Tests)
+    {
+        <div class="test-card" data-test-id="@test.Id">
+            <div class="test-header">
+                <div class="test-category">
+                    <i class="bi bi-tag-fill"></i>
+                    <span>@test.CategoryName</span>
+                </div>
+                <div class="test-actions">
+                    <button class="btn-action btn-view" 
+                            data-id="@test.Id"
+                            title="Xem chi tiết">
+                        <i class="bi bi-eye-fill"></i>
+                    </button>
+                    <button class="btn-action btn-edit" data-id="@test.Id" title="Chỉnh Sửa">
+                        <i class="bi bi-pencil-fill"></i>
+                    </button>
+                    <button class="btn-action btn-toggle" data-id="@test.Id" title="Chuyển Trạng Thái">
+                        <i class="bi bi-power"></i>
+                    </button>
+                    <button class="btn-action btn-delete" data-id="@test.Id" title="Xóa">
+                        <i class="bi bi-trash-fill"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="test-body">
+                <h3>@test.TestName</h3>
+                <p class="test-description">@test.Description</p>
+
+                <div class="test-meta">
+                    @if (test.IsActive)
+                    {
+                        <span class="badge-success">Đang Hoạt Động</span>
+                    }
+                    else
+                    {
+                        <span class="badge-warning">Không Hoạt Động</span>
+                    }
+                </div>
+
+                <div class="test-stats">
+                    <div class="stat-item">
+                        <i class="bi bi-question-circle"></i>
+                        <span>@test.TotalQuestions câu hỏi</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="bi bi-clock"></i>
+                        <span>@(test.DurationMinutes ?? 0) phút</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="bi bi-people"></i>
+                        <span>@test.TotalAttempts lượt làm</span>
+                    </div>
+                </div>
+
+                <div class="test-footer">
+                    <div class="test-completion">
+                        <span class="completion-label">Tỷ lệ hoàn thành:</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: @test.CompletionRate%"></div>
+                        </div>
+                        <span class="completion-percent">@test.CompletionRate%</span>
+                    </div>
+                    <div class="test-date">
+                        <small>Cập nhật: @test.UpdatedAt.ToString("dd/MM/yyyy")</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="pagination-wrapper">
+        <nav class="pagination">
+            @if (Model.CurrentPage > 1)
+            {
+                <a href="?page=@(Model.CurrentPage - 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter" class="page-btn">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            }
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a href="?page=@i&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter"
+                   class="page-btn @(i == Model.CurrentPage ? "active" : "")">@i</a>
+            }
+
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a href="?page=@(Model.CurrentPage + 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter" class="page-btn">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            }
+        </nav>
+    </div>
+}
+
+<!-- Test Modal -->
+@await Html.PartialAsync("_TestManagementModal")
+
+<!-- Test Category Modal -->
+@await Html.PartialAsync("_TestCategoryModal")
+
+@section Scripts {
+    <script src="~/js/test-management.js"></script>
+}

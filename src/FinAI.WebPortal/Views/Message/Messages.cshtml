@@ -1,0 +1,228 @@
+﻿@model FinAI.ViewModels.MessageViewModel
+@{
+	ViewData["Title"] = "Messages";
+	ViewData["PageTitle"] = "Messages";
+	Layout = "_AdminLayout";
+
+	var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+	Guid currentAdminId = Guid.Empty;
+
+	if (userIdClaim != null)
+	{
+		Guid.TryParse(userIdClaim.Value, out currentAdminId);
+	}
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-common.css" asp-append-version="true">
+	<link rel="stylesheet" href="~/css/messages.css" />
+}
+
+<div class="messages-container">
+	<input type="hidden" id="currentAdminId" value="@currentAdminId" />
+	<div class="conversations-sidebar">
+		<div class="conversations-header">
+			<h3>Messages</h3>
+			@if (Model.UnreadCount > 0)
+			{
+				<span class="unread-badge">@Model.UnreadCount</span>
+			}
+		</div>
+
+		<div class="conversations-search">
+			<i class="bi bi-search"></i>
+			<input type="text" id="searchConversations" placeholder="Search conversations...">
+		</div>
+
+		<div class="conversations-list">
+			@foreach (var conversation in Model.Conversations)
+			{
+				// 1. Xác định loại (User hay Guest) và ID để gán vào data-attribute
+				var type = conversation.IsGuest ? "guest" : "user";
+				var id = conversation.IsGuest ? conversation.GuestSessionId : conversation.UserId.ToString();
+
+				// 2. Logic kiểm tra xem hội thoại này có đang Active không
+				// So sánh UserId hoặc GuestSessionId với ActiveConversation hiện tại
+				var isActive = false;
+				if (Model.ActiveConversation != null)
+				{
+					if (conversation.IsGuest && conversation.GuestSessionId == Model.ActiveConversation.GuestSessionId)
+					{
+						isActive = true;
+					}
+					else if (!conversation.IsGuest && conversation.UserId == Model.ActiveConversation.UserId)
+					{
+						isActive = true;
+					}
+				}
+
+				// 3. Render HTML item (Đoạn bạn hỏi nằm ở đây)
+				// Lưu ý: data-type và data-id rất quan trọng để JS biết gửi tin nhắn cho ai
+				<div class="conversation-item @(isActive ? "active" : "")"
+					 onclick="selectConversation(this)"
+					 data-type="@type"
+					 data-id="@id">
+
+					<div class="conversation-avatar">
+						<img src="@conversation.UserAvatar" alt="@conversation.UserName">
+						@if (conversation.IsGuest)
+						{
+							<span class="guest-badge" style="position:absolute; bottom:0; right:0; background:#f0ad4e; color:white; font-size:10px; padding:2px 4px; border-radius:4px;">G</span>
+						}
+						@* <span class="online-indicator"></span> *@
+					</div>
+
+					<div class="conversation-details">
+						<div class="conversation-header-row">
+							<h4>@conversation.UserName</h4>
+							<span class="conversation-time">@GetTimeAgo(conversation.LastMessageTime)</span>
+						</div>
+						<div class="conversation-preview">
+							<p>@conversation.LastMessage</p>
+							@if (conversation.UnreadCount > 0)
+							{
+								<span class="unread-count">@conversation.UnreadCount</span>
+							}
+						</div>
+					</div>
+
+					<!-- Nút xóa phiên trò chuyện -->
+					<button class="delete-conversation-btn" 
+							onclick="event.stopPropagation(); deleteConversation('@type', '@id', this)" 
+							title="Xóa phiên trò chuyện">
+						<i class="bi bi-trash"></i>
+					</button>
+				</div>
+			}
+		</div>
+	</div>
+
+	<!-- Chat Area -->
+	<div class="chat-area">
+		@if (Model.ActiveConversation != null)
+		{
+			<!-- Chat Header -->
+			<div class="chat-header">
+				<div class="chat-user-info">
+					<div class="chat-avatar">
+						<img src="@Model.ActiveConversation.UserAvatar" alt="@Model.ActiveConversation.UserName">
+
+						<span class="online-indicator"></span>
+
+					</div>
+					<div class="chat-user-details">
+						<h3>@Model.ActiveConversation.UserName</h3>
+						<span class="user-status">
+						</span>
+					</div>
+				</div>
+				<div class="chat-actions">
+					<button class="icon-btn" title="Call">
+						<i class="bi bi-telephone"></i>
+					</button>
+					<button class="icon-btn" title="Video Call">
+						<i class="bi bi-camera-video"></i>
+					</button>
+					<button class="icon-btn" title="More Options">
+						<i class="bi bi-three-dots-vertical"></i>
+					</button>
+				</div>
+			</div>
+
+			<div class="chat-messages" id="chatMessages">
+				@if (Model.ActiveConversation != null)
+				{
+					<partial name="_ChatHistory" model="Model.ActiveConversation.Messages" />
+				}
+
+				<div class="typing-indicator" id="typingIndicator" style="display: none;">
+				</div>
+			</div>
+
+			<!-- Chat Input -->
+			<div class="chat-input">
+				<button class="attach-btn" title="Attach File">
+					<i class="bi bi-paperclip"></i>
+				</button>
+				<button class="emoji-btn" title="Emoji">
+					<i class="bi bi-emoji-smile"></i>
+				</button>
+				<div class="input-wrapper">
+					<textarea id="messageInput" placeholder="Type a message..." rows="1"></textarea>
+				</div>
+				<button class="send-btn" id="sendBtn">
+					<i class="bi bi-send-fill"></i>
+				</button>
+			</div>
+		}
+		else
+		{
+			<!-- Empty State -->
+			<div class="empty-chat">
+				<i class="bi bi-chat-dots"></i>
+				<h3>Select a conversation</h3>
+				<p>Choose a conversation from the sidebar to start messaging</p>
+			</div>
+		}
+	</div>
+
+	<!-- User Info Panel (Optional - can be toggled) -->
+	<div class="user-info-panel" id="userInfoPanel">
+		@if (Model.ActiveConversation != null)
+		{
+			<div class="panel-header">
+				<h3>Contact Info</h3>
+				<button class="close-panel-btn" id="closePanelBtn">
+					<i class="bi bi-x-lg"></i>
+				</button>
+			</div>
+			<div class="panel-body">
+				<div class="user-profile">
+					<img src="@Model.ActiveConversation.UserAvatar" alt="@Model.ActiveConversation.UserName">
+					<h3>@Model.ActiveConversation.UserName</h3>
+					<span class="user-status">
+					</span>
+				</div>
+
+				<div class="user-actions">
+					<button class="action-btn">
+						<i class="bi bi-person"></i>
+						<span>View Profile</span>
+					</button>
+					<button class="action-btn">
+						<i class="bi bi-bell"></i>
+						<span>Mute Notifications</span>
+					</button>
+					<button class="action-btn">
+						<i class="bi bi-folder"></i>
+						<span>View Shared Files</span>
+					</button>
+					<button class="action-btn danger">
+						<i class="bi bi-trash"></i>
+						<span>Delete Conversation</span>
+					</button>
+				</div>
+			</div>
+		}
+	</div>
+</div>
+
+@functions {
+	string GetTimeAgo(DateTime dateTime)
+	{
+		var timeSpan = DateTime.Now - dateTime;
+		if (timeSpan.TotalMinutes < 1) return "Just now";
+		if (timeSpan.TotalMinutes < 60) return $"{(int)timeSpan.TotalMinutes}m ago";
+		if (timeSpan.TotalHours < 24) return $"{(int)timeSpan.TotalHours}h ago";
+		if (timeSpan.TotalDays < 7) return $"{(int)timeSpan.TotalDays}d ago";
+		return dateTime.ToString("MMM dd");
+	}
+}
+
+@section Scripts {
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+	<script src="~/js/messages.js" asp-append-version="true"></script>
+
+}

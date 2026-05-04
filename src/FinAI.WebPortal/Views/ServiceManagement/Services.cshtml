@@ -1,0 +1,141 @@
+﻿@model FinAI.ViewModels.ServiceManagementViewModel
+@{
+    ViewData["Title"] = "Service Management";
+    ViewData["PageTitle"] = "Service Management";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-common.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/service-management.css" />
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>Service Management</h1>
+        <p>Manage and monitor all services offered on your FinAI platform.</p>
+    </div>
+    <button class="btn-add-service" id="addServiceBtn">
+        <i class="bi bi-plus-circle"></i>
+        Add New Service
+    </button>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="bi bi-grid-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="totalServices">0</h3>
+            <p>Total Services</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="activeServices">0</h3>
+            <p>Active Services</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="bi bi-pause-circle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="inactiveServices">0</h3>
+            <p>Inactive Services</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="totalSubscribers">0</h3>
+            <p>Total Subscribers</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3>Filter Services</h3>
+    </div>
+    <div class="card-body">
+        <div class="filter-section">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by name or description..." value="@Model.SearchTerm">
+            </div>
+            <div class="filter-group">
+                <select id="categoryFilter" class="filter-select">
+                    <option value="All" selected="@(Model.CategoryFilter == "All")">All Categories</option>
+                    <option value="AI Services" selected="@(Model.CategoryFilter == "AI Services")">AI Services</option>
+                    <option value="Financial Analysis" selected="@(Model.CategoryFilter == "Financial Analysis")">Financial Analysis</option>
+                    <option value="Tax Services" selected="@(Model.CategoryFilter == "Tax Services")">Tax Services</option>
+                    <option value="Trading" selected="@(Model.CategoryFilter == "Trading")">Trading</option>
+                    <option value="Analytics" selected="@(Model.CategoryFilter == "Analytics")">Analytics</option>
+                </select>
+                <select id="statusFilter" class="filter-select">
+                    <option value="All" selected="@(Model.StatusFilter == "All")">All Status</option>
+                    <option value="Active" selected="@(Model.StatusFilter == "Active")">Active</option>
+                    <option value="Inactive" selected="@(Model.StatusFilter == "Inactive")">Inactive</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Services Grid -->
+<div class="services-grid" id="servicesGrid">
+    <!-- Services will be rendered here by JavaScript -->
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="pagination-wrapper">
+        <nav class="pagination">
+            @if (Model.CurrentPage > 1)
+            {
+                <a href="?page=@(Model.CurrentPage - 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter" class="page-btn">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            }
+            
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a href="?page=@i&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter" 
+                   class="page-btn @(i == Model.CurrentPage ? "active" : "")">@i</a>
+            }
+            
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a href="?page=@(Model.CurrentPage + 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter" class="page-btn">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            }
+        </nav>
+    </div>
+}
+
+<!-- Service Modal -->
+@await Html.PartialAsync("_ServiceModal")
+
+<!-- Loading Spinner -->
+<div id="loadingSpinner">
+    <div class="spinner"></div>
+</div>
+
+@section Scripts {
+    <script src="~/js/service-management.js"></script>
+}

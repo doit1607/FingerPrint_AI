@@ -1,0 +1,225 @@
+<!-- Test Category Management Modal -->
+<div class="modal" id="testCategoryManagementModal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2><i class="bi bi-folder-fill"></i> Quản Lý Danh Mục Test</h2>
+            <button class="modal-close" onclick="closeTestCategoryManagementModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        
+        <div class="form-section">
+            <!-- Add/Edit Category Form -->
+            <div style="background: var(--bg-light); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="bi bi-plus-circle"></i> <span id="testCategoryFormTitle">Thêm Danh Mục Mới</span>
+                </h3>
+                <form id="testCategoryForm">
+                    <input type="hidden" id="testCategoryId">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="testCategoryName">
+                                <i class="bi bi-tag"></i>
+                                Tên Danh Mục <span style="color: #dc3545;">*</span>
+                            </label>
+                            <input type="text" id="testCategoryName" class="form-control" placeholder="VD: Tính Cách, IQ, EQ" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="testCategoryCode">
+                                <i class="bi bi-code-slash"></i>
+                                Mã Danh Mục <span style="color: #dc3545;">*</span>
+                            </label>
+                            <input type="text" id="testCategoryCode" class="form-control" placeholder="VD: MBTI, HOLLAND, IQ" required style="text-transform: uppercase;">
+                            <small style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem; display: block;">
+                                Mã viết hoa, không dấu, không khoảng trắng (VD: MBTI, HOLLAND, VARK)
+                            </small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="testCategoryDisplayOrder">
+                                <i class="bi bi-sort-numeric-down"></i>
+                                Thứ Tự Hiển Thị
+                            </label>
+                            <input type="number" id="testCategoryDisplayOrder" class="form-control" value="0" min="0">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="testCategoryDescription">
+                            <i class="bi bi-text-paragraph"></i>
+                            Mô Tả
+                        </label>
+                        <textarea id="testCategoryDescription" class="form-control" rows="2" placeholder="Mô tả ngắn về danh mục này..."></textarea>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="testCategoryIsActive" checked>
+                            <span>Kích hoạt (hiển thị cho người dùng)</span>
+                        </label>
+                    </div>
+                    <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                        <button type="button" class="btn-cancel" onclick="resetTestCategoryForm()">
+                            <i class="bi bi-x-circle"></i> Đặt Lại
+                        </button>
+                        <button type="submit" class="btn-save">
+                            <i class="bi bi-check-circle"></i> <span id="testCategorySubmitText">Thêm Danh Mục</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Categories List -->
+            <div>
+                <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem;">
+                    <i class="bi bi-list-ul"></i> Danh Sách Danh Mục
+                </h3>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th>Tên Danh Mục</th>
+                                <th>Mã Danh Mục</th>
+                                <th>Số Test</th>
+                                <th>Thứ Tự</th>
+                                <th>Trạng Thái</th>
+                                <th style="width: 150px;">Hành Động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="testCategoriesTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">Đang tải danh mục...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="closeTestCategoryManagementModal()">
+                <i class="bi bi-x-circle"></i> Đóng
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Category Management Specific Styles */
+.checkbox-group {
+    margin: 0;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table thead {
+    background: var(--bg-light);
+}
+
+.data-table th {
+    padding: 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.data-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+    background: var(--bg-light);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Action buttons in table */
+.btn-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.btn-primary {
+    background: rgba(102, 126, 234, 0.1);
+    color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background: rgba(102, 126, 234, 0.2);
+    transform: translateY(-2px);
+}
+
+.btn-danger {
+    background: rgba(220, 53, 69, 0.1);
+    color: #dc3545;
+}
+
+.btn-danger:hover {
+    background: rgba(220, 53, 69, 0.2);
+    transform: translateY(-2px);
+}
+
+.badge {
+    padding: 0.35rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-block;
+}
+
+.badge-success {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.badge-secondary {
+    background: rgba(158, 158, 158, 0.2);
+    color: #9e9e9e;
+    border: 1px solid rgba(158, 158, 158, 0.4);
+}
+</style>

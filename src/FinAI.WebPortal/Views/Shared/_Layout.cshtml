@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Hi!Five</title>
+    <link rel="icon" type="image/png" href="/assets/img/logo_chutrang.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/toast.css" asp-append-version="true">
+
+    <script src="~/js/theme-loader.js"></script>
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<style>
+        .contact-center {
+        width: fit-content;     /* chỉ rộng bằng nội dung */
+        margin: 0 auto;         /* căn giữa trong cột */
+        text-align: left;       /* giữ chữ thẳng hàng đẹp */
+    }
+</style>
+
+<body>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div class="animated-bg">
+        <div class="floating-shapes">
+            <div class="shape"></div>
+            <div class="shape"></div>
+            <div class="shape"></div>
+        </div>
+    </div>
+
+    @if (IsSectionDefined("Header"))
+    {
+        @await RenderSectionAsync("Header", required: false)
+    }
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer>
+        <div class="footer-content row text-white">
+
+            <!-- Cột trái -->
+            <div class="footer-section col-md-4">
+                <div class="footer-logo">
+                    <img id="footerLogoImg" src="~/assets/img/logo_chutrang.png"
+                         alt="Hi!Five Logo" style="height: 100px; width: 100px;">
+                    Hi!Five
+                </div>
+                <p>
+                    FinPrint AI là công cụ hỗ trợ định hướng, không thay thế hoàn toàn tư vấn giáo dục truyền thống. Kết quả mang tính tham khảo,
+                    kết hợp cùng học tập và môi trường phát triển cá nhân.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-link"><i class="bi bi-facebook"></i></a>
+                    <a href="#" class="social-link">📷</a>
+                    <a href="#" class="social-link">in</a>
+                    <a href="#" class="social-link">📺</a>
+                </div>
+            </div>
+
+            <!-- Cột Liên Hệ – DỊCH SANG PHẢI -->
+            <div class="footer-section col-md-4 offset-md-4">
+                <div class="contact-center">
+                    <h3>Liên Hệ</h3>
+                    <p>📞 Hotline: 0358682635</p>
+                    <p>📧 Email: hifivesinhtracvantay@gmail.com</p>
+                    <p>📍 Địa chỉ: Đại học FPT Hà Nội</p>
+                    <p>⏰ Thời gian: 8:00 - 20:00 (Hàng ngày)</p>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+            <p>&copy; @DateTime.Now.Year Sinh Trắc Học Vân Tay Hi!Five. Tất cả quyền được bảo lưu.</p>
+        </div>
+    </footer>
+
+    @if (!User.IsInRole("Admin") && !User.IsInRole("Manager")){
+    <div class="chat-widget">
+        <button class="chat-toggle" id="chatToggle" onclick="toggleChat()">
+            <span class="chat-icon"><i class="bi bi-chat"></i></span>
+            <span class="chat-close-icon">✕</span>
+            <span class="chat-badge" id="chatBadge">1</span>
+        </button>
+
+        <div class="chat-box" id="chatBox">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <div class="chat-avatar">
+                        <img src="/assets/img/support-avatar.png" alt="Support"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <span class="chat-avatar-placeholder">H</span>
+                    </div>
+                    <div class="chat-header-text">
+                        <h4>Hỗ Trợ Hi!Five</h4>
+                        @* <p class="chat-status"><span class="status-dot"></span> Đang hoạt động</p> *@
+                    </div>
+                </div>
+                <button class="chat-minimize" onclick="toggleChat()">−</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message received">
+                    <div class="message-content">
+                        <p>Xin chào! 👋 Chúng tôi có thể giúp gì cho bạn?</p>
+                        <span class="message-time">Vừa xong</span>
+                    </div>
+                </div>
+                <div class="message received">
+                    <div class="message-content">
+                        <p>Bạn có thể hỏi về:</p>
+                        <div class="quick-replies">
+                            <button class="quick-reply" onclick="sendQuickReply('Dịch vụ phân tích vân tay')">
+                                📋 Dịch
+                                vụ
+                            </button>
+                            <button class="quick-reply" onclick="sendQuickReply('Bảng giá')">💰 Giá cả</button>
+                            <button class="quick-reply" onclick="sendQuickReply('Đặt lịch hẹn')">📅 Đặt lịch</button>
+                            <button class="quick-reply" onclick="sendQuickReply('Liên hệ hotline')">📞 Hotline</button>
+                        </div>
+                        <span class="message-time">Vừa xong</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-wrapper">
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Nhập tin nhắn..."
+                           onkeypress="handleChatKeyPress(event)">
+                    <button class="chat-send" onclick="sendMessage()">
+                        <span>➤</span>
+                    </button>
+                </div>
+                <p class="chat-footer-text">Thời gian phản hồi: ~2 phút</p>
+            </div>
+        </div>
+    </div>
+    }
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+    <script>
+        @if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+                var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+                @:window.currentUserId = "@userId";
+                @:window.currentUserName = "@User.Identity.Name";
+        }
+        else
+        {
+                @:window.currentUserId = null;
+        }
+    </script>
+
+    <script src="~/js/chat-widget.js" asp-append-version="true"></script>
+    <script src="~/js/common.js" asp-append-version="true"></script>
+    <script src="~/js/auth-check.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,181 @@
+@{
+    ViewData["Title"] = "Subscription & Payment Management";
+    ViewData["PageTitle"] = "Subscriptions & Payments";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-common.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/admin-subscriptions.css" asp-append-version="true">
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>Subscription & Payment Management</h1>
+        <p>Manage user subscriptions, payments, and billing</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="bi bi-credit-card-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="totalSubscriptions">0</h3>
+            <p>Total Subscriptions</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="bi bi-check-circle-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="activeSubscriptions">0</h3>
+            <p>Active Subscriptions</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="bi bi-currency-dollar"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="totalRevenue">0 VND</h3>
+            <p>Total Revenue</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="bi bi-graph-up"></i>
+        </div>
+        <div class="stat-content">
+            <h3 id="monthlyRevenue">0 VND</h3>
+            <p>Monthly Revenue</p>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<div class="tabs-container">
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="subscriptions">
+            <i class="bi bi-credit-card"></i> Subscriptions
+        </button>
+        <button class="tab-btn" data-tab="payments">
+            <i class="bi bi-cash-stack"></i> Payments
+        </button>
+    </div>
+</div>
+
+<!-- Subscriptions Tab -->
+<div class="tab-content active" id="subscriptions-tab">
+    <div class="dashboard-card">
+        <div class="card-header">
+            <h3>All Subscriptions</h3>
+            <div class="card-actions">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="subscriptionSearch" placeholder="Search by user or service...">
+                </div>
+                <select id="statusFilter" class="filter-select">
+                    <option value="All">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Expired">Expired</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Pending">Pending</option>
+                </select>
+                <select id="serviceFilter" class="filter-select">
+                    <option value="All">All Services</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Service</th>
+                            <th>Status</th>
+                            <th>Subscribed</th>
+                            <th>Expires</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="subscriptionsTableBody">
+                        <tr>
+                            <td colspan="7" class="text-center">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="subscriptionsPagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Payments Tab -->
+<div class="tab-content" id="payments-tab">
+    <div class="dashboard-card">
+        <div class="card-header">
+            <h3>All Payments</h3>
+            <div class="card-actions">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="paymentSearch" placeholder="Search by user or transaction...">
+                </div>
+                <select id="paymentStatusFilter" class="filter-select">
+                    <option value="All">All Status</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Failed">Failed</option>
+                    <option value="Refunded">Refunded</option>
+                </select>
+                <select id="paymentMethodFilter" class="filter-select">
+                    <option value="All">All Methods</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="PayPal">PayPal</option>
+                    <option value="Stripe">Stripe</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>User</th>
+                            <th>Service</th>
+                            <th>Amount</th>
+                            <th>Method</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination" id="paymentsPagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+@await Html.PartialAsync("_SubscriptionManagementModal")
+
+@section Scripts {
+    <script src="~/js/admin-subscriptions.js" asp-append-version="true"></script>
+}

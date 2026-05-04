@@ -1,0 +1,752 @@
+﻿/* ==================== PAYMENT PAGE STYLES ==================== */
+
+/* Fix content visibility - NO HERO VERSION */
+@import 'common.css';
+main[role="main"] {
+    padding-top: 120px;
+    min-height: 100vh;
+}
+
+.payment-container {
+    max-width: 1400px;
+    margin: 0 auto 100px;
+    padding: 0 3rem;
+    position: relative;
+    z-index: 1;
+}
+
+.payment-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 3rem;
+    align-items: start;
+    position: relative;
+    z-index: 10;
+}
+
+/* Remove reveal animation issues */
+.payment-container.reveal {
+    opacity: 1 !important;
+    transform: none !important;
+}
+
+/* Ensure cards are aligned from start */
+.order-summary-card,
+.payment-form-card {
+    opacity: 1 !important;
+    transform: none !important;
+    margin-top: 0 !important;
+}
+
+/* Align grid items to top */
+.payment-wrapper > * {
+    vertical-align: top;
+}
+
+/* Card Base Styles */
+.order-summary-card,
+.payment-form-card {
+    background: rgba(22, 33, 62, 0.8);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    border-radius: 30px;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* Ensure sticky positioning works correctly */
+.order-summary-card {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+}
+
+.card-header {
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.15), rgba(236, 72, 153, 0.15));
+    padding: 2rem;
+    border-bottom: 1px solid rgba(167, 139, 250, 0.2);
+    height: 90px;
+    display: flex;
+    align-items: center;
+}
+
+    .card-header h2 {
+        color: white;
+        font-size: 1.8rem;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin: 0;
+    }
+
+    .card-header i {
+        font-size: 1.6rem;
+        background: linear-gradient(135deg, #a78bfa, #ec4899);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+/* Order Summary */
+.order-summary-card {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+}
+
+.selected-service {
+    padding: 2rem;
+    border-bottom: 1px solid rgba(167, 139, 250, 0.1);
+}
+
+.service-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.service-icon-small {
+    font-size: 3rem;
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.2), rgba(236, 72, 153, 0.2));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.service-details h3 {
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.service-details p {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1rem;
+}
+
+.service-price-display {
+    text-align: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.1), rgba(236, 72, 153, 0.1));
+    border-radius: 20px;
+}
+
+.price-value {
+    font-size: 2.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.price-currency {
+    font-size: 1.5rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-left: 0.3rem;
+}
+
+/* Pricing Breakdown */
+.pricing-breakdown {
+    padding: 2rem;
+}
+
+.pricing-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 0;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.05rem;
+}
+
+    .pricing-row span:last-child {
+        font-weight: 600;
+    }
+
+.discount-row {
+    color: #fbbf24;
+}
+
+.discount-amount {
+    color: #fbbf24 !important;
+}
+
+.pricing-breakdown hr {
+    border: none;
+    border-top: 1px solid rgba(167, 139, 250, 0.2);
+    margin: 1rem 0;
+}
+
+.total-row {
+    font-size: 1.3rem;
+    font-weight: 700;
+    padding-top: 1.5rem;
+}
+
+.total-amount {
+    font-size: 1.8rem;
+    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Promo Code */
+.promo-section {
+    padding: 0 2rem 2rem;
+}
+
+.promo-input-group {
+    display: flex;
+    gap: 1rem;
+}
+
+    .promo-input-group input {
+        flex: 1;
+        padding: 1rem 1.5rem;
+        background: rgba(167, 139, 250, 0.1);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        border-radius: 50px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+        .promo-input-group input:focus {
+            outline: none;
+            border-color: #a78bfa;
+            background: rgba(167, 139, 250, 0.15);
+        }
+
+        .promo-input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+.promo-btn {
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    .promo-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(167, 139, 250, 0.4);
+    }
+
+.promo-message {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    padding: 0.8rem;
+    border-radius: 15px;
+    display: none;
+}
+
+    .promo-message.success {
+        display: block;
+        color: #10b981;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .promo-message.error {
+        display: block;
+        color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+/* Payment Form */
+.payment-form {
+    padding: 2rem;
+}
+
+.form-section {
+    margin-bottom: 2.5rem;
+}
+
+    .form-section h3 {
+        color: white;
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+        .form-section h3 i {
+            color: #a78bfa;
+        }
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+    .form-group label {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 1rem 1.5rem;
+        background: rgba(167, 139, 250, 0.1);
+        border: 1px solid rgba(167, 139, 250, 0.3);
+        border-radius: 15px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #a78bfa;
+            background: rgba(167, 139, 250, 0.15);
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.1);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+/* Payment Methods */
+.payment-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.payment-method {
+    cursor: pointer;
+}
+
+    .payment-method input[type="radio"] {
+        display: none;
+    }
+
+.method-card {
+    padding: 1.5rem;
+    background: rgba(167, 139, 250, 0.1);
+    border: 2px solid rgba(167, 139, 250, 0.3);
+    border-radius: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+    .method-card i {
+        font-size: 2rem;
+        color: #a78bfa;
+    }
+
+    .method-card span {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1rem;
+        font-weight: 500;
+    }
+
+.payment-method input[type="radio"]:checked + .method-card {
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.2), rgba(236, 72, 153, 0.2));
+    border-color: #a78bfa;
+    box-shadow: 0 5px 20px rgba(167, 139, 250, 0.3);
+}
+
+.payment-method:hover .method-card {
+    transform: translateY(-5px);
+    border-color: rgba(167, 139, 250, 0.5);
+}
+
+/* Bank Info */
+.bank-info {
+    display: none;
+    margin-top: 1.5rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.1), rgba(236, 72, 153, 0.1));
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    border-radius: 20px;
+}
+
+    .bank-info.active {
+        display: block;
+        animation: fadeInUp 0.5s ease;
+    }
+
+.bank-details {
+    margin-bottom: 2rem;
+}
+
+    .bank-details h4 {
+        color: white;
+        font-size: 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+        .bank-details h4 i {
+            color: #a78bfa;
+        }
+
+.bank-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(167, 139, 250, 0.1);
+}
+
+    .bank-item:last-child {
+        border-bottom: none;
+    }
+
+.bank-label {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1rem;
+}
+
+.bank-value {
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+}
+
+    .bank-value.highlight {
+        color: #fbbf24;
+        background: rgba(251, 191, 36, 0.1);
+        padding: 0.3rem 0.8rem;
+        border-radius: 10px;
+    }
+
+/* QR Code Section */
+.qr-code-section {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(167, 139, 250, 0.2);
+}
+
+    .qr-code-section h4 {
+        color: white;
+        font-size: 1.2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        justify-content: center;
+    }
+
+        .qr-code-section h4 i {
+            color: #a78bfa;
+            font-size: 1.4rem;
+        }
+
+.qr-code-container {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+    .qr-code-container img {
+        width: 100% !important;
+        max-width: 450px !important;
+        max-height: none !important; 
+        height: auto !important;
+        border-radius: 10px;
+        display: block;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+.qr-placeholder {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    color: #718096;
+    text-align: center;
+}
+
+    .qr-placeholder i {
+        font-size: 4rem;
+        color: #cbd5e0;
+    }
+
+    .qr-placeholder p {
+        font-size: 0.95rem;
+        margin: 0;
+    }
+
+    .qr-placeholder code {
+        background: #f7fafc;
+        padding: 0.3rem 0.6rem;
+        border-radius: 5px;
+        font-size: 0.85rem;
+        color: #4a5568;
+        font-family: 'Courier New', monospace;
+    }
+
+/* Checkbox */
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1rem;
+}
+
+    .checkbox-label input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #a78bfa;
+    }
+
+.link-highlight {
+    color: #a78bfa;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+    .link-highlight:hover {
+        color: #ec4899;
+        text-decoration: underline;
+    }
+
+/* Submit Button */
+.submit-payment-btn {
+    width: 100%;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 30px rgba(167, 139, 250, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-top: 2rem;
+}
+
+    .submit-payment-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(167, 139, 250, 0.5);
+    }
+
+    .submit-payment-btn i {
+        font-size: 1.4rem;
+    }
+
+/* Security Badge */
+.security-badge {
+    text-align: center;
+    margin-top: 3rem;
+    padding: 1.5rem;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 20px;
+    color: #10b981;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+    .security-badge i {
+        font-size: 1.5rem;
+    }
+
+/* Light Theme */
+body.light-theme .order-summary-card,
+body.light-theme .payment-form-card {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(167, 139, 250, 0.2);
+}
+
+body.light-theme .card-header h2,
+body.light-theme .service-details h3,
+body.light-theme .form-section h3,
+body.light-theme .bank-details h4,
+body.light-theme .bank-value {
+    color: #1a1a2e;
+}
+
+body.light-theme .service-details p,
+body.light-theme .pricing-row,
+body.light-theme .bank-label,
+body.light-theme .checkbox-label {
+    color: #4a5568;
+}
+
+body.light-theme .form-group input,
+body.light-theme .form-group select,
+body.light-theme .form-group textarea,
+body.light-theme .promo-input-group input {
+    color: #1a1a2e;
+    background: rgba(167, 139, 250, 0.05);
+}
+
+    body.light-theme .form-group input::placeholder,
+    body.light-theme .form-group textarea::placeholder,
+    body.light-theme .promo-input-group input::placeholder {
+        color: #a0aec0;
+    }
+
+body.light-theme .method-card span {
+    color: #4a5568;
+}
+
+body.light-theme .qr-code-section h4,
+body.light-theme .bank-details h4 {
+    color: #1a1a2e;
+}
+
+body.light-theme .bank-label {
+    color: #718096;
+}
+
+body.light-theme .bank-value {
+    color: #1a1a2e;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .payment-wrapper {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .order-summary-card {
+        position: relative;
+        top: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    main[role="main"] {
+        padding-top: 100px;
+    }
+
+    .payment-container {
+        padding: 0 1.5rem;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .payment-methods {
+        grid-template-columns: 1fr;
+    }
+
+    .card-header {
+        min-height: auto;
+    }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+        }
+
+    .form-section h3 {
+        font-size: 1.2rem;
+    }
+
+    .service-icon-small {
+        width: 60px;
+        height: 60px;
+        font-size: 2.5rem;
+    }
+
+    .service-details h3 {
+        font-size: 1.2rem;
+    }
+
+    .price-value {
+        font-size: 2rem;
+    }
+
+    .total-amount {
+        font-size: 1.5rem;
+    }
+
+    .promo-input-group {
+        flex-direction: column;
+    }
+
+    .promo-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .submit-payment-btn {
+        font-size: 1.1rem;
+    }
+
+    .qr-code-container {
+        min-height: 250px;
+        padding: 1rem;
+    }
+
+        .qr-code-container img {
+            max-height: 250px;
+        }
+
+    .qr-placeholder i {
+        font-size: 3rem;
+    }
+}

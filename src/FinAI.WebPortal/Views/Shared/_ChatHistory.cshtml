@@ -1,0 +1,43 @@
+﻿@model List<FinAI.ViewModels.MessageDto>
+@{
+    // Bạn có thể truyền AdminId qua ViewBag hoặc check theo tên
+    // Ở đây ta giả định logic check Admin giống trong View chính
+}
+
+@if (Model != null && Model.Any())
+{
+    foreach (var message in Model)
+    {
+        // Logic xác định tin nhắn của Admin
+        // Lưu ý: Trong PartialView, ta kiểm tra SenderName hoặc SenderId tùy dữ liệu bạn có
+        bool isSentByAdmin = message.SenderName == "Admin Support";
+
+        <div class="message-wrapper @(isSentByAdmin ? "sent" : "received")">
+
+            <div class="message-content">
+                <div class="message-bubble">
+                    <p>@message.Content</p>
+                    @if (!string.IsNullOrEmpty(message.AttachmentUrl))
+                    {
+                        <div>
+                            <a href="@message.AttachmentUrl" target="_blank" style="color: white; text-decoration: underline;">Tệp đính kèm</a>
+                        </div>
+                    }
+                </div>
+                <div class="message-info">
+                    <span class="message-time">@message.CreatedAt.ToLocalTime().ToString("HH:mm")</span>
+                    @if (isSentByAdmin)
+                    {
+                        <i class="bi bi-check-all @(message.IsRead ? "read" : "")"></i>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="text-center text-muted mt-5">
+        <p>Chưa có tin nhắn nào.</p>
+    </div>
+}

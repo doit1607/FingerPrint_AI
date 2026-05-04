@@ -1,0 +1,293 @@
+﻿@model FinAI.ViewModels.PersonalityTypeManagementViewModel
+@{
+    ViewData["Title"] = "Personality Type Management";
+    ViewData["PageTitle"] = "Personality Type Management";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-common.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/personality-type.css" asp-append-version="true"> 
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>Quản Lý Loại Tính Cách</h1>
+        <p>Quản lý và theo dõi tất cả các loại tính cách.</p>
+    </div>
+    <button class="btn-add-test" onclick="openAddPersonalityTypeModal()">
+        <i class="bi bi-plus-circle"></i>
+        Thêm Loại Tính Cách Mới
+    </button>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="bi bi-person-badge"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.PersonalityTypes.Count()</h3>
+            <p>Tổng Số Loại Tính Cách</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="bi bi-grid-3x3-gap-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Categories.Count()</h3>
+            <p>Danh Mục</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="bi bi-clipboard-data"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.PersonalityTypes.Count(p => !string.IsNullOrEmpty(p.Description))</h3>
+            <p>Có Mô Tả</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="bi bi-calendar-check"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.PersonalityTypes.Count(p => p.CreatedAt >= DateTime.Now.AddMonths(-1))</h3>
+            <p>Mới Tháng Này</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3>Lọc Loại Tính Cách</h3>
+    </div>
+    <div class="card-body">
+        <form method="get" class="filter-section">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" 
+                       name="searchTerm" 
+                       id="searchInput"
+                       placeholder="Tìm kiếm theo mã, tên..." 
+                       value="@Model.SearchTerm">
+            </div>
+            <div class="filter-group">
+                <select name="categoryFilter" id="categoryFilter" class="filter-select">
+                    <option value="">Tất Cả Danh Mục</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.CategoryId" 
+                                selected="@(Model.CategoryFilter == category.CategoryId)">
+                            @category.CategoryName
+                        </option>
+                    }
+                </select>
+                <button type="submit" class="filter-select" style="cursor: pointer;">
+                    <i class="bi bi-funnel"></i> Lọc
+                </button>
+                <a href="@Url.Action("PersonalityTypes")" class="filter-select" style="text-decoration: none; text-align: center; padding-top: 8px;">
+                    <i class="bi bi-x-circle"></i> Xóa Bộ Lọc
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Success/Error Messages -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle"></i> @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+    </div>
+}
+
+<!-- Personality Types Grid -->
+<div class="tests-grid">
+    @foreach (var type in Model.PersonalityTypes)
+    {
+        <div class="test-card" data-test-id="@type.TypeId">
+            <div class="test-header">
+                <div class="test-category">
+                    <i class="bi bi-tag-fill"></i>
+                    <span>@type.CategoryName</span>
+                </div>
+                <div class="test-actions">
+                    <button class="btn-action btn-edit" 
+                            onclick="openEditPersonalityTypeModal('@type.TypeId')" 
+                            title="Chỉnh Sửa">
+                        <i class="bi bi-pencil-fill"></i>
+                    </button>
+                    <button class="btn-action btn-delete" 
+                            onclick="confirmDelete('@type.TypeId', '@type.TypeCode')" 
+                            title="Xóa">
+                        <i class="bi bi-trash-fill"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="test-body">
+                <h3>
+                    <span class="personality-badge">
+                        @type.TypeCode
+                    </span>
+                    @type.TypeName
+                </h3>
+                <p class="test-description">@type.TypeNickname</p>
+
+                <div class="test-meta">
+                    <span class="badge-success">@type.CategoryName</span>
+                </div>
+
+                <div class="test-stats">
+                    <div class="stat-item">
+                        <i class="bi bi-card-text"></i>
+                        <span>Mã: @type.TypeCode</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="bi bi-calendar-check"></i>
+                        <span>Tạo: @type.CreatedAt.ToString("dd/MM/yyyy")</span>
+                    </div>
+                    @if (!string.IsNullOrEmpty(type.TypeNickname))
+                    {
+                        <div class="stat-item">
+                            <i class="bi bi-tag"></i>
+                            <span>Biệt danh: @type.TypeNickname</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="test-footer">
+                    <div class="test-completion">
+                        @if (!string.IsNullOrEmpty(type.Description))
+                        {
+                            <small class="text-muted">
+                                <i class="bi bi-check-circle"></i> Có mô tả
+                            </small>
+                        }
+                    </div>
+                    <div class="test-date">
+                        <small>ID: @type.TypeId</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="pagination-wrapper">
+        <nav class="pagination">
+            @if (Model.CurrentPage > 1)
+            {
+                <a href="@Url.Action("PersonalityTypes", new { 
+                    page = Model.CurrentPage - 1, 
+                    pageSize = Model.PageSize, 
+                    searchTerm = Model.SearchTerm,
+                    categoryFilter = Model.CategoryFilter 
+                })" class="page-btn">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            }
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a href="@Url.Action("PersonalityTypes", new { 
+                    page = i, 
+                    pageSize = Model.PageSize, 
+                    searchTerm = Model.SearchTerm,
+                    categoryFilter = Model.CategoryFilter 
+                })" 
+                   class="page-btn @(i == Model.CurrentPage ? "active" : "")">@i</a>
+            }
+
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a href="@Url.Action("PersonalityTypes", new { 
+                    page = Model.CurrentPage + 1, 
+                    pageSize = Model.PageSize, 
+                    searchTerm = Model.SearchTerm,
+                    categoryFilter = Model.CategoryFilter 
+                })" class="page-btn">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            }
+        </nav>
+    </div>
+}
+
+<!-- Delete Confirmation Form -->
+<form id="deleteForm" method="post" asp-action="DeletePersonalityType" style="display: none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" id="deleteId" />
+</form>
+
+<!-- Personality Type Modal -->
+@await Html.PartialAsync("_PersonalityTypeModal")
+
+@section Scripts {
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // 1. Định nghĩa hàm kiểm tra toàn cục (để gọi được từ file JS khác)
+        window.checkCategoryType = function() {
+            const categorySelect = document.getElementById('categoryId');
+            const careerSection = document.getElementById('careerSection');
+
+            if (!categorySelect || !careerSection) return;
+
+            // Lấy text của option đang được chọn
+            const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+            
+            // Nếu chưa load xong hoặc không có option nào
+            if (!selectedOption) return;
+
+            const categoryName = selectedOption.text.toUpperCase();
+            
+            // Logic ẩn hiện
+            if (categoryName.includes('VARK')) {
+                careerSection.style.display = 'none';
+            } else {
+                careerSection.style.display = 'block';
+            }
+        }
+
+        // 2. Gán sự kiện khi người dùng thay đổi bằng tay
+        const categorySelect = document.getElementById('categoryId');
+        if (categorySelect) {
+            categorySelect.addEventListener('change', window.checkCategoryType);
+        }
+    });
+</script>
+    <script src="~/js/personality-type-management.js" asp-append-version="true"></script>
+   
+    <script>
+        function confirmDelete(id, typeCode) {
+            if (confirm(`Bạn có chắc muốn xóa loại tính cách "${typeCode}"?\n\nHành động này không thể hoàn tác!`)) {
+                document.getElementById('deleteId').value = id;
+                document.getElementById('deleteForm').submit();
+            }
+        }
+
+        // Auto submit form on filter change
+        document.getElementById('categoryFilter')?.addEventListener('change', function() {
+            this.form.submit();
+        });
+    </script>
+}

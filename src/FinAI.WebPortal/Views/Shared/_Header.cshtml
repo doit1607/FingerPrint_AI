@@ -1,0 +1,464 @@
+@using System.Security.Claims
+<style>
+	/* Reset underline cho logo */
+	#header .logo a {
+		text-decoration: none;
+		border-bottom: none;
+		color: inherit;
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+		/* Đảm bảo hover/focus cũng không bị */
+		#header .logo a:hover,
+		#header .logo a:focus {
+			text-decoration: none;
+			border-bottom: none;
+		}
+
+	/* Premium Badge Styles */
+	.premium-badge {
+		position: absolute;
+		bottom: -2px;
+		right: -2px;
+		background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+		color: #fff;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 10px;
+		border: 2px solid var(--bg-white);
+		box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+		animation: premiumPulse 2s ease-in-out infinite;
+	}
+
+	.premium-text {
+		display: inline-block;
+		background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
+		font-size: 0.75rem;
+		font-weight: 700;
+		margin-left: 0.5rem;
+		padding: 0.15rem 0.5rem;
+		border-radius: 12px;
+		border: 1px solid rgba(255, 215, 0, 0.3);
+		background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(255, 165, 0, 0.1) 100%);
+		color: #FFA500;
+		-webkit-text-fill-color: #FFA500;
+	}
+
+	.user-avatar {
+		position: relative;
+	}
+
+	.premium-role {
+		background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
+		font-weight: 700;
+	}
+
+	@@keyframes premiumPulse {
+		0%, 100% {
+			transform: scale(1);
+			box-shadow: 0 2px 8px rgba(255, 215, 0, 0.4);
+		}
+		50% {
+			transform: scale(1.1);
+			box-shadow: 0 4px 12px rgba(255, 215, 0, 0.6);
+		}
+	}
+
+	/* Dark theme adjustments */
+	body[data-theme="dark"] .premium-badge {
+		border-color: var(--bg-dark);
+	}
+
+	body[data-theme="dark"] .premium-text {
+		border-color: rgba(255, 215, 0, 0.4);
+	}
+
+	/* Mobile specific improvements */
+	@@media (max-width: 768px) {
+		/* Hide desktop user profile and login button on mobile */
+		.desktop-only {
+			display: none !important;
+		}
+
+		/* Mobile user section in menu */
+		.mobile-user-section {
+			width: 100%;
+			margin-bottom: 1rem;
+			padding-bottom: 1rem;
+			border-bottom: 2px solid rgba(167, 139, 250, 0.3);
+		}
+
+		.mobile-user-info {
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+			padding: 1rem;
+			background: rgba(167, 139, 250, 0.15);
+			border-radius: 15px;
+		}
+
+		.mobile-user-info .user-avatar {
+			width: 60px;
+			height: 60px;
+			font-size: 1.5rem;
+			flex-shrink: 0;
+		}
+
+		.mobile-user-details {
+			display: flex;
+			flex-direction: column;
+			gap: 0.3rem;
+			flex: 1;
+		}
+
+		.mobile-user-details .user-name {
+			color: white;
+			font-weight: 600;
+			font-size: 1.1rem;
+		}
+
+		.mobile-user-details .user-role {
+			color: rgba(255, 255, 255, 0.7);
+			font-size: 0.9rem;
+		}
+
+		.mobile-menu-divider {
+			width: 100%;
+			height: 1px;
+			background: rgba(167, 139, 250, 0.2);
+			margin: 0.5rem 0;
+			list-style: none;
+		}
+
+		.mobile-login-link {
+			background: linear-gradient(135deg, #a78bfa 0%, #ec4899 100%) !important;
+			color: white !important;
+			font-weight: 600;
+		}
+
+		.mobile-login-link:hover {
+			transform: scale(1.02);
+			box-shadow: 0 5px 20px rgba(167, 139, 250, 0.4);
+		}
+
+		#header nav {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+		}
+
+		#header .logo {
+			flex: 0 0 auto;
+		}
+
+		#header .header-actions {
+			display: flex;
+			align-items: center;
+			flex: 0 0 auto;
+		}
+
+		#header .mobile-menu-toggle {
+			order: -1;
+			margin-right: 0.5rem;
+		}
+
+		/* Improve touch targets */
+		#header .theme-toggle {
+			min-height: 40px;
+			display: flex;
+			align-items: center;
+		}
+
+		/* Light theme adjustments for mobile menu */
+		body.light-theme .mobile-user-info {
+			background: rgba(167, 139, 250, 0.1);
+		}
+
+		body.light-theme .mobile-user-details .user-name {
+			color: #1a1a2e;
+		}
+
+		body.light-theme .mobile-user-details .user-role {
+			color: #4a5568;
+		}
+
+		body.light-theme .mobile-menu-divider {
+			background: rgba(167, 139, 250, 0.2);
+		}
+	}
+
+	@@media (max-width: 480px) {
+		#header .logo span {
+			font-size: 1.1rem;
+		}
+
+		.mobile-user-info .user-avatar {
+			width: 50px;
+			height: 50px;
+			font-size: 1.3rem;
+		}
+
+		.mobile-user-details .user-name {
+			font-size: 1rem;
+		}
+
+		.mobile-user-details .user-role {
+			font-size: 0.85rem;
+		}
+	}
+
+	/* Show desktop elements on larger screens */
+	@@media (min-width: 769px) {
+		.mobile-user-section,
+		.mobile-only {
+			display: none !important;
+		}
+
+		.desktop-only {
+			display: flex !important;
+		}
+	}
+</style>
+@{
+	var isAuthenticated = User.Identity?.IsAuthenticated ?? false;
+	var userName = User.Identity?.Name;
+	var userRole = User.FindFirst(ClaimTypes.Role)?.Value;
+	
+	// Kiểm tra Premium subscription
+	bool isPremium = false;
+	if (isAuthenticated)
+	{
+		var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+		if (userIdClaim != null && Guid.TryParse(userIdClaim.Value, out Guid userId))
+		{
+			var context = ViewContext.HttpContext.RequestServices.GetService(typeof(FinAI.Infrastructure.Data.FinAIDbContext)) as FinAI.Infrastructure.Data.FinAIDbContext;
+			if (context != null)
+			{
+				isPremium = context.UserSubscriptions
+					.Any(s => s.UserId == userId && 
+							  s.Status == "Active" && 
+							  s.ExpiresAt > DateTime.UtcNow);
+			}
+		}
+	}
+	
+	var displayRole = userRole;
+	if (userRole == "User" && isPremium)
+	{
+		displayRole = "Premium";
+	}
+}
+
+<header id="header">
+	<nav>
+		<div class="logo">
+			<a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()"
+			   style="display: flex; align-items: center; gap: 0.5rem;">
+				<img id="logoImg" src="/assets/img/logo_chutrang.png" alt="Hi!Five Logo" style="height: 50px; width: 50px;">
+				<span>Hi!Five</span>
+			</a>
+		</div>
+		
+		<ul class="nav-links" id="navLinks">
+			@if (isAuthenticated)
+			{
+				<li class="mobile-user-section">
+					<div class="mobile-user-info">
+						<div class="user-avatar" id="mobileUserAvatar">
+							<img src="" alt="Avatar" id="mobileAvatarImg" style="display: none;">
+							<span class="avatar-placeholder" id="mobileAvatarPlaceholder">
+								@(string.IsNullOrEmpty(userName) ? "U" : userName.Substring(0, 1).ToUpper())
+							</span>
+							@if (isPremium)
+							{
+								<span class="premium-badge" title="Premium Member">
+									<i class="bi bi-star-fill"></i>
+								</span>
+							}
+						</div>
+						<div class="mobile-user-details">
+							<span class="user-name">@userName</span>
+							<span class="user-role @(isPremium && userRole == "User" ? "premium-role" : "")">@displayRole</span>
+						</div>
+					</div>
+				</li>
+			}
+			<li><a asp-controller="Home" asp-action="Index" onclick="closeMobileMenu()">Trang chủ</a></li>
+			<li><a asp-controller="Service" asp-action="Index" onclick="closeMobileMenu()">Dịch vụ</a></li>
+			<li><a asp-controller="Blog" asp-action="Index" onclick="closeMobileMenu()">Tin tức</a></li>
+			<li><a asp-controller="Test" asp-action="Tests" onclick="closeMobileMenu()">Bài Test</a></li>
+			<li><a asp-controller="Fingerprint" asp-action="Index" onclick="closeMobileMenu()">Phân Tích Vân Tay</a></li>
+			@if (isAuthenticated)
+			{
+				<li class="mobile-menu-divider mobile-only"></li>
+				<li class="mobile-only"><a asp-controller="Profile" asp-action="Index" onclick="closeMobileMenu()"><i class="bi bi-person"></i> Hồ sơ</a></li>
+				@if (User.IsInRole("Admin"))
+				{
+					<li class="mobile-only"><a asp-controller="Admin" asp-action="Dashboard" onclick="closeMobileMenu()"><i class="bi bi-shield-lock"></i> Admin</a></li>
+				}
+				<li class="mobile-only"><a href="#" onclick="handleLogout()" class="logout-link"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a></li>
+			}
+			else
+			{
+				<li class="mobile-menu-divider mobile-only"></li>
+				<li class="mobile-only"><a href="#" onclick="handleLogin(); closeMobileMenu();" class="mobile-login-link"><i class="bi bi-box-arrow-in-right"></i> Đăng Nhập</a></li>
+			}
+		</ul>
+		<div class="header-actions">
+			<div class="mobile-menu-toggle" id="mobileMenuToggle" onclick="toggleMobileMenu()">
+				<span></span>
+				<span></span>
+				<span></span>
+			</div>
+			
+			@if (isAuthenticated)
+			{
+				<div class="user-profile desktop-only" id="userProfile">
+					<div class="user-avatar" id="userAvatar">
+						<img src="" alt="Avatar" id="avatarImg" style="display: none;">
+						<span class="avatar-placeholder" id="avatarPlaceholder">
+							@(string.IsNullOrEmpty(userName) ? "U" : userName.Substring(0, 1).ToUpper())
+						</span>
+						@if (isPremium)
+						{
+							<span class="premium-badge" title="Premium Member">
+								<i class="bi bi-star-fill"></i>
+							</span>
+						}
+					</div>
+
+					<div class="user-info">
+						<span class="user-name">@userName</span>
+						<span class="user-role @(isPremium && userRole == "User" ? "premium-role" : "")">@displayRole</span>
+					</div>
+
+					<div class="user-dropdown" id="userDropdown">
+						<a asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i> Hồ sơ</a>
+						@if (User.IsInRole("Admin"))
+						{
+							<a asp-controller="Admin" asp-action="Dashboard">
+								<i class="bi bi-shield-lock"></i>
+								Admin
+							</a>
+						}
+						<hr>
+						<a href="#" onclick="handleLogout()" class="logout-link"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a>
+					</div>
+				</div>
+
+				<!-- Logout form -->
+				<form id="logoutForm"
+					  asp-controller="Authentication"
+					  asp-action="Logout"
+					  method="post"
+					  style="display:none;">
+					@Html.AntiForgeryToken()
+				</form>
+			}
+			else
+			{
+				<button class="login-btn desktop-only" id="loginBtn" onclick="handleLogin()">
+					Đăng Nhập
+				</button>
+			}
+
+			<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle" aria-label="Toggle theme">
+				<span class="theme-icon">🌙</span>
+			</button>
+		</div>
+	</nav>
+</header>
+
+<script>
+	function handleLogin() {
+		window.location.href = '/Authentication/Login';
+	}
+
+	function handleLogout() {
+		if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
+			// Xóa sạch storage khi logout để tránh hiển thị nhầm cho người sau
+			localStorage.removeItem('accessToken');
+			localStorage.removeItem('refreshToken');
+			localStorage.removeItem('userData');
+			document.getElementById('logoutForm').submit();
+		}
+	}
+
+	function goToHistory() {
+		alert('Chức năng Lịch sử tư vấn đang được phát triển');
+	}
+
+	function goToAppointments() {
+		alert('Chức năng Lịch hẹn đang được phát triển');
+	}
+
+	document.addEventListener('DOMContentLoaded', () => {
+		// 1. XỬ LÝ DROPDOWN (Nếu user đã login) - CHỈ CHO DESKTOP
+		const userProfile = document.getElementById('userProfile');
+		const userDropdown = document.getElementById('userDropdown');
+
+		if (userProfile && userDropdown) {
+			userProfile.addEventListener('click', (e) => {
+				e.stopPropagation();
+				userDropdown.style.display = userDropdown.style.display === 'block' ? 'none' : 'block';
+			});
+
+			document.addEventListener('click', () => {
+				userDropdown.style.display = 'none';
+			});
+		}
+
+		// 2. CẬP NHẬT GIAO DIỆN TỪ LOCAL STORAGE (Quan trọng)
+		// Lý do: Token trong Cookie có thể cũ (chưa có Avatar mới),
+		// nhưng localStorage vừa được cập nhật tức thì bên trang Profile/Login.
+		const storedUser = localStorage.getItem('userData');
+
+		if (storedUser) {
+			try {
+				const user = JSON.parse(storedUser);
+
+				// Cập nhật Avatar cho DESKTOP
+				const avatarImg = document.getElementById('avatarImg');
+				const placeholder = document.getElementById('avatarPlaceholder');
+
+				if (user.avatarUrl && avatarImg) {
+					avatarImg.src = user.avatarUrl;
+					avatarImg.style.display = 'block';
+					if (placeholder) placeholder.style.display = 'none';
+				}
+
+				// Cập nhật Avatar cho MOBILE
+				const mobileAvatarImg = document.getElementById('mobileAvatarImg');
+				const mobilePlaceholder = document.getElementById('mobileAvatarPlaceholder');
+
+				if (user.avatarUrl && mobileAvatarImg) {
+					mobileAvatarImg.src = user.avatarUrl;
+					mobileAvatarImg.style.display = 'block';
+					if (mobilePlaceholder) mobilePlaceholder.style.display = 'none';
+				}
+
+				// Cập nhật Tên hiển thị (cả desktop và mobile)
+				const nameElements = document.querySelectorAll('.user-name');
+				if (nameElements && user.name) {
+					nameElements.forEach(el => {
+						el.textContent = user.name;
+					});
+				}
+			} catch (e) {
+				console.error("Lỗi đọc userData từ localStorage", e);
+			}
+		}
+	});
+</script>

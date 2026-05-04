@@ -1,0 +1,46 @@
+﻿@{
+	ViewData["Title"] = "Blog";
+}
+
+@section Styles {
+	<link rel="stylesheet" href="~/css/blog.css" asp-append-version="true">
+}
+
+@section Header {
+	@await Html.PartialAsync("_Header")
+}
+
+<!-- Hero Section -->
+<section class="hero">
+	<div class="hero-content">
+		<h1>Tin Tức & Blog</h1>
+		<p>
+			Khám phá những kiến thức và xu hướng mới nhất về sinh trắc học vân tay, phát triển bản thân và định hướng
+			nghề nghiệp
+		</p>
+	</div>
+</section>
+
+<!-- Filter Section -->
+<section class="filter-section">
+	<div class="filter-tabs" id="filterTabs">
+		<button class="filter-tab active" data-category="all">Tất cả</button>
+		<!-- Categories will be loaded dynamically -->
+	</div>
+</section>
+
+<!-- Featured Post -->
+<section class="featured-post" id="featured">
+	<div class="featured-card" id="featuredCard">
+		<div class="loading-spinner"></div>
+	</div>
+</section>
+
+<!-- Blog Grid -->
+<section class="blog-container" id="blog">
+	<div class="blog-grid" id="blogGrid"></div>
+</section>
+
+@section Scripts {
+	<script src="~/js/blog.js" asp-append-version="true"></script>
+}

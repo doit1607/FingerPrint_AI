@@ -1,0 +1,138 @@
+﻿<!-- VARK Style Modal -->
+<div class="modal" id="varkStyleModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Add VARK Style</h2>
+            <button class="modal-close" onclick="closeModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <form id="varkStyleForm" onsubmit="saveVARKStyle(event)">
+            <input type="hidden" id="styleId" name="styleId">
+
+            <div class="form-section">
+                <!-- Basic Information -->
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                        <i class="bi bi-info-circle"></i>
+                        Thông Tin Cơ Bản
+                    </h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="styleCode">
+                                <i class="bi bi-tag"></i>
+                                Style Code <span style="color: #dc3545;">*</span>
+                            </label>
+                            <input type="text" 
+                                   id="styleCode" 
+                                   name="styleCode" 
+                                   class="form-control" 
+                                   maxlength="1"
+                                   placeholder="V, A, R, or K" 
+                                   required>
+                            <small style="color: var(--text-secondary); font-size: 0.85rem;">Single character: V, A, R, or K</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="styleName">
+                                <i class="bi bi-card-heading"></i>
+                                Style Name <span style="color: #dc3545;">*</span>
+                            </label>
+                            <input type="text" 
+                                   id="styleName" 
+                                   name="styleName" 
+                                   class="form-control" 
+                                   placeholder="e.g., Visual (Hình ảnh)" 
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">
+                            <i class="bi bi-file-text"></i>
+                            Description
+                        </label>
+                        <textarea id="description" 
+                                  name="description" 
+                                  class="form-control" 
+                                  rows="2" 
+                                  placeholder="Brief description of this learning style..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Learning Tips Section -->
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.1rem; color: var(--primary-color); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border-color);">
+                        <i class="bi bi-lightbulb"></i>
+                        Learning Tips & Recommendations
+                    </h3>
+
+                    <div class="form-group">
+                        <label for="learningTipsText">
+                            <i class="bi bi-lightbulb-fill"></i>
+                            Learning Tips
+                        </label>
+                        <textarea id="learningTipsText" 
+                                  name="learningTipsText" 
+                                  class="form-control" 
+                                  rows="4" 
+                                  placeholder="Enter each tip on a new line...&#10;Sử dụng mind maps và sơ đồ tư duy&#10;Xem video giảng dạy"></textarea>
+                        <small style="color: var(--text-secondary); font-size: 0.85rem;">One tip per line</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weaknessesText">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Weaknesses
+                        </label>
+                        <textarea id="weaknessesText" 
+                                  name="weaknessesText" 
+                                  class="form-control" 
+                                  rows="3" 
+                                  placeholder="Enter each weakness on a new line..."></textarea>
+                        <small style="color: var(--text-secondary); font-size: 0.85rem;">One weakness per line</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="toolsText">
+                            <i class="bi bi-tools"></i>
+                            Recommended Tools
+                        </label>
+                        <textarea id="toolsText" 
+                                  name="toolsText" 
+                                  class="form-control" 
+                                  rows="3" 
+                                  placeholder="Enter each tool on a new line..."></textarea>
+                        <small style="color: var(--text-secondary); font-size: 0.85rem;">One tool per line</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adviceText">
+                            <i class="bi bi-chat-quote"></i>
+                            Advice
+                        </label>
+                        <textarea id="adviceText" 
+                                  name="adviceText" 
+                                  class="form-control" 
+                                  rows="3" 
+                                  placeholder="Enter each advice on a new line..."></textarea>
+                        <small style="color: var(--text-secondary); font-size: 0.85rem;">One advice per line</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModal()">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </button>
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-check-circle"></i>
+                    <span id="submitBtnText">Save</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

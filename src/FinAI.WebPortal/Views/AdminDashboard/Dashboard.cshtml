@@ -1,0 +1,183 @@
+﻿@using System.Text.Json
+@model FinAI.ViewModels.AdminDashboardViewModel
+@{
+	ViewData["Title"] = "Dashboard";
+	ViewData["PageTitle"] = "Dashboard";
+	Layout = "_AdminLayout";
+}
+
+@section Styles {
+	<style>
+		.chart-card .card-body {
+			height: 350px;
+			padding: 1.5rem;
+		}
+
+		#activityChart {
+			max-height: 300px;
+		}
+	</style>
+}
+
+<!-- Page Header -->
+<div class="page-header">
+	<div>
+		<h1>Dashboard Overview</h1>
+		<p>Welcome back! Here's what's happening with your FinAI platform today.</p>
+	</div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+
+	<div class="stat-card stat-primary">
+		<div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+		<div class="stat-content">
+			<h3>@Model.TotalUsers</h3>
+			<p>Total Users</p>
+		</div>
+	</div>
+
+	<div class="stat-card stat-success">
+		<div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+		<div class="stat-content">
+			<h3>@Model.TotalRevenue.ToString("N0")</h3>
+			<p>Revenue</p>
+		</div>
+	</div>
+
+	<div class="stat-card stat-warning">
+		<div class="stat-icon"><i class="bi bi-credit-card-fill"></i></div>
+		<div class="stat-content">
+			<h3>@Model.ActiveSubscriptions</h3>
+			<p>Active Subscriptions</p>
+		</div>
+	</div>
+
+	<div class="stat-card stat-danger">
+		<div class="stat-icon"><i class="bi bi-chat-dots-fill"></i></div>
+		<div class="stat-content">
+			<h3>@Model.TotalChatSessions</h3>
+			<p>AI Chat Sessions</p>
+		</div>
+	</div>
+
+</div>
+<!-- Charts and Tables -->
+<div class="content-grid">
+	<!-- Revenue Chart -->
+	<div class="dashboard-card chart-card">
+		<div class="card-header">
+			<h3>Revenue Overview</h3>
+			<div class="card-actions">
+				<select class="form-select-sm">
+					<option>Last 7 days</option>
+					<option>Last 30 days</option>
+					<option>Last 90 days</option>
+				</select>
+			</div>
+		</div>
+		<div class="card-body">
+			<canvas id="revenueChart"></canvas>
+		</div>
+	</div>
+
+	<!-- Recent Users -->
+	<div class="dashboard-card">
+		<div class="card-header">
+			<h3>Recent Users</h3>
+			<a href="@Url.Action("Users", "Admin")" class="link-primary">View All</a>
+		</div>
+		<div class="card-body">
+			<div class="user-list">
+				@foreach (var user in Model.RecentUsers)
+				{
+					<div class="user-item">
+						<img src="https://via.placeholder.com/40" class="user-img">
+						<div class="user-details">
+							<h4>@user.FullName</h4>
+							<p>@user.Email</p>
+						</div>
+						<span class="@(user.IsActive ? "badge-success" : "badge-warning")">
+							@(user.IsActive ? "Active" : "Inactive")
+						</span>
+					</div>
+				}
+			</div>
+		</div>
+	</div>
+
+	<!-- User Activity Chart -->
+	<div class="dashboard-card">
+		<div class="card-header">
+			<h3>User Activity</h3>
+		</div>
+		<div class="card-body">
+			<canvas id="activityChart"></canvas>
+		</div>
+	</div>
+
+	<!-- Recent Transactions -->
+	<div class="dashboard-card">
+		<div class="card-header">
+			<h3>Recent Transactions</h3>
+			<a href="@Url.Action("Subscriptions", "Admin")" class="link-primary">View All</a>
+		</div>
+		<div class="card-body">
+			<div class="table-responsive">
+				<table class="data-table">
+					<thead>
+						<tr>
+							<th>ID</th>
+							<th>User</th>
+							<th>Plan</th>
+							<th>Amount</th>
+							<th>Status</th>
+							<th>Date</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var t in Model.RecentTransactions)
+						{
+							<tr>
+								<td>#@t.Id</td>
+								<td>@t.UserName</td>
+								<td>@t.Plan</td>
+								<td>@t.Amount.ToString("N0")</td>
+								<td>
+									<span class="badge-@(t.Status == "Completed" ? "success" : "warning")">
+										@t.Status
+									</span>
+								</td>
+								<td>@t.CreatedAt.ToString("yyyy-MM-dd")</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<!-- ✅ Load Chart.js TRƯỚC -->
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+	
+	<!-- ✅ Sau đó mới load admin-dashboard.js -->
+	<script>
+		// Đợi Chart.js load xong
+		if (typeof Chart !== 'undefined') {
+			console.log('✅ Chart.js loaded successfully');
+		}
+	</script>
+
+	<script>
+		// Inject data from Razor
+		window.dashboardData = {
+			revenueLabels: @Html.Raw(JsonSerializer.Serialize(Model.RevenueLabels)),
+			revenueData: @Html.Raw(JsonSerializer.Serialize(Model.RevenueData)),
+			activityLabels: @Html.Raw(JsonSerializer.Serialize(Model.ActivityLabels)),
+			activityData: @Html.Raw(JsonSerializer.Serialize(Model.ActivityData))
+		};
+	</script>
+}

@@ -1,0 +1,242 @@
+﻿@model FinAI.ViewModels.BlogManagementViewModel
+@{
+    ViewData["Title"] = "Blog Management";
+    ViewData["PageTitle"] = "Blog Management";
+    Layout = "_AdminLayout";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/admin-common.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/blog-management.css" />
+}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1>Blog Management</h1>
+        <p>Create, manage, and publish blog posts on your FinAI platform.</p>
+    </div>
+    <div style="display: flex; gap: 1rem;">
+        <button class="btn-add-post" id="manageCategoriesBtn" style="background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);">
+            <i class="bi bi-folder-fill"></i>
+            Manage Categories
+        </button>
+        <button class="btn-add-post" id="addPostBtn">
+            <i class="bi bi-plus-circle"></i>
+            Create New Post
+        </button>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-primary">
+        <div class="stat-icon">
+            <i class="bi bi-file-earmark-text"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.TotalPosts</h3>
+            <p>Total Posts</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-success">
+        <div class="stat-icon">
+            <i class="bi bi-check-circle"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Posts.Count(p => p.Status == "Published")</h3>
+            <p>Published</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-warning">
+        <div class="stat-icon">
+            <i class="bi bi-pencil-square"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Posts.Count(p => p.Status == "Draft")</h3>
+            <p>Drafts</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-danger">
+        <div class="stat-icon">
+            <i class="bi bi-star-fill"></i>
+        </div>
+        <div class="stat-content">
+            <h3>@Model.Posts.Count(p => p.IsFeatured)</h3>
+            <p>Featured</p>
+        </div>
+    </div>
+</div>
+
+<!-- Filter & Search Section -->
+<div class="dashboard-card">
+    <div class="card-header">
+        <h3>Filter & Search</h3>
+    </div>
+    <div class="card-body">
+        <div class="filter-section">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by title or content..." value="@Model.SearchTerm">
+            </div>
+            <div class="filter-group">
+                <select id="categoryFilter" class="filter-select">
+                    <option value="All" selected="@(Model.CategoryFilter == "All")">All Categories</option>
+\                </select>
+                <select id="statusFilter" class="filter-select">
+                    <option value="All" selected="@(Model.StatusFilter == "All")">All Status</option>
+                    <option value="Published" selected="@(Model.StatusFilter == "Published")">Published</option>
+                    <option value="Draft" selected="@(Model.StatusFilter == "Draft")">Draft</option>
+                    <option value="Scheduled" selected="@(Model.StatusFilter == "Scheduled")">Scheduled</option>
+                </select>
+                <select id="sortBy" class="filter-select">
+                    <option value="Latest" selected="@(Model.SortBy == "Latest")">Latest First</option>
+                    <option value="Popular" selected="@(Model.SortBy == "Popular")">Most Viewed</option>
+                    <option value="Featured" selected="@(Model.SortBy == "Featured")">Featured</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Blog Posts Grid -->
+<div class="blog-posts-grid">
+    @foreach (var post in Model.Posts)
+    {
+        <div class="blog-post-card" data-post-id="@post.PostId">
+            @if (post.IsFeatured)
+            {
+                <div class="featured-badge">
+                    <i class="bi bi-star-fill"></i>
+                    Featured
+                </div>
+            }
+            
+            <div class="post-image">
+                <img src="@post.FeaturedImageUrl" alt="@post.Title">
+                <div class="post-overlay">
+                    <div class="post-actions">
+                        <button class="action-btn btn-edit" data-id="@post.PostId" title="Edit">
+                            <i class="bi bi-pencil-fill"></i>
+                        </button>
+                        <button class="action-btn btn-feature" data-id="@post.PostId" title="Toggle Featured">
+                            <i class="bi bi-star"></i>
+                        </button>
+                        @if (post.Status == "Draft")
+                        {
+                            <button class="action-btn btn-publish" data-id="@post.PostId" title="Publish">
+                                <i class="bi bi-send"></i>
+                            </button>
+                        }
+                        <button class="action-btn btn-delete" data-id="@post.PostId" title="Delete">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="post-content">
+                <div class="post-meta">
+                    @if (post.Status == "Published")
+                    {
+                        <span class="status-badge status-published">Published</span>
+                    }
+                    else if (post.Status == "Draft")
+                    {
+                        <span class="status-badge status-draft">Draft</span>
+                    }
+                    else
+                    {
+                        <span class="status-badge status-scheduled">Scheduled</span>
+                    }
+                    <span class="category-badge">@post.CategoryName</span>
+                </div>
+                
+                <h3 class="post-title">@post.Title</h3>
+                <p class="post-excerpt">@post.Excerpt</p>
+                
+                <div class="post-footer">
+                    <div class="post-author">
+                        <span>@post.AuthorName</span>
+                    </div>
+                    <div class="post-stats">
+                        <span title="Views">
+                            <i class="bi bi-eye"></i>
+                            @post.ViewCount
+                        </span>
+                        <span title="Likes">
+                            <i class="bi bi-heart"></i>
+                            @post.LikeCount
+                        </span>
+                        <span title="Comments">
+                            <i class="bi bi-chat"></i>
+                            @post.CommentCount
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="post-date">
+                    @if (post.PublishedAt.HasValue)
+                    {
+                        <span>Published: @post.PublishedAt.Value.ToString("MMM dd, yyyy")</span>
+                    }
+                    else
+                    {
+                        <span>Created: @post.CreatedAt.ToString("MMM dd, yyyy")</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Pagination -->
+@if (Model.TotalPages > 1)
+{
+    <div class="pagination-wrapper">
+        <nav class="pagination">
+            @if (Model.CurrentPage > 1)
+            {
+                <a href="?page=@(Model.CurrentPage - 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter&sortBy=@Model.SortBy" class="page-btn">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            }
+            
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <a href="?page=@i&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter&sortBy=@Model.SortBy" 
+                   class="page-btn @(i == Model.CurrentPage ? "active" : "")">@i</a>
+            }
+            
+            @if (Model.CurrentPage < Model.TotalPages)
+            {
+                <a href="?page=@(Model.CurrentPage + 1)&searchTerm=@Model.SearchTerm&categoryFilter=@Model.CategoryFilter&statusFilter=@Model.StatusFilter&sortBy=@Model.SortBy" class="page-btn">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            }
+        </nav>
+    </div>
+}
+
+<!-- Blog Post Modal -->
+@await Html.PartialAsync("_BlogPostModal")
+
+<!-- Blog Category Modal -->
+@await Html.PartialAsync("_BlogCategoryModal")
+
+@section Scripts {
+    <!-- 
+        ⚠️ TinyMCE cần API key hợp lệ để hoạt động
+        Cách lấy API key MIỄN PHÍ:
+        1. Đăng ký tại: https://www.tiny.cloud/auth/signup/
+        2. Lấy API key từ dashboard
+        3. Thay 'no-api-key' bên dưới bằng API key của bạn
+        
+        Hoặc xóa dòng này và dùng textarea thông thường (blog-management.js đã có fallback)
+    -->
+    <script src="https://cdn.tiny.cloud/1/pv5nku1ylyrl9qqcc9yy0kf1nt8mz1kvq3qrngyyfnos34ec/tinymce/6/tinymce.min.js"></script>
+    <script src="~/js/blog-management.js"></script>
+}

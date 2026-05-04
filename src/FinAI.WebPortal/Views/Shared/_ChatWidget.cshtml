@@ -1,0 +1,67 @@
+﻿<!-- AI Chat Button - Link to AI_Chat.html -->
+<a asp-controller="AIChat" asp-action="Index" class="ai-chat-btn" title="Chat với AI Assistant">
+	<span class="ai-chat-icon"><i class="bi bi-robot"></i></span>
+	<span class="ai-chat-badge">AI</span>
+</a>
+<!-- Chat Widget -->
+<div class="chat-widget">
+	<button class="chat-toggle" id="chatToggle" onclick="toggleChat()">
+		<span class="chat-icon"><i class="bi bi-chat"></i></span>
+		<span class="chat-close-icon">✕</span>
+		<span class="chat-badge" id="chatBadge">1</span>
+	</button>
+
+	<div class="chat-box" id="chatBox">
+		<div class="chat-header">
+			<div class="chat-header-info">
+				<div class="chat-avatar">
+					<img src="/assets/img/support-avatar.png" alt="Support"
+						 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+					<span class="chat-avatar-placeholder">H</span>
+				</div>
+				<div class="chat-header-text">
+					<h4>Hỗ Trợ Hi!Five</h4>
+					<p class="chat-status"><span class="status-dot"></span> Đang hoạt động</p>
+				</div>
+			</div>
+			<button class="chat-minimize" onclick="toggleChat()">−</button>
+		</div>
+
+		<div class="chat-messages" id="chatMessages">
+			<div class="message received">
+				<div class="message-content">
+					<p>Xin chào! 👋 Chúng tôi có thể giúp gì cho bạn?</p>
+					<span class="message-time">Vừa xong</span>
+				</div>
+			</div>
+			<div class="message received">
+				<div class="message-content">
+					<p>Bạn có thể hỏi về:</p>
+					<div class="quick-replies">
+						<button class="quick-reply" onclick="sendQuickReply('Dịch vụ phân tích vân tay')">
+							📋 Dịch
+							vụ
+						</button>
+						<button class="quick-reply" onclick="sendQuickReply('Bảng giá')">💰 Giá cả</button>
+						<button class="quick-reply" onclick="sendQuickReply('Đặt lịch hẹn')">📅 Đặt lịch</button>
+						<button class="quick-reply" onclick="sendQuickReply('Liên hệ hotline')">📞 Hotline</button>
+					</div>
+					<span class="message-time">Vừa xong</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="chat-input-wrapper">
+			<div class="chat-input-container">
+				<input type="text" class="chat-input" id="chatInput" placeholder="Nhập tin nhắn..."
+					   onkeypress="handleChatKeyPress(event)">
+				<button class="chat-send" onclick="sendMessage()">
+					<span>➤</span>
+				</button>
+			</div>
+			<p class="chat-footer-text">Thời gian phản hồi: ~2 phút</p>
+		</div>
+	</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+<script src="~/js/chat-widget.js" asp-append-version="true"></script>

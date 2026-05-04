@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Service";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/service.css" asp-append-version="true">
+}
+
+@section Header {
+    @await Html.PartialAsync("_Header")
+}
+
+    <!-- Hero Section -->
+    <section class="hero reveal-scale">
+        <div class="hero-content">
+            <h1>Nâng Cấp lên Premium</h1>
+            <p>
+                Khám phá các gói dịch vụ phân tích chuyên nghiệp, được thiết kế để đáp ứng mọi nhu cầu của bạn
+            </p>
+        </div>
+    </section>
+
+    <!-- Services Grid -->
+    <section class="services-container reveal" id="services">
+        <div class="services-grid" id="servicesGrid"></div>
+    </section>
+
+
+@section Scripts {
+    <script src="~/js/service.js" asp-append-version="true"></script>
+}

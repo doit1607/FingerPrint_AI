@@ -1,0 +1,173 @@
+﻿<div class="modal" id="questionModal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h2 id="modalTitle">Thêm Câu Hỏi Mới</h2>
+            <button class="modal-close" id="closeModal">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <form id="questionForm">
+            <input type="hidden" id="questionId">
+
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="questionText">
+                        <i class="bi bi-question-circle"></i>
+                        Nội Dung Câu Hỏi
+                    </label>
+                    <textarea id="questionText" class="form-control" rows="3" placeholder="Nhập câu hỏi (VD: Khi học một kỹ năng mới, bạn thích...)" required></textarea>
+                    <small style="color: var(--text-secondary); font-size: 0.85rem;">Câu hỏi nên rõ ràng, dễ hiểu và không mơ hồ</small>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="questionCategory">
+                            <i class="bi bi-tag"></i>
+                            Loại Bài Test
+                        </label>
+                        <select id="questionCategory" class="form-control" required onchange="onTestTypeChange()">
+                            <option value="">-- Chọn loại bài test --</option>
+                            <option value="VARK">VARK - Phong cách học tập</option>
+                            <option value="MBTI">MBTI - Tính cách</option>
+                            <option value="HOLLAND">HOLLAND - Định hướng nghề nghiệp</option>
+                        </select>
+                        <small style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem; display: block;">
+                            Hệ thống hỗ trợ 3 loại test: VARK (4 chiều), MBTI (8 chiều), HOLLAND (6 chiều)
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="questionOrder">
+                            <i class="bi bi-sort-numeric-down"></i>
+                            Thứ Tự
+                        </label>
+                        <input type="number" id="questionOrder" class="form-control" placeholder="1-60" min="1" max="100">
+                    </div>
+                </div>
+
+                <!-- MBTI Dimension Config -->
+                <div class="form-group" id="mbtiDimensionConfig" style="display: none;">
+                    <label for="questionDimension">
+                        <i class="bi bi-diagram-3"></i>
+                        Thang Đo MBTI (8 chiều)
+                    </label>
+                    <select id="questionDimension" class="form-control">
+                        <optgroup label="E vs I - Hướng ngoại vs Hướng nội">
+                            <option value="E/I">E/I - Ưu tiên Hướng ngoại</option>
+                            <option value="I/E">I/E - Ưu tiên Hướng nội</option>
+                        </optgroup>
+                        <optgroup label="S vs N - Cảm giác vs Trực giác">
+                            <option value="S/N">S/N - Ưu tiên Cảm giác</option>
+                            <option value="N/S">N/S - Ưu tiên Trực giác</option>
+                        </optgroup>
+                        <optgroup label="T vs F - Lý trí vs Cảm xúc">
+                            <option value="T/F">T/F - Ưu tiên Lý trí</option>
+                            <option value="F/T">F/T - Ưu tiên Cảm xúc</option>
+                        </optgroup>
+                        <optgroup label="J vs P - Nguyên tắc vs Linh hoạt">
+                            <option value="J/P">J/P - Ưu tiên Nguyên tắc</option>
+                            <option value="P/J">P/J - Ưu tiên Linh hoạt</option>
+                        </optgroup>
+                    </select>
+                    <small style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem; display: block;">
+                        MBTI có 8 chiều: E, I, S, N, T, F, J, P. Mỗi câu hỏi đo 1 cặp đối lập.
+                    </small>
+                </div>
+
+                <!-- HOLLAND Dimension Config -->
+                <div class="form-group" id="hollandDimensionConfig" style="display: none;">
+                    <label for="hollandDimension">
+                        <i class="bi bi-briefcase"></i>
+                        Chiều HOLLAND (RIASEC)
+                    </label>
+                    <select id="hollandDimension" class="form-control">
+                        <option value="R">R - Realistic (Thực tế)</option>
+                        <option value="I">I - Investigative (Nghiên cứu)</option>
+                        <option value="A">A - Artistic (Nghệ thuật)</option>
+                        <option value="S">S - Social (Xã hội)</option>
+                        <option value="E">E - Enterprising (Doanh nghiệp)</option>
+                        <option value="C">C - Conventional (Truyền thống)</option>
+                    </select>
+                    <small style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.25rem; display: block;">
+                        HOLLAND có 6 chiều RIASEC. Mỗi câu hỏi thuộc 1 chiều, có 5 đáp án (1-5 điểm).
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; justify-content: space-between;">
+                        <span>
+                            <i class="bi bi-list-check"></i>
+                            Các Đáp Án
+                        </span>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn-add-answer" id="btnAddAnswer" title="Thêm đáp án">
+                                <i class="bi bi-plus-circle"></i> Thêm
+                            </button>
+                            <button type="button" class="btn-remove-answer" id="btnRemoveAnswer" title="Xóa đáp án cuối">
+                                <i class="bi bi-dash-circle"></i> Xóa
+                            </button>
+                        </div>
+                    </label>
+
+                    <!-- Score Groups Legend -->
+                    <div class="score-groups-legend" id="scoreGroupsLegend" style="display: none;">
+                        <!-- VARK Legend -->
+                        <div id="varkLegend" style="display: none;">
+                            <span class="legend-item vark-v">V - Visual</span>
+                            <span class="legend-item vark-a">A - Aural</span>
+                            <span class="legend-item vark-r">R - Read/Write</span>
+                            <span class="legend-item vark-k">K - Kinesthetic</span>
+                        </div>
+                        <!-- MBTI Legend -->
+                        <div id="mbtiLegend" style="display: none;">
+                            <span class="legend-item mbti-e">E - Hướng ngoại</span>
+                            <span class="legend-item mbti-i">I - Hướng nội</span>
+                            <span class="legend-item mbti-s">S - Cảm giác</span>
+                            <span class="legend-item mbti-n">N - Trực giác</span>
+                            <span class="legend-item mbti-t">T - Lý trí</span>
+                            <span class="legend-item mbti-f">F - Cảm xúc</span>
+                            <span class="legend-item mbti-j">J - Nguyên tắc</span>
+                            <span class="legend-item mbti-p">P - Linh hoạt</span>
+                        </div>
+                        <!-- HOLLAND Legend -->
+                        <div id="hollandLegend" style="display: none;">
+                            <span class="legend-item holland-r">R - Realistic</span>
+                            <span class="legend-item holland-i">I - Investigative</span>
+                            <span class="legend-item holland-a">A - Artistic</span>
+                            <span class="legend-item holland-s">S - Social</span>
+                            <span class="legend-item holland-e">E - Enterprising</span>
+                            <span class="legend-item holland-c">C - Conventional</span>
+                        </div>
+                    </div>
+
+                    <div class="answers-list" id="answersList">
+                        <!-- Answers will be dynamically added here -->
+                    </div>
+                    <small style="color: var(--text-secondary); font-size: 0.85rem;" id="answerHelpText">
+                        <span id="varkHelp" style="display: none;">VARK: Mỗi đáp án thuộc 1 trong 4 nhóm (V, A, R, K). Người dùng chọn nhiều đáp án.</span>
+                        <span id="mbtiHelp" style="display: none;">MBTI: Mỗi câu có 2 đáp án (cặp đối lập). Chọn đáp án 1 = +1 điểm cho chiều đầu, chọn đáp án 2 = +1 điểm cho chiều sau.</span>
+                        <span id="hollandHelp" style="display: none;">HOLLAND: Mỗi câu có 5 đáp án theo thang Likert (1-5 điểm). Tất cả đáp án cùng chiều RIASEC.</span>
+                    </small>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="questionActive" checked>
+                        <span>Kích hoạt câu hỏi này</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" id="cancelBtn">
+                    <i class="bi bi-x-circle"></i>
+                    Hủy Bỏ
+                </button>
+                <button type="submit" class="btn-save" id="saveBtn">
+                    <i class="bi bi-check-circle"></i>
+                    Lưu Câu Hỏi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,115 @@
+@{
+    ViewData["Title"] = "Phân Tích Vân Tay";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/common.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/css/fingerprint.css" asp-append-version="true">
+}
+
+@section Header {
+    @await Html.PartialAsync("_Header")
+}
+
+<div class="animated-bg">
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+</div>
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Phân Tích Vân Tay Bằng AI</h1>
+        <p>
+            Upload ảnh vân tay của bạn và để AI phân tích để đưa ra định hướng nghề nghiệp phù hợp
+        </p>
+    </div>
+</section>
+
+<!-- Upload Section -->
+<section class="upload-section">
+    <div class="container">
+        <div class="upload-card reveal">
+            <div class="upload-header">
+                <h2>Upload Ảnh Vân Tay</h2>
+                <p>Chọn tối đa 10 ảnh vân tay (JPG, PNG - tối đa 5MB/ảnh)</p>
+            </div>
+
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📸</div>
+                <h3>Kéo thả ảnh vào đây</h3>
+                <p>hoặc</p>
+                <button class="btn-select-files" type="button">
+                    Chọn File
+                </button>
+                <input type="file" id="fileInput" multiple accept="image/jpeg,image/jpg,image/png" style="display: none;">
+            </div>
+
+            <div class="preview-grid" id="previewGrid"></div>
+
+            <div class="finger-guide">
+                <h3>Hướng Dẫn Chụp Vân Tay</h3>
+                <div class="guide-grid">
+                    <div class="guide-item">
+                        <span class="guide-icon">✋</span>
+                        <p>Rửa tay sạch và lau khô</p>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-icon">💡</span>
+                        <p>Chụp ở nơi có ánh sáng tốt</p>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-icon">📷</span>
+                        <p>Giữ camera ổn định</p>
+                    </div>
+                    <div class="guide-item">
+                        <span class="guide-icon">🎯</span>
+                        <p>Chụp rõ nét vân tay</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-actions">
+                <button class="btn-upload" id="btnUpload">
+                    <span class="btn-text">Upload và Phân Tích</span>
+                    <span class="btn-loader" style="display: none;">
+                        <span class="spinner"></span> Đang xử lý...
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="history-section reveal" id="historySection">
+            <h2>Lịch Sử Phân Tích</h2>
+            <div class="history-grid" id="historyGrid">
+                <div class="empty-state">
+                    <span class="empty-icon">📋</span>
+                    <p>Chưa có lịch sử phân tích</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Result Modal -->
+<div class="modal" id="resultModal">
+    <div class="modal-content">
+        <span class="modal-close" onclick="closeResultModal()">&times;</span>
+        <div class="modal-header">
+            <h2>Kết Quả Phân Tích</h2>
+        </div>
+        <div class="modal-body" id="resultModalBody">
+            <!-- Result content will be inserted here -->
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/js/common.js" asp-append-version="true"></script>
+    <script src="~/js/fingerprint.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,209 @@
+﻿@model FinAI.ViewModels.PaymentViewModel
+@{
+	ViewData["Title"] = "Thanh Toán";
+}
+@section Styles {
+	<link rel="stylesheet" href="~/css/payment.css" asp-append-version="true">
+	<link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true">
+}
+@section Header {
+	@await Html.PartialAsync("_Header")
+}
+
+<!-- Payment Section -->
+<section class="payment-container reveal">
+	<div class="payment-wrapper">
+		<!-- Order Summary -->
+		<div class="order-summary-card">
+			<div class="card-header">
+				<h2><i class="bi bi-cart-check"></i> Chi Tiết Đơn Hàng</h2>
+			</div>
+
+			<div class="selected-service" id="selectedService">
+				<div class="service-info">
+					<div class="service-details">
+						<h3>@Model.Service.ServiceName</h3>
+						<p>@Model.Service.Description</p>
+					</div>
+				</div>
+				<div class="service-price-display">
+					<span class="price-value">@Model.Service.Price.ToString("N0")</span>
+					<span class="price-currency">@Model.Service.Currency</span>
+				</div>
+			</div>
+
+			<div class="pricing-breakdown">
+				 <div class="pricing-row">
+					<span>Giá dịch vụ</span>
+					<span id="basePrice" data-price="@Model.Service.Price">
+						@Model.Service.Price.ToString("N0") @Model.Service.Currency
+					</span>
+				</div>
+				<hr> 
+				<div class="pricing-row total-row">
+					<span>Tổng cộng</span>
+					<span id="totalPrice" class="total-amount">@Model.Service.Price.ToString("N0") @Model.Service.Currency</span>
+				</div>
+			</div>
+
+			<!-- Promo Code -->
+			@* <div class="promo-section">
+				<div class="promo-input-group">
+					<input type="text" id="promoCode" placeholder="Nhập mã giảm giá">
+					<button class="promo-btn" onclick="applyPromo()">
+						<i class="bi bi-check-circle"></i> Áp dụng
+					</button>
+				</div>
+				<p class="promo-message" id="promoMessage"></p>
+			</div> *@
+		</div>
+
+		<!-- Payment Form -->
+		<div class="payment-form-card">
+			<div class="card-header">
+				<h2><i class="bi bi-credit-card"></i> Thông Tin Thanh Toán</h2>
+			</div>
+
+			<div class="payment-form">
+				<!-- Customer Info -->
+				<input type="hidden" id="serviceId" value="@Model.Service.ServiceId" />
+				<div class="form-section">
+					<h3><i class="bi bi-person"></i> Thông Tin Khách Hàng</h3>
+					<div class="form-row">
+						<div class="form-group">
+							<label>Họ và tên *</label>
+							<input type="text" id="fullName" value="@Model.CurrentUser?.FirstName @Model.CurrentUser?.LastName" readonly>
+						</div>
+						<div class="form-group">
+							<label>Số điện thoại *</label>
+							<input type="tel" id="phone" value="@Model.CurrentUser?.PhoneNumber" readonly>
+						</div>
+					</div>
+					<div class="form-group">
+						<label>Email *</label>
+						<input type="email" id="email" value="@Model.CurrentUser?.Email" readonly>
+					</div>
+				</div>
+
+				<!-- Payment Method -->
+				<div class="form-section">
+					<h3><i class="bi bi-wallet2"></i> Phương Thức Thanh Toán</h3>
+					<div class="payment-methods">
+						<label class="payment-method">
+							<input type="radio" name="paymentMethod" value="bank" checked>
+							<div class="method-card">
+								<i class="bi bi-bank"></i>
+								<span>Ngân hàng</span>
+							</div>
+						</label>
+						<label class="payment-method">
+							<input type="radio" name="paymentMethod" value="momo">
+							<div class="method-card">
+								<i class="bi bi-credit-card"></i>
+								<span>Ví MoMo</span>
+							</div>
+						</label>
+					</div>
+				</div>
+
+				<!-- Bank Transfer Info (shows when bank is selected) -->
+				<div class="bank-info" id="bankInfo">
+					<div class="bank-details">
+						<h4><i class="bi bi-info-circle"></i> Thông Tin Chuyển Khoản</h4>
+
+						<div class="bank-item">
+							<span class="bank-label">Ngân hàng:</span>
+							<span class="bank-value" id="displayBankName">Đang tải...</span>
+						</div>
+
+						<div class="bank-item">
+							<span class="bank-label">Số tài khoản:</span>
+							<div style="display: flex; align-items: center; gap: 10px;">
+								<span class="bank-value" id="displayAccountNo">Đang tải...</span>
+								<i class="bi bi-clipboard"
+								   onclick="copyToClipboard('displayAccountNo')"
+								   title="Sao chép"
+								   style="cursor: pointer; color: #667eea;"></i>
+							</div>
+						</div>
+
+						<div class="bank-item">
+							<span class="bank-label">Chủ tài khoản:</span>
+							<span class="bank-value" id="displayAccountName">Đang tải...</span>
+						</div>
+
+						<div class="bank-item">
+							<span class="bank-label">Nội dung CK:</span>
+							<span class="bank-value highlight qr-content">Đang tạo...</span>
+						</div>
+					</div>
+
+					<!-- QR Code for Bank -->
+					<div class="qr-code-section">
+						<div class="qr-code-container" style="text-align: center;">
+							<img id="bankQrImage" src="/assets/img/slides/image1.jpg" alt="QR Code" class="img-fluid" style="max-width: 300px; border-radius: 10px;">
+						</div>
+					</div>
+				</div>
+
+				<!-- MoMo Info (shows when momo is selected) -->
+				<div class="bank-info" id="momoInfo">
+					<div class="bank-details">
+						<h4><i class="bi bi-info-circle"></i> Thông Tin Ví MoMo</h4>
+
+						<div class="bank-item">
+							<span class="bank-label">Số điện thoại:</span>
+							<div style="display: flex; align-items: center; gap: 10px;">
+								<span class="bank-value" id="displayMomoPhone">Đang tải...</span>
+								<i class="bi bi-clipboard"
+								   onclick="copyToClipboard('displayMomoPhone')"
+								   title="Sao chép"
+								   style="cursor: pointer; color: #d82d8b;"></i>
+							</div>
+						</div>
+
+						<div class="bank-item">
+							<span class="bank-label">Tên tài khoản:</span>
+							<span class="bank-value" id="displayMomoName">Đang tải...</span>
+						</div>
+
+						<div class="bank-item">
+							<span class="bank-label">Nội dung:</span>
+							<span class="bank-value highlight qr-content">Đang tạo...</span>
+						</div>
+					</div>
+
+					<div class="qr-code-section" style="display:block !important;">
+						<div class="qr-code-container" style="text-align: center;">
+							<img id="momoQrImage" src="/assets/img/slides/image1.jpg" alt="QR Code MoMo" class="img-fluid" style="max-width: 300px; border-radius: 10px;">
+						</div>
+					</div>
+				</div>
+
+				<!-- Submit Button -->
+				<button class="submit-payment-btn" onclick="handlePayment()">
+					<i class="bi bi-check-circle"></i>
+					<span>Xác Nhận Đã Thanh Toán</span>
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- Security Badge -->
+	@* <div class="security-badge">
+		<i class="bi bi-shield-check"></i>
+		<span>Giao dịch được bảo mật và mã hóa</span>
+	</div> *@
+</section>
+
+@section Scripts {
+    <script>
+        var serverConfig = {
+			paymentId: '@Model.PaymentId',
+            transactionCode: '@Model.TransactionId',
+            amount: @Model.Amount
+        };
+    </script>
+
+    <script src="~/js/payment.js" asp-append-version="true"></script>
+}

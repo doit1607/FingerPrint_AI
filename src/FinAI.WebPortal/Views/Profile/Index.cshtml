@@ -1,0 +1,544 @@
+﻿@model FinAI.ViewModels.ProfilePageViewModel
+@{
+	ViewData["Title"] = "Profile";
+	var avatarUrl = Model.Profile.AvatarUrl;
+	var hasAvatar = !string.IsNullOrEmpty(avatarUrl);
+	var firstChar = Model.Profile.FullName?.FirstOrDefault().ToString().ToUpper() ?? "U";
+}
+
+@section Styles {
+	<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true">
+}
+
+@section Header {
+	@await Html.PartialAsync("_Header")
+}
+
+<!-- Profile Container -->
+<div class="profile-container">
+	<div class="container">
+		@* Hiển thị thông báo Success/Warning/Error *@
+		@if (TempData["Success"] != null)
+		{
+			<div class="alert alert-success alert-dismissible fade show" role="alert">
+				<i class="bi bi-check-circle-fill me-2"></i>
+				@TempData["Success"]
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+		}
+		@if (TempData["Warning"] != null)
+		{
+			<div class="alert alert-warning alert-dismissible fade show" role="alert">
+				<i class="bi bi-exclamation-triangle-fill me-2"></i>
+				@TempData["Warning"]
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+		}
+		@if (TempData["Error"] != null)
+		{
+			<div class="alert alert-danger alert-dismissible fade show" role="alert">
+				<i class="bi bi-x-circle-fill me-2"></i>
+				@TempData["Error"]
+				<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+			</div>
+		}
+
+		<!-- Profile Header -->
+		<div class="glass-card">
+			<div class="profile-header">
+				<div class="profile-avatar">
+					<img src="" alt="Avatar" id="profileImage" style="display: none;">
+					<span class="profile-avatar-placeholder" id="avatarPlaceholder">N</span>
+					<label class="avatar-upload">
+						<i class="bi bi-camera-fill"></i>
+						<input type="file" hidden accept="image/*" onchange="uploadAvatar(event)">
+					</label>
+				</div>
+				<h1 class="profile-name" id="profileName">@Model.Profile.FullName</h1>
+				<p class="profile-role">@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value</p>
+				<div class="profile-badges">
+					@if (Model.Profile.EmailConfirmed)
+					{
+						<span class="badge-custom"><i class="bi bi-shield-check"></i> Email đã xác thực</span>
+					}
+					else
+					{
+						<span class="badge-custom" style="background: rgba(251, 191, 36, 0.2); color: #fbbf24;">
+							<i class="bi bi-exclamation-triangle"></i> Email chưa xác thực
+						</span>
+					}
+					<span class="badge-custom"><i class="bi bi-star-fill"></i> Thành viên từ @Model.Profile.CreatedAt.Year</span>
+					<span class="badge-custom"><i class="bi bi-trophy"></i> 5 buổi tư vấn</span>
+				</div>
+			</div>
+		</div>
+
+		
+		<!-- Tabs -->
+		<div class="glass-card">
+			<ul class="nav-tabs" id="profileTabs">
+				<li class="nav-item">
+					<button class="nav-link active" data-tab="info" onclick="switchTab('info', this)">
+						<i class="bi bi-person-circle"></i> Thông tin cá nhân
+					</button>
+				</li>
+				<li class="nav-item">
+					<button class="nav-link" data-tab="subscription" onclick="switchTab('subscription', this)">
+						<i class="bi bi-star-fill"></i> Gói dịch vụ
+					</button>
+				</li>
+				<li class="nav-item">
+					<button class="nav-link" data-tab="test-results" onclick="switchTab('test-results', this)">
+						<i class="bi bi-clipboard-data"></i> Kết quả bài test
+					</button>
+				</li>
+				<li class="nav-item">
+					<button class="nav-link" data-tab="settings" onclick="switchTab('settings', this)">
+						<i class="bi bi-gear"></i> Cài đặt
+					</button>
+				</li>
+			</ul>
+
+			<!-- Tab Content -->
+			<div id="info" class="tab-content active">
+				<h3 class="section-title">
+					<i class="bi bi-person-badge"></i>
+					Thông tin cá nhân
+				</h3>
+				<form asp-action="Index" method="post" id="profileForm">
+					<input type="hidden" asp-for="Profile.UserId" />
+					<input type="hidden" asp-for="Profile.Email" />
+					<div class="row">
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">Họ và tên</label>
+								<input type="text" class="form-control" asp-for="Profile.FullName">
+								<span asp-validation-for="Profile.FullName" class="text-danger"></span>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Số điện thoại</label>
+								<input type="tel" class="form-control" asp-for="Profile.PhoneNumber">
+								<span asp-validation-for="Profile.PhoneNumber" class="text-danger"></span>
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Giới tính</label>
+								<select class="form-select" asp-for="Profile.Gender">
+									<option value="Male">Nam</option>
+									<option value="Female">Nữ</option>
+									<option value="Other">Khác</option>
+								</select>
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="mb-3">
+								<label class="form-label">Email</label>
+								<div class="d-flex align-items-center gap-2">
+									<input type="email" class="form-control" value="@Model.Profile.Email" disabled readonly>
+									@if (Model.Profile.EmailConfirmed)
+									{
+										<span class="badge bg-success" style="white-space: nowrap;">
+											<i class="bi bi-check-circle-fill"></i> Đã xác thực
+										</span>
+									}
+									else
+									{
+										<span class="badge bg-warning text-dark" style="white-space: nowrap;">
+											<i class="bi bi-exclamation-circle-fill"></i> Chưa xác thực
+										</span>
+									}
+								</div>
+								@if (!Model.Profile.EmailConfirmed)
+								{
+									<button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="sendVerificationEmail()">
+										<i class="bi bi-envelope-fill"></i> Gửi email xác thực
+									</button>
+								}
+							</div>
+							<div class="mb-3">
+								<label class="form-label">Ngày sinh</label>
+								<input type="date" class="form-control" asp-for="Profile.DateOfBirth">
+							</div>
+						</div>
+					</div>
+
+					<div class="mt-4">
+						<button type="submit" class="btn btn-gradient me-2">
+							<i class="bi bi-save"></i> Lưu thay đổi
+						</button>
+					</div>
+				</form>
+			</div>
+
+			<!-- Subscription Tab -->
+			<div id="subscription" class="tab-content">
+				<h3 class="section-title">
+					<i class="bi bi-star-fill"></i>
+					Gói dịch vụ của bạn
+				</h3>
+
+				@{
+					var subscriptions = ViewBag.Subscriptions as List<FinAI.Infrastructure.Models.UserSubscription>;
+					var activeSubscriptions = subscriptions?.Where(s => s.Status == "Active" && s.ExpiresAt.HasValue && s.ExpiresAt.Value > DateTime.UtcNow).ToList();
+					var expiredSubscriptions = subscriptions?.Where(s => s.Status == "Expired" || (s.ExpiresAt.HasValue && s.ExpiresAt.Value <= DateTime.UtcNow)).ToList();
+				}
+
+				@if (activeSubscriptions != null && activeSubscriptions.Any())
+				{
+					<div class="subscription-section">
+						<h4 class="subscription-section-title">
+							<i class="bi bi-check-circle-fill text-success"></i> Đang hoạt động
+						</h4>
+						<div class="subscription-grid">
+							@foreach (var sub in activeSubscriptions)
+							{
+								var daysRemaining = sub.ExpiresAt.HasValue ? (int)(sub.ExpiresAt.Value - DateTime.UtcNow).TotalDays : 0;
+								var isExpiringSoon = daysRemaining <= 7;
+
+								<div class="subscription-card @(isExpiringSoon ? "expiring-soon" : "")">
+									<div class="subscription-header">
+										<div class="subscription-icon">⭐</div>
+										<div class="subscription-info">
+											<h5 class="subscription-name">@sub.Service.ServiceName</h5>
+											<p class="subscription-status">
+												<span class="status-badge status-active">
+													<i class="bi bi-check-circle-fill"></i> Đang hoạt động
+												</span>
+											</p>
+										</div>
+									</div>
+
+									<div class="subscription-details">
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-calendar-check"></i> Ngày đăng ký:</span>
+											<span class="detail-value">@sub.SubscribedAt.ToString("dd/MM/yyyy")</span>
+										</div>
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-calendar-x"></i> Ngày hết hạn:</span>
+											<span class="detail-value">@(sub.ExpiresAt.HasValue ? sub.ExpiresAt.Value.ToString("dd/MM/yyyy") : "N/A")</span>
+										</div>
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-hourglass-split"></i> Còn lại:</span>
+											<span class="detail-value @(isExpiringSoon ? "text-warning" : "text-success")">
+												@daysRemaining ngày
+												@if (isExpiringSoon)
+												{
+													<i class="bi bi-exclamation-triangle-fill"></i>
+												}
+											</span>
+										</div>
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-cash-coin"></i> Đã thanh toán:</span>
+											<span class="detail-value">@sub.PaidAmount.ToString("N0") @sub.Service.Currency</span>
+										</div>
+									</div>
+
+									<div class="subscription-actions">
+										<a href="/Payment/Index?serviceId=@sub.ServiceId" class="btn btn-gradient btn-sm">
+											<i class="bi bi-arrow-repeat"></i> Gia hạn ngay
+										</a>
+									</div>
+
+									@if (isExpiringSoon)
+									{
+										<div class="expiring-notice">
+											<i class="bi bi-exclamation-triangle-fill"></i>
+											Gói dịch vụ sắp hết hạn! Gia hạn ngay để tiếp tục sử dụng.
+										</div>
+									}
+								</div>
+							}
+						</div>
+					</div>
+				}
+				else
+				{
+					<div class="no-subscription">
+						<div class="no-subscription-icon">
+							<i class="bi bi-inbox"></i>
+						</div>
+						<h4>Bạn chưa có gói dịch vụ nào</h4>
+						<p>Đăng ký gói Premium để trải nghiệm đầy đủ tính năng của FinAI</p>
+						<a href="/Service" class="btn btn-gradient">
+							<i class="bi bi-star-fill"></i> Xem các gói dịch vụ
+						</a>
+					</div>
+				}
+
+				@if (expiredSubscriptions != null && expiredSubscriptions.Any())
+				{
+					<div class="subscription-section mt-4">
+						<h4 class="subscription-section-title">
+							<i class="bi bi-clock-history text-muted"></i> Đã hết hạn
+						</h4>
+						<div class="subscription-grid">
+							@foreach (var sub in expiredSubscriptions)
+							{
+								<div class="subscription-card expired">
+									<div class="subscription-header">
+										<div class="subscription-icon">⏰</div>
+										<div class="subscription-info">
+											<h5 class="subscription-name">@sub.Service.ServiceName</h5>
+											<p class="subscription-status">
+												<span class="status-badge status-expired">
+													<i class="bi bi-x-circle-fill"></i> Đã hết hạn
+												</span>
+											</p>
+										</div>
+									</div>
+
+									<div class="subscription-details">
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-calendar-check"></i> Ngày đăng ký:</span>
+											<span class="detail-value">@sub.SubscribedAt.ToString("dd/MM/yyyy")</span>
+										</div>
+										<div class="detail-row">
+											<span class="detail-label"><i class="bi bi-calendar-x"></i> Ngày hết hạn:</span>
+											<span class="detail-value">@(sub.ExpiresAt.HasValue ? sub.ExpiresAt.Value.ToString("dd/MM/yyyy") : "N/A")</span>
+										</div>
+									</div>
+
+									<div class="subscription-actions">
+										<a href="/Payment/Index?serviceId=@sub.ServiceId" class="btn btn-outline-custom btn-sm">
+											<i class="bi bi-arrow-clockwise"></i> Đăng ký lại
+										</a>
+									</div>
+								</div>
+							}
+						</div>
+					</div>
+				}
+			</div>
+
+			<!-- Test Results Tab -->
+			<div id="test-results" class="tab-content">
+				<h3 class="section-title">
+					<i class="bi bi-clipboard-data"></i>
+					Kết quả bài test
+				</h3>
+
+				<div class="test-results-grid">
+					@* ✅ Chỉ giữ lại phần logic động này *@
+					@if (Model.TestHistory != null && Model.TestHistory.Any())
+					{
+						@foreach (var item in Model.TestHistory)
+						{
+							<div class="test-result-card">
+								<div class="test-result-header">
+									<div class="test-icon">
+										@if (item.CategoryCode == "PERSONALITY" || item.TestName.Contains("MBTI"))
+										{
+											<text>🧠</text>
+										}
+										else if (item.CategoryCode == "IQ")
+										{
+
+											<text>💡</text>
+										}
+										else if (item.CategoryCode == "EQ")
+										{
+
+											<text>❤️</text>
+										}
+										else if (item.CategoryCode == "VARK")
+										{
+
+											<text>📚</text>
+										}
+										else
+										{
+
+											<text>📝</text>
+										}
+									</div>
+									<div>
+										<h4 class="test-title">@item.TestName</h4>
+										<p class="test-date">
+											<i class="bi bi-calendar3"></i>
+											@(item.CompletedAt.HasValue? item.CompletedAt.Value.ToString("dd/MM/yyyy HH:mm") : "Chưa hoàn thành")
+										</p>
+									</div>
+								</div>
+								<div class="test-result-body">
+									<div class="test-score-section">
+										<div class="test-score-label">Kết quả</div>
+										<div class="test-score-value">
+											@if (!string.IsNullOrEmpty(item.ResultTypeCode))
+											{
+												<span class="badge bg-primary">@item.ResultTypeCode</span>
+											}
+											else
+											{
+												<span>@item.TotalScore điểm</span>
+											}
+										</div>
+									</div>
+
+									@if (!string.IsNullOrEmpty(item.ResultSummary))
+									{
+										<div class="mt-2 text-muted small">
+											@item.ResultSummary
+										</div>
+									}
+								</div>
+								<div class="test-result-footer">
+									<a href="/Result/Index?sessionId=@item.SessionId" class="btn btn-sm btn-outline-custom">
+										<i class="bi bi-eye"></i> Xem chi tiết
+									</a>
+								</div>
+							</div>
+						}
+					}
+					else
+					{
+					}
+
+					<div class="test-result-card add-test-card">
+						<div class="add-test-content">
+							<div class="add-test-icon">
+								<i class="bi bi-plus-circle"></i>
+							</div>
+							<h4 class="add-test-title">Làm bài test mới</h4>
+							<p class="add-test-desc">Khám phá thêm về bản thân</p>
+							<a href="/Test/Tests" class="btn btn-gradient">
+								<i class="bi bi-clipboard-check"></i> Bắt đầu test
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Settings Tab -->
+			<div id="settings" class="tab-content @(ViewData["ActiveTab"] as string == "settings" ? "active" : "")">
+				<h3 class="section-title"><i class="bi bi-shield-lock"></i> Bảo mật</h3>
+
+				<form asp-action="ChangePassword" method="post" class="mb-4">
+					@Html.AntiForgeryToken()
+
+					<div class="row">
+						<div class="col-md-6">
+							<label class="form-label fw-bold">Mật khẩu hiện tại</label>
+							<div class="input-group">
+								<span class="input-group-text"><i class="bi bi-key-fill"></i></span>
+								<input type="password" class="form-control" asp-for="ChangePassword.CurrentPassword" placeholder="Nhập mật khẩu cũ">
+							</div>
+							<span asp-validation-for="ChangePassword.CurrentPassword" class="text-danger small"></span>
+						</div>
+					</div>
+					<div class="row mt-3">
+						<div class="col-md-6">
+							<label class="form-label fw-bold">Mật khẩu mới</label>
+							<div class="input-group">
+								<span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+								<input type="password" class="form-control" asp-for="ChangePassword.NewPassword" placeholder="Tối thiểu 6 ký tự">
+							</div>
+							<span asp-validation-for="ChangePassword.NewPassword" class="text-danger small"></span>
+						</div>
+
+						<div class="col-md-6">
+							<label class="form-label fw-bold">Xác nhận mật khẩu mới</label>
+							<div class="input-group">
+								<span class="input-group-text"><i class="bi bi-shield-lock-fill"></i></span>
+								<input type="password" class="form-control" asp-for="ChangePassword.ConfirmPassword" placeholder="Nhập lại mật khẩu mới">
+							</div>
+							<span asp-validation-for="ChangePassword.ConfirmPassword" class="text-danger small"></span>
+						</div>
+					</div>
+
+					<div class="mt-4">
+						<button type="submit" class="btn btn-primary px-4">
+							<i class="bi bi-check-circle-fill me-2"></i> Cập nhật mật khẩu
+						</button>
+					</div>
+				</form>
+			</div>
+
+		</div>
+
+		<!-- Progress Section -->
+		@* <div class="row">
+			<div class="col-md-6">
+				<div class="glass-card">
+					<h3 class="section-title">
+						<i class="bi bi-graph-up"></i>
+						Tiến trình phát triển
+					</h3>
+					<div class="mb-3">
+						<div class="d-flex justify-content-between" style="margin-bottom: 0.5rem; color: rgba(255,255,255,0.8)">
+							<span>Hoàn thành hồ sơ</span>
+							<span style="color: #10b981">85%</span>
+						</div>
+						<div class="progress">
+							<div class="progress-bar" style="width: 85%"></div>
+						</div>
+					</div>
+					<div class="mb-3">
+						<div class="d-flex justify-content-between" style="margin-bottom: 0.5rem; color: rgba(255,255,255,0.8)">
+							<span>Mục tiêu tháng này</span>
+							<span style="color: #f59e0b">60%</span>
+						</div>
+						<div class="progress">
+							<div class="progress-bar" style="width: 60%"></div>
+						</div>
+					</div>
+					<div class="mb-3">
+						<div class="d-flex justify-content-between" style="margin-bottom: 0.5rem; color: rgba(255,255,255,0.8)">
+							<span>Kỹ năng phát triển</span>
+							<span style="color: #3b82f6">45%</span>
+						</div>
+						<div class="progress">
+							<div class="progress-bar" style="width: 45%"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-6">
+				<div class="glass-card">
+					<h3 class="section-title">
+						<i class="bi bi-bookmark-star"></i>
+						Khuyến nghị
+					</h3>
+					<div class="recommendation-card recommendation-purple">
+						<h5>
+							<i class="bi bi-lightbulb"></i> Gợi ý tiếp theo
+						</h5>
+						<p>
+							Dựa trên kết quả phân tích, bạn nên tập trung vào phát triển kỹ năng giao tiếp và làm việc nhóm.
+						</p>
+						<button class="btn btn-sm btn-gradient">Xem chi tiết</button>
+					</div>
+					<div class="recommendation-card recommendation-pink">
+						<h5>
+							<i class="bi bi-star"></i> Khóa học phù hợp
+						</h5>
+						<p>
+							Chúng tôi có khóa học "Phát triển tư duy logic" rất phù hợp với bạn.
+						</p>
+						<button class="btn btn-sm btn-gradient">Đăng ký ngay</button>
+					</div>
+				</div>
+			</div>
+		</div> *@
+	</div>
+</div>
+
+@section Scripts {
+	@* Nạp các thư viện JavaScript cần thiết *@
+	<script src="~/js/profile.js" asp-append-version="true"></script>
+	<partial name="_ValidationScriptsPartial" />
+
+	<script>
+		document.addEventListener('DOMContentLoaded', () => {
+			// 1. Xử lý mở Tab tự động (Bảo mật/Cài đặt)
+			const activeTab = '@(ViewData["ActiveTab"] ?? "")';
+			const params = new URLSearchParams(window.location.search);
+			const tabFromUrl = params.get('tab');
+
+			if (activeTab === "settings" || tabFromUrl === "settings") {
+				if (typeof switchTab === 'function') switchTab('settings');
+			} else if (tabFromUrl) {
+				if (typeof switchTab === 'function') switchTab(tabFromUrl);
+			}
+		});
+	</script>
+}
+
