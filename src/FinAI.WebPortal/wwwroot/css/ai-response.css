@@ -1,0 +1,192 @@
+﻿/* ========================================
+   AI RESPONSE CONTENT STYLING
+   ======================================== */
+
+/* AI Content Wrapper */
+.ai-content-wrapper {
+    animation: fadeInContent 0.6s ease;
+}
+
+@keyframes fadeInContent {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* AI Paragraphs */
+.message-text .ai-paragraph {
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.8;
+    margin-bottom: 1rem;
+    font-size: 1rem;
+}
+
+    .message-text .ai-paragraph:last-of-type {
+        margin-bottom: 0;
+    }
+
+/* AI Lists - SIMPLIFIED */
+.message-text .ai-list {
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin: 1rem 0;
+}
+
+.message-text .ai-list-item {
+    margin-bottom: 0.75rem;
+    color: rgba(255, 255, 255, 0.9);
+    line-height: 1.7;
+}
+
+    .message-text .ai-list-item:last-child {
+        margin-bottom: 0;
+    }
+
+/* AI Strong Text */
+.message-text .ai-strong {
+    font-weight: 700;
+    color: #ec4899;
+    font-size: 1.05em;
+}
+
+/* Image Modal */
+.image-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+    .image-modal.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+.image-modal-backdrop {
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.image-modal-content {
+    position: relative;
+    max-width: 95vw;
+    max-height: 95vh;
+}
+
+    .image-modal-content img {
+        max-width: 100%;
+        max-height: 85vh;
+        object-fit: contain;
+        border-radius: 12px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+.image-modal-close {
+    position: absolute;
+    top: -50px;
+    right: 0;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .image-modal-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: rotate(90deg) scale(1.1);
+    }
+
+.image-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.image-action-btn {
+    background: linear-gradient(135deg, #a78bfa, #ec4899);
+    border: none;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+    .image-action-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(167, 139, 250, 0.6);
+    }
+
+/* Light Theme */
+body.light-theme .message-text .ai-paragraph {
+    color: #1a1a2e;
+}
+
+body.light-theme .message-text .ai-list-item {
+    color: #2d3748;
+}
+
+body.light-theme .message-text .ai-strong {
+    color: #667eea;
+}
+
+body.light-theme .image-modal-backdrop {
+    background: rgba(255, 255, 255, 0.98);
+}
+
+body.light-theme .image-modal-close {
+    background: rgba(0, 0, 0, 0.1);
+    border-color: rgba(0, 0, 0, 0.2);
+    color: #1a1a2e;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .message-text .ai-list {
+        padding-left: 1.2rem;
+    }
+
+    .image-modal-backdrop {
+        padding: 1rem;
+    }
+
+    .image-modal-content img {
+        max-height: 70vh;
+    }
+
+    .image-modal-close {
+        top: -40px;
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+}
